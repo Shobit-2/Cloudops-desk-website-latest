@@ -10,7 +10,7 @@ interface SEOHeadProps {
   pageType?: string;
   /** 'article' for blog posts; defaults to 'website' */
   ogType?: 'website' | 'article';
-  /** Absolute image URL for social previews; defaults to the site OG image */
+  /** 1200x630 image for social previews (site path or absolute URL); defaults to the site OG image */
   image?: string;
   /** Extra breadcrumb levels between Home and this page, e.g. Blog for a blog post */
   parents?: { name: string; path: string }[];
@@ -22,8 +22,9 @@ const BASE_URL = 'https://cloudopsdesk.in';
 
 const SEOHead: React.FC<SEOHeadProps> = ({
   title, description, canonical, keywords, schema, pageType = 'WebPage',
-  ogType = 'website', image = `${BASE_URL}/og-image.png`, parents = [], noindex = false,
+  ogType = 'website', image: imageProp = '/og-image.png', parents = [], noindex = false,
 }) => {
+  const image = imageProp.startsWith('http') ? imageProp : `${BASE_URL}${imageProp}`;
   // Every page must point its canonical at itself; '/' is the homepage.
   const fullUrl = canonical && canonical !== '/' ? `${BASE_URL}${canonical}` : `${BASE_URL}/`;
   const breadcrumbSchema = canonical && canonical !== '/' ? {
@@ -59,8 +60,8 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       <meta property="og:url" content={fullUrl} />
       <meta property="og:site_name" content="CloudOpsDesk" />
       <meta property="og:image" content={image} />
-      {image.endsWith('/og-image.png') && <meta property="og:image:width" content="1200" />}
-      {image.endsWith('/og-image.png') && <meta property="og:image:height" content="630" />}
+      {image.startsWith(BASE_URL) && <meta property="og:image:width" content="1200" />}
+      {image.startsWith(BASE_URL) && <meta property="og:image:height" content="630" />}
       <meta property="og:image:alt" content={title} />
       <meta property="og:locale" content="en_IN" />
       <meta property="article:publisher" content="https://www.facebook.com/share/18egUGhFcr/" />
