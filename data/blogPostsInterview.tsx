@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BlogPost } from './blogPosts';
-import { H2, H3, P, UL, OL, Code, C, A } from '../components/ArticleBlocks';
+import { H2, H3, P, UL, OL, Code, C, A, X } from '../components/ArticleBlocks';
 
 export const interviewPosts: BlogPost[] = [
   // ---------------------------------------------------------------- AWS
@@ -11,10 +11,18 @@ export const interviewPosts: BlogPost[] = [
       'AWS interview questions and answers for 2026: IAM, VPC networking, EC2, S3, RDS, DynamoDB, security and design scenarios, with short, accurate sample answers.',
     category: 'Interview Prep',
     date: '2026-12-06',
-    readTime: '13 min read',
+    updated: '2026-12-08',
+    readTime: '10 min read',
     tags: ['AWS', 'Interview', 'Cloud'],
     image: '/blog/aws-interview-questions.jpg',
     related: { label: 'Explore AWS training', path: '/aws-training' },
+    sources: [
+      { label: 'AWS IAM: policy evaluation logic', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html' },
+      { label: 'AWS Organizations: resource control policies (RCPs)', url: 'https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html' },
+      { label: 'AWS Lambda: SnapStart', url: 'https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html' },
+      { label: 'Amazon VPC: regional NAT gateways', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html' },
+      { label: 'Amazon EKS: Pod Identity', url: 'https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html' },
+    ],
     body: () => (
       <>
         <P>
@@ -30,14 +38,18 @@ export const interviewPosts: BlogPost[] = [
           A user has long-term credentials (password, access keys) and belongs to one person or system. A role has no
           long-term credentials. Anyone or anything allowed by its trust policy assumes it and gets temporary credentials from
           STS. Prefer roles everywhere: EC2 instance profiles, Lambda execution roles, cross-account access and CI pipelines
-          using OIDC federation.
+          using OIDC federation. For people, the current recommendation is IAM Identity Center (single sign-on with permission
+          sets that become roles in each account) rather than individual IAM users.
         </P>
         <H3>2. How does AWS evaluate a request against policies?</H3>
         <P>
           Everything starts as an implicit deny. An explicit <C>Deny</C> in any applicable policy always wins. Otherwise the
-          request needs an <C>Allow</C>, and it must also fit inside every guardrail that applies: Service Control Policies at
-          the organization level, permission boundaries on the principal, and session policies. Resource-based policies (an S3
-          bucket policy, a KMS key policy) can grant access too, which matters for cross-account access.
+          request needs an <C>Allow</C>, and it must also fit inside every guardrail that applies: Service Control Policies
+          and Resource Control Policies at the organization level, permission boundaries on the principal, and session
+          policies. Resource-based policies (an S3 bucket policy) matter too. Within one account, an Allow in either the
+          identity policy or the resource policy is usually enough. Across accounts, both sides must allow it: the caller's
+          identity policy and the resource policy in the other account. KMS is stricter: the key policy must allow access,
+          either directly or by delegating to IAM policies.
         </P>
         <H3>3. How should an application on EC2 get AWS credentials?</H3>
         <P>
@@ -50,8 +62,10 @@ export const interviewPosts: BlogPost[] = [
         <H3>4. What makes a subnet public or private?</H3>
         <P>
           A public subnet has a route table entry sending <C>0.0.0.0/0</C> to an Internet Gateway. A private subnet does not.
-          Instances in private subnets reach the internet for updates through a NAT Gateway placed in a public subnet. Put one
-          NAT Gateway per AZ in production so an AZ failure does not cut outbound traffic for the others.
+          Instances in private subnets reach the internet for updates through a NAT Gateway. The classic zonal design puts
+          one NAT Gateway in a public subnet per AZ in production, so an AZ failure does not cut outbound traffic for the
+          others. Since late 2025 AWS also offers a regional NAT Gateway that spans AZs automatically and does not need a
+          public subnet in each AZ; it is worth mentioning if the interviewer asks about newer options.
         </P>
         <H3>5. Security groups vs network ACLs?</H3>
         <UL>
@@ -90,8 +104,9 @@ export const interviewPosts: BlogPost[] = [
         <H3>10. What are Lambda cold starts and how do you reduce them?</H3>
         <P>
           A cold start happens when Lambda creates a new execution environment: it downloads the code, starts the runtime and
-          runs your init code. Reduce it with smaller packages, lighter runtimes, initialising clients outside the handler and
-          provisioned concurrency for latency-sensitive paths. Remember the 15-minute maximum timeout: long jobs belong in Step
+          runs your init code. Reduce it with smaller packages, lighter runtimes, initialising clients outside the handler,
+          SnapStart (supported for Java, Python and .NET runtimes, it restores from a snapshot of the initialised environment)
+          and provisioned concurrency for latency-sensitive paths. Remember the 15-minute maximum timeout: long jobs belong in Step
           Functions, ECS or Batch.
         </P>
 
@@ -100,10 +115,18 @@ export const interviewPosts: BlogPost[] = [
           ECS is AWS-native, simpler to run and integrates tightly with IAM, ALB and CloudWatch. EKS is managed Kubernetes:
           more moving parts, but portable skills, a large ecosystem (Helm, operators, Argo CD) and a common platform if you
           also run on other clouds. Both can run on Fargate to avoid managing nodes. Pick ECS for small teams that only use
-          AWS, EKS when Kubernetes is already the company standard.
+          AWS, EKS when Kubernetes is already the company standard. Our{' '}
+          <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A> cover the EKS side in more depth.
+        </P>
+        <H3>12. How do pods on EKS get AWS permissions?</H3>
+        <P>
+          Map the pod's Kubernetes ServiceAccount to an IAM role so the pod receives short-lived credentials. EKS Pod Identity
+          is the newer, simpler option: an agent add-on plus an association created through the EKS API, with no OIDC provider
+          per cluster and trust policies that can be reused across clusters. IRSA (IAM roles for service accounts) still works
+          and is common in existing clusters. Either way, avoid relying on the node's instance role for application access.
         </P>
         <H2>Storage and databases</H2>
-        <H3>12. How do you control S3 costs?</H3>
+        <H3>13. How do you control S3 costs?</H3>
         <P>
           Choose storage classes by access pattern (Standard, Intelligent-Tiering, Standard-IA, Glacier tiers) and automate
           transitions with lifecycle rules. Expire old object versions and abort incomplete multipart uploads, which quietly
@@ -119,34 +142,42 @@ export const interviewPosts: BlogPost[] = [
     "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
   }]
 }`}</Code>
-        <H3>13. RDS Multi-AZ vs read replicas?</H3>
+        <H3>14. RDS Multi-AZ vs read replicas?</H3>
         <P>
           Multi-AZ is for availability: a synchronous standby in another AZ with automatic failover, and the standby does not
           serve reads in the classic setup. Read replicas are for scaling reads: asynchronous copies that can also be promoted
           for disaster recovery, including in another region. Many production databases use both.
         </P>
-        <H3>14. How do you choose a DynamoDB partition key?</H3>
+        <H3>15. How do you choose a DynamoDB partition key?</H3>
         <P>
           Pick a high-cardinality attribute that spreads reads and writes evenly, such as a user ID or order ID. A low-cardinality
           key like a status or a date creates hot partitions and throttling. Design the table from access patterns first, then
           add a sort key and global secondary indexes for the queries you need.
         </P>
 
+        <H3>16. SQS vs SNS vs EventBridge?</H3>
+        <P>
+          SQS is a queue: one consumer group pulls messages, which buffers load and lets workers retry. SNS is pub/sub: it
+          pushes each message to many subscribers (SQS queues, Lambda, HTTP endpoints). EventBridge is an event bus with
+          content-based routing rules, schemas, cross-account buses and many AWS and SaaS sources. A common pattern is SNS or
+          EventBridge fanning out to one SQS queue per consumer, with a dead-letter queue on each.
+        </P>
+
         <H2>Security and operations</H2>
-        <H3>15. CloudTrail vs CloudWatch vs AWS Config?</H3>
+        <H3>17. CloudTrail vs CloudWatch vs AWS Config?</H3>
         <P>
           CloudTrail records API calls: who did what, when and from where. CloudWatch holds metrics, logs and alarms for how
           your resources perform. Config records resource configuration over time and evaluates it against rules, such as "no
           public S3 buckets". In an audit question, mention all three plus an organization trail sent to a locked-down log
           account.
         </P>
-        <H3>16. Explain envelope encryption with KMS.</H3>
+        <H3>18. Explain envelope encryption with KMS.</H3>
         <P>
           KMS generates a data key. You encrypt the data locally with the plaintext data key, store the encrypted data key next
           to the data and throw away the plaintext key. To decrypt, KMS decrypts the data key, which never requires the KMS key
           to leave the service. This is how S3, EBS and RDS encryption work behind the scenes.
         </P>
-        <H3>17. A user gets 403 Access Denied on an S3 object. How do you debug it?</H3>
+        <H3>19. A user gets 403 Access Denied on an S3 object. How do you debug it?</H3>
         <OL>
           <li>Confirm which identity is calling: <C>aws sts get-caller-identity</C>.</li>
           <li>Check the identity policy, the bucket policy and any SCP or permission boundary for an explicit deny.</li>
@@ -158,22 +189,25 @@ aws s3api get-bucket-policy --bucket my-bucket
 aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
 
         <H2>Architecture scenarios</H2>
-        <H3>18. Design a highly available three-tier web application.</H3>
+        <H3>20. Design a highly available three-tier web application.</H3>
         <P>
           Route 53 to CloudFront for static content and caching, an ALB across at least two AZs, application instances in an
           auto scaling group (or ECS/EKS) in private subnets, and RDS Multi-AZ or Aurora in isolated database subnets. Add
           ElastiCache for sessions, Secrets Manager for credentials, and alarms on 5xx rate and latency. State what happens when
           one AZ fails: the ALB stops routing to it and the ASG replaces capacity in the healthy AZs.
         </P>
-        <H3>19. What disaster recovery strategies exist on AWS?</H3>
+        <H3>21. What disaster recovery strategies exist on AWS?</H3>
         <P>
           From cheapest and slowest to most expensive and fastest: backup and restore, pilot light (core data replicated,
           compute off), warm standby (scaled-down copy running) and multi-site active-active. Tie your choice to the business
-          RPO and RTO rather than picking the fanciest option.
+          RPO and RTO rather than picking the fanciest option. If asked about frameworks, the AWS Well-Architected Framework
+          has six pillars: operational excellence, security, reliability, performance efficiency, cost optimization and
+          sustainability.
         </P>
-        <H3>20. How would you cut an AWS bill by 30% without hurting reliability?</H3>
+        <H3>22. How would you cut an AWS bill by 30% without hurting reliability?</H3>
         <P>
-          Start with Cost Explorer grouped by service and tag. Typical wins: rightsizing idle instances, Savings Plans for
+          Start with Cost Explorer grouped by service and tag. Typical wins: stopping idle instances and rightsizing
+          under-utilised ones, Savings Plans for
           steady usage, Spot for batch and CI, Graviton instances where the software supports ARM, S3 lifecycle rules, deleting
           unattached EBS volumes and old snapshots, and VPC endpoints to reduce NAT charges. Say how you would measure the
           result.
@@ -184,7 +218,8 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
           <li>Build one small project end to end: a VPC with public and private subnets, an ALB, an auto scaling group and RDS, ideally in Terraform. Our <A to="/blog/terraform-interview-questions">Terraform interview questions</A> pair well with this.</li>
           <li>Prepare one real troubleshooting story (an IAM deny, a broken route, a throttled table) and tell it in order: symptom, checks, fix, prevention.</li>
           <li>Draw architectures on paper while you talk. Most panels ask you to sketch at least once.</li>
-          <li>If you plan to certify, the <A to="/aws-solutions-architect-associate-certification">AWS Solutions Architect Associate</A> syllabus overlaps heavily with these questions.</li>
+          <li>If you plan to certify, the <A to="/aws-solutions-architect-associate-certification">AWS Solutions Architect Associate</A> syllabus overlaps heavily with these questions. For DevOps roles, see the <A to="/aws-devops-engineer-professional-certification">AWS DevOps Engineer Professional</A> guidance.</li>
+          <li>Interviewing for multi-cloud roles? Compare the equivalent services in our <A to="/blog/azure-interview-questions">Azure interview questions</A>, and see the <A to="/blog/devops-interview-questions-2026">DevOps interview questions</A> for CI/CD and containers.</li>
         </UL>
         <P>
           For structured learning, our <A to="/aws-training">AWS training</A> is hands-on and built around real tasks. If you
@@ -204,10 +239,18 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
       'Kubernetes interview questions with clear answers: architecture, workloads, Services, Ingress, storage, scheduling, RBAC, autoscaling and troubleshooting.',
     category: 'Interview Prep',
     date: '2026-12-02',
-    readTime: '13 min read',
+    updated: '2026-12-08',
+    readTime: '10 min read',
     tags: ['Kubernetes', 'Interview', 'CKA'],
     image: '/blog/kubernetes-interview-questions.jpg',
     related: { label: 'Explore Kubernetes training', path: '/kubernetes-training' },
+    sources: [
+      { label: 'Kubernetes docs: cluster components', url: 'https://kubernetes.io/docs/concepts/overview/components/' },
+      { label: 'Kubernetes docs: sidecar containers', url: 'https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/' },
+      { label: 'Kubernetes docs: liveness, readiness and startup probes', url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/' },
+      { label: 'Kubernetes docs: Pod quality of service classes', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/' },
+      { label: 'Kubernetes blog: Ingress NGINX retirement', url: 'https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/' },
+    ],
     body: () => (
       <>
         <P>
@@ -224,14 +267,16 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
           <li><C>etcd</C>: the key-value store holding cluster state. Back it up.</li>
           <li><C>kube-scheduler</C>: assigns unscheduled pods to nodes based on resources, affinity and taints.</li>
           <li><C>kube-controller-manager</C>: runs control loops (Deployment, ReplicaSet, Node, Job controllers) that move actual state toward desired state.</li>
+          <li><C>cloud-controller-manager</C>: on cloud clusters, integrates with the provider for nodes, routes and LoadBalancer Services.</li>
           <li>On every node: <C>kubelet</C> runs pods through the container runtime (containerd or CRI-O), and <C>kube-proxy</C> or an eBPF CNI programs Service routing.</li>
         </UL>
         <H3>2. What happens when you run kubectl apply on a Deployment?</H3>
         <P>
           kubectl sends the manifest to the API server, which authenticates, authorises (RBAC), runs admission controllers and
           stores the object in etcd. The Deployment controller creates a ReplicaSet, the ReplicaSet controller creates pods, the
-          scheduler binds each pod to a node, and the kubelet on that node pulls the image and starts the containers. Nothing
-          talks directly to the kubelet: everything works by watching the API server.
+          scheduler binds each pod to a node, and the kubelet on that node pulls the image and starts the containers. The
+          components coordinate by watching the API server rather than calling each other. The main exception is the API
+          server connecting to the kubelet for <C>kubectl logs</C>, <C>exec</C> and <C>port-forward</C>.
         </P>
 
         <H2>Workloads</H2>
@@ -250,36 +295,61 @@ kubectl rollout undo deployment/api --to-revision=3`}</Code>
           ordered start and stop, and a dedicated PersistentVolumeClaim per pod through <C>volumeClaimTemplates</C>. Typical
           uses are databases, Kafka, ZooKeeper and Elasticsearch.
         </P>
-        <H3>5. Job vs CronJob, and what are the gotchas?</H3>
+        <H3>5. Deployment vs StatefulSet vs DaemonSet?</H3>
+        <P>
+          A Deployment runs interchangeable replicas for stateless apps. A StatefulSet gives each replica a stable name and its
+          own volume. A DaemonSet runs one pod on every node (or every matching node), which suits log collectors, monitoring
+          agents and CNI plugins. Configuration reaches pods through ConfigMaps and Secrets, mounted as files or injected as
+          environment variables; mounted files update in place, environment variables only change when the pod restarts.
+        </P>
+        <H3>6. Explain liveness, readiness and startup probes.</H3>
+        <P>
+          Readiness decides whether a pod receives Service traffic; failing it removes the pod from endpoints without a
+          restart. Liveness decides whether the container is stuck; failing it restarts the container. A startup probe holds off
+          the other two until a slow-starting app is up. A common mistake is pointing liveness at a check that depends on the
+          database, so a database blip restarts every pod at once.
+        </P>
+        <H3>7. Requests, limits and QoS classes?</H3>
+        <P>
+          Requests are what the scheduler reserves when placing a pod. Limits cap usage: going over the CPU limit throttles the
+          container, going over the memory limit gets it OOMKilled. Kubernetes derives a QoS class from these: Guaranteed
+          (requests equal limits for every container), Burstable (some requests set) and BestEffort (none set). Under node
+          memory pressure, BestEffort pods are evicted first. Namespaces can enforce defaults and caps with LimitRange and
+          ResourceQuota.
+        </P>
+        <H3>8. Job vs CronJob, and what are the gotchas?</H3>
         <P>
           A Job runs pods until a set number complete successfully. A CronJob creates Jobs on a schedule. Watch{' '}
           <C>backoffLimit</C> for retries, <C>activeDeadlineSeconds</C> to kill runaway jobs, <C>concurrencyPolicy: Forbid</C> to
           stop overlapping runs, and history limits so finished pods do not pile up.
         </P>
 
-        <H3>6. What are sidecar and init containers used for?</H3>
+        <H3>9. What are sidecar and init containers used for?</H3>
         <P>
           Init containers run to completion, in order, before the app containers start: waiting for a dependency, running a
           migration or fetching config. Sidecars run alongside the app for the pod's whole life: a log shipper, a service mesh
-          proxy or a secrets agent. Newer Kubernetes releases support native sidecars, declared as init containers with{' '}
+          proxy or a secrets agent. Native sidecars (beta and on by default in v1.29, stable in v1.33) are declared as init
+          containers with{' '}
           <C>restartPolicy: Always</C>, which start before the app and shut down after it. That fixes the old problem of Jobs
           never completing because a proxy sidecar kept running.
         </P>
         <H2>Networking</H2>
-        <H3>7. Explain the Service types.</H3>
+        <H3>10. Explain the Service types.</H3>
         <P>
           ClusterIP gives a stable internal virtual IP and DNS name. NodePort opens the same port on every node. LoadBalancer
           asks the cloud provider for an external load balancer. ExternalName returns a CNAME. A headless Service (
           <C>clusterIP: None</C>) returns pod IPs directly, which StatefulSets rely on.
         </P>
-        <H3>8. Ingress vs Gateway API?</H3>
+        <H3>11. Ingress vs Gateway API?</H3>
         <P>
           Ingress defines HTTP routing rules that an ingress controller (NGINX, Traefik, AWS Load Balancer Controller)
           implements. Gateway API is the newer, more expressive model that splits responsibilities: platform teams own{' '}
           <C>Gateway</C> objects, app teams own <C>HTTPRoute</C> objects. It supports header matching, traffic splitting and
-          more protocols without controller-specific annotations.
+          more protocols without controller-specific annotations. Know that the community ingress-nginx controller was{' '}
+          <X href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">retired</X>, with best-effort maintenance
+          ending in March 2026, so new clusters should plan for Gateway API or another maintained controller.
         </P>
-        <H3>9. How do NetworkPolicies work?</H3>
+        <H3>12. How do NetworkPolicies work?</H3>
         <P>
           By default every pod can reach every other pod. Once a NetworkPolicy selects a pod, only traffic the policy allows is
           permitted in the direction it covers. Policies only take effect if the CNI enforces them (Calico and Cilium do). A
@@ -295,7 +365,7 @@ spec:
   policyTypes: ["Ingress"]`}</Code>
 
         <H2>Storage</H2>
-        <H3>10. PV, PVC and StorageClass: how do they fit together?</H3>
+        <H3>13. PV, PVC and StorageClass: how do they fit together?</H3>
         <P>
           A PersistentVolumeClaim is the request ("10Gi, ReadWriteOnce"). A StorageClass describes how to provision it (EBS gp3,
           Azure Disk, Ceph). With dynamic provisioning the CSI driver creates a PersistentVolume and binds it to the claim. Know
@@ -303,19 +373,19 @@ spec:
         </P>
 
         <H2>Scheduling and scaling</H2>
-        <H3>11. Taints and tolerations vs node affinity?</H3>
+        <H3>14. Taints and tolerations vs node affinity?</H3>
         <P>
           Taints repel: a node with a taint only accepts pods that tolerate it. Affinity attracts: it tells a pod which nodes it
           prefers or requires. To dedicate GPU nodes to ML workloads you need both: a taint so other pods stay off, and affinity
           so ML pods land there.
         </P>
-        <H3>12. What is a PodDisruptionBudget?</H3>
+        <H3>15. What is a PodDisruptionBudget?</H3>
         <P>
           It limits how many pods of an application can be down during voluntary disruptions such as node drains and cluster
           upgrades. Without one, draining nodes can take every replica down at once. Too strict a PDB (for example{' '}
           <C>minAvailable</C> equal to the replica count) blocks drains forever.
         </P>
-        <H3>13. HPA vs Cluster Autoscaler vs Karpenter?</H3>
+        <H3>16. HPA vs Cluster Autoscaler vs Karpenter?</H3>
         <P>
           The Horizontal Pod Autoscaler changes replica counts from metrics such as CPU or custom metrics. When new pods cannot
           be scheduled, the Cluster Autoscaler adds nodes from predefined node groups. Karpenter does the same job by choosing
@@ -324,20 +394,20 @@ spec:
         </P>
 
         <H2>Security</H2>
-        <H3>14. How does RBAC work?</H3>
+        <H3>17. How does RBAC work?</H3>
         <P>
           A Role (namespaced) or ClusterRole lists verbs on resources. A RoleBinding or ClusterRoleBinding grants it to users,
           groups or ServiceAccounts. Test permissions with:
         </P>
         <Code>{`kubectl auth can-i delete pods -n payments --as=system:serviceaccount:payments:deployer`}</Code>
-        <H3>15. How should a pod get cloud credentials?</H3>
+        <H3>18. How should a pod get cloud credentials?</H3>
         <P>
           Through workload identity, not static keys in Secrets: IRSA or EKS Pod Identity on AWS, Workload Identity on AKS and
           GKE. The pod's ServiceAccount maps to a cloud role and receives short-lived tokens. Also mention Pod Security Standards
           (restricted profile), running as non-root and read-only root filesystems.
         </P>
 
-        <H3>16. Are Kubernetes Secrets actually secret?</H3>
+        <H3>19. Are Kubernetes Secrets actually secret?</H3>
         <P>
           Not by default. Secret values are only base64-encoded, and anyone with <C>get</C> on Secrets in a namespace can read
           them. Protect them with tight RBAC, encryption at rest for etcd (a KMS provider on managed clusters), and ideally an
@@ -345,18 +415,29 @@ spec:
           non-sensitive settings only.
         </P>
         <H2>Troubleshooting</H2>
-        <H3>17. A pod is stuck in Pending. What do you check?</H3>
+        <H3>20. A pod is stuck in Pending. What do you check?</H3>
         <P>
           <C>kubectl describe pod</C> and read the events. The usual reasons: insufficient CPU or memory for the requests, a
           taint with no matching toleration, an affinity rule nothing satisfies, or an unbound PVC (often a zone mismatch
           between the volume and available nodes).
         </P>
-        <H3>18. ImagePullBackOff?</H3>
+        <H3>21. A pod is in CrashLoopBackOff or shows OOMKilled. What do you do?</H3>
+        <P>
+          CrashLoopBackOff means the container keeps exiting and Kubernetes waits longer between restarts. Read{' '}
+          <C>kubectl logs POD --previous</C> for the last crash and <C>kubectl describe pod</C> for the exit code and reason.
+          Exit code 137 with reason <C>OOMKilled</C> means the container passed its memory limit: raise the limit or fix the
+          memory use. Other common causes are a missing ConfigMap or Secret, a bad command, and a liveness probe that fails
+          too early.
+        </P>
+        <Code>{`kubectl logs api-7d9f8 --previous
+kubectl describe pod api-7d9f8 | grep -A5 "Last State"
+kubectl get events -n payments --sort-by=.lastTimestamp`}</Code>
+        <H3>22. ImagePullBackOff?</H3>
         <P>
           Wrong image name or tag, a private registry without <C>imagePullSecrets</C> or node IAM permissions, registry rate
           limits, or an architecture mismatch (an amd64-only image on ARM nodes). The event message usually says which.
         </P>
-        <H3>19. A node shows NotReady. Where do you start?</H3>
+        <H3>23. A node shows NotReady. Where do you start?</H3>
         <P>
           Describe the node for conditions such as MemoryPressure or DiskPressure, then check the kubelet and container runtime
           on the node (<C>journalctl -u kubelet</C>), disk space, and whether the CNI pods on that node are healthy. Cordon and
@@ -364,26 +445,31 @@ spec:
           <A to="/blog/kubernetes-production-troubleshooting">Kubernetes production troubleshooting guide</A> walks through
           more of these cases.
         </P>
-        <H3>20. Users see intermittent 502s after a deployment. Why?</H3>
+        <H3>24. Users see intermittent 502s after a deployment. Why?</H3>
         <P>
           Usually pods receive traffic before they are ready or get killed while still serving. Fix with a real readiness probe,
           a <C>preStop</C> sleep so the load balancer deregisters the pod first, a sensible{' '}
           <C>terminationGracePeriodSeconds</C>, and an app that handles SIGTERM by finishing in-flight requests.
         </P>
 
-        <H3>21. How do you upgrade a cluster with minimal risk?</H3>
+        <H3>25. How do you upgrade a cluster with minimal risk?</H3>
         <P>
           Read the release notes for removed APIs and check your manifests and Helm charts for them first. Upgrade the control
           plane one minor version at a time, then add-ons (CNI, CoreDNS, kube-proxy), then node groups by creating new nodes and
           draining old ones. PodDisruptionBudgets and multiple replicas keep apps up during the drain. Try it in a staging
-          cluster first.
+          cluster first, and take an etcd snapshot beforehand on self-managed clusters.
         </P>
+        <Code>{`ETCDCTL_API=3 etcdctl snapshot save /backup/etcd-snap.db \\
+  --endpoints=https://127.0.0.1:2379 \\
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\
+  --cert=/etc/kubernetes/pki/etcd/server.crt \\
+  --key=/etc/kubernetes/pki/etcd/server.key`}</Code>
         <H2>How to prepare for a Kubernetes interview</H2>
         <UL>
           <li>Run a local cluster (kind or minikube) and break it on purpose: wrong image tag, missing ConfigMap, impossible resource requests. Fix each from events and logs.</li>
           <li>Get fast with kubectl. Many interviews include a live terminal task, and the <A to="/cka-certification-training">CKA certification</A> is entirely hands-on.</li>
           <li>Prepare one story about a production issue you fixed, with the commands you ran.</li>
-          <li>Expect Kubernetes rounds to drift into CI/CD and GitOps, so be ready to explain how an image gets from a commit to the cluster.</li>
+          <li>Expect Kubernetes rounds to drift into CI/CD and GitOps (Helm, Argo CD or Flux), so be ready to explain how an image gets from a commit to the cluster. Our <A to="/blog/docker-interview-questions">Docker</A>, <A to="/blog/linux-interview-questions">Linux</A> and <A to="/blog/devops-interview-questions-2026">DevOps interview questions</A> cover the neighbouring topics.</li>
         </UL>
         <P>
           Our <A to="/kubernetes-training">Kubernetes training</A> covers these topics with labs. For practice under pressure,
@@ -402,10 +488,18 @@ spec:
       'Terraform interview questions with practical answers: state, backends, count vs for_each, modules, import, lifecycle rules, CI workflows and real scenarios.',
     category: 'Interview Prep',
     date: '2026-11-28',
-    readTime: '12 min read',
+    updated: '2026-12-08',
+    readTime: '10 min read',
     tags: ['Terraform', 'IaC', 'Interview'],
     image: '/blog/terraform-interview-questions.jpg',
     related: { label: 'Explore Terraform training', path: '/terraform-training' },
+    sources: [
+      { label: 'Terraform docs: S3 backend', url: 'https://developer.hashicorp.com/terraform/language/backend/s3' },
+      { label: 'Terraform docs: ephemeral values', url: 'https://developer.hashicorp.com/terraform/language/manage-sensitive-data/ephemeral' },
+      { label: 'Terraform docs: write-only arguments', url: 'https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only' },
+      { label: 'Terraform docs: tests', url: 'https://developer.hashicorp.com/terraform/language/tests' },
+      { label: 'OpenTofu documentation', url: 'https://opentofu.org/docs/intro/' },
+    ],
     body: () => (
       <>
         <P>
@@ -440,10 +534,20 @@ terraform apply tfplan`}</Code>
         <H2>State and backends</H2>
         <H3>4. How do you set up remote state for a team?</H3>
         <P>
-          Use a remote backend with locking: S3 (with a DynamoDB lock table, or S3 native lock files in newer versions; check
-          the docs for yours), Azure Storage with blob leases, GCS, or HCP Terraform. Enable versioning on the bucket so you can
-          recover a corrupted state, and split state per environment and per component to keep the blast radius small.
+          Use a remote backend with locking: S3, Azure Storage with blob leases, GCS, or HCP Terraform. On S3, set{' '}
+          <C>use_lockfile = true</C> (Terraform 1.10 and later) to lock with a file in the bucket; the older DynamoDB lock table
+          is deprecated. Enable versioning on the bucket so you can recover a corrupted state, and split state per environment
+          and per component to keep the blast radius small.
         </P>
+        <Code>{`terraform {
+  backend "s3" {
+    bucket       = "acme-tf-state"
+    key          = "prod/network/terraform.tfstate"
+    region       = "eu-west-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}`}</Code>
         <H3>5. A state lock is stuck. What do you do?</H3>
         <P>
           First confirm no run is still active (check CI). Only then release it with <C>terraform force-unlock LOCK_ID</C>.
@@ -469,8 +573,8 @@ terraform apply tfplan`}</Code>
         <H2>Language features</H2>
         <H3>8. count vs for_each?</H3>
         <P>
-          <C>count</C> creates a list indexed by number. Removing an item from the middle shifts indexes and Terraform destroys
-          and recreates everything after it. <C>for_each</C> takes a map or set and keys each instance by a stable string, so
+          <C>count</C> creates a list indexed by number. Removing an item from the middle shifts indexes, so Terraform plans
+          changes, often replacements, for every instance after it. <C>for_each</C> takes a map or set and keys each instance by a stable string, so
           removing one item only affects that one. Use <C>count</C> mainly for on/off toggles (<C>count = var.enabled ? 1 : 0</C>).
         </P>
         <Code>{`resource "aws_s3_bucket" "this" {
@@ -505,13 +609,20 @@ terraform apply tfplan`}</Code>
           or resources. Errors then appear at plan time with a clear message instead of as a cryptic API failure halfway
           through an apply.
         </P>
-        <H3>13. When do you need depends_on?</H3>
+        <H3>13. What are check blocks, and how do you test Terraform code?</H3>
+        <P>
+          A <C>check</C> block runs assertions after plan and apply and reports failures as warnings without blocking the run,
+          which suits health checks such as "the endpoint returns 200". For real tests, <C>terraform test</C> (1.6 and later)
+          runs <C>.tftest.hcl</C> files that plan or apply a module, assert on the results and destroy what they created.
+          Mock providers let you run plan-only tests without cloud credentials.
+        </P>
+        <H3>14. When do you need depends_on?</H3>
         <P>
           Rarely. Terraform infers dependencies from references. Use <C>depends_on</C> only for hidden dependencies, such as an
           IAM policy that must exist before a Lambda function can work even though no attribute links them.
         </P>
 
-        <H3>14. What are data sources used for?</H3>
+        <H3>15. What are data sources used for?</H3>
         <P>
           A data source reads something Terraform does not manage in this configuration: the latest AMI, an existing VPC, a
           secret, or the current account ID. It lets one stack consume another team's resources without importing them. For
@@ -523,56 +634,94 @@ terraform apply tfplan`}</Code>
 data "aws_vpc" "shared" {
   tags = { Name = "shared-services" }
 }`}</Code>
+        <H3>16. How do you deploy to several regions or accounts from one configuration?</H3>
+        <P>
+          Declare extra provider configurations with an <C>alias</C> and pass them to resources or modules explicitly. Pin
+          provider and Terraform versions with constraints such as <C>~&gt; 5.0</C>, which allows 5.x updates but not 6.0.
+        </P>
+        <Code>{`provider "aws" {
+  region = "eu-west-1"
+}
+
+provider "aws" {
+  alias  = "us"
+  region = "us-east-1"
+}
+
+module "cdn_cert" {
+  source    = "./modules/acm"
+  providers = { aws = aws.us }
+}`}</Code>
         <H2>Modules and structure</H2>
-        <H3>15. How do you design a good module?</H3>
+        <H3>17. How do you design a good module?</H3>
         <P>
           One clear purpose (a VPC, an EKS cluster), a small set of well-named inputs with types and validation, useful outputs
           and sensible defaults. Pin module versions with a Git tag or registry version. Avoid wrapping a single resource in a
           module, and avoid deep nesting that makes plans hard to read.
         </P>
-        <H3>16. Workspaces or separate directories for environments?</H3>
+        <H3>18. Workspaces or separate directories for environments?</H3>
         <P>
-          CLI workspaces share one configuration and backend, which suits identical short-lived copies. Most teams prefer a
+          CLI workspaces share one configuration and backend, which suits identical short-lived copies. HCP Terraform
+          workspaces are different: each has its own state, variables, permissions and run history, closer to a separate
+          root module. Most teams prefer a
           directory (or a separate root module and state) per environment, because prod often differs from dev and separate
           backends allow separate permissions. Tools like Terragrunt help reduce duplication in that layout.
         </P>
 
         <H2>Workflow and security</H2>
-        <H3>17. What does a Terraform CI/CD pipeline look like?</H3>
+        <H3>19. What does a Terraform CI/CD pipeline look like?</H3>
         <OL>
           <li>On pull request: <C>fmt -check</C>, <C>validate</C>, tflint, a security scanner such as Checkov or Trivy, then plan, with the plan posted to the PR.</li>
           <li>Policy checks with OPA/Conftest or Sentinel, for example "no public S3 buckets".</li>
           <li>On merge: apply the reviewed plan, with a manual approval for production.</li>
           <li>Cloud credentials through OIDC federation, not stored access keys.</li>
         </OL>
-        <H3>18. How do you handle secrets?</H3>
+        <H3>20. How do you handle secrets?</H3>
         <P>
           Do not hardcode them or commit tfvars files containing them. Read them from a secrets manager through a data source, or
-          let the service generate them (for example RDS managing the master password in Secrets Manager). Because state still
-          may hold values, restrict and encrypt the backend.
+          let the service generate them (for example RDS managing the master password in Secrets Manager). On Terraform 1.10
+          and later, ephemeral resources and values are never written to state or plan files, and from 1.11 write-only
+          arguments (such as <C>password_wo</C> on supported resources) pass secrets to a provider without storing them.
+          Anything else can still land in state, so restrict and encrypt the backend.
         </P>
-        <H3>19. Someone changed a resource in the console. What now?</H3>
+        <H3>21. Someone changed a resource in the console. What now?</H3>
         <P>
           That is drift. Run <C>terraform plan -refresh-only</C> to see what changed. Either update the code to match and accept
           it into state, or apply to revert it. Prevent repeats with scheduled drift-detection plans and limited console write
           access.
         </P>
-        <H3>20. What is OpenTofu?</H3>
+        <H3>22. How do you stop managing a resource without destroying it?</H3>
         <P>
-          A community fork of Terraform maintained under the Linux Foundation, created after HashiCorp changed Terraform's
-          licence. It stays largely compatible with Terraform configurations. Interviewers ask this to check you follow the
-          ecosystem; a short neutral answer is enough.
+          Use a <C>removed</C> block (Terraform 1.7 and later) with <C>lifecycle {'{'} destroy = false {'}'}</C>, then delete the
+          resource block. The change goes through plan and review like any other. The older <C>terraform state rm</C> does the
+          same thing immediately on one machine, with no review.
+        </P>
+        <Code>{`removed {
+  from = aws_s3_bucket.legacy_logs
+
+  lifecycle {
+    destroy = false
+  }
+}`}</Code>
+        <H3>23. What is OpenTofu?</H3>
+        <P>
+          A community fork of Terraform under the Linux Foundation. In August 2023 HashiCorp moved Terraform from the Mozilla
+          Public License 2.0 to the Business Source License 1.1; OpenTofu forked the last MPL version and stays MPL 2.0. It
+          joined the CNCF in 2025. It remains largely compatible with Terraform configurations, and has added features of its
+          own such as native state encryption. HashiCorp itself is now part of IBM. Interviewers ask this to check you follow
+          the ecosystem; a short neutral answer is enough.
         </P>
 
-        <H3>21. Terraform vs Ansible: when do you use which?</H3>
+        <H3>24. Terraform vs Ansible: when do you use which?</H3>
         <P>
           Terraform is declarative provisioning: it creates and tracks cloud resources such as networks, clusters and
           databases, and keeps state so it can compute changes and destroy what it built. Ansible is mainly configuration
           management and orchestration: it connects to servers over SSH or WinRM and runs ordered tasks such as installing
           packages or editing config files, without a state file. Many teams use both: Terraform builds the VMs, Ansible
-          configures them. With containers and managed services, the Ansible part often shrinks to image builds.
+          configures them. With containers and managed services, the Ansible part often shrinks to image builds. See our{' '}
+          <A to="/blog/ansible-interview-questions">Ansible interview questions</A> for that side.
         </P>
-        <H3>22. How do you upgrade a provider to a new major version safely?</H3>
+        <H3>25. How do you upgrade a provider to a new major version safely?</H3>
         <P>
           Read the provider's upgrade guide, because major versions remove or rename arguments. Bump the version constraint in
           one root module, run <C>terraform init -upgrade</C>, fix deprecation warnings and run plan in a non-production
@@ -589,7 +738,9 @@ data "aws_vpc" "shared" {
         <P>
           Our <A to="/terraform-training">Terraform training</A> goes through these topics with hands-on labs. To rehearse
           answers out loud, book a <A to="/devops-mock-interview">DevOps mock interview</A>. If you work with Terraform daily and
-          want an engineer alongside you on a hard change, look at <A to="/devops-job-support">DevOps job support</A>.
+          want an engineer alongside you on a hard change, look at <A to="/terraform-job-support">Terraform job support</A>.
+          Cloud-specific rounds often follow, so our <A to="/blog/aws-interview-questions">AWS</A> and{' '}
+          <A to="/blog/azure-interview-questions">Azure interview questions</A> are worth a read too.
         </P>
       </>
     ),
@@ -603,10 +754,18 @@ data "aws_vpc" "shared" {
       'Azure interview questions with clear answers: Entra ID, RBAC, managed identities, Policy, VNets, private endpoints, App Service vs AKS, storage, KQL and DevOps.',
     category: 'Interview Prep',
     date: '2026-11-24',
-    readTime: '12 min read',
+    updated: '2026-12-08',
+    readTime: '10 min read',
     tags: ['Azure', 'Interview', 'Cloud'],
     image: '/blog/azure-interview-questions.jpg',
     related: { label: 'Explore Azure training', path: '/azure-training' },
+    sources: [
+      { label: 'Microsoft Entra: workload identity federation', url: 'https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation' },
+      { label: 'Microsoft Entra Cloud Sync overview', url: 'https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync' },
+      { label: 'Azure RBAC roles vs Entra ID roles', url: 'https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles' },
+      { label: 'Azure virtual network peering', url: 'https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview' },
+      { label: 'AKS: Microsoft Entra Workload ID', url: 'https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview' },
+    ],
     body: () => (
       <>
         <P>
@@ -621,7 +780,8 @@ data "aws_vpc" "shared" {
         <P>
           Entra ID (formerly Azure AD) is Microsoft's cloud identity service: users, groups, app registrations, single sign-on,
           conditional access and MFA. On-premises Active Directory Domain Services uses Kerberos, LDAP, OUs and Group Policy.
-          They are connected through Entra Connect (sync) in hybrid setups, but they are not the same product.
+          In hybrid setups they are connected through Microsoft Entra Connect Sync or the lighter Entra Cloud Sync, but they
+          are not the same product.
         </P>
         <H3>2. Azure RBAC roles vs Entra ID roles?</H3>
         <P>
@@ -631,8 +791,10 @@ data "aws_vpc" "shared" {
         </P>
         <H3>3. Managed identity vs service principal?</H3>
         <P>
-          Both are identities for applications. A service principal you create yourself needs a secret or certificate that you
-          must rotate. A managed identity is a service principal that Azure manages for you, with no credentials to handle.
+          Both are identities for applications. A service principal you create yourself needs a credential: a secret, a
+          certificate or a federated credential. With secrets and certificates you must handle rotation; federated
+          credentials (workload identity federation) trust tokens from an external issuer such as GitHub Actions and store
+          no secret. A managed identity is a service principal that Azure manages for you, with no credentials to handle.
           System-assigned identities live and die with one resource; user-assigned identities are standalone and can be shared
           across resources.
         </P>
@@ -690,40 +852,55 @@ az role assignment create \\
           use Azure Virtual WAN to manage it.
         </P>
 
-        <H3>11. How do admins reach VMs that have no public IP?</H3>
+        <H3>11. VNet peering vs VPN gateway vs ExpressRoute?</H3>
+        <P>
+          VNet peering connects two Azure VNets over the Microsoft backbone with low latency; it works across regions but is
+          not transitive. A VPN gateway connects a VNet to on-premises (or another network) over encrypted tunnels across the
+          internet. ExpressRoute is a private circuit through a connectivity provider, with more predictable latency and
+          bandwidth, used when on-premises traffic is heavy or regulated. Many enterprises use ExpressRoute with a VPN as backup.
+        </P>
+        <H3>12. How do admins reach VMs that have no public IP?</H3>
         <P>
           Azure Bastion provides RDP and SSH through the portal or native client over TLS, without exposing ports 3389 or 22 to
           the internet. Alternatives are a VPN or ExpressRoute connection into the VNet. Combine it with just-in-time VM access
           in Defender for Cloud and Entra ID login for Linux and Windows VMs so access is time-limited and audited.
         </P>
         <H2>Compute and storage</H2>
-        <H3>12. App Service, AKS, Container Apps or Functions?</H3>
+        <H3>13. App Service, AKS, Container Apps or Functions?</H3>
         <P>
           App Service for standard web apps and APIs with little ops effort. Functions for event-driven code with
           consumption-based scaling. Container Apps for containerised microservices that need scale-to-zero and Dapr or KEDA
           without managing Kubernetes. AKS when you need full Kubernetes control, custom networking or many teams on one
           platform. Justify your choice by team skills and operational cost, not only features.
         </P>
-        <H3>13. Availability sets vs availability zones?</H3>
+        <H3>14. What should you know about AKS?</H3>
+        <P>
+          Node pools: a system pool for cluster add-ons and user pools for workloads, each with its own VM size and
+          autoscaling. Networking: Azure CNI (with overlay mode to save VNet address space) is the usual choice. Identity:
+          Microsoft Entra Workload ID lets pods use a managed identity through a federated credential instead of stored
+          secrets. Our <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A> cover the platform itself.
+        </P>
+        <H3>15. Availability sets vs availability zones?</H3>
         <P>
           Availability sets spread VMs across fault and update domains within one datacenter. Availability zones place VMs in
           physically separate datacenters within a region, protecting against a full datacenter failure. Zones are the
-          preferred choice where the region supports them.
+          preferred choice where the region supports them. For identical VMs that grow and shrink with load, use a Virtual
+          Machine Scale Set spread across zones, with autoscale rules on CPU, queue length or a schedule.
         </P>
-        <H3>14. Which storage redundancy options exist?</H3>
+        <H3>16. Which storage redundancy options exist?</H3>
         <P>
           LRS (copies within one datacenter), ZRS (across zones in the region), GRS (LRS plus async copy to the paired region),
           GZRS (ZRS plus async copy to the paired region), and read-access variants RA-GRS and RA-GZRS. Blob access tiers (hot,
           cool, cold, archive) are a separate decision about cost versus access frequency.
         </P>
-        <H3>15. Azure SQL Database vs SQL Managed Instance?</H3>
+        <H3>17. Azure SQL Database vs SQL Managed Instance?</H3>
         <P>
           SQL Database is a managed single database or elastic pool, best for new cloud apps. Managed Instance offers near-full
           SQL Server compatibility (SQL Agent, cross-database queries, CLR), so it suits lift-and-shift of existing SQL Server
           workloads.
         </P>
 
-        <H3>16. How would you design an application to survive a region outage?</H3>
+        <H3>18. How would you design an application to survive a region outage?</H3>
         <P>
           Deploy the app in two regions behind Front Door, replicate data with geo-replication or failover groups for Azure SQL
           and GZRS or object replication for storage, and keep infrastructure in code so the second region matches the first.
@@ -731,12 +908,12 @@ az role assignment create \\
           because an untested plan usually fails on DNS, secrets or firewall rules.
         </P>
         <H2>DevOps and monitoring</H2>
-        <H3>17. How do Azure DevOps pipelines authenticate to Azure?</H3>
+        <H3>19. How do Azure DevOps pipelines authenticate to Azure?</H3>
         <P>
           Through a service connection. Prefer workload identity federation, which uses OIDC tokens instead of a stored client
           secret, the same model GitHub Actions uses with <C>azure/login</C>. Scope the identity to the resource groups it needs.
         </P>
-        <H3>18. How do you investigate an issue with Azure Monitor?</H3>
+        <H3>20. How do you investigate an issue with Azure Monitor?</H3>
         <P>
           Send diagnostic settings and Application Insights data to a Log Analytics workspace, then query with KQL. Interviewers
           like seeing that you can write a basic query:
@@ -746,26 +923,40 @@ az role assignment create \\
 | summarize failures = countif(Success == false), total = count() by bin(TimeGenerated, 5m)
 | extend failureRate = round(100.0 * failures / total, 2)
 | order by TimeGenerated desc`}</Code>
-        <H3>19. How do you protect secrets in Azure?</H3>
+        <H3>21. How do alerts reach the on-call engineer?</H3>
+        <P>
+          Azure Monitor alert rules (metric, log search or activity log alerts) fire when a condition is met and call an
+          action group. The action group defines who and what is notified: email, SMS, a webhook, an ITSM tool, a Logic App
+          or a Function. Reuse a small number of action groups per team so routing changes in one place.
+        </P>
+        <H3>22. How do you protect secrets in Azure?</H3>
         <P>
           Store them in Key Vault, use the RBAC permission model, grant apps access through managed identities, enable soft
           delete and purge protection, and reach the vault through a private endpoint in production. App Service can reference
           Key Vault secrets directly in app settings.
         </P>
 
-        <H3>20. How do you keep Azure costs under control?</H3>
+        <H3>23. How do you keep Azure costs under control?</H3>
         <P>
           Set budgets and alerts in Cost Management per subscription or resource group, and enforce tags with Policy so every
           cost has an owner. Then act on the usual items: rightsizing from Azure Advisor, autoscale and shutdown schedules for
           non-production, reservations or savings plans for steady workloads, Spot VMs for interruptible jobs, cheaper storage
           tiers for old data, and deleting orphaned disks and public IPs.
         </P>
-        <H3>21. ARM templates, Bicep or Terraform?</H3>
+        <H3>24. ARM templates, Bicep or Terraform?</H3>
         <P>
           ARM templates are the JSON format Azure Resource Manager deploys. Bicep is a cleaner language that compiles to ARM,
           with support for new resource types and API versions as soon as Azure releases them, and no state file because Azure
           itself is the source of truth. Terraform uses a state file but works across clouds and SaaS providers. Teams that are
-          Azure-only often pick Bicep; multi-cloud teams usually standardise on Terraform.
+          Azure-only often pick Bicep; multi-cloud teams usually standardise on Terraform (see our{' '}
+          <A to="/blog/terraform-interview-questions">Terraform interview questions</A>).
+        </P>
+        <H3>25. A deployment fails with a policy error. How do you diagnose it?</H3>
+        <P>
+          The error code <C>RequestDisallowedByPolicy</C> names the policy assignment and definition that denied the request.
+          Check the assignment's scope and parameters, compare the template with the rule (a missing tag or a disallowed
+          region is typical), and fix the template. If the resource genuinely needs an exception, request a policy exemption
+          for that scope instead of removing the assignment.
         </P>
         <H2>How to prepare for an Azure interview</H2>
         <UL>
@@ -776,8 +967,10 @@ az role assignment create \\
         </UL>
         <P>
           Our <A to="/azure-training">Azure training</A> uses labs built around these scenarios. If you already work on Azure
-          and need an engineer beside you on a real task, see <A to="/azure-job-support">Azure job support</A>, and for
-          interview practice book a <A to="/devops-mock-interview">cloud and DevOps mock interview</A>.
+          and need an engineer beside you on a real task, see <A to="/azure-job-support">Azure job support</A> or our broader{' '}
+          <A to="/cloud-job-support">cloud job support</A>, and for interview practice book a{' '}
+          <A to="/devops-mock-interview">cloud and DevOps mock interview</A>. Preparing for a multi-cloud role? Our{' '}
+          <A to="/blog/aws-interview-questions">AWS interview questions</A> cover the AWS equivalents.
         </P>
       </>
     ),
@@ -787,15 +980,23 @@ az role assignment create \\
   {
     slug: 'data-engineer-interview-questions',
     title: 'Data Engineer Interview Questions: SQL, Spark, Modeling, Pipelines',
-    seoTitle: 'Data Engineer Interview Questions (SQL, Spark) 2026',
+    seoTitle: 'Data Engineer Interview Questions: Spark, SQL, Pipelines',
     description:
-      'Data engineer interview questions with answers on SQL window functions, Spark performance, data modeling, SCDs, incremental pipelines, Airflow and data quality.',
+      'Data engineer interview questions with answers on warehouse SQL, Spark tuning, Kafka, file formats, data modeling, CDC, Airflow orchestration and data quality.',
     category: 'Interview Prep',
     date: '2026-11-18',
-    readTime: '13 min read',
+    updated: '2026-12-08',
+    readTime: '9 min read',
     tags: ['Data Engineering', 'Spark', 'SQL'],
     image: '/blog/data-engineer-interview-questions.jpg',
     related: { label: 'Book a data engineer mock interview', path: '/data-engineer-mock-interview' },
+    sources: [
+      { label: 'Apache Spark: performance tuning and AQE', url: 'https://spark.apache.org/docs/latest/sql-performance-tuning.html' },
+      { label: 'Apache Airflow: deadline alerts', url: 'https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html' },
+      { label: 'Apache Airflow: assets and data-aware scheduling', url: 'https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html' },
+      { label: 'Apache Kafka documentation', url: 'https://kafka.apache.org/documentation/' },
+      { label: 'Debezium documentation (CDC)', url: 'https://debezium.io/documentation/reference/stable/' },
+    ],
     body: () => (
       <>
         <P>
@@ -804,78 +1005,81 @@ az role assignment create \\
           late data, reruns, cost and correctness. Here are the questions that appear most often, with answers you can build on.
         </P>
 
-        <H2>SQL</H2>
-        <H3>1. ROW_NUMBER vs RANK vs DENSE_RANK?</H3>
+        <H2>SQL for data engineers</H2>
         <P>
-          All three number rows within a window. <C>ROW_NUMBER</C> gives unique numbers even for ties. <C>RANK</C> gives ties the
-          same number and leaves gaps (1, 1, 3). <C>DENSE_RANK</C> gives ties the same number without gaps (1, 1, 2). Use{' '}
-          <C>DENSE_RANK</C> for "Nth highest salary" questions.
+          Expect the usual window functions, joins and deduplication; our{' '}
+          <A to="/blog/sql-interview-questions">SQL interview questions</A> cover those fundamentals. Data engineering rounds
+          then add warehouse-scale problems like the two below.
         </P>
-        <H3>2. Remove duplicate rows and keep the latest record per customer.</H3>
-        <Code>{`WITH ranked AS (
-  SELECT *,
-         ROW_NUMBER() OVER (
-           PARTITION BY customer_id
-           ORDER BY updated_at DESC
-         ) AS rn
-  FROM raw_customers
+        <H3>1. Find each user's streaks of consecutive active days (gaps and islands).</H3>
+        <Code>{`WITH days AS (
+  SELECT DISTINCT user_id, activity_date
+  FROM user_activity
+),
+grouped AS (
+  SELECT user_id, activity_date,
+         activity_date - CAST(ROW_NUMBER() OVER (
+           PARTITION BY user_id ORDER BY activity_date
+         ) AS INT) AS grp
+  FROM days
 )
-SELECT * FROM ranked WHERE rn = 1;`}</Code>
+SELECT user_id, MIN(activity_date) AS streak_start,
+       MAX(activity_date) AS streak_end, COUNT(*) AS days
+FROM grouped
+GROUP BY user_id, grp;`}</Code>
         <P>
-          Mention the tie-breaker: if two rows share the same <C>updated_at</C>, add another column to the ORDER BY so the
-          result is deterministic.
+          Consecutive dates minus a running row number give the same value, so each streak becomes one group. Deduplicate
+          first, or repeated dates break the trick. Date arithmetic syntax varies: PostgreSQL subtracts an integer directly,
+          other engines need <C>DATEADD</C> or <C>DATE_SUB</C>.
         </P>
-        <H3>3. Calculate a 7-day rolling average of daily revenue.</H3>
-        <Code>{`SELECT order_date,
-       daily_revenue,
-       AVG(daily_revenue) OVER (
-         ORDER BY order_date
-         ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
-       ) AS revenue_7d_avg
-FROM daily_sales;`}</Code>
+        <H3>2. Load only new and changed rows into a target table.</H3>
+        <Code>{`MERGE INTO dim_customer AS t
+USING (
+  SELECT * FROM (
+    SELECT *, ROW_NUMBER() OVER (
+      PARTITION BY customer_id ORDER BY updated_at DESC
+    ) AS rn
+    FROM staging_customers
+  ) d WHERE rn = 1
+) AS s
+ON t.customer_id = s.customer_id
+WHEN MATCHED AND s.updated_at > t.updated_at THEN
+  UPDATE SET name = s.name, email = s.email, updated_at = s.updated_at
+WHEN NOT MATCHED THEN
+  INSERT (customer_id, name, email, updated_at)
+  VALUES (s.customer_id, s.name, s.email, s.updated_at);`}</Code>
         <P>
-          A good follow-up point: <C>ROWS</C> counts rows, so missing dates distort the window. Join to a calendar table first,
-          or use a <C>RANGE</C> interval frame if your database supports it.
-        </P>
-        <H3>4. WHERE vs HAVING, and how do you speed up a slow query?</H3>
-        <P>
-          WHERE filters rows before grouping; HAVING filters groups after aggregation. For a slow query: read the execution plan,
-          filter early, avoid <C>SELECT *</C> on wide tables, check join keys for type mismatches and skew, and in a warehouse
-          use partition or cluster keys so the engine prunes data instead of scanning everything.
-        </P>
-
-        <H3>5. Why did my LEFT JOIN turn into an INNER JOIN?</H3>
-        <P>
-          Because a filter on the right-hand table was put in the WHERE clause. Rows with no match have NULLs in those columns,
-          and <C>WHERE r.status = 'ACTIVE'</C> throws them away. Move the condition into the ON clause to keep unmatched
-          left rows. Interviewers love this one because it produces wrong numbers without any error.
+          The interview points: deduplicate the batch first (MERGE fails or behaves unpredictably when several source rows
+          match one target row), guard against older records overwriting newer ones, and keep the job rerunnable.
         </P>
         <H2>Spark</H2>
-        <H3>6. Narrow vs wide transformations?</H3>
+        <H3>3. Narrow vs wide transformations?</H3>
         <P>
           Narrow transformations (<C>map</C>, <C>filter</C>, <C>select</C>) work within a partition. Wide transformations (
           <C>groupBy</C>, <C>join</C>, <C>distinct</C>, <C>repartition</C>) need a shuffle across the cluster and create a stage
           boundary. Shuffles are where most Spark jobs spend their time.
         </P>
-        <H3>7. What does lazy evaluation mean in Spark?</H3>
+        <H3>4. What does lazy evaluation mean in Spark?</H3>
         <P>
           Transformations only build a logical plan. Nothing runs until an action (<C>count</C>, <C>write</C>, <C>collect</C>).
           This lets the Catalyst optimizer push filters down, prune columns and choose join strategies. Use{' '}
           <C>df.explain()</C> to read the physical plan.
         </P>
-        <H3>8. repartition vs coalesce?</H3>
+        <H3>5. repartition vs coalesce?</H3>
         <P>
           <C>repartition(n)</C> does a full shuffle and can increase or decrease partitions, giving even sizes.{' '}
           <C>coalesce(n)</C> only reduces partitions by merging existing ones without a full shuffle, which is cheaper but can
-          leave partitions uneven. Use coalesce before writing to avoid thousands of tiny files.
+          leave partitions uneven. Use coalesce before writing to avoid thousands of tiny files. Because coalesce adds no
+          shuffle boundary, it can also cut the parallelism of the whole upstream stage; if that stage is heavy, prefer{' '}
+          <C>repartition(n)</C> so the computation keeps its parallelism.
         </P>
-        <H3>9. How many shuffle partitions should a job use?</H3>
+        <H3>6. How many shuffle partitions should a job use?</H3>
         <P>
           The default for <C>spark.sql.shuffle.partitions</C> is 200, which is too many for small data and too few for very
-          large joins. A common target is partitions of roughly 100 to 200 MB. With Adaptive Query Execution turned on, Spark
-          can coalesce small shuffle partitions at runtime, so you can start with a higher number and let AQE merge them.
+          large joins. A common target is partitions of roughly 100 to 200 MB. Adaptive Query Execution (on by default since
+          Spark 3.2) can coalesce small shuffle partitions at runtime, so you can start with a higher number and let AQE merge them.
         </P>
-        <H3>10. How do you handle data skew in a join?</H3>
+        <H3>7. How do you handle data skew in a join?</H3>
         <P>
           Spot it in the Spark UI: one task runs far longer than others in the same stage. Fixes: broadcast the small table,
           enable Adaptive Query Execution's skew join handling, filter out null or default keys that pile into one partition, or
@@ -884,10 +1088,34 @@ FROM daily_sales;`}</Code>
         <Code>{`from pyspark.sql.functions import broadcast
 
 enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
-        <H3>11. When do you cache or persist a DataFrame?</H3>
+        <H3>8. When do you cache or persist a DataFrame?</H3>
         <P>
           When the same DataFrame is reused by several actions, such as a cleaned dataset that feeds three aggregations. Do not
           cache everything: it uses executor memory and can cause spills. Unpersist when finished.
+        </P>
+
+        <H2>Streaming and storage</H2>
+        <H3>9. Explain Kafka topics, partitions, consumer groups and offsets.</H3>
+        <P>
+          A topic is a named log split into partitions. Order is guaranteed only within a partition, so the message key (for
+          example an order ID) decides which events stay in order. Consumers in one group share the partitions, with each
+          partition read by one consumer at a time, so partition count caps a group's parallelism. Each group commits offsets
+          to record its position; committing after processing gives at-least-once delivery, which is why sinks must be
+          idempotent.
+        </P>
+        <H3>10. Avro, Parquet or JSON: which file format where?</H3>
+        <P>
+          JSON and CSV are easy to read but large, slow to scan and carry no enforced schema. Avro is row-based with an
+          embedded schema and well-defined schema evolution, which suits streaming and Kafka messages (often with a schema
+          registry). Parquet and ORC are columnar, compress well and let engines skip columns and row groups, which suits
+          analytical tables. A typical lake lands raw data as-is and stores curated layers in Parquet under a table format.
+        </P>
+        <H3>11. What is the medallion architecture?</H3>
+        <P>
+          Bronze holds raw data as ingested, kept for replay. Silver holds cleaned, deduplicated and conformed data. Gold holds
+          business-level aggregates and dimensional models that BI tools read. The value is that each layer can be rebuilt from
+          the one below. In cloud warehouses such as Snowflake, BigQuery or Redshift, the same idea applies, and cost control
+          comes from partition or clustering keys that let queries prune data, plus auto-suspend and right-sized compute.
         </P>
 
         <H2>Data modeling</H2>
@@ -920,7 +1148,8 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
         <P>
           Full loads are simple but costly for big tables. Incremental loads pick up rows changed since a watermark such as{' '}
           <C>updated_at</C>, but miss hard deletes. Change data capture reads the database log (Debezium, AWS DMS, native
-          connectors) and captures inserts, updates and deletes in order.
+          connectors) and captures inserts, updates and deletes in order. Expect follow-ups on the initial snapshot, schema
+          changes in the source, and applying deletes downstream with MERGE.
         </P>
         <H3>17. How do you handle late-arriving data?</H3>
         <P>
@@ -938,8 +1167,11 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
         <H3>19. What are the key Airflow concepts?</H3>
         <P>
           A DAG defines tasks and dependencies. Each run has a logical date. Operators do the work, sensors wait for
-          conditions, XComs pass small metadata between tasks (not datasets). Keep tasks idempotent, set retries and SLAs, and
-          do not put heavy processing on the Airflow workers: trigger Spark, dbt or the warehouse instead.
+          conditions, XComs pass small metadata between tasks (not datasets). Keep tasks idempotent and set retries. For
+          lateness alerts, Airflow 3.0 removed SLAs and Airflow 3.1 added deadline alerts in their place (SLAs still exist on
+          Airflow 2). Airflow 3 also renamed Datasets to Assets, which let a DAG run when an upstream task updates a table
+          instead of on a fixed schedule. Do not put heavy processing on the Airflow workers: trigger Spark, dbt or the
+          warehouse instead.
         </P>
         <H3>20. Why Parquet, and what do Delta Lake and Iceberg add?</H3>
         <P>
@@ -958,12 +1190,13 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
         <P>
           Tests at each layer: row counts against the source, not-null and uniqueness on keys, accepted values, referential
           checks and freshness. Tools include dbt tests and Great Expectations. Decide which failures stop the pipeline and
-          which only alert.
+          which only alert. Schema changes from upstream teams are a common cause of breakage, so many teams agree data
+          contracts (expected columns, types and freshness) with source owners and check them at ingestion.
         </P>
 
         <H2>How to prepare for a data engineer interview</H2>
         <UL>
-          <li>Solve SQL problems daily for two weeks: window functions, gaps and islands, self-joins, deduplication.</li>
+          <li>Solve SQL problems daily for two weeks: window functions, gaps and islands, self-joins, deduplication. Brush up on Python too; our <A to="/blog/python-interview-questions">Python interview questions</A> cover the basics many coding rounds start with.</li>
           <li>Run a Spark job locally, open the Spark UI and learn to find the shuffle and the slow stage.</li>
           <li>Design one pipeline end to end on paper: source, ingestion, storage layers, transformations, orchestration, quality checks and how you rerun a failed day. Pipeline design rounds borrow from <A to="/system-design-mock-interview">system design interviews</A>.</li>
           <li>Prepare one story about a data incident: wrong numbers in a dashboard and how you traced them.</li>
@@ -972,7 +1205,8 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
           To practise these rounds with an experienced engineer, book a{' '}
           <A to="/data-engineer-mock-interview">data engineer mock interview</A>. If you need to build the skills first, see our{' '}
           <A to="/data-engineering-training">data engineering training</A>. Already in a data role and stuck on a pipeline? Our{' '}
-          <A to="/data-engineer-job-support">data engineer job support</A> works through it with you.
+          <A to="/data-engineer-job-support">data engineer job support</A> works through it with you, with dedicated help for{' '}
+          <A to="/pyspark-job-support">PySpark</A> and <A to="/snowflake-job-support">Snowflake</A>.
         </P>
       </>
     ),
@@ -983,13 +1217,21 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
     slug: 'java-spring-boot-interview-questions',
     title: 'Java and Spring Boot Interview Questions and Answers (2026)',
     description:
-      'Java and Spring Boot interview questions with answers: collections, concurrency, Java 21, dependency injection, JPA, transactions, REST and microservices.',
+      'Java and Spring Boot interview questions with answers: collections, streams, concurrency, Java 21/25, GC, dependency injection, JPA, transactions and REST.',
     category: 'Interview Prep',
     date: '2026-11-12',
-    readTime: '13 min read',
+    updated: '2026-12-08',
+    readTime: '9 min read',
     tags: ['Java', 'Spring Boot', 'Interview'],
     image: '/blog/java-spring-boot-interview-questions.jpg',
     related: { label: 'Book a Java mock interview', path: '/java-mock-interview' },
+    sources: [
+      { label: 'OpenJDK: JDK 25', url: 'https://openjdk.org/projects/jdk/25/' },
+      { label: 'Spring Boot 4.0 release notes', url: 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes' },
+      { label: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457' },
+      { label: 'Spring Framework: @MockitoBean', url: 'https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-mockitobean.html' },
+      { label: 'Spring Security: CSRF', url: 'https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html' },
+    ],
     body: () => (
       <>
         <P>
@@ -1028,28 +1270,46 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
         <P>
           Records for immutable data carriers, sealed classes to restrict hierarchies, pattern matching for <C>instanceof</C> and{' '}
           <C>switch</C>, text blocks, and virtual threads (final in Java 21) for high-concurrency blocking I/O. Spring Boot 3
-          requires Java 17 or later, so most new projects run on 17 or 21.
+          and Spring Boot 4 (released November 2025 on Spring Framework 7) both require Java 17 or later. New projects in 2026
+          typically target Java 21 or Java 25, the latest LTS release.
         </P>
-        <Code>{`sealed interface Payment permits Card, Upi {}
+        <Code>{`sealed interface Payment permits Card, BankTransfer {}
 record Card(String last4) implements Payment {}
-record Upi(String vpa) implements Payment {}
+record BankTransfer(String iban) implements Payment {}
 
 String describe(Payment p) {
   return switch (p) {
-    case Card c -> "Card ending " + c.last4();
-    case Upi u  -> "UPI " + u.vpa();
+    case Card c         -> "Card ending " + c.last4();
+    case BankTransfer b -> "Transfer from " + b.iban();
   };
 }`}</Code>
+        <H3>6. How do streams work, and what are the common pitfalls?</H3>
+        <P>
+          A stream is a lazy pipeline: intermediate operations (<C>filter</C>, <C>map</C>, <C>sorted</C>) do nothing until a
+          terminal operation (<C>collect</C>, <C>reduce</C>, <C>forEach</C>) runs. Lambdas implement functional interfaces such
+          as <C>Function</C>, <C>Predicate</C> and <C>Supplier</C>. Pitfalls: side effects inside lambdas, reusing a consumed
+          stream, and reaching for <C>parallelStream()</C> on small or blocking workloads.
+        </P>
+        <Code>{`Map<String, Long> ordersPerCity = orders.stream()
+    .filter(o -> o.status() == Status.PAID)
+    .collect(Collectors.groupingBy(Order::city, Collectors.counting()));`}</Code>
+        <H3>7. How does garbage collection work, and which collector would you choose?</H3>
+        <P>
+          Most objects die young, so the heap is split into generations and short-lived objects are collected cheaply. G1 is
+          the default collector and balances throughput and pause times for most services. ZGC (with a generational mode from Java 21)
+          keeps pauses very short on large heaps, at some CPU cost. Pick from measured GC logs and latency targets, not by
+          default tuning flags copied from the internet.
+        </P>
 
         <H2>Concurrency</H2>
-        <H3>6. synchronized vs ReentrantLock vs volatile?</H3>
+        <H3>8. synchronized vs ReentrantLock vs volatile?</H3>
         <P>
           <C>volatile</C> guarantees visibility of a single variable across threads but not atomicity of compound actions like{' '}
           <C>count++</C>. <C>synchronized</C> gives mutual exclusion and visibility with simple syntax. <C>ReentrantLock</C> adds
           tryLock with timeouts, interruptible locking, fairness and multiple conditions. For counters, <C>AtomicLong</C> or{' '}
           <C>LongAdder</C> is usually the better answer.
         </P>
-        <H3>7. How would you call three services in parallel and combine the results?</H3>
+        <H3>9. How would you call three services in parallel and combine the results?</H3>
         <Code>{`var price = CompletableFuture.supplyAsync(() -> pricing.get(id), pool);
 var stock = CompletableFuture.supplyAsync(() -> inventory.get(id), pool);
 var rating = CompletableFuture.supplyAsync(() -> reviews.get(id), pool);
@@ -1065,33 +1325,33 @@ ProductView view = CompletableFuture.allOf(price, stock, rating)
         </P>
 
         <H2>Spring core and Spring Boot</H2>
-        <H3>8. What are IoC and dependency injection, and which injection style do you prefer?</H3>
+        <H3>10. What are IoC and dependency injection, and which injection style do you prefer?</H3>
         <P>
           The Spring container creates objects (beans) and wires their dependencies instead of the classes creating them.
           Constructor injection is preferred: dependencies are explicit, fields can be final, the class is easy to unit test,
           and circular dependencies fail fast.
         </P>
-        <H3>9. How does Spring Boot auto-configuration work?</H3>
+        <H3>11. How does Spring Boot auto-configuration work?</H3>
         <P>
           Starters bring libraries onto the classpath. Auto-configuration classes, listed in the{' '}
           <C>AutoConfiguration.imports</C> file, create beans conditionally with annotations such as{' '}
           <C>@ConditionalOnClass</C> and <C>@ConditionalOnMissingBean</C>. If you define your own bean, Boot backs off. Run with{' '}
           <C>--debug</C> to see the conditions evaluation report.
         </P>
-        <H3>10. What bean scopes exist?</H3>
+        <H3>12. What bean scopes exist?</H3>
         <P>
           Singleton (default, one per container), prototype (new instance per injection), and web scopes: request, session and
           application. Injecting a prototype into a singleton only happens once, so use <C>ObjectProvider</C> if you need a fresh
           instance each time.
         </P>
-        <H3>11. How do you manage configuration across environments?</H3>
+        <H3>13. How do you manage configuration across environments?</H3>
         <P>
           Profiles (<C>application-dev.yml</C>, <C>application-prod.yml</C>) activated with <C>spring.profiles.active</C>,
           type-safe <C>@ConfigurationProperties</C> classes, and environment variables or a secrets manager for credentials.
           Actuator exposes health, metrics and info endpoints; restrict which ones are public.
         </P>
 
-        <H3>12. @Component vs @Service vs @Bean?</H3>
+        <H3>14. @Component vs @Service vs @Bean?</H3>
         <P>
           <C>@Component</C> marks a class for component scanning; <C>@Service</C>, <C>@Repository</C> and <C>@Controller</C> are
           specialisations that document intent, and <C>@Repository</C> also translates persistence exceptions. <C>@Bean</C> is a
@@ -1099,7 +1359,7 @@ ProductView view = CompletableFuture.allOf(price, stock, rating)
           annotate or when creation needs logic.
         </P>
         <H2>Data access and transactions</H2>
-        <H3>13. What is the N+1 query problem and how do you fix it?</H3>
+        <H3>15. What is the N+1 query problem and how do you fix it?</H3>
         <P>
           Loading a list of entities runs one query, then accessing a lazy association on each runs one more query per row. Fix
           it with a fetch join, an <C>@EntityGraph</C>, batch fetching, or a DTO projection that selects only what the screen
@@ -1107,61 +1367,70 @@ ProductView view = CompletableFuture.allOf(price, stock, rating)
         </P>
         <Code>{`@Query("select o from Order o join fetch o.items where o.customer.id = :customerId")
 List<Order> findWithItems(@Param("customerId") Long customerId);`}</Code>
-        <H3>14. Why does @Transactional sometimes not work?</H3>
+        <H3>16. Why does @Transactional sometimes not work?</H3>
         <P>
           Spring applies transactions through a proxy. Calling a <C>@Transactional</C> method from another method in the same
           class bypasses the proxy, so no transaction starts. The same happens with private methods. Other causes: catching the
           exception yourself, or throwing a checked exception without <C>rollbackFor</C>.
         </P>
-        <H3>15. Explain REQUIRED vs REQUIRES_NEW propagation.</H3>
+        <H3>17. How do you page through data and prevent lost updates with Spring Data JPA?</H3>
+        <P>
+          Repository methods accept a <C>Pageable</C> and return a <C>Page</C> or <C>Slice</C>; use <C>Slice</C> or keyset
+          pagination when counting every row is too slow. For concurrent edits, add a <C>@Version</C> field: JPA checks it on
+          update and throws an optimistic locking exception if someone else changed the row first, which the API can turn
+          into a 409 Conflict.
+        </P>
+        <H3>18. Explain REQUIRED vs REQUIRES_NEW propagation.</H3>
         <P>
           <C>REQUIRED</C> (default) joins the current transaction or starts one. <C>REQUIRES_NEW</C> suspends the current
           transaction and runs in a new one that commits or rolls back independently, useful for audit logs that must be saved
           even if the main operation fails.
         </P>
-        <H3>16. What causes LazyInitializationException?</H3>
+        <H3>19. What causes LazyInitializationException?</H3>
         <P>
           Accessing a lazy association after the persistence context has closed, typically in a controller or during JSON
           serialisation. Fetch what you need inside the service transaction or map to a DTO. Do not rely on open-session-in-view
           as the fix in production APIs.
         </P>
 
-        <H3>17. How do you test a Spring Boot application?</H3>
+        <H3>20. How do you test a Spring Boot application?</H3>
         <P>
           Plain unit tests with JUnit 5 and Mockito for services, using constructor injection so no Spring context is needed.
           Slice tests for layers: <C>@WebMvcTest</C> with MockMvc for controllers and <C>@DataJpaTest</C> for repositories. A
           few <C>@SpringBootTest</C> integration tests with Testcontainers running a real database, because an in-memory database
-          hides dialect differences.
+          hides dialect differences. To replace a bean with a mock in a Spring test, use <C>@MockitoBean</C>; the older{' '}
+          <C>@MockBean</C> is deprecated since Spring Boot 3.4.
         </P>
         <H2>REST, security and microservices</H2>
-        <H3>18. How do you handle errors and validation in a REST API?</H3>
+        <H3>21. How do you handle errors and validation in a REST API?</H3>
         <P>
           Validate request bodies with Bean Validation (<C>@Valid</C>, <C>@NotBlank</C>, <C>@Size</C>) and centralise error
-          handling in a <C>@RestControllerAdvice</C> that maps exceptions to status codes. Spring supports the RFC 7807 Problem
-          Details format through <C>ProblemDetail</C> for consistent error bodies.
+          handling in a <C>@RestControllerAdvice</C> that maps exceptions to status codes. Spring supports the Problem Details
+          format of RFC 9457 (which replaced RFC 7807) through <C>ProblemDetail</C> for consistent error bodies.
         </P>
-        <H3>19. How does Spring Security process a request?</H3>
+        <H3>22. How does Spring Security process a request?</H3>
         <P>
           A chain of servlet filters runs before the controller: authentication filters build an <C>Authentication</C> and store
           it in the <C>SecurityContext</C>, then authorization rules decide access. For stateless APIs, configure a{' '}
-          <C>SecurityFilterChain</C> bean as an OAuth2 resource server that validates JWTs, disable sessions and keep CSRF
-          protection on for browser-based flows.
+          <C>SecurityFilterChain</C> bean as an OAuth2 resource server that validates JWTs and set session creation to
+          stateless. CSRF protection can be disabled for pure bearer-token APIs, but it must stay on when authentication relies
+          on cookies or a browser session.
         </P>
-        <H3>20. How do you stop one slow service from taking down others?</H3>
+        <H3>23. How do you stop one slow service from taking down others?</H3>
         <P>
           Timeouts on every outbound call, retries with backoff only for idempotent operations, a circuit breaker
           (Resilience4j) to fail fast while a dependency is unhealthy, bulkheads to cap concurrent calls, and a fallback
           response where it makes sense. Add tracing with Micrometer and OpenTelemetry so you can see where the latency
           actually is.
         </P>
-        <H3>21. How do you keep data consistent across microservices?</H3>
+        <H3>24. How do you keep data consistent across microservices?</H3>
         <P>
           Avoid distributed transactions. Use the saga pattern with compensating actions, and the transactional outbox pattern
           so a database change and its event are written in the same local transaction and published reliably afterwards.
           Consumers must be idempotent because messages can arrive more than once.
         </P>
 
-        <H3>22. A Spring Boot service slowly runs out of memory in production. How do you investigate?</H3>
+        <H3>25. A Spring Boot service slowly runs out of memory in production. How do you investigate?</H3>
         <P>
           Check heap and GC metrics in Actuator or your monitoring first, and confirm container memory limits match the JVM
           settings (<C>-XX:MaxRAMPercentage</C>). Take a heap dump and open it in Eclipse MAT to find the dominator objects.
@@ -1173,10 +1442,10 @@ jcmd <pid> GC.heap_dump /tmp/orders-heap.hprof
 jcmd <pid> Thread.print > /tmp/threads.txt`}</Code>
         <H2>How to prepare for a Java Spring Boot interview</H2>
         <UL>
-          <li>Build one small service with Spring Boot 3: REST endpoints, JPA with a relation, validation, global error handling, security and tests with Testcontainers.</li>
+          <li>Build one small service with a current Spring Boot version: REST endpoints, JPA with a relation, validation, global error handling, security and tests with Testcontainers.</li>
           <li>Reproduce the N+1 problem and the self-invocation transaction bug yourself. Explaining something you have seen is far more convincing.</li>
           <li>Practise one design question, such as an order service with payments, which often leads into a <A to="/system-design-mock-interview">system design round</A>.</li>
-          <li>Revise collections and concurrency the night before; they still open most rounds.</li>
+          <li>Revise collections and concurrency the night before; they still open most rounds. If the role involves containers or data work, our <A to="/blog/docker-interview-questions">Docker</A>, <A to="/blog/kubernetes-interview-questions">Kubernetes</A> and <A to="/blog/sql-interview-questions">SQL interview questions</A> cover the follow-up rounds.</li>
         </UL>
         <P>
           To rehearse with an engineer who asks follow-up questions the way real panels do, book a{' '}

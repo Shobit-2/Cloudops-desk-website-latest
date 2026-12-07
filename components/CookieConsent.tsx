@@ -32,7 +32,8 @@ const CookieConsent: React.FC = () => {
     <div role="dialog" aria-live="polite" aria-label="Cookie consent"
       className="fixed bottom-3 left-3 right-[92px] md:right-auto md:max-w-sm z-[10000] p-3 rounded-xl shadow-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
       <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug mb-2">
-        We use Google Analytics and Meta cookies only if you accept. Change anytime in "Cookie settings".
+        We use Google Analytics and Meta cookies only if you accept. Change anytime in "Cookie settings".{' '}
+        <a href="/privacy-policy" className="underline">Privacy policy</a>
       </p>
       <div className="flex gap-2">
         <button onClick={() => choose('granted')}

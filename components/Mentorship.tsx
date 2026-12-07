@@ -71,7 +71,7 @@ const Mentorship: React.FC = () => {
                         </div>
                         <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">On-The-Job Support</h3>
                         <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-8">
-                            Never feel overwhelmed in a new role. Our architects shadow you behind the scenes to help solve complex production blockers in real-time.
+                            Never feel overwhelmed in a new role. A senior engineer works through complex production blockers with you on a screen-share, and explains each fix so you can handle the next one yourself.
                         </p>
                         <ul className="space-y-4 mb-10 flex-grow">
                             {['Real-time Bug Resolution', 'Task Implementation Guidance', 'Code Review & Audits', 'Urgent "Panic Button" Support'].map((item) => (
@@ -95,7 +95,7 @@ const Mentorship: React.FC = () => {
                         </div>
                         <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Profile Engineering</h3>
                         <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-8">
-                            Get noticed by FAANG and top-tier startups. We rebuild your resume and LinkedIn profile to clear ATS and attract elite headhunters.
+                            Get noticed by the companies you are targeting. We rebuild your resume and LinkedIn profile so they pass ATS screening and show recruiters what you have actually delivered.
                         </p>
                         <ul className="space-y-4 mb-10 flex-grow">
                             {['ATS-Optimized Resumes', 'LinkedIn Brand Strategy', 'Portfolio Repo Audits', 'Recruiter Connect Guide'].map((item) => (

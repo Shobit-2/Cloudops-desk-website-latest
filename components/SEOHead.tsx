@@ -53,7 +53,10 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       <title>{title}</title>
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
-      {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={fullUrl} />}
+      {noindex
+        ? <meta name="robots" content="noindex, follow" />
+        : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+      {!noindex && <link rel="canonical" href={fullUrl} />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={ogType} />

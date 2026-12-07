@@ -8,7 +8,7 @@ const homeFaqSchema = {
       "name": "What services does CloudOpsDesk provide?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "CloudOpsDesk provides IT job support, resume and LinkedIn optimization, mock interview preparation, profile marketing to attract recruiter calls, live interview support, IT certification guidance, technical assignment help, and corporate team training across all domains including DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA."
+        "text": "CloudOpsDesk provides IT job support, resume and LinkedIn optimization, mock interview preparation, profile marketing to attract recruiter calls, interview-day preparation, IT certification guidance, technical assignment help, and corporate team training across all domains including DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA."
       }
     },
     {

@@ -258,11 +258,11 @@ const AboutPage: React.FC = () => {
             <h4 className="text-xl sm:text-2xl font-black text-white mb-2">Ready to talk about your next step?</h4>
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Let's discuss how we can help you achieve your career goals.</p>
           </div>
-          <a href="/contact">
-            <Button variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
+          <Link to="/contact">
+            <Button as="span" variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Contact Us
             </Button>
-          </a>
+          </Link>
         </div>
       </div>
     </div>

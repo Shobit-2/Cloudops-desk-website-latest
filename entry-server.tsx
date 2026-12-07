@@ -12,6 +12,9 @@ export { blogPosts, landingPages, siteLinkGroups };
 
 export async function render(url: string): Promise<string> {
   // prerenderToNodeStream waits for every lazy() page and Suspense boundary to resolve.
+  // progressiveChunkSize: Infinity keeps every resolved boundary inline. With the default (~12 KB),
+  // React moves big pages into a hidden <div> plus a swap script, leaving <main> holding only the
+  // loading fallback, so crawlers that don't run JS (and first paint) would see an empty page.
   const { prelude } = await prerenderToNodeStream(
     <React.StrictMode>
       <HelmetProvider>
@@ -20,6 +23,7 @@ export async function render(url: string): Promise<string> {
         </StaticRouter>
       </HelmetProvider>
     </React.StrictMode>,
+    { progressiveChunkSize: Number.POSITIVE_INFINITY },
   );
   let html = '';
   for await (const chunk of prelude) html += chunk;

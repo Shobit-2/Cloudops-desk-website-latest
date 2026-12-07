@@ -37,11 +37,13 @@ const staticRoutes = [
   ['/contact', 0.6, 'monthly'],
   ['/testimonials', 0.6, 'monthly'],
   ['/careers', 0.4, 'monthly'],
+  ['/privacy-policy', 0.3, 'yearly'],
+  ['/terms', 0.3, 'yearly'],
 ];
 const routes = [
   ...staticRoutes.map(([p, priority, changefreq]) => ({ path: p, priority, changefreq })),
   ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly' })),
-  ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.date })),
+  ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.updated ?? p.date })),
 ];
 
 // React 19 emits hoistable <title>/<meta>/<link> at the start of the output for non-document roots.

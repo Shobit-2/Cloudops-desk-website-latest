@@ -28,7 +28,7 @@ const serviceCategories = [
     ],
   },
   {
-    label: 'Interview Support',
+    label: 'Interview Prep',
     path: '/interview-preparation',
     subItems: [
       { label: 'Interview Preparation', path: '/interview-preparation' },
@@ -36,7 +36,7 @@ const serviceCategories = [
       { label: 'DevOps Mock Interview', path: '/devops-mock-interview' },
       { label: 'System Design Mock', path: '/system-design-mock-interview' },
       { label: 'Assignment Support', path: '/assignment-support' },
-      { label: 'Interview Support', path: '/interview-support' },
+      { label: 'Interview Day Prep', path: '/interview-support' },
     ],
   },
   {
@@ -70,7 +70,7 @@ const Navbar: React.FC = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -80,8 +80,15 @@ const Navbar: React.FC = () => {
         setIsServicesOpen(false);
       }
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setIsServicesOpen(false); setIsMobileMenuOpen(false); }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -110,7 +117,7 @@ const Navbar: React.FC = () => {
       : 'py-4 sm:py-8 bg-transparent'
       }`}>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={scrollToTop}>
+        <Link to="/" aria-label="CloudOpsDesk home" className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={(e) => { e.preventDefault(); scrollToTop(); }}>
           <div className="relative flex-shrink-0">
             <div className="absolute inset-0 bg-primary-500 rounded-lg blur opacity-20 group-hover:opacity-40 transition-opacity" />
             <div className="relative p-2 sm:p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-white/10 group-hover:border-primary-500/50 transition-all shadow-sm">
@@ -120,7 +127,7 @@ const Navbar: React.FC = () => {
           <span className="text-lg sm:text-2xl font-black tracking-tighter text-slate-900 dark:text-white truncate">
             CloudOps <span className="text-primary-500 font-medium">Desk</span>
           </span>
-        </div>
+        </Link>
 
         <div className="hidden lg:flex items-center bg-slate-100/50 dark:bg-white/5 p-1.5 rounded-2xl border border-slate-200 dark:border-white/5 backdrop-blur-md">
           <Link to="/" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }}
@@ -134,12 +141,14 @@ const Navbar: React.FC = () => {
               className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm flex items-center gap-1"
               onClick={() => setIsServicesOpen(!isServicesOpen)}
               onMouseEnter={() => setIsServicesOpen(true)}
+              aria-expanded={isServicesOpen}
+              aria-haspopup="true"
             >
               Services
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isServicesOpen ? 'rotate-180' : ''}`} />
             </button>
             <div
-              className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 ${isServicesOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'}`}
+              className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 ${isServicesOpen ? 'opacity-100 translate-y-0 pointer-events-auto visible' : 'opacity-0 -translate-y-2 pointer-events-none invisible'}`}
               onMouseLeave={() => setIsServicesOpen(false)}
             >
               <div className="p-4">
@@ -205,7 +214,7 @@ const Navbar: React.FC = () => {
           </button>
           <div className="hidden md:block">
             <Link to="/contact">
-              <Button variant="primary" className="!px-6 !py-3 text-sm font-black shadow-lg shadow-primary-500/20">
+              <Button as="span" variant="primary" className="!px-6 !py-3 text-sm font-black shadow-lg shadow-primary-500/20">
                 Get Started
               </Button>
             </Link>
@@ -221,7 +230,7 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`lg:hidden absolute top-full left-0 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 overflow-hidden transition-all duration-500 ${isMobileMenuOpen ? 'max-h-[800px] border-b opacity-100' : 'max-h-0 opacity-0'}`}>
+      <div className={`lg:hidden absolute top-full left-0 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 transition-all duration-500 ${isMobileMenuOpen ? 'max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-b opacity-100 visible' : 'max-h-0 overflow-hidden opacity-0 invisible'}`}>
         <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
           <Link to="/" onClick={() => { setIsMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
             className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
@@ -282,7 +291,7 @@ const Navbar: React.FC = () => {
 
           <div className="pt-4 sm:pt-6">
             <Link to="/contact" className="block" onClick={() => setIsMobileMenuOpen(false)}>
-              <Button className="w-full justify-center !py-4 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/20">Get Started Today</Button>
+              <Button as="span" className="w-full justify-center !py-4 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/20">Get Started Today</Button>
             </Link>
           </div>
         </div>

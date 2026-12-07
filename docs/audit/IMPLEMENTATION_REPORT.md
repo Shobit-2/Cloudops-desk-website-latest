@@ -1,0 +1,116 @@
+# Implementation Report: global SEO audit, phase 1
+
+**Date:** 8 December 2026
+**Branch:** `global-seo-audit` (based on `SEO_Updations` at `f0edee0`)
+
+Rule followed: audit first, then only safe, independently testable fixes. Structural or business decisions are listed under **Not done, needs the owner** and were not changed.
+
+## How the changes were checked
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` (includes the prerender SEO checks: canonical, title, H1, duplicates, broken internal links, missing assets) | Passes; 85 pages + 404 |
+| Hydration and console check, all 86 URLs (build with console enabled) | 0 errors |
+| Browser QA, 85 pages × 3 viewports (fixed build) | See the "Browser QA" sheet in COMPLETE_WEBSITE_AUDIT.xlsx |
+| Interactive tests (nav, dropdown, Escape, theme, cookie banner, mobile menu, quote form, 404, anchors, back navigation) | All pass |
+| Lighthouse mobile, 4 templates | Home 98, service 97, blog post 92, blog list 91; CLS 0 |
+| Outbound links (130, including new article references) | All resolve |
+
+Production numbers must be re-measured after deploy, because local tests don't include Vercel's CDN.
+
+## Files changed
+
+### Rendering, performance and reliability
+
+| File | Change | Issue |
+|---|---|---|
+| `entry-server.tsx` | `progressiveChunkSize: Infinity`, so page content is rendered inside `<main>` rather than in a hidden div swapped in by JS | T-01 |
+| `index.html` | Google Fonts removed; self-hosted font preloaded; duplicate robots meta removed; Organization schema corrected (no LocalBusiness, global description, Interview Preparation in the ItemList); lead-tracking helper and click listener; trackers load when idle | T-02, T-04, T-06, T-09, T-13 |
+| `index.css`, `tailwind.config.js`, `public/fonts/outfit-latin.woff2` | Outfit `@font-face` (variable, OFL licence) plus a metric-matched "Outfit Fallback"; `body { overflow-x: clip }`; `overflow-wrap: anywhere` for text and code in `<main>` | T-02, T-03 |
+| `index.tsx` | `vite:preloadError` → reload once | T-08 |
+| `App.tsx` | Meta Pixel PageView on route change; routes for `/privacy-policy` and `/terms` | T-05, T-16 |
+| `vercel.json` | Cache headers for `/fonts/*` and blog images | T-17 |
+| `public/blog/thumbs/*.webp` (21 files), `scripts/blog-covers.py` | 640 px WebP card thumbnails; the generator now writes them too | T-07 |
+
+### SEO components
+
+| File | Change | Issue |
+|---|---|---|
+| `components/SEOHead.tsx` | One robots tag per page (`index, follow, max-image-preview:large, max-snippet:-1` or `noindex`); canonical omitted on noindex pages | T-09 |
+| `pages/BlogPostPage.tsx` | Related articles by shared tags and category; "Updated" date; `dateModified` from `updated`; References section plus `citation` in the schema; author linked to /about; descriptive cover alt text; `fetchPriority="high"` on the cover | B-02, T-07 |
+| `pages/BlogPage.tsx` | Thumbnails on cards; better contrast on tag chips and metadata | T-07, T-15 |
+| `scripts/prerender.mjs` | Sitemap `lastmod` uses `updated`; legal pages added to the route list | B-02, T-16 |
+| `components/ArticleBlocks.tsx` | New `X` block for external source links (`rel="noopener"`) | B-02 |
+| `data/blogPosts.tsx` (interface) | Optional `updated` and `sources` fields | B-02 |
+
+### Accessibility and UI
+
+| File | Change | Issue |
+|---|---|---|
+| `components/ui/Button.tsx` | `as="span"` option for buttons inside links | T-10 |
+| `components/Navbar.tsx` | Logo became `<Link>`; dropdown gets `aria-expanded`/`aria-haspopup`, closes on Escape and is hidden from Tab when closed; mobile menu scrolls within the viewport; passive scroll listener; span buttons inside links | T-10, T-11, T-12 |
+| `components/Footer.tsx` | Span buttons inside links; boilerplate headings became `<p>`; slogan rewritten for career services; Privacy and Terms are links (pop-up removed); higher contrast; copyright line | T-10, T-14, T-15, T-16 |
+| `components/CareerServices.tsx` | Section clips its decorative blobs; card copy made accurate (see Content); span button | T-03, C-03 |
+| `pages/AboutPage.tsx` | CTA uses `<Link>` (no full reload) and a span button | T-10 |
+| `components/CookieConsent.tsx` | Link to the privacy policy | T-16 |
+| `components/QuoteForm.tsx` | Calls `trackLead('quote_form', { service })` before opening WhatsApp | T-04 |
+
+### New pages
+
+| File | Page | Notes |
+|---|---|---|
+| `pages/LegalPage.tsx` | `/privacy-policy`, `/terms` | Built from the existing pop-up wording, plus facts about how the site works: the form opens WhatsApp, consent-gated analytics, hosting on Vercel. **Added sentence to review:** Terms → Acceptable use says "We do not impersonate candidates or take interviews or exams on anyone's behalf." Remove it if you disagree, but it supports the ethical positioning |
+
+### Content and claims
+
+| File | Change | Issue |
+|---|---|---|
+| `pages/ServicesPage.tsx` | Removed the unsourced "4.9/5 satisfaction rating" and the "full refund" promise (it contradicted the Terms). The Interview card is now Interview Preparation: no live interview coaching, no "FAANG"/"top companies". Training card: "Interview & Resume Prep. We do not promise placement" (was "Placement Assistance Included… job referrals"). "Shadow you in real-time" became screen-share guidance. "Live Interview Support" removed from the combinations FAQ | C-02, C-03 |
+| `components/CareerServices.tsx` (homepage) | Same corrections: no "rockstar", "Panic Button", "High Success Rate", "Live Interview Coaching" or "Placement Assistance Included"; "Corporate Training" card renamed "Training & Career Switch" because it describes individual training | C-03 |
+| `components/Mentorship.tsx`, `components/Expertise.tsx` | "Shadow you behind the scenes", "FAANG and top-tier startups", "elite headhunters" and "engineers working in top companies" replaced with verifiable wording | C-03 |
+
+### Blog articles (21)
+
+Changes in `data/blogPosts.tsx`, `data/blogPostsInterview.tsx` and `data/blogPostsInterview2.tsx`:
+
+- 66 technical errors corrected and checked against official docs. Every item, with the before and after text, is in COMPLETE_BLOG_AUDIT.xlsx → "Technical errors". Examples:
+  - Terraform S3 `use_lockfile` (DynamoDB locking deprecated);
+  - Kubernetes EndpointSlices, JVM container memory, sidecar versions, ingress-nginx retirement;
+  - Docker Compose example now runs (`POSTGRES_PASSWORD`, supported tags);
+  - Ansible handler timing and a working nginx validation;
+  - Jenkins `input` with `agent none`, Kaniko archived, Java 21+;
+  - Airflow 3 (SLAs → deadline alerts, Datasets → Assets);
+  - Spark AQE on by default; RFC 9457; Spring Boot 4; PostgreSQL TRUNCATE identity behaviour;
+  - React 19 section added; Python free-threading status; `git push --force-if-includes`.
+- Text that ran together on the page fixed ("andOOMKilled", "pipefailmakes", 29 leading spaces inside inline code).
+- 1–5 verified primary references per article. Every URL returned HTTP 200.
+- `updated: 2026-12-08`; read times recalculated (they were inflated, e.g. 11 min for about 500 words).
+- Internal links now point to the matching service, training, certification and mock-interview pages and to sibling question banks; `related` CTAs updated.
+- `what-is-it-job-support` rewritten as an informational and ethics guide. It no longer competes with `/job-support`, and the made-up term "proxy-free task support" is gone.
+- The data-engineer post's 5 SQL questions that duplicated the SQL post were replaced with data-engineering questions.
+- India-only framing removed where it wasn't needed.
+
+### Reports (new, `docs/audit/`)
+
+`COMPLETE_WEBSITE_AUDIT.xlsx`, `COMPLETE_BLOG_AUDIT.xlsx`, `GLOBAL_KEYWORD_RESEARCH.xlsx`, `COMPETITOR_ANALYSIS.xlsx`, `TECHNICAL_SEO_AUDIT.md`, `WEBSITE_BUG_REPORT.md`, `CONTENT_GAP_ANALYSIS.md`, `GLOBAL_SEO_ROADMAP.md`, `IMPLEMENTATION_REPORT.md`, `SEO_PERFORMANCE_DASHBOARD.md`.
+
+## Resolved after review: /interview-support (C-01)
+
+The owner chose option (a). The page keeps its URL and is now **Interview Day Prep**: a 60–90 minute warm-up, a role and round brief, a setup check, debriefs between rounds and a post-interview review. A "What we don't do" section and the FAQ say CloudOpsDesk is never on the interview call and gives no answers during interviews or assessments. Nav, hero card, `llms.txt`, home FAQ schema and the quote-form option now say "Interview Day Prep"; the page is in the site links. Checked: build, 360 and 390 px with no overflow, no hydration or console errors on `/interview-support`, `/` and `/services`.
+
+## Not done: needs the owner (by priority)
+
+1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.
+2. **Trust information (C-05): partly done.** Quotes in INR, USD or GBP are now stated on the pricing FAQs, /contact, the Terms and `llms.txt`. The Terms have a "Who we are" section (remote-first, India, founded 2025, email, WhatsApp), and the ContactPoint schema has email, contact URL and worldwide area. Still open: Google Business Profile (owner is setting it up) and reviews; publishing price figures is optional. Mentor profiles are deferred, and names won't be published.
+3. **Telegram (C-07): removed.** Chat happens only on WhatsApp. Telegram is gone from the footer, the Organization schema and `llms.txt`; the footer now shows Email + WhatsApp and LinkedIn + YouTube.
+4. **Brand colour contrast (C-08): kept by owner.** The brand colour stays as is. The 12 px minimum text size (C-09) is still a recommendation.
+5. **GA4 settings:** mark `generate_lead` as a Key event and register the `method`/`service` dimensions.
+
+## Deployment checklist
+
+1. Merge the PR into `SEO_Updations` and let Vercel deploy.
+2. Check `https://cloudopsdesk.in/fonts/outfit-latin.woff2` returns 200 and `curl -s https://cloudopsdesk.in/devops-job-support | grep -c "Loading page content"` returns 0.
+3. Run PageSpeed Insights on `/`, `/devops-job-support` and `/blog/sql-interview-questions`.
+4. Search Console: resubmit `sitemap.xml` (85 URLs) and request indexing for `/privacy-policy` and `/terms`.
+5. Accept the cookie banner, click a WhatsApp button, and confirm `generate_lead` appears in GA4 Realtime and `Contact` in Meta Events Manager → Test events.

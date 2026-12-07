@@ -26,6 +26,6 @@ export enum ServiceType {
   JOB_SUPPORT = 'On-Job Support',
   PROFILE_MARKETING = 'Profile Marketing (Resume + LinkedIn)',
   CAREER_SWITCH = 'Career Switch & Growth Training',
-  INTERVIEW_SUPPORT = 'Interview Support Services',
+  INTERVIEW_SUPPORT = 'Interview Day Prep',
   CERTIFICATION = 'Certification Preparation',
 }

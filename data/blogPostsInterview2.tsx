@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BlogPost } from './blogPosts';
-import { H2, H3, P, UL, OL, Code, C, A } from '../components/ArticleBlocks';
+import { H2, H3, P, UL, OL, Code, C, A, X } from '../components/ArticleBlocks';
 
 export const interviewPosts2: BlogPost[] = [
   // ---------------------------------------------------------------- Docker
@@ -11,9 +11,17 @@ export const interviewPosts2: BlogPost[] = [
       'Docker interview questions and answers for 2026: images, layers, Dockerfile best practices, networking, volumes, security and debugging, with short examples.',
     category: 'Interview Prep',
     date: '2026-11-08',
-    readTime: '10 min read',
+    readTime: '11 min read',
     tags: ['Docker', 'Interview', 'Containers'],
     image: '/blog/docker-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'Dockerfile reference', url: 'https://docs.docker.com/reference/dockerfile/' },
+      { label: 'Docker Docs: Build secrets', url: 'https://docs.docker.com/build/building/secrets/' },
+      { label: 'Docker Docs: Control startup order in Compose', url: 'https://docs.docker.com/compose/how-tos/startup-order/' },
+      { label: 'Docker Docs: Multi-platform builds', url: 'https://docs.docker.com/build/building/multi-platform/' },
+      { label: 'Docker Docs: Packet filtering and firewalls', url: 'https://docs.docker.com/engine/network/packet-filtering-firewalls/' },
+    ],
     related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
@@ -69,7 +77,7 @@ export const interviewPosts2: BlogPost[] = [
           You use several <C>FROM</C> stages in one Dockerfile. The first stage has the full toolchain and builds the artifact;
           the final stage copies only the artifact into a small runtime image.
         </P>
-        <Code>{`FROM golang:1.22 AS build
+        <Code>{`FROM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -95,10 +103,14 @@ ENTRYPOINT ["/app"]`}</Code>
           Never use <C>ARG</C> or <C>ENV</C> for secrets: they are visible in <C>docker history</C>. With BuildKit, mount the
           secret for a single step only, and it is not stored in the image.
         </P>
+        <P>In the Dockerfile:</P>
         <Code>{`# syntax=docker/dockerfile:1
-RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
-
-docker build --secret id=npmrc,src=$HOME/.npmrc -t web:1.4 .`}</Code>
+FROM node:24-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci`}</Code>
+        <P>And in the shell, pass the secret at build time:</P>
+        <Code>{`docker build --secret id=npmrc,src=$HOME/.npmrc -t web:1.4 .`}</Code>
 
         <H2>Networking</H2>
         <H3>10. What network drivers does Docker provide?</H3>
@@ -118,6 +130,13 @@ docker build --secret id=npmrc,src=$HOME/.npmrc -t web:1.4 .`}</Code>
           It publishes container port 80 on host port 8080, using iptables NAT rules. <C>EXPOSE</C> in a Dockerfile is only
           documentation; it does not publish anything. A common gotcha: an app listening on <C>127.0.0.1</C> inside the
           container is unreachable from outside. It must bind to <C>0.0.0.0</C>.
+        </P>
+        <P>
+          A security follow-up: on Linux, Docker inserts its own iptables rules for published ports, and that traffic is
+          routed before host firewall frontends such as ufw see it. A port published with <C>-p 5432:5432</C> can be reachable
+          from the internet even when ufw says it is blocked. Publish only what must be public, or bind to localhost with{' '}
+          <C>-p 127.0.0.1:5432:5432</C>. Docker documents this in its{' '}
+          <X href="https://docs.docker.com/engine/network/packet-filtering-firewalls/">packet filtering and firewalls</X> guide.
         </P>
 
         <H2>Storage and data</H2>
@@ -154,7 +173,7 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
         <H3>17. How do you limit CPU and memory?</H3>
         <P>
           Use <C>--memory</C> and <C>--cpus</C> on <C>docker run</C>, or the equivalent settings in Compose. They map to
-          cgroup limits. When a container exceeds its memory limit the kernel OOM-kills it, which shows up as exit code 137 and
+          cgroup limits. When a container exceeds its memory limit the kernel OOM-kills it, which shows up as exit code 137 and{' '}
           <C>OOMKilled: true</C>.
         </P>
         <H3>18. What is the difference between docker exec and docker attach?</H3>
@@ -178,14 +197,25 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
       db:
         condition: service_healthy
   db:
-    image: postgres:16
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: example   # required; use a secret outside local dev
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
-      interval: 5s`}</Code>
+      interval: 5s
+      timeout: 3s
+      retries: 10`}</Code>
+        <P>
+          The official postgres image will not initialise without <C>POSTGRES_PASSWORD</C> (or an explicit auth setting), so
+          leaving it out means the database never becomes healthy and the API never starts. Use the{' '}
+          <C>docker compose</C> command (Compose v2, a Docker CLI plugin); the standalone <C>docker-compose</C> v1 binary is no
+          longer maintained.
+        </P>
         <H3>20. Why should you avoid the latest tag in production?</H3>
         <P>
           <C>latest</C> is just a tag name; it does not mean newest and it can change under you. Deploy immutable tags such as a
-          version or Git commit SHA, or pin the image digest, so a rollback brings back exactly the same bits.
+          version or Git commit SHA, or pin the image digest (<C>image@sha256:...</C>), so a rollback brings back exactly the
+          same bits. Pin base images in your Dockerfile the same way.
         </P>
         <H3>21. How do you secure images in a CI pipeline?</H3>
         <P>
@@ -196,9 +226,38 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
         <H3>22. Docker vs containerd vs Kubernetes?</H3>
         <P>
           containerd is the container runtime that pulls images and manages container lifecycles; Docker Engine uses it
-          underneath. Kubernetes talks to runtimes such as containerd through the CRI and no longer uses Docker Engine directly,
-          but images built with Docker run unchanged because they follow the OCI image format. For cluster-level questions, see
-          our <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A>.
+          underneath. Kubernetes talks to runtimes such as containerd or CRI-O through the CRI; the built-in dockershim was
+          removed in Kubernetes 1.24, so clusters no longer use Docker Engine directly. Images built with Docker still run
+          unchanged because they follow the OCI image format. For cluster-level questions, see our{' '}
+          <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A>.
+        </P>
+
+        <H2>More questions interviewers ask</H2>
+        <H3>23. What does HEALTHCHECK do in a Dockerfile?</H3>
+        <P>
+          It tells Docker how to test whether the app inside is working, not just whether the process is running. The command
+          must exist in the image (a distroless image needs a small health-check binary instead of wget). The
+          container status then shows <C>healthy</C> or <C>unhealthy</C>, and Compose can wait on it. Kubernetes ignores
+          Dockerfile health checks and uses its own liveness and readiness probes.
+        </P>
+        <Code>{`HEALTHCHECK --interval=30s --timeout=3s --retries=3 \\
+  CMD wget -qO- http://localhost:8080/health || exit 1`}</Code>
+        <H3>24. How do you build one image for both amd64 and arm64?</H3>
+        <P>
+          Use <C>docker buildx build --platform linux/amd64,linux/arm64 -t repo/app:1.4 --push .</C>. Buildx produces a
+          multi-platform manifest list, so each host pulls the variant for its own CPU. This matters when developers use
+          Apple silicon laptops and production runs on x86 or Arm cloud instances.
+        </P>
+        <H3>25. The Docker host is running out of disk. What do you clean up?</H3>
+        <P>
+          Check usage with <C>docker system df</C>. Then remove stopped containers, dangling images and unused networks with{' '}
+          <C>docker system prune</C>; add <C>-a</C> to remove all unused images and <C>--volumes</C> only if you are sure no
+          data is needed. On CI agents, also prune the build cache with <C>docker builder prune</C>.
+        </P>
+        <H3>26. Are there alternatives to running Docker as root?</H3>
+        <P>
+          Yes. Rootless mode runs the Docker daemon and containers as an unprivileged user. Podman is daemonless, runs rootless
+          by default and accepts most Docker CLI commands. Both reduce the impact of a container escape.
         </P>
 
         <H2>How to prepare for a Docker interview</H2>
@@ -210,7 +269,9 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
         </UL>
         <P>
           Docker questions rarely come alone; panels move on to CI/CD and orchestration, so read our{' '}
-          <A to="/blog/devops-interview-questions-2026">DevOps interview questions</A> too. To practise under realistic
+          <A to="/blog/devops-interview-questions-2026">DevOps interview questions</A> and, because containers are Linux
+          processes, our <A to="/blog/linux-interview-questions">Linux interview questions</A> too. If orchestration is your
+          weak spot, <A to="/kubernetes-training">Kubernetes training</A> covers it hands-on. To practise under realistic
           pressure, book a <A to="/devops-mock-interview">DevOps mock interview</A>. If you are already working with containers
           and stuck on a build or runtime issue, our <A to="/devops-job-support">DevOps job support</A> engineers can work
           through it with you over screen share.
@@ -228,9 +289,16 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
       'Linux interview questions with clear answers: processes, permissions, systemd, disk, memory, networking and troubleshooting commands for DevOps and SRE roles.',
     category: 'Interview Prep',
     date: '2026-11-05',
-    readTime: '11 min read',
+    readTime: '10 min read',
     tags: ['Linux', 'Interview', 'SysAdmin'],
     image: '/blog/linux-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'systemd.unit manual', url: 'https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html' },
+      { label: 'systemd: Running services after the network is up', url: 'https://systemd.io/NETWORK_ONLINE/' },
+      { label: 'lvextend(8) manual page', url: 'https://man7.org/linux/man-pages/man8/lvextend.8.html' },
+      { label: 'bash(1) manual page', url: 'https://man7.org/linux/man-pages/man1/bash.1.html' },
+    ],
     related: { label: 'Get Linux job support', path: '/linux-job-support' },
     body: () => (
       <>
@@ -244,9 +312,9 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
         <H3>1. What happens when you run a command in the shell?</H3>
         <P>
           The shell parses the line, expands variables and globs, and looks up the command (alias, function, builtin, then the
-          directories in <C>PATH</C>). For an external program it calls <C>fork()</C> to create a child process and then
-          <C> exec()</C> to replace the child with the program. The parent waits for the exit status, which you can read in
-          <C> $?</C>.
+          directories in <C>PATH</C>). For an external program it calls <C>fork()</C> to create a child process and then{' '}
+          <C>exec()</C> to replace the child with the program. The parent waits for the exit status, which you can read in{' '}
+          <C>$?</C>.
         </P>
         <H3>2. What is a zombie process, and how do you remove it?</H3>
         <P>
@@ -289,8 +357,8 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
         <H3>8. What is an inode, and can a disk be "full" with free space?</H3>
         <P>
           An inode stores a file's metadata (owner, permissions, timestamps, block pointers) but not its name. Yes: a
-          filesystem with millions of tiny files can run out of inodes while <C>df -h</C> still shows free space. Check with
-          <C> df -i</C>.
+          filesystem with millions of tiny files can run out of inodes while <C>df -h</C> still shows free space. Check with{' '}
+          <C>df -i</C>.
         </P>
 
         <H2>Disk and memory</H2>
@@ -311,10 +379,20 @@ lsof +L1 | grep deleted     # open but deleted files
         </P>
         <H3>11. How do you extend a filesystem on LVM?</H3>
         <P>
-          Add or grow the physical disk, then extend the physical volume, the logical volume and the filesystem. With
-          <C> lvextend -r</C> the last step happens automatically.
+          It depends on where the new space comes from. If an existing disk was grown (common on cloud VMs), grow the partition
+          if there is one (<C>growpart</C>), then the physical volume with <C>pvresize</C>. If you added a new disk, make it a
+          physical volume and add it to the volume group with <C>pvcreate</C> and <C>vgextend</C>. Either way, finish with{' '}
+          <C>lvextend -r</C>, which also resizes the filesystem.
         </P>
-        <Code>{`pvresize /dev/sdb
+        <Code>{`# Path A: existing disk was enlarged
+growpart /dev/sdb 1          # only if the PV sits on a partition
+pvresize /dev/sdb1
+
+# Path B: a new disk was attached
+pvcreate /dev/sdc
+vgextend vg_data /dev/sdc
+
+# Both paths
 lvextend -r -L +20G /dev/vg_data/lv_app
 df -h /app`}</Code>
 
@@ -325,6 +403,7 @@ df -h /app`}</Code>
         </P>
         <Code>{`[Unit]
 Description=Orders API
+Wants=network-online.target
 After=network-online.target
 
 [Service]
@@ -338,6 +417,10 @@ WantedBy=multi-user.target`}</Code>
         <Code>{`systemctl daemon-reload
 systemctl enable --now orders
 journalctl -u orders -f`}</Code>
+        <P>
+          A common follow-up: <C>After=</C> only orders units. Without <C>Wants=network-online.target</C> the target may not be
+          pulled in at all, so the service can still start before the network is up.
+        </P>
         <H3>13. A service fails to start. What do you check?</H3>
         <P>
           <C>systemctl status</C> for the exit code, <C>journalctl -u name -b</C> for the logs since boot, then the usual
@@ -372,7 +455,7 @@ journalctl -u orders -f`}</Code>
         <Code>{`find / -xdev -type f -size +500M -mtime -7 -exec ls -lh {} + 2>/dev/null`}</Code>
         <H3>19. What does set -euo pipefail do in a Bash script?</H3>
         <P>
-          <C>-e</C> exits on the first failing command, <C>-u</C> treats unset variables as errors, and <C>-o pipefail</C>
+          <C>-e</C> exits on the first failing command, <C>-u</C> treats unset variables as errors, and <C>-o pipefail</C>{' '}
           makes a pipeline fail if any command in it fails, not only the last. Together they stop scripts from carrying on
           silently after an error.
         </P>
@@ -386,8 +469,8 @@ journalctl -u orders -f`}</Code>
         <H2>Troubleshooting scenario</H2>
         <H3>21. "The server is slow." Walk me through your checks.</H3>
         <P>
-          Go resource by resource instead of guessing. CPU with <C>top</C> or <C>mpstat</C>; memory with <C>free -m</C> and
-          <C> vmstat 1</C> (watch the <C>si</C>/<C>so</C> swap columns); disk with <C>iostat -x 1</C> (high <C>%util</C> and
+          Go resource by resource instead of guessing. CPU with <C>top</C> or <C>mpstat</C>; memory with <C>free -m</C> and{' '}
+          <C>vmstat 1</C> (watch the <C>si</C>/<C>so</C> swap columns); disk with <C>iostat -x 1</C> (high <C>%util</C> and
           await); network with <C>ss -s</C>; then logs with <C>journalctl</C> and <C>dmesg</C>. State the finding and the fix,
           not just the commands.
         </P>
@@ -396,8 +479,38 @@ journalctl -u orders -f`}</Code>
         <P>
           Use key-based login and disable password authentication and direct root login in <C>/etc/ssh/sshd_config</C>.
           Restrict who can log in with <C>AllowUsers</C> or <C>AllowGroups</C>, keep the port behind a firewall or a bastion
-          host, and add fail2ban for brute-force attempts. Test the new config with <C>sshd -t</C> and keep a second session
-          open before you reload, so a typo does not lock you out.
+          host, and add fail2ban for brute-force attempts. Check for drop-in files in <C>/etc/ssh/sshd_config.d/</C> too: on
+          many distributions they are included first and win, and cloud-init sometimes places one that re-enables password
+          login. Confirm the effective settings with <C>sshd -T</C>, test the config with <C>sshd -t</C>, and keep a second
+          session open before you reload, so a typo does not lock you out.
+        </P>
+
+        <H2>More questions interviewers ask</H2>
+        <H3>23. An app logs "Too many open files". What do you do?</H3>
+        <P>
+          Each process has a limit on file descriptors (sockets count too). Check the current limit with{' '}
+          <C>cat /proc/&lt;pid&gt;/limits</C> and usage with <C>ls /proc/&lt;pid&gt;/fd | wc -l</C>. For a systemd service,
+          raise it with <C>LimitNOFILE=</C> in the unit; <C>ulimit -n</C> and <C>/etc/security/limits.conf</C> apply to login
+          sessions, not services. If usage keeps growing, it is usually a leak in the app, not a limit that is too low.
+        </P>
+        <H3>24. How do you give a user limited sudo rights?</H3>
+        <P>
+          Add a file under <C>/etc/sudoers.d/</C> and always edit with <C>visudo</C> (or <C>visudo -f</C>), which checks syntax
+          before saving. Grant specific commands rather than <C>ALL</C>, for example{' '}
+          <C>deploy ALL=(root) /usr/bin/systemctl restart orders</C>.
+        </P>
+        <H3>25. Which tools do you use when logs are not enough?</H3>
+        <UL>
+          <li><C>strace -p &lt;pid&gt;</C> shows the system calls a process makes: a hung process stuck on a file, socket or lock becomes visible.</li>
+          <li><C>tcpdump -i any port 443</C> captures packets to prove whether traffic leaves the host and whether replies come back.</li>
+          <li><C>lsof -p &lt;pid&gt;</C> lists the files and sockets a process holds open.</li>
+        </UL>
+        <H3>26. Briefly describe the Linux boot process.</H3>
+        <P>
+          Firmware (UEFI or BIOS) starts the bootloader (usually GRUB), which loads the kernel and an initramfs. The kernel
+          mounts the root filesystem and starts PID 1, which on most distributions is systemd. systemd then brings the system
+          to its default target, such as <C>multi-user.target</C>. Package questions usually follow: know <C>apt</C> on
+          Debian and Ubuntu and <C>dnf</C> on RHEL-family systems, and how to hold or pin a package version.
         </P>
 
         <H2>How to prepare for a Linux interview</H2>
@@ -405,12 +518,13 @@ journalctl -u orders -f`}</Code>
           <li>Run a small VM and do the tasks yourself: create users and groups, write a systemd unit, extend an LVM volume, set up SSH keys.</li>
           <li>Practise one-liners with <C>awk</C>, <C>grep</C>, <C>sed</C>, <C>sort</C> and <C>find</C> on real log files.</li>
           <li>Learn the slow-server checklist well enough to say it in order under pressure.</li>
-          <li>Read our <A to="/blog/docker-interview-questions">Docker interview questions</A>; containers are Linux processes, and many follow-up questions assume you know that.</li>
+          <li>Read our <A to="/blog/docker-interview-questions">Docker interview questions</A>; containers are Linux processes, and many follow-up questions assume you know that. For cluster rounds, continue with our <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A>.</li>
         </UL>
         <P>
           Linux rounds are usually part of a wider DevOps or SRE loop, so our{' '}
           <A to="/blog/devops-interview-questions-2026">DevOps interview questions</A> are a good next read. For practice with
-          feedback, book a <A to="/devops-mock-interview">DevOps mock interview</A>. If you already manage servers at work and a
+          feedback, book a <A to="/devops-mock-interview">DevOps mock interview</A>, or build broader skills with our{' '}
+          <A to="/devops-training">DevOps training</A>. If you already manage servers at work and a
           problem has you stuck, our <A to="/linux-job-support">Linux job support</A> engineers can work through it with you
           over screen share.
         </P>
@@ -430,6 +544,13 @@ journalctl -u orders -f`}</Code>
     readTime: '10 min read',
     tags: ['Jenkins', 'Interview', 'CI/CD'],
     image: '/blog/jenkins-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'Jenkins: Pipeline syntax', url: 'https://www.jenkins.io/doc/book/pipeline/syntax/' },
+      { label: 'Jenkins: Extending with shared libraries', url: 'https://www.jenkins.io/doc/book/pipeline/shared-libraries/' },
+      { label: 'Jenkins: Controller isolation', url: 'https://www.jenkins.io/doc/book/security/controller-isolation/' },
+      { label: 'Jenkins: Java support policy', url: 'https://www.jenkins.io/doc/book/platform-information/support-policy-java/' },
+    ],
     related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
@@ -443,14 +564,15 @@ journalctl -u orders -f`}</Code>
         <H2>Jenkins basics</H2>
         <H3>1. What is Jenkins and how is it structured?</H3>
         <P>
-          Jenkins is an open-source automation server used mainly for CI/CD. The controller stores configuration, schedules
-          builds and serves the UI. Agents (static machines, Docker containers or Kubernetes pods) run the actual build steps.
+          Jenkins is an open-source automation server used mainly for CI/CD. It runs on the JVM, and current releases need
+          Java 21 or 25 (Java 17 support ended in 2026). The controller stores configuration, schedules builds and serves the UI; the controller's own executor
+          is now called the built-in node (older docs say "master"). Agents (static machines, Docker containers or Kubernetes pods) run the actual build steps.
           Plugins add almost every integration, from Git to Kubernetes to Slack.
         </P>
         <H3>2. Freestyle job vs Pipeline job?</H3>
         <P>
-          Freestyle jobs are configured through the UI and are hard to review or version. Pipeline jobs are defined as code in a
-          <C> Jenkinsfile</C> stored with the application, so changes go through pull requests, and the pipeline survives a
+          Freestyle jobs are configured through the UI and are hard to review or version. Pipeline jobs are defined as code in a{' '}
+          <C>Jenkinsfile</C> stored with the application, so changes go through pull requests, and the pipeline survives a
           controller rebuild.
         </P>
         <H3>3. Declarative vs scripted pipeline?</H3>
@@ -503,8 +625,8 @@ journalctl -u orders -f`}</Code>
         </P>
         <H3>6. How do you run stages in parallel?</H3>
         <P>
-          Use a <C>parallel</C> block inside a stage, for example unit tests, lint and a security scan at the same time. Add
-          <C> failFast true</C> if one failure should stop the rest. Parallel stages can each request their own agent.
+          Use a <C>parallel</C> block inside a stage, for example unit tests, lint and a security scan at the same time. Add{' '}
+          <C>failFast true</C> if one failure should stop the rest. Parallel stages can each request their own agent.
         </P>
         <H3>7. How do you trigger builds?</H3>
         <P>
@@ -514,16 +636,27 @@ journalctl -u orders -f`}</Code>
         </P>
         <H3>8. How do you add a manual approval before production?</H3>
         <P>
-          Use the <C>input</C> step in a stage, ideally with <C>agent none</C> at that point so the waiting build does not hold
-          an executor, and wrap it in a timeout so forgotten approvals do not hang forever. Restrict who can approve with the
-          <C> submitter</C> parameter.
+          In a declarative pipeline, use the stage-level <C>input</C> directive. Jenkins pauses before it allocates that stage's
+          agent, so a build waiting for approval does not hold an executor. This only works if the pipeline declares{' '}
+          <C>agent none</C> at the top level and each stage picks its own agent; with a top-level agent, the whole run stays on
+          that executor. Add a stage timeout so forgotten approvals do not hang forever, and restrict who can approve with{' '}
+          <C>submitter</C>.
         </P>
+        <Code>{`stage('Deploy to prod') {
+  agent { label 'deploy' }
+  options { timeout(time: 1, unit: 'HOURS') }
+  input {
+    message 'Deploy to production?'
+    submitter 'release-managers'
+  }
+  steps { sh './deploy.sh prod' }
+}`}</Code>
 
         <H2>Shared libraries and reuse</H2>
         <H3>9. What is a shared library?</H3>
         <P>
-          A Git repository of reusable Groovy code loaded into pipelines with <C>@Library('name') _</C>. Global steps live in
-          <C> vars/</C> (each file becomes a step), helper classes in <C>src/</C> and resources in <C>resources/</C>. Teams use
+          A Git repository of reusable Groovy code loaded into pipelines with <C>@Library('name') _</C>. Global steps live in{' '}
+          <C>vars/</C> (each file becomes a step), helper classes in <C>src/</C> and resources in <C>resources/</C>. Teams use
           it so dozens of services share one tested build-and-deploy flow instead of copying Jenkinsfiles.
         </P>
         <Code>{`// vars/buildService.groovy
@@ -551,24 +684,53 @@ def call(Map cfg) {
         </P>
         <H3>13. How do you use a Docker image as the build environment?</H3>
         <P>
-          Use <C>agent {'{ docker { image \'node:20\' } }'}</C> or a container in a Kubernetes pod template. Each build gets the
-          exact tool versions it needs, and agents stay generic.
+          Use <C>agent {'{ docker { image \'node:24\' } }'}</C> or a container in a Kubernetes pod template. Each build gets the
+          exact tool versions it needs, and agents stay generic. The <C>docker</C> agent needs the Docker Pipeline plugin and an
+          agent that can run Docker. On Kubernetes, the equivalent is a pod template:
+        </P>
+        <Code>{`agent {
+  kubernetes {
+    yaml '''
+      apiVersion: v1
+      kind: Pod
+      spec:
+        containers:
+        - name: node
+          image: node:24
+          command: ["sleep"]
+          args: ["infinity"]
+    '''
+    defaultContainer 'node'
+  }
+}`}</Code>
+        <P>
+          Each build gets a fresh pod that is deleted afterwards, so there is no state left over from earlier builds.
         </P>
 
         <H2>Security and credentials</H2>
         <H3>14. How are credentials stored and scoped?</H3>
         <P>
-          The Credentials plugin stores secrets encrypted on the controller, scoped globally or to a folder. Jobs read them with
-          <C> withCredentials</C> or the <C>credentials()</C> helper in an <C>environment</C> block, and Jenkins masks the
+          The Credentials plugin stores secrets encrypted on the controller, scoped globally or to a folder. Jobs read them with{' '}
+          <C>withCredentials</C> or the <C>credentials()</C> helper in an <C>environment</C> block, and Jenkins masks the
           values in console output. Many teams instead fetch secrets at runtime from Vault or a cloud secret manager.
         </P>
         <H3>15. How do you secure a Jenkins installation?</H3>
         <UL>
           <li>Enable authentication and role-based or matrix authorization; no anonymous access.</li>
           <li>Keep Jenkins core and plugins updated and remove unused plugins.</li>
-          <li>Zero executors on the controller and agents that cannot reach the controller's file system.</li>
+          <li>Set the built-in node to 0 executors so builds never run on the controller.</li>
+          <li>Keep agent-to-controller access control enabled (the default) so agents cannot read or write controller files.</li>
           <li>Manage configuration as code (the JCasC plugin) so the setup is reviewable and reproducible.</li>
         </UL>
+        <Code>{`# jenkins.yaml (Configuration as Code)
+jenkins:
+  numExecutors: 0
+  securityRealm:
+    local:
+      allowsSignup: false
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false`}</Code>
 
         <H2>Troubleshooting</H2>
         <H3>16. A build is stuck "waiting for next available executor". What do you check?</H3>
@@ -599,6 +761,18 @@ def call(Map cfg) {
           GitHub Actions is hosted next to the code with less to operate, and supports self-hosted runners when needed. A fair
           answer: many companies keep Jenkins for complex legacy flows and start new projects on Actions or GitLab CI.
         </P>
+        <P>
+          If asked how you would migrate, describe it stage by stage: inventory the plugins and shared library steps each
+          pipeline uses, map them to Actions or reusable workflows, move credentials into the new secret store, and run both
+          systems in parallel for a few releases before switching off the Jenkins job.
+        </P>
+        <H3>More pipeline details interviewers ask about</H3>
+        <UL>
+          <li><C>stash</C>/<C>unstash</C> pass files between stages that run on different agents within one build; use an artifact repository for anything larger or longer-lived.</li>
+          <li>A <C>matrix</C> block runs the same stages across combinations, for example several JDK versions on Linux and Windows.</li>
+          <li><C>post</C> conditions include <C>always</C>, <C>success</C>, <C>failure</C>, <C>unstable</C>, <C>changed</C> and <C>cleanup</C> (which runs last).</li>
+          <li>Blue Ocean is deprecated and no longer receives updates; the Pipeline Graph View plugin is the maintained replacement for a visual pipeline view.</li>
+        </UL>
 
         <H2>Scenario questions</H2>
         <H3>21. A deployment stage passed but the app is broken in production. What would you change in the pipeline?</H3>
@@ -624,8 +798,11 @@ def call(Map cfg) {
         <P>
           Jenkins rounds usually lead into wider CI/CD and container questions, so also read our{' '}
           <A to="/blog/docker-interview-questions">Docker interview questions</A>. To rehearse with an engineer who asks real
-          follow-ups, book a <A to="/devops-mock-interview">DevOps mock interview</A>. For structured hands-on learning, see our{' '}
-          <A to="/devops-training">DevOps training</A>.
+          follow-ups, book a <A to="/devops-mock-interview">DevOps mock interview</A>. Agents increasingly run as Kubernetes
+          pods, so our <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A> are worth a look too. For
+          structured hands-on learning, see our <A to="/devops-training">DevOps training</A>, and if you already run Jenkins at
+          work and a pipeline problem has you stuck, our <A to="/devops-job-support">DevOps job support</A> engineers can work
+          through it with you.
         </P>
       </>
     ),
@@ -643,7 +820,14 @@ def call(Map cfg) {
     readTime: '10 min read',
     tags: ['Ansible', 'Interview', 'Automation'],
     image: '/blog/ansible-interview-questions.jpg',
-    related: { label: 'Explore DevOps training', path: '/devops-training' },
+    updated: '2026-12-08',
+    sources: [
+      { label: 'Ansible docs: Handlers', url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html' },
+      { label: 'Ansible docs: Using variables (precedence)', url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html' },
+      { label: 'Ansible docs: Vault guide', url: 'https://docs.ansible.com/ansible/latest/vault_guide/index.html' },
+      { label: 'ansible.builtin.template module', url: 'https://docs.ansible.com/ansible/latest/collections/ansible/builtin/template_module.html' },
+    ],
+    related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
         <P>
@@ -686,9 +870,9 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         <H2>Playbooks and modules</H2>
         <H3>4. What is idempotency and why does it matter?</H3>
         <P>
-          Running the same playbook again should change nothing if the system is already in the desired state. Modules such as
-          <C> package</C>, <C>template</C> and <C>service</C> check the current state first and report <C>ok</C> or
-          <C> changed</C>. This lets you run playbooks on a schedule to fix drift without side effects.
+          Running the same playbook again should change nothing if the system is already in the desired state. Modules such as{' '}
+          <C>package</C>, <C>template</C> and <C>service</C> check the current state first and report <C>ok</C> or{' '}
+          <C>changed</C>. This lets you run playbooks on a schedule to fix drift without side effects.
         </P>
         <H3>5. Why avoid the shell and command modules?</H3>
         <P>
@@ -697,8 +881,11 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         </P>
         <H3>6. What are handlers?</H3>
         <P>
-          Tasks that run only when notified by another task that reported a change, and only once at the end of the play even
-          if notified several times. The classic use is restarting nginx only when its config file changed.
+          Tasks that run only when notified by another task that reported a change, and only once even if notified several
+          times. They run at the end of the current section of the play (after <C>pre_tasks</C>, after roles and{' '}
+          <C>tasks</C>, after <C>post_tasks</C>), or earlier if you call <C>meta: flush_handlers</C>. The classic use is
+          reloading nginx only when its config changed. The handler below validates the whole configuration before the reload,
+          because a <C>conf.d</C> snippet cannot be tested on its own.
         </P>
         <Code>{`- name: Configure nginx
   hosts: web
@@ -708,13 +895,22 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
       ansible.builtin.template:
         src: site.conf.j2
         dest: /etc/nginx/conf.d/site.conf
-        validate: nginx -t -c %s
-      notify: Reload nginx
+      notify:
+        - Validate nginx
+        - Reload nginx
   handlers:
+    - name: Validate nginx
+      ansible.builtin.command: nginx -t
+      changed_when: false
     - name: Reload nginx
       ansible.builtin.service:
         name: nginx
         state: reloaded`}</Code>
+        <P>
+          Handlers run in the order they are defined, so a failed <C>nginx -t</C> stops the play before the reload. The{' '}
+          <C>validate</C> option of the template module (<C>validate: nginx -t -c %s</C>) only suits a complete{' '}
+          <C>nginx.conf</C>, because it tests the temporary file as the main configuration.
+        </P>
         <H3>7. What does become do?</H3>
         <P>
           It escalates privileges, by default with sudo, so tasks can install packages or edit system files. Set it per play or
@@ -722,8 +918,8 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         </P>
         <H3>8. How do loops and conditionals work?</H3>
         <P>
-          Use <C>loop</C> to repeat a task over a list and <C>when</C> to run it conditionally, often on facts such as
-          <C> ansible_facts['os_family'] == 'Debian'</C>. Conditions are Jinja2 expressions without the double braces.
+          Use <C>loop</C> to repeat a task over a list and <C>when</C> to run it conditionally, often on facts such as{' '}
+          <C>ansible_facts['os_family'] == 'Debian'</C>. Conditions are Jinja2 expressions without the double braces.
         </P>
 
         <H2>Variables, facts and templates</H2>
@@ -736,8 +932,8 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         </P>
         <H3>10. What are facts?</H3>
         <P>
-          Information Ansible gathers about each host at the start of a play: OS, IP addresses, memory, disks. Access them via
-          <C> ansible_facts</C>. Turn off <C>gather_facts</C> for plays that do not need them to save time on large inventories,
+          Information Ansible gathers about each host at the start of a play: OS, IP addresses, memory, disks. Access them via{' '}
+          <C>ansible_facts</C>. Turn off <C>gather_facts</C> for plays that do not need them to save time on large inventories,
           or cache facts in Redis or a JSON file.
         </P>
         <H3>11. How do Jinja2 templates work in Ansible?</H3>
@@ -759,8 +955,8 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         <H2>Roles and project structure</H2>
         <H3>13. What is a role?</H3>
         <P>
-          A standard directory layout (<C>tasks</C>, <C>handlers</C>, <C>templates</C>, <C>files</C>, <C>defaults</C>,
-          <C> vars</C>, <C>meta</C>) that packages everything needed for one function, such as "nginx" or "postgres". Roles keep
+          A standard directory layout (<C>tasks</C>, <C>handlers</C>, <C>templates</C>, <C>files</C>, <C>defaults</C>,{' '}
+          <C>vars</C>, <C>meta</C>) that packages everything needed for one function, such as "nginx" or "postgres". Roles keep
           playbooks short and are reusable across projects. Create one with <C>ansible-galaxy role init</C>.
         </P>
         <H3>14. Roles vs collections?</H3>
@@ -810,15 +1006,37 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
           half.
         </P>
 
-        <H2>Scenario questions</H2>
-        <H3>21. A task fails on 3 of 50 hosts. How do you rerun only those?</H3>
+        <H3>21. What are delegate_to, run_once and async?</H3>
+        <UL>
+          <li><C>delegate_to</C> runs a task on a different host than the current one, for example removing a web server from a load balancer by calling the balancer's API from localhost.</li>
+          <li><C>run_once: true</C> runs a task on one host only, such as a database migration during a rolling deploy.</li>
+          <li><C>async</C> with <C>poll</C> lets long tasks run in the background, so an hour-long job does not hit the SSH timeout.</li>
+        </UL>
+        <H3>22. How do tags and ansible.cfg help day to day?</H3>
         <P>
-          When a playbook fails, Ansible can write a retry file if <C>retry_files_enabled</C> is on, and you rerun with
-          <C> --limit @playbook.retry</C>. Without it, pass the failed host names to <C>--limit</C>. Before rerunning, read the
+          Tags let you run part of a playbook: <C>--tags nginx</C> or <C>--skip-tags slow</C>. <C>--start-at-task</C> resumes
+          from a named task. Settings such as <C>forks</C> and the inventory path live in <C>ansible.cfg</C>, which Ansible
+          reads from <C>ANSIBLE_CONFIG</C>, then <C>./ansible.cfg</C>, then <C>~/.ansible.cfg</C>, then{' '}
+          <C>/etc/ansible/ansible.cfg</C>, using the first one it finds.
+        </P>
+        <H3>23. What are ansible-core, execution environments and AWX?</H3>
+        <P>
+          <C>ansible-core</C> is the engine and the <C>ansible.builtin</C> modules; the larger <C>ansible</C> community
+          package bundles it with a curated set of collections, and the two have different version numbers. An execution
+          environment is a container image holding ansible-core, collections and Python dependencies, run with{' '}
+          <C>ansible-navigator</C>, so every run uses the same versions. AWX (open source) and Red Hat Ansible Automation
+          Platform add a web UI, role-based access, credentials storage, schedules and an API on top.
+        </P>
+
+        <H2>Scenario questions</H2>
+        <H3>24. A task fails on 3 of 50 hosts. How do you rerun only those?</H3>
+        <P>
+          When a playbook fails, Ansible can write a retry file if <C>retry_files_enabled</C> is on, and you rerun with{' '}
+          <C>--limit @playbook.retry</C>. Without it, pass the failed host names to <C>--limit</C>. Before rerunning, read the
           failure with <C>-vvv</C> on one host; the cause is often a missing package repository, a full disk or an SSH key
           that was never copied.
         </P>
-        <H3>22. How do you stop a task from failing the whole play when a failure is expected?</H3>
+        <H3>25. How do you stop a task from failing the whole play when a failure is expected?</H3>
         <P>
           Use <C>failed_when</C> to define what failure really means for that task, for example a return code other than 0
           or 2. <C>ignore_errors: true</C> also works but hides real problems, so interviewers prefer the first answer. For
@@ -854,7 +1072,10 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         </P>
         <P>
           For guided, hands-on practice with Ansible, Terraform and CI/CD, see our <A to="/devops-training">DevOps training</A>.
-          To test yourself before the real interview, book a <A to="/devops-mock-interview">DevOps mock interview</A>.
+          To test yourself before the real interview, book a <A to="/devops-mock-interview">DevOps mock interview</A>. If you
+          already automate servers at work and a playbook problem has you stuck, our{' '}
+          <A to="/devops-job-support">DevOps job support</A> and <A to="/linux-job-support">Linux job support</A> engineers can
+          work through it with you.
         </P>
       </>
     ),
@@ -868,9 +1089,16 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
       'Python interview questions and answers for 2026: data types, mutability, OOP, decorators, generators, the GIL, async, testing and live coding tasks.',
     category: 'Interview Prep',
     date: '2026-10-25',
-    readTime: '11 min read',
+    readTime: '10 min read',
     tags: ['Python', 'Interview', 'Programming'],
     image: '/blog/python-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'Python docs: Free-threaded CPython', url: 'https://docs.python.org/3/howto/free-threading-python.html' },
+      { label: 'PEP 779: Criteria for supported status for free-threaded Python', url: 'https://peps.python.org/pep-0779/' },
+      { label: 'Python docs: Coroutines and tasks (asyncio)', url: 'https://docs.python.org/3/library/asyncio-task.html' },
+      { label: 'Python docs: The match statement', url: 'https://docs.python.org/3/reference/compound_stmts.html' },
+    ],
     related: { label: 'Get Python job support', path: '/python-job-support' },
     body: () => (
       <>
@@ -889,8 +1117,8 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
         <H3>2. Which types are mutable and why does it matter?</H3>
         <P>
           Lists, dicts, sets and most custom objects are mutable. Ints, floats, strings, tuples and frozensets are not. It
-          matters because variables are names bound to objects: assigning <C>b = a</C> does not copy a list, so changing
-          <C> b</C> changes <C>a</C>.
+          matters because variables are names bound to objects: assigning <C>b = a</C> does not copy a list, so changing{' '}
+          <C>b</C> changes <C>a</C>.
         </P>
         <H3>3. What is the mutable default argument problem?</H3>
         <P>
@@ -910,12 +1138,12 @@ def add_item(item, items=None):    # fix
     return items`}</Code>
         <H3>4. is vs ==?</H3>
         <P>
-          <C>==</C> compares values by calling <C>__eq__</C>. <C>is</C> checks whether two names point to the same object. Use
-          <C> is</C> only for singletons such as <C>None</C>, <C>True</C> and <C>False</C>.
+          <C>==</C> compares values by calling <C>__eq__</C>. <C>is</C> checks whether two names point to the same object. Use{' '}
+          <C>is</C> only for singletons such as <C>None</C>, <C>True</C> and <C>False</C>.
         </P>
         <H3>5. Shallow copy vs deep copy?</H3>
         <P>
-          <C>copy.copy()</C> or <C>list(x)</C> creates a new outer container but shares the inner objects. <C>copy.deepcopy()</C>
+          <C>copy.copy()</C> or <C>list(x)</C> creates a new outer container but shares the inner objects. <C>copy.deepcopy()</C>{' '}
           recursively copies everything. With a list of lists, a shallow copy still shares the inner lists.
         </P>
         <H3>6. How are dictionaries implemented, and are they ordered?</H3>
@@ -932,8 +1160,8 @@ def add_item(item, items=None):    # fix
         </P>
         <H3>8. What is a decorator? Write one.</H3>
         <P>
-          A function that takes a function and returns a new function, usually adding behaviour around the call. Use
-          <C> functools.wraps</C> so the wrapped function keeps its name and docstring.
+          A function that takes a function and returns a new function, usually adding behaviour around the call. Use{' '}
+          <C>functools.wraps</C> so the wrapped function keeps its name and docstring.
         </P>
         <Code>{`import functools, time
 
@@ -988,8 +1216,8 @@ count = sum(1 for _ in error_lines("app.log"))`}</Code>
         </P>
         <H3>14. When would you use a dataclass?</H3>
         <P>
-          For classes that mainly hold data. <C>@dataclass</C> generates <C>__init__</C>, <C>__repr__</C> and <C>__eq__</C>.
-          <C> frozen=True</C> makes instances immutable and hashable. For validation of external input, many teams use
+          For classes that mainly hold data. <C>@dataclass</C> generates <C>__init__</C>, <C>__repr__</C> and <C>__eq__</C>.{' '}
+          <C>frozen=True</C> makes instances immutable and hashable. For validation of external input, many teams use
           Pydantic models instead.
         </P>
 
@@ -997,10 +1225,11 @@ count = sum(1 for _ in error_lines("app.log"))`}</Code>
         <H3>15. What is the GIL and how does it affect threads?</H3>
         <P>
           In CPython, the Global Interpreter Lock lets only one thread execute Python bytecode at a time. Threads still help for
-          I/O-bound work (network calls, disk) because the lock is released while waiting. For CPU-bound work, use
-          <C> multiprocessing</C> or <C>ProcessPoolExecutor</C>, or push the heavy work into native libraries such as NumPy.
-          Newer CPython versions offer an optional free-threaded build; check the official docs for its current status before
-          mentioning it as production-ready.
+          I/O-bound work (network calls, disk) because the lock is released while waiting. For CPU-bound work, use{' '}
+          <C>multiprocessing</C> or <C>ProcessPoolExecutor</C>, or push the heavy work into native libraries such as NumPy.
+          Python 3.13 added an experimental free-threaded (no-GIL) build, and Python 3.14 made it officially supported, but it
+          is still a separate, optional build. The standard CPython build still has the GIL, and some C extensions are not yet
+          ready for free threading.
         </P>
         <H3>16. When would you use asyncio?</H3>
         <P>
@@ -1010,10 +1239,21 @@ count = sum(1 for _ in error_lines("app.log"))`}</Code>
         </P>
         <Code>{`import asyncio, httpx
 
-async def fetch_all(urls):
+async def fetch_all(urls, limit=20):
+    sem = asyncio.Semaphore(limit)          # at most 20 requests in flight
+
+    async def fetch(client, url):
+        async with sem:
+            return await client.get(url)
+
     async with httpx.AsyncClient(timeout=10) as client:
-        tasks = [client.get(u) for u in urls]
+        tasks = [fetch(client, u) for u in urls]
         return await asyncio.gather(*tasks, return_exceptions=True)`}</Code>
+        <P>
+          The semaphore is the follow-up interviewers look for: starting thousands of requests at once can overload the
+          remote service or time out while queued. Since Python 3.11, <C>asyncio.TaskGroup</C> is another option; it cancels
+          the remaining tasks when one fails.
+        </P>
         <H3>17. How do you find why a Python program is slow?</H3>
         <P>
           Measure first. <C>cProfile</C> shows where time goes by function; <C>py-spy</C> samples a running process without
@@ -1021,26 +1261,59 @@ async def fetch_all(urls):
           repeated work in loops, batching I/O and caching with <C>functools.lru_cache</C>.
         </P>
 
-        <H2>Errors, testing and packaging</H2>
-        <H3>18. How should exceptions be handled?</H3>
+        <H2>Modern Python and internals</H2>
+        <H3>18. How does Python manage memory?</H3>
         <P>
-          Catch specific exceptions, not a bare <C>except:</C>, which also swallows <C>KeyboardInterrupt</C>. Use
-          <C> else</C> for code that runs only on success and <C>finally</C> for cleanup. Re-raise with <C>raise ... from err</C>
+          CPython uses reference counting: an object is freed as soon as nothing refers to it. A cyclic garbage collector
+          finds groups of objects that refer only to each other, which reference counting alone cannot free. You rarely call{' '}
+          <C>gc</C> directly; memory problems are usually caused by caches or global lists that keep growing.
+        </P>
+        <H3>19. What is structural pattern matching?</H3>
+        <P>
+          The <C>match</C>/<C>case</C> statement (Python 3.10+) matches on the shape of data, not just values, which suits
+          parsing commands or JSON-like messages.
+        </P>
+        <Code>{`match event:
+    case {"type": "deploy", "env": "prod", "version": v}:
+        deploy_prod(v)
+    case {"type": "deploy", "env": env}:
+        deploy(env)
+    case _:
+        log.warning("unknown event %r", event)`}</Code>
+        <H3>20. Why use type hints if Python does not enforce them?</H3>
+        <P>
+          Type hints (<C>def total(items: list[float]) -&gt; float</C>) are checked by tools such as mypy or Pyright and by
+          your editor, not at runtime. They catch mistakes before tests run and make large codebases easier to read. Pydantic
+          and FastAPI also use them to validate input at runtime.
+        </P>
+        <H3>21. Iterable vs iterator, and what is a comprehension?</H3>
+        <P>
+          An iterable can produce an iterator (lists, dicts, files); an iterator returns the next item with{' '}
+          <C>__next__</C> and is used up once exhausted. A comprehension builds a list, dict or set in one expression:{' '}
+          <C>{'{u.id: u for u in users if u.active}'}</C>. Use a generator expression instead when you only need to iterate
+          once over a large input.
+        </P>
+
+        <H2>Errors, testing and packaging</H2>
+        <H3>22. How should exceptions be handled?</H3>
+        <P>
+          Catch specific exceptions, not a bare <C>except:</C>, which also swallows <C>KeyboardInterrupt</C>. Use{' '}
+          <C>else</C> for code that runs only on success and <C>finally</C> for cleanup. Re-raise with <C>raise ... from err</C>{' '}
           to keep the original cause.
         </P>
-        <H3>19. How do you test Python code?</H3>
+        <H3>23. How do you test Python code?</H3>
         <P>
           pytest with plain asserts, fixtures for setup and <C>@pytest.mark.parametrize</C> for many inputs. Mock external
           services with <C>unittest.mock</C> or a fake. Run tests and a linter in CI on every pull request.
         </P>
-        <H3>20. How do you manage dependencies?</H3>
+        <H3>24. How do you manage dependencies?</H3>
         <P>
           One virtual environment per project, dependencies declared in <C>pyproject.toml</C>, and a lock file (from pip-tools,
           Poetry or uv) so every environment installs the same versions. Never install project packages into the system Python.
         </P>
 
         <H2>Coding task</H2>
-        <H3>21. Return the k most frequent words in a text.</H3>
+        <H3>25. Return the k most frequent words in a text.</H3>
         <Code>{`from collections import Counter
 import re
 
@@ -1052,7 +1325,7 @@ def top_words(text, k=3):
           vocabularies. Mention edge cases: empty text and ties.
         </P>
 
-        <H3>22. Merge overlapping time ranges.</H3>
+        <H3>26. Merge overlapping time ranges.</H3>
         <P>
           A common second task, for example combining overlapping maintenance windows. Sort by start time, then walk the list
           and extend the last range whenever the next one overlaps it.
@@ -1072,7 +1345,7 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
           with <C>&lt;=</C> they merge, with <C>&lt;</C> they do not. Asking which one the interviewer wants shows you think
           about requirements, not only code.
         </P>
-        <H3>23. What do interviewers look for while you code?</H3>
+        <H3>27. What do interviewers look for while you code?</H3>
         <P>
           Clear names, a working simple version before any optimisation, and quick tests on edge cases: an empty input, one
           item, duplicates and very large inputs. Talk through your choice of data structure. If you get stuck, say what you are
@@ -1084,7 +1357,7 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
           <li>Type out every example above and change it until you can predict the output.</li>
           <li>Solve a few problems a day with dictionaries, sets, sorting and string handling; these cover most screening rounds.</li>
           <li>Build one small project with tests, such as a CLI that parses logs or a FastAPI service, and be ready to discuss its design.</li>
-          <li>For data roles, pair this with our <A to="/blog/sql-interview-questions">SQL interview questions</A> and <A to="/blog/data-engineer-interview-questions">data engineer interview questions</A>.</li>
+          <li>For data roles, pair this with our <A to="/blog/sql-interview-questions">SQL interview questions</A> and <A to="/blog/data-engineer-interview-questions">data engineer interview questions</A>. If Spark is part of the job, see <A to="/pyspark-job-support">PySpark job support</A> or our <A to="/data-engineering-training">data engineering training</A>.</li>
         </UL>
         <P>
           In the coding round, read the question twice and repeat it back with an example input and output before you write
@@ -1110,9 +1383,15 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
       'SQL interview questions with worked answers: joins, GROUP BY vs HAVING, window functions, CTEs, indexes, NULL handling and common live query problems.',
     category: 'Interview Prep',
     date: '2026-10-21',
-    readTime: '11 min read',
+    readTime: '10 min read',
     tags: ['SQL', 'Interview', 'Data'],
     image: '/blog/sql-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'PostgreSQL docs: TRUNCATE', url: 'https://www.postgresql.org/docs/current/sql-truncate.html' },
+      { label: 'PostgreSQL docs: Combining queries (UNION, INTERSECT, EXCEPT)', url: 'https://www.postgresql.org/docs/current/queries-union.html' },
+      { label: 'PostgreSQL docs: Window functions', url: 'https://www.postgresql.org/docs/current/functions-window.html' },
+    ],
     related: { label: 'Book a data engineer mock interview', path: '/data-engineer-mock-interview' },
     body: () => (
       <>
@@ -1127,14 +1406,14 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
         <H2>Basics and filtering</H2>
         <H3>1. What is the logical order in which a SELECT is processed?</H3>
         <P>
-          <C>FROM</C> and joins, then <C>WHERE</C>, <C>GROUP BY</C>, <C>HAVING</C>, <C>SELECT</C>, <C>DISTINCT</C>,
-          <C> ORDER BY</C> and finally <C>LIMIT</C>. This explains why you cannot use a column alias from <C>SELECT</C> inside
-          <C> WHERE</C> in most databases, but you can in <C>ORDER BY</C>.
+          <C>FROM</C> and joins, then <C>WHERE</C>, <C>GROUP BY</C>, <C>HAVING</C>, <C>SELECT</C>, <C>DISTINCT</C>,{' '}
+          <C>ORDER BY</C> and finally <C>LIMIT</C>. This explains why you cannot use a column alias from <C>SELECT</C> inside{' '}
+          <C>WHERE</C> in most databases, but you can in <C>ORDER BY</C>.
         </P>
         <H3>2. WHERE vs HAVING?</H3>
         <P>
-          <C>WHERE</C> filters rows before grouping. <C>HAVING</C> filters groups after aggregation, so it can use
-          <C> COUNT</C> or <C>SUM</C>. Filter as much as possible in <C>WHERE</C>; it reduces the rows that have to be grouped.
+          <C>WHERE</C> filters rows before grouping. <C>HAVING</C> filters groups after aggregation, so it can use{' '}
+          <C>COUNT</C> or <C>SUM</C>. Filter as much as possible in <C>WHERE</C>; it reduces the rows that have to be grouped.
         </P>
         <Code>{`SELECT dept_id, COUNT(*) AS headcount, AVG(salary) AS avg_salary
 FROM employees
@@ -1150,9 +1429,11 @@ HAVING COUNT(*) > 5;`}</Code>
         </P>
         <H3>4. DELETE vs TRUNCATE vs DROP?</H3>
         <P>
-          <C>DELETE</C> removes rows (optionally with a <C>WHERE</C>), fires triggers and is logged row by row. <C>TRUNCATE</C>
-          removes all rows quickly and usually resets identity counters. <C>DROP</C> removes the table itself. Whether
-          <C> TRUNCATE</C> can be rolled back depends on the database.
+          <C>DELETE</C> removes rows (optionally with a <C>WHERE</C>), fires row-level triggers and is logged row by row.{' '}
+          <C>TRUNCATE</C> removes all rows quickly. SQL Server and MySQL reset identity counters on truncate; PostgreSQL keeps
+          them unless you write <C>TRUNCATE ... RESTART IDENTITY</C>. <C>DROP</C> removes the table itself. Whether{' '}
+          <C>TRUNCATE</C> can be rolled back depends on the database: in PostgreSQL it is transactional, in MySQL it commits
+          implicitly.
         </P>
 
         <H2>Joins</H2>
@@ -1160,9 +1441,11 @@ HAVING COUNT(*) > 5;`}</Code>
         <UL>
           <li><C>INNER JOIN</C>: only rows with a match on both sides.</li>
           <li><C>LEFT JOIN</C>: all rows from the left table, with NULLs where the right has no match.</li>
+          <li><C>RIGHT JOIN</C>: the mirror image, all rows from the right table. Most people rewrite it as a LEFT JOIN with the tables swapped, which reads more naturally.</li>
           <li><C>FULL OUTER JOIN</C>: all rows from both sides.</li>
           <li><C>CROSS JOIN</C>: every combination of rows.</li>
           <li>A self join joins a table to itself, for example employees to their managers.</li>
+          <li>An anti join returns rows with no match on the other side, written with <C>NOT EXISTS</C> or a LEFT JOIN with <C>IS NULL</C> (as in the departments query above).</li>
         </UL>
         <H3>6. List each employee with their manager's name.</H3>
         <Code>{`SELECT e.name AS employee, m.name AS manager
@@ -1180,20 +1463,27 @@ WHERE e.id IS NULL;`}</Code>
           NULL rows the left join produced. Move that condition into the <C>ON</C> clause if you want to keep unmatched rows.
         </P>
 
+        <H3>9. UNION vs UNION ALL?</H3>
+        <P>
+          Both stack the results of two queries with the same number and types of columns. <C>UNION</C> removes duplicate
+          rows, which needs a sort or hash step; <C>UNION ALL</C> keeps every row and is faster. Use <C>UNION ALL</C> unless
+          you actually need de-duplication.
+        </P>
+
         <H2>Aggregation and window functions</H2>
-        <H3>9. Find the second highest salary.</H3>
+        <H3>10. Find the second highest salary.</H3>
         <Code>{`SELECT MAX(salary) AS second_highest
 FROM employees
 WHERE salary < (SELECT MAX(salary) FROM employees);`}</Code>
         <P>
           Follow up with the general version for the Nth highest using <C>DENSE_RANK()</C>, which handles ties correctly.
         </P>
-        <H3>10. ROW_NUMBER vs RANK vs DENSE_RANK?</H3>
+        <H3>11. ROW_NUMBER vs RANK vs DENSE_RANK?</H3>
         <P>
           For salaries 100, 90, 90, 80: <C>ROW_NUMBER</C> gives 1, 2, 3, 4 (ties broken arbitrarily); <C>RANK</C> gives 1, 2, 2,
           4 (gap after the tie); <C>DENSE_RANK</C> gives 1, 2, 2, 3 (no gap).
         </P>
-        <H3>11. Top 3 earners in each department.</H3>
+        <H3>12. Top 3 earners in each department.</H3>
         <Code>{`SELECT dept_id, name, salary
 FROM (
   SELECT dept_id, name, salary,
@@ -1201,19 +1491,32 @@ FROM (
   FROM employees
 ) ranked
 WHERE rnk <= 3;`}</Code>
-        <H3>12. How is a window function different from GROUP BY?</H3>
+        <H3>13. How is a window function different from GROUP BY?</H3>
         <P>
           <C>GROUP BY</C> collapses rows into one per group. A window function computes over a set of related rows but keeps
           every row, so you can show an employee's salary next to the department average.
         </P>
-        <H3>13. Calculate a running total of daily revenue.</H3>
+        <H3>14. Calculate a running total of daily revenue.</H3>
         <Code>{`SELECT created_at::date AS day,
        SUM(amount) AS revenue,
        SUM(SUM(amount)) OVER (ORDER BY created_at::date) AS running_total
 FROM orders
 GROUP BY created_at::date
 ORDER BY day;`}</Code>
-        <H3>14. Find duplicate rows and keep only one.</H3>
+        <H3>15. Compare each day's revenue with the previous day.</H3>
+        <Code>{`SELECT day, revenue,
+       revenue - LAG(revenue) OVER (ORDER BY day) AS change,
+       CASE WHEN revenue > COALESCE(LAG(revenue) OVER (ORDER BY day), 0)
+            THEN 'up' ELSE 'down or flat' END AS trend
+FROM (
+  SELECT created_at::date AS day, SUM(amount) AS revenue
+  FROM orders GROUP BY created_at::date
+) daily;`}</Code>
+        <P>
+          <C>LAG</C> reads a value from an earlier row and <C>LEAD</C> from a later one. The first row has no previous day, so{' '}
+          <C>LAG</C> returns NULL; <C>COALESCE</C> replaces it with a default.
+        </P>
+        <H3>16. Find duplicate rows and keep only one.</H3>
         <Code>{`WITH d AS (
   SELECT id, ROW_NUMBER() OVER (
            PARTITION BY customer_id, amount, created_at ORDER BY id) AS rn
@@ -1223,32 +1526,32 @@ DELETE FROM orders WHERE id IN (SELECT id FROM d WHERE rn > 1);`}</Code>
         <P>Run the <C>SELECT</C> first to check which rows would be removed. Interviewers like hearing that.</P>
 
         <H2>Subqueries and CTEs</H2>
-        <H3>15. What is a CTE, and when do you use a recursive one?</H3>
+        <H3>17. What is a CTE, and when do you use a recursive one?</H3>
         <P>
           A common table expression (<C>WITH ... AS</C>) names a subquery so complex queries read top to bottom. A recursive
           CTE references itself and is used for hierarchies, such as walking an org chart from a manager down to every
           report.
         </P>
-        <H3>16. Correlated subquery vs join?</H3>
+        <H3>18. Correlated subquery vs join?</H3>
         <P>
           A correlated subquery references the outer query and logically runs once per outer row, for example "employees who
           earn more than their department's average". Modern optimisers often rewrite them, but a join or window function is
           usually clearer and easier to tune.
         </P>
-        <H3>17. EXISTS vs IN?</H3>
+        <H3>19. EXISTS vs IN?</H3>
         <P>
           Both test membership. <C>EXISTS</C> stops at the first match and handles NULLs safely, which makes it the safer
           default for correlated checks. For a short literal list, <C>IN</C> is fine and readable.
         </P>
 
         <H2>Indexes, performance and transactions</H2>
-        <H3>18. How does an index speed up a query, and what does it cost?</H3>
+        <H3>20. How does an index speed up a query, and what does it cost?</H3>
         <P>
           A B-tree index keeps column values sorted with pointers to rows, so lookups and range scans avoid reading the whole
           table. The cost: extra storage and slower inserts and updates, because every index must be maintained. Index columns
           used in selective filters, joins and sorts, not every column.
         </P>
-        <H3>19. Why might a query not use an index?</H3>
+        <H3>21. Why might a query not use an index?</H3>
         <UL>
           <li>A function on the column: <C>WHERE LOWER(email) = ...</C> needs an expression index.</li>
           <li>A leading wildcard: <C>LIKE '%son'</C>.</li>
@@ -1256,26 +1559,49 @@ DELETE FROM orders WHERE id IN (SELECT id FROM d WHERE rn > 1);`}</Code>
           <li>Low selectivity: the planner decides a full scan is cheaper.</li>
           <li>Outdated statistics. Check the plan with <C>EXPLAIN ANALYZE</C>.</li>
         </UL>
-        <H3>20. What does ACID mean?</H3>
+        <H3>22. Primary key vs unique key vs foreign key?</H3>
+        <P>
+          A primary key identifies each row: unique, not NULL, one per table. A unique constraint also blocks duplicates, but
+          a table can have several and (in most databases) they allow NULLs. A foreign key makes a column refer to a primary or
+          unique key in another table, so an order cannot point to a customer that does not exist.
+        </P>
+        <H3>23. View vs materialized view?</H3>
+        <P>
+          A view is a saved query that runs every time you select from it. A materialized view stores the result, so reads are
+          fast but the data is only as fresh as the last refresh (<C>REFRESH MATERIALIZED VIEW</C> in PostgreSQL).
+        </P>
+        <H3>24. What does ACID mean?</H3>
         <P>
           Atomicity (all or nothing), Consistency (constraints hold), Isolation (concurrent transactions do not see each
           other's partial work, depending on the isolation level) and Durability (committed data survives a crash).
         </P>
-        <H3>21. What are isolation levels?</H3>
+        <H3>25. What are isolation levels?</H3>
         <P>
           Read Uncommitted, Read Committed, Repeatable Read and Serializable, each preventing more anomalies (dirty reads,
           non-repeatable reads, phantoms) at the cost of more locking or retries. Defaults differ by database: PostgreSQL uses
           Read Committed, MySQL InnoDB uses Repeatable Read.
         </P>
-        <H3>22. Normalisation vs denormalisation?</H3>
+        <P>
+          A deadlock happens when two transactions each hold a lock the other needs. The database detects it and rolls one
+          back, so the application should retry. Prevent it by touching rows in a consistent order and keeping transactions
+          short.
+        </P>
+        <H3>26. Normalisation vs denormalisation?</H3>
         <P>
           Normalisation splits data into related tables to remove duplication and update anomalies, typically up to third
           normal form for transactional systems. Analytics warehouses often denormalise into star schemas with wide fact and
           dimension tables, trading storage for simpler, faster reads.
         </P>
 
+        <H3>27. How do the main databases differ for these queries?</H3>
+        <UL>
+          <li>Limiting rows: <C>LIMIT 10</C> in PostgreSQL and MySQL, <C>TOP 10</C> or <C>OFFSET ... FETCH</C> in SQL Server, <C>FETCH FIRST 10 ROWS ONLY</C> in Oracle.</li>
+          <li>Casting a timestamp to a date: <C>created_at::date</C> in PostgreSQL, <C>CAST(created_at AS DATE)</C> in SQL Server and MySQL, <C>TRUNC(created_at)</C> in Oracle.</li>
+          <li>Window functions and CTEs work in all four in current versions.</li>
+        </UL>
+
         <H2>Scenario questions</H2>
-        <H3>23. Find customers who ordered in January but not in February.</H3>
+        <H3>28. Find customers who ordered in January but not in February.</H3>
         <Code>{`SELECT DISTINCT o.customer_id
 FROM orders o
 WHERE o.created_at >= DATE '2026-01-01' AND o.created_at < DATE '2026-02-01'
@@ -1288,7 +1614,7 @@ WHERE o.created_at >= DATE '2026-01-01' AND o.created_at < DATE '2026-02-01'
           Note the half-open date ranges: <C>&gt;=</C> the first day and <C>&lt;</C> the first day of the next month. This
           avoids missing orders placed late on the last day when the column is a timestamp, a mistake interviewers watch for.
         </P>
-        <H3>24. A report query that ran in seconds now takes minutes. What do you check?</H3>
+        <H3>29. A report query that ran in seconds now takes minutes. What do you check?</H3>
         <P>
           Run <C>EXPLAIN ANALYZE</C> and compare estimated and actual row counts; a big gap points to stale statistics, fixed
           with <C>ANALYZE</C>. Look for sequential scans on large tables, a join that multiplies rows, or a sort spilling to
@@ -1313,7 +1639,9 @@ WHERE o.created_at >= DATE '2026-01-01' AND o.created_at < DATE '2026-02-01'
           SQL often sits beside Python in data interviews, so our <A to="/blog/python-interview-questions">Python interview
           questions</A> are a useful companion. To practise live query writing with an experienced engineer, book a{' '}
           <A to="/data-engineer-mock-interview">data engineer mock interview</A>. If you work with data pipelines and need
-          help on a task, see our <A to="/data-engineer-job-support">data engineer job support</A>.
+          help on a task, see our <A to="/data-engineer-job-support">data engineer job support</A>. For warehouse and reporting
+          work, we also offer <A to="/snowflake-job-support">Snowflake job support</A> and{' '}
+          <A to="/power-bi-job-support">Power BI job support</A>.
         </P>
       </>
     ),
@@ -1327,9 +1655,16 @@ WHERE o.created_at >= DATE '2026-01-01' AND o.created_at < DATE '2026-02-01'
       'React interview questions and answers for 2026: hooks, state, effects, rendering, keys, performance, context, forms, testing and Server Components, with code.',
     category: 'Interview Prep',
     date: '2026-10-16',
-    readTime: '11 min read',
+    readTime: '9 min read',
     tags: ['React', 'Interview', 'Frontend'],
     image: '/blog/react-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'React blog: React v19', url: 'https://react.dev/blog/2024/12/05/react-19' },
+      { label: 'React blog: React Compiler v1.0', url: 'https://react.dev/blog/2025/10/07/react-compiler-1' },
+      { label: 'React docs: You might not need an Effect', url: 'https://react.dev/learn/you-might-not-need-an-effect' },
+      { label: 'React docs: Component (error boundaries)', url: 'https://react.dev/reference/react/Component' },
+    ],
     related: { label: 'Get React job support', path: '/react-job-support' },
     body: () => (
       <>
@@ -1391,9 +1726,14 @@ function addThree() {
         <Code>{`useEffect(() => {
   const controller = new AbortController();
   fetch(\`/api/users/\${userId}\`, { signal: controller.signal })
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error(\`HTTP \${r.status}\`);
+      return r.json();
+    })
     .then(setUser)
-    .catch(() => {});
+    .catch(err => {
+      if (err.name !== 'AbortError') setError(err); // ignore only our own cancel
+    });
   return () => controller.abort(); // cancel stale requests
 }, [userId]);`}</Code>
         <H3>8. Why does my effect run twice in development?</H3>
@@ -1430,8 +1770,9 @@ function addThree() {
         <P>
           <C>React.memo</C> skips re-rendering a component when its props are shallowly equal. <C>useMemo</C> caches an
           expensive calculation; <C>useCallback</C> keeps a function reference stable so a memoised child does not re-render.
-          They add complexity, so use them where profiling shows a real cost, not everywhere. The React Compiler can add
-          memoisation automatically in projects that adopt it.
+          They add complexity, so use them where profiling shows a real cost, not everywhere. React Compiler, stable since
+          version 1.0 in October 2025, adds this memoisation automatically at build time, so in projects that enable it most
+          manual <C>useMemo</C> and <C>useCallback</C> calls are no longer needed.
         </P>
         <H3>13. How do you find and fix a slow React page?</H3>
         <UL>
@@ -1465,29 +1806,60 @@ function addThree() {
         <H3>17. What are React Server Components?</H3>
         <P>
           Components that run on the server, can read data directly and send rendered output to the client without shipping
-          their code in the JavaScript bundle. Components that need state, effects or browser APIs are marked with
-          <C> 'use client'</C>. They are used through frameworks such as Next.js App Router. Be clear about which parts of your
+          their code in the JavaScript bundle. Components that need state, effects or browser APIs are marked with{' '}
+          <C>'use client'</C>. They are used through frameworks such as Next.js App Router. Be clear about which parts of your
           own project used them.
         </P>
-        <H3>18. CSR vs SSR vs static generation?</H3>
+        <H3>18. What changed in React 19?</H3>
+        <UL>
+          <li>Actions: async functions passed to transitions or to a form's <C>action</C> prop. React tracks the pending state, errors and form reset for you.</li>
+          <li><C>useActionState</C> returns the action's latest result and a pending flag; <C>useFormStatus</C> lets a child (such as a submit button) read the parent form's status.</li>
+          <li><C>useOptimistic</C> shows the expected result immediately and rolls back if the request fails.</li>
+          <li><C>use()</C> reads a promise or a context during render, and unlike other hooks it can be called inside conditions.</li>
+          <li><C>ref</C> is now a normal prop on function components, so new code no longer needs <C>forwardRef</C>.</li>
+        </UL>
+        <Code>{`function Rename({ current }) {
+  const [error, submit, isPending] = useActionState(async (prev, formData) => {
+    const res = await saveName(formData.get('name'));
+    return res.ok ? null : 'Could not save';
+  }, null);
+
+  return (
+    <form action={submit}>
+      <input name="name" defaultValue={current} />
+      <button disabled={isPending}>Save</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}`}</Code>
+        <H3>19. What are the virtual DOM and Fiber?</H3>
+        <P>
+          The "virtual DOM" is the tree of elements your components return. On each render React compares the new tree with the
+          previous one and works out the minimal DOM changes. Fiber is the internal architecture (since React 16) that splits
+          this work into small units, so React can pause, prioritise urgent updates such as typing, and resume. Concurrent
+          features like <C>useTransition</C> build on it.
+        </P>
+        <H3>20. CSR vs SSR vs static generation?</H3>
         <P>
           Client-side rendering ships an empty HTML shell and renders in the browser. Server-side rendering builds HTML per
           request, which helps first paint and SEO. Static generation builds HTML at build time for pages that rarely change.
           Hydration then attaches event handlers on the client.
         </P>
-        <H3>19. What are error boundaries?</H3>
+        <H3>21. What are error boundaries?</H3>
         <P>
-          Components that catch rendering errors in their child tree and show a fallback instead of a blank page. They do not
-          catch errors in event handlers or async code; handle those with try/catch.
+          Components that catch rendering errors in their child tree and show a fallback instead of a blank page. There is
+          still no hook for this: an error boundary must be a class component with <C>static getDerivedStateFromError</C>{' '}
+          and/or <C>componentDidCatch</C>, or you use a library such as react-error-boundary that wraps one. They do not catch
+          errors in event handlers or async code; handle those with try/catch.
         </P>
-        <H3>20. How do you test React components?</H3>
+        <H3>22. How do you test React components?</H3>
         <P>
           React Testing Library with Jest or Vitest: render the component, interact as a user would (find elements by role or
           label) and assert on what is visible, not on internal state. Mock network calls with MSW. Add a few end-to-end tests
           with Playwright or Cypress for critical flows.
         </P>
 
-        <H3>21. A list re-renders on every keystroke in a search box. How do you fix it?</H3>
+        <H3>23. A list re-renders on every keystroke in a search box. How do you fix it?</H3>
         <P>
           First confirm it with the Profiler. Then keep the input state as close to the input as possible, filter with a
           debounced or deferred value so the list updates after typing settles, and wrap the list in <C>React.memo</C> if its
@@ -1505,7 +1877,7 @@ const visible = useMemo(
           <li>Build a small app with routing, a form, a fetched list with loading and error states, and tests. Many live rounds ask for exactly that.</li>
           <li>Be ready to explain every re-render in your own code using the Profiler.</li>
           <li>Revise JavaScript fundamentals (closures, promises, the event loop, <C>this</C>); React questions often turn into JavaScript questions.</li>
-          <li>For full stack roles, also review API design and <A to="/blog/sql-interview-questions">SQL interview questions</A>.</li>
+          <li>For full stack roles, also review API design and <A to="/blog/sql-interview-questions">SQL interview questions</A>, and be ready for Git workflow questions from our <A to="/blog/git-interview-questions">Git interview questions</A>.</li>
         </UL>
         <P>
           Expect a short live coding task such as a search filter, a todo list with editing, or fetching and paginating data
@@ -1515,7 +1887,8 @@ const visible = useMemo(
         <P>
           Already working on a React codebase and stuck on a bug or feature? Our <A to="/react-job-support">React job
           support</A> engineers pair with you over screen share while you keep control of your code. For broader help across
-          frontend and backend, see <A to="/full-stack-job-support">full stack job support</A>, and to rehearse before the
+          frontend and backend, see <A to="/full-stack-job-support">full stack job support</A> or, for the API side,{' '}
+          <A to="/nodejs-job-support">Node.js job support</A>. To rehearse before the
           real thing, book an <A to="/interview-preparation">interview preparation</A> session.
         </P>
       </>
@@ -1531,16 +1904,23 @@ const visible = useMemo(
       'Selenium interview questions and answers for QA automation roles: locators, waits, frameworks, Page Object Model, Grid, flaky tests and CI, with Java examples.',
     category: 'Interview Prep',
     date: '2026-10-11',
-    readTime: '10 min read',
+    readTime: '9 min read',
     tags: ['Selenium', 'Interview', 'QA Automation'],
     image: '/blog/selenium-interview-questions.jpg',
+    updated: '2026-12-08',
+    sources: [
+      { label: 'Selenium docs: Waiting strategies', url: 'https://www.selenium.dev/documentation/webdriver/waits/' },
+      { label: 'Selenium docs: Working with cookies', url: 'https://www.selenium.dev/documentation/webdriver/interactions/cookies/' },
+      { label: 'Selenium docs: Grid', url: 'https://www.selenium.dev/documentation/grid/' },
+      { label: 'Selenium docs: BiDirectional functionality', url: 'https://www.selenium.dev/documentation/webdriver/bidi/' },
+    ],
     related: { label: 'Get Selenium job support', path: '/selenium-job-support' },
     body: () => (
       <>
         <P>
           These Selenium interview questions cover what QA automation and SDET interviews ask in 2026. Expect questions on
           locators and waits, a discussion of your framework design, and at least one "this test passes locally but fails in
-          CI" scenario. Examples use Java with TestNG, a very common stack in Indian IT teams, but the ideas apply to
+          CI" scenario. Examples use Java with TestNG, a common stack in enterprise QA teams, but the ideas apply to
           Python and C# too.
         </P>
 
@@ -1558,8 +1938,8 @@ const visible = useMemo(
         </P>
         <H3>3. driver.close() vs driver.quit()?</H3>
         <P>
-          <C>close()</C> closes the current window. <C>quit()</C> closes all windows and ends the WebDriver session. Always call
-          <C> quit()</C> in teardown, or leftover browser processes will pile up on CI agents.
+          <C>close()</C> closes the current window. <C>quit()</C> closes all windows and ends the WebDriver session. Always call{' '}
+          <C>quit()</C> in teardown, or leftover browser processes will pile up on CI agents.
         </P>
         <H3>4. findElement vs findElements?</H3>
         <P>
@@ -1584,8 +1964,8 @@ By.xpath("//tr[td[normalize-space()='INV-1042']]//button[text()='Pay']")
 By.cssSelector("[data-testid='cart-count']")`}</Code>
         <H3>7. What are relative locators?</H3>
         <P>
-          A Selenium 4 feature that finds elements by position relative to another element: <C>above</C>, <C>below</C>,
-          <C> toLeftOf</C>, <C>toRightOf</C> and <C>near</C>. Handy for forms without good attributes, but layout-dependent, so
+          A Selenium 4 feature that finds elements by position relative to another element: <C>above</C>, <C>below</C>,{' '}
+          <C>toLeftOf</C>, <C>toRightOf</C> and <C>near</C>. Handy for forms without good attributes, but layout-dependent, so
           use them sparingly.
         </P>
 
@@ -1625,25 +2005,49 @@ pay.click();`}</Code>
         <H3>12. How do you handle frames, windows and alerts?</H3>
         <P>
           <C>driver.switchTo().frame(...)</C> to enter an iframe and <C>defaultContent()</C> to leave. For new tabs, store the
-          original handle, loop through <C>getWindowHandles()</C> and switch to the new one. Alerts use
-          <C> switchTo().alert()</C> with <C>accept()</C> or <C>dismiss()</C>.
+          original handle, loop through <C>getWindowHandles()</C> and switch to the new one. Alerts use{' '}
+          <C>switchTo().alert()</C> with <C>accept()</C> or <C>dismiss()</C>.
         </P>
         <H3>13. How do you upload a file?</H3>
         <P>
-          Call <C>sendKeys</C> with the absolute file path on the <C>input type="file"</C> element. On a remote Grid, set a
-          <C> LocalFileDetector</C> so the file is transferred to the node. Native OS dialogs cannot be automated with Selenium.
+          Call <C>sendKeys</C> with the absolute file path on the <C>input type="file"</C> element. On a remote Grid, set a{' '}
+          <C>LocalFileDetector</C> so the file is transferred to the node. Native OS dialogs cannot be automated with Selenium.
         </P>
         <H3>14. What does the Actions class do?</H3>
         <P>
-          It builds complex user gestures: hover, drag and drop, double-click, right-click and key combinations, finished with
-          <C> perform()</C>.
+          It builds complex user gestures: hover, drag and drop, double-click, right-click and key combinations, finished with{' '}
+          <C>perform()</C>.
+        </P>
+
+        <H3>15. How do you handle dropdowns, shadow DOM and JavaScript execution?</H3>
+        <Code>{`// <select> dropdowns
+new Select(driver.findElement(By.id("country"))).selectByVisibleText("Canada");
+
+// Elements inside an open shadow root (Selenium 4)
+SearchContext root = driver.findElement(By.cssSelector("app-header")).getShadowRoot();
+root.findElement(By.cssSelector("button.menu")).click();
+
+// JavaScript and screenshots
+((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", el);
+File shot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);`}</Code>
+        <P>
+          The <C>Select</C> class only works on native <C>select</C> elements; custom dropdowns built from divs need normal
+          clicks. Inside a shadow root, use CSS selectors (XPath is not supported there).
+        </P>
+        <H3>16. What changed in Selenium 4?</H3>
+        <P>
+          Full W3C WebDriver protocol support, relative locators, a rebuilt Grid, <C>getShadowRoot()</C>, new window and tab
+          APIs, and Selenium Manager for drivers. Selenium 4 also adds WebDriver BiDi, a cross-browser bidirectional protocol
+          for listening to console logs, JavaScript errors and network events. The older Chrome DevTools Protocol (CDP)
+          integration still exists but only works with Chromium browsers; the Selenium docs describe BiDi as its cross-browser
+          replacement.
         </P>
 
         <H2>Framework design</H2>
-        <H3>15. Explain the Page Object Model.</H3>
+        <H3>17. Explain the Page Object Model.</H3>
         <P>
-          Each page or component gets a class that holds its locators and exposes user actions as methods, such as
-          <C> login(user, password)</C>. Tests call those methods and contain assertions only. When the UI changes you update one
+          Each page or component gets a class that holds its locators and exposes user actions as methods, such as{' '}
+          <C>login(user, password)</C>. Tests call those methods and contain assertions only. When the UI changes you update one
           page class, not fifty tests. Keep assertions out of page objects.
         </P>
         <Code>{`public class LoginPage {
@@ -1661,20 +2065,31 @@ pay.click();`}</Code>
     return new DashboardPage(driver);
   }
 }`}</Code>
-        <H3>16. Describe your automation framework.</H3>
+        <H3>18. Describe your automation framework.</H3>
         <P>
           Interviewers expect a clear structure: language and test runner (Java with TestNG or JUnit 5), build tool (Maven or
           Gradle), Page Object Model, a driver factory supporting several browsers, configuration per environment, test data
           outside the code, reporting (Allure or Extent Reports) with screenshots on failure, and CI integration. Explain one
           design decision you made and why.
         </P>
-        <H3>17. How do you run tests in parallel?</H3>
+        <H3>19. Which TestNG features come up most?</H3>
+        <UL>
+          <li>Annotations: <C>@BeforeSuite</C>, <C>@BeforeClass</C>, <C>@BeforeMethod</C> and their <C>@After</C> pairs for setup and teardown.</li>
+          <li><C>@DataProvider</C> to run one test with many data sets.</li>
+          <li>Listeners such as <C>ITestListener</C> to take a screenshot and attach it to the report when a test fails.</li>
+          <li>Groups (<C>smoke</C>, <C>regression</C>) selected in <C>testng.xml</C>.</li>
+        </UL>
+        <P>
+          If the team uses BDD, expect Cucumber questions too: feature files in Gherkin (Given/When/Then), step definitions
+          that call page objects, and hooks for setup. A good answer keeps step definitions thin and logic in page objects.
+        </P>
+        <H3>20. How do you run tests in parallel?</H3>
         <P>
           Use TestNG's <C>parallel</C> attribute in <C>testng.xml</C> or JUnit 5 parallel execution, with one WebDriver per
           thread (a <C>ThreadLocal&lt;WebDriver&gt;</C>). Tests must not share data or depend on each other's order. Run them
           against Selenium Grid or a cloud browser provider for more browsers and capacity.
         </P>
-        <H3>18. What is Selenium Grid 4?</H3>
+        <H3>21. What is Selenium Grid 4?</H3>
         <P>
           A hub-and-node system rebuilt in version 4 with components such as the router, distributor and session map. It can run
           in standalone, hub-and-node or fully distributed mode, and official Docker images make it easy to start nodes in CI or
@@ -1682,31 +2097,33 @@ pay.click();`}</Code>
         </P>
 
         <H2>Flaky tests and CI</H2>
-        <H3>19. A test passes locally but fails in CI. How do you investigate?</H3>
+        <H3>22. A test passes locally but fails in CI. How do you investigate?</H3>
         <OL>
           <li>Look at the screenshot, page source and browser logs captured at failure.</li>
-          <li>Check headless differences: window size (set it explicitly), fonts and timing.</li>
+          <li>Check headless differences: window size (set it explicitly, for example <C>--window-size=1920,1080</C>), fonts and timing. Current Chrome's headless mode (<C>--headless=new</C> in older versions) is the full browser, so it behaves much closer to a headed run than the old headless mode did.</li>
           <li>Check test data and environment: is the CI environment shared, is the user already logged in or locked?</li>
           <li>Check order dependence: run the test alone and in parallel.</li>
           <li>Replace fixed sleeps with explicit waits for the condition that actually matters.</li>
         </OL>
-        <H3>20. How do you reduce flaky tests?</H3>
+        <H3>23. How do you reduce flaky tests?</H3>
         <P>
           Stable locators, explicit waits, independent tests that create their own data (often through an API), and test setup
           through APIs rather than the UI. Track flaky tests, quarantine them, and fix the cause instead of adding blind retries.
         </P>
-        <H3>21. Selenium vs Playwright or Cypress?</H3>
+        <H3>24. Selenium vs Playwright or Cypress?</H3>
         <P>
           Selenium supports many languages and browsers and fits existing Java or C# teams and Grid setups. Playwright and
           Cypress have auto-waiting and strong debugging tools built in, and many new JavaScript projects start with them. A
           balanced answer compares them on your team's language, browsers and existing infrastructure.
         </P>
 
-        <H3>22. How do you combine API calls with UI tests?</H3>
+        <H3>25. How do you combine API calls with UI tests?</H3>
         <P>
           Create test data and log in through the API (for example with REST Assured or a plain HTTP client), then use the UI
-          only for the behaviour under test. Inject the session cookie into the browser with <C>driver.manage().addCookie()</C>
-          so each test skips the login screen. This makes suites faster and far less flaky, and it shows the interviewer you
+          only for the behaviour under test. Inject the session cookie with <C>driver.manage().addCookie()</C> so each test
+          skips the login screen. WebDriver only accepts a cookie for the domain currently loaded, so open a page on the app's
+          domain first, add the cookie, then navigate to the target page; otherwise you get{' '}
+          <C>InvalidCookieDomainException</C>. This makes suites faster and far less flaky, and it shows the interviewer you
           think about the test pyramid rather than automating everything through the browser.
         </P>
 
@@ -1743,7 +2160,15 @@ pay.click();`}</Code>
     readTime: '10 min read',
     tags: ['Git', 'Interview', 'Version Control'],
     image: '/blog/git-interview-questions.jpg',
-    related: { label: 'Explore DevOps training', path: '/devops-training' },
+    updated: '2026-12-08',
+    sources: [
+      { label: 'git-push documentation', url: 'https://git-scm.com/docs/git-push' },
+      { label: 'githooks documentation', url: 'https://git-scm.com/docs/githooks' },
+      { label: 'git-switch documentation', url: 'https://git-scm.com/docs/git-switch' },
+      { label: 'Pro Git: Tagging', url: 'https://git-scm.com/book/en/v2/Git-Basics-Tagging' },
+      { label: 'git-worktree documentation', url: 'https://git-scm.com/docs/git-worktree' },
+    ],
+    related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
         <P>
@@ -1760,8 +2185,8 @@ pay.click();`}</Code>
         </P>
         <H3>2. What are the working directory, staging area and repository?</H3>
         <P>
-          The working directory holds the files you edit. The staging area (index) holds the snapshot you are preparing with
-          <C> git add</C>. <C>git commit</C> stores that snapshot in the repository (the <C>.git</C> directory). Staging lets
+          The working directory holds the files you edit. The staging area (index) holds the snapshot you are preparing with{' '}
+          <C>git add</C>. <C>git commit</C> stores that snapshot in the repository (the <C>.git</C> directory). Staging lets
           you commit part of your changes, even part of a file with <C>git add -p</C>.
         </P>
         <H3>3. What is a commit internally?</H3>
@@ -1786,8 +2211,8 @@ pay.click();`}</Code>
         </P>
         <H3>6. What does git stash do?</H3>
         <P>
-          It saves uncommitted changes on a stack and cleans the working directory, so you can switch branches. Restore with
-          <C> git stash pop</C> (apply and drop) or <C>apply</C> (keep the stash). Add <C>-u</C> to include untracked files.
+          It saves uncommitted changes on a stack and cleans the working directory, so you can switch branches. Restore with{' '}
+          <C>git stash pop</C> (apply and drop) or <C>apply</C> (keep the stash). Add <C>-u</C> to include untracked files.
         </P>
         <H3>7. How do you see what changed?</H3>
         <Code>{`git status
@@ -1843,8 +2268,8 @@ git blame -L 40,60 src/app.py`}</Code>
         <H3>15. You ran git reset --hard by mistake. Can you recover?</H3>
         <P>
           Usually yes, if the work was committed. <C>git reflog</C> records where <C>HEAD</C> has been, including commits no
-          longer on any branch. Find the commit and create a branch from it. Uncommitted changes discarded with
-          <C> --hard</C> cannot be recovered this way.
+          longer on any branch. Find the commit and create a branch from it. Uncommitted changes discarded with{' '}
+          <C>--hard</C> cannot be recovered this way.
         </P>
         <Code>{`git reflog
 # a1b2c3d HEAD@{2}: commit: add payment retry logic
@@ -1852,7 +2277,10 @@ git branch recover-retry a1b2c3d`}</Code>
         <H3>16. Why use --force-with-lease instead of --force?</H3>
         <P>
           <C>--force-with-lease</C> refuses to overwrite the remote branch if someone else pushed to it since your last fetch.
-          Plain <C>--force</C> silently destroys their commits.
+          Plain <C>--force</C> silently destroys their commits. One catch: a background fetch (for example by your IDE) updates
+          your remote-tracking branch, so the lease can pass even though you never looked at the new commits. Add{' '}
+          <C>--force-if-includes</C> (Git 2.30+), which also checks that the remote tip is part of your local history, or pass
+          the exact commit you expect with <C>--force-with-lease=main:&lt;sha&gt;</C>.
         </P>
         <H3>17. How do you find which commit introduced a bug?</H3>
         <P>
@@ -1878,7 +2306,9 @@ git branch recover-retry a1b2c3d`}</Code>
         <P>
           Scripts in <C>.git/hooks</C> that run on events such as <C>pre-commit</C>, <C>commit-msg</C> and <C>pre-push</C>.
           Teams use them for linting, formatting and secret scanning, usually managed with a tool like pre-commit or Husky
-          since the hooks directory itself is not versioned. Server-side checks belong in CI.
+          since the hooks directory itself is not versioned. Client-side hooks can be skipped with <C>--no-verify</C>, so real
+          enforcement happens on the server: <C>pre-receive</C> and <C>update</C> hooks on self-hosted Git, push rules or
+          branch rulesets on hosted platforms, and required CI checks.
         </P>
         <H3>21. A secret was committed and pushed. What do you do?</H3>
         <P>
@@ -1894,10 +2324,37 @@ git branch recover-retry a1b2c3d`}</Code>
 
         <H3>23. What is the difference between git merge --squash and a squash merge on a pull request?</H3>
         <P>
-          Both combine all commits from a branch into one commit on the target branch. On the command line,
-          <C> git merge --squash feature</C> stages the combined changes and you commit them yourself. A squash merge button on
+          Both combine all commits from a branch into one commit on the target branch. On the command line,{' '}
+          <C>git merge --squash feature</C> stages the combined changes and you commit them yourself. A squash merge button on
           GitHub or GitLab does the same on the server. The original branch commits are not linked to the new commit, so Git
           does not see the branch as merged; delete it after the merge to avoid confusion.
+        </P>
+
+        <H3>24. git switch and git restore vs git checkout?</H3>
+        <P>
+          <C>git checkout</C> did two unrelated jobs: changing branches and restoring files. Git 2.23 split them into{' '}
+          <C>git switch</C> (<C>git switch -c feature</C> to create and switch) and <C>git restore</C>. <C>checkout</C> still
+          works, but the newer commands are clearer and harder to misuse.
+        </P>
+        <H3>25. Lightweight vs annotated tags?</H3>
+        <P>
+          A lightweight tag is just a name for a commit. An annotated tag (<C>git tag -a v1.4.0 -m "Release 1.4.0"</C>) is a
+          full object with tagger, date and message, and can be signed. Use annotated tags for releases, and remember that{' '}
+          <C>git push</C> does not send tags unless you push them explicitly (<C>git push origin v1.4.0</C>).
+        </P>
+        <H3>26. A file is already tracked. Why does adding it to .gitignore do nothing?</H3>
+        <P>
+          <C>.gitignore</C> only affects untracked files. Stop tracking the file while keeping it on disk with{' '}
+          <C>git rm --cached config/local.env</C>, commit, and the ignore rule then applies. If the file held a secret, it is
+          still in history (see question 21).
+        </P>
+        <H3>27. Submodules vs subtrees, and what is git worktree?</H3>
+        <P>
+          A submodule records a pointer to a specific commit of another repository; clones need{' '}
+          <C>git submodule update --init</C>, and people often forget to update the pointer. A subtree copies the other
+          project's files into your repository, which is simpler for consumers but makes syncing changes back harder.{' '}
+          <C>git worktree add ../hotfix main</C> checks out a second branch in another directory from the same repository, so
+          you can fix something urgent without stashing your current work.
         </P>
 
         <H2>How to prepare for a Git interview</H2>
@@ -1914,8 +2371,10 @@ git branch recover-retry a1b2c3d`}</Code>
         </P>
         <P>
           For hands-on practice with Git, CI/CD and infrastructure as code in one place, see our{' '}
-          <A to="/devops-training">DevOps training</A>. When you are ready to test yourself, book a{' '}
-          <A to="/devops-mock-interview">DevOps mock interview</A>.
+          <A to="/devops-training">DevOps training</A>, and for containers continue with our{' '}
+          <A to="/blog/docker-interview-questions">Docker interview questions</A>. When you are ready to test yourself, book a{' '}
+          <A to="/devops-mock-interview">DevOps mock interview</A>. If a Git or CI problem has you stuck at work, our{' '}
+          <A to="/devops-job-support">DevOps job support</A> engineers can work through it with you.
         </P>
       </>
     ),

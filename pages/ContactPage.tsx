@@ -97,7 +97,7 @@ const ContactPage: React.FC = () => {
           <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
             <li>1. We read your message and ask any questions needed to understand the request.</li>
             <li>2. We suggest the right service, for example job support, a mock interview or a resume rewrite, and explain how it works.</li>
-            <li>3. We share current pricing and available slots for your time zone.</li>
+            <li>3. We share current pricing (in INR, USD or GBP) and available slots for your time zone.</li>
             <li>4. If you decide to go ahead, we confirm the first session and match you with an engineer or coach who works with your stack.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">

@@ -10,7 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'sans-serif'],
+        sans: ['Outfit', 'Outfit Fallback', 'sans-serif'],
       },
       colors: {
         primary: {
