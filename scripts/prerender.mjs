@@ -98,6 +98,11 @@ for (const r of routes) {
   }
 }
 for (const [href, from] of linkedFrom) if (!known.has(href)) problems.push(`broken internal link ${href} (on ${from})`);
+// Every local file referenced from <head> (icons, manifest, og:image) must exist in dist.
+for (const m of template.matchAll(/(?:href|content)="(?:https:\/\/cloudopsdesk\.in)?(\/[^"\/][^"]*\.(?:png|svg|ico|webmanifest|jpg|webp))"/g)) {
+  if (!fs.existsSync(path.join(dist, m[1]))) problems.push(`missing static file ${m[1]} referenced in index.html`);
+}
+if (!fs.existsSync(path.join(dist, 'og-image.png'))) problems.push('missing /og-image.png (default social preview image)');
 await renderTo('/__not-found__', path.join(dist, '404.html'));
 
 const today = new Date().toISOString().slice(0, 10);

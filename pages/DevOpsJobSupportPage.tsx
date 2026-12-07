@@ -73,8 +73,8 @@ const DevOpsJobSupportPage: React.FC = () => {
             Most requests are not about theory. They are about a specific error that is blocking a release. These are the kinds of issues people bring to a DevOps job support session:
           </p>
           <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>• Jenkins agents showing offline, or builds stuck at "Waiting for next available executor" because of agent connectivity, a full disk or a label mismatch. Our guide to <Link to="/blog/jenkins-pipeline-failures" className="text-primary-600 dark:text-primary-400 hover:underline">common Jenkins pipeline failures</Link> covers several of these.</li>
-            <li>• Terraform "Error acquiring the state lock" after a cancelled apply, and working out when force-unlock is safe. See our <Link to="/blog/terraform-state-lock-errors" className="text-primary-600 dark:text-primary-400 hover:underline">Terraform state lock troubleshooting guide</Link>.</li>
+            <li>• Jenkins agents showing offline, or builds stuck at "Waiting for next available executor" because of agent connectivity, a full disk or a label mismatch. Our guide to <Link to="/blog/jenkins-pipeline-failures" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">common Jenkins pipeline failures</Link> covers several of these.</li>
+            <li>• Terraform "Error acquiring the state lock" after a cancelled apply, and working out when force-unlock is safe. See our <Link to="/blog/terraform-state-lock-errors" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Terraform state lock troubleshooting guide</Link>.</li>
             <li>• EKS or AKS pods stuck in Pending because of insufficient CPU or memory, taints, node selectors, or a cluster autoscaler that does not add nodes.</li>
             <li>• CrashLoopBackOff and ImagePullBackOff caused by a wrong image tag, missing registry credentials or a failing readiness probe.</li>
             <li>• Helm upgrades failing with "another operation (install/upgrade/rollback) is in progress", or resources that exist but are not owned by the release.</li>
@@ -101,7 +101,7 @@ const DevOpsJobSupportPage: React.FC = () => {
             <li>6. Before the call ends, the engineer explains how to stop it happening again, for example adding --atomic and a sensible timeout to the upgrade step.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            You stay in control of your laptop and your access the whole time. We never ask for passwords or keys. For deeper cluster debugging you can also book <Link to="/kubernetes-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Kubernetes job support</Link> with an engineer who focuses only on Kubernetes.
+            You stay in control of your laptop and your access the whole time. We never ask for passwords or keys. For deeper cluster debugging you can also book <Link to="/kubernetes-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Kubernetes job support</Link> with an engineer who focuses only on Kubernetes.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Before your first session, it helps to collect a few things: the exact error text, the command or pipeline step that failed, what changed recently, and a rough picture of your setup, such as which cloud, which CI tool and how deployments reach the cluster. Remove anything sensitive, like tokens or internal hostnames, before you share logs. With that ready, most of the call is spent on the fix rather than on background questions.
@@ -127,7 +127,7 @@ const DevOpsJobSupportPage: React.FC = () => {
             <li>• Developers and system administrators who have moved into a DevOps or SRE role.</li>
             <li>• Engineers who joined a team that uses tools they have not worked with before.</li>
             <li>• Contract engineers working remotely for US, UK or Australian clients.</li>
-            <li>• People who want structured learning alongside support. Our <Link to="/devops-training" className="text-primary-600 dark:text-primary-400 hover:underline">DevOps training</Link> covers the fundamentals, and a DevOps mock interview helps before your next job switch.</li>
+            <li>• People who want structured learning alongside support. Our <Link to="/devops-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps training</Link> covers the fundamentals, and a DevOps mock interview helps before your next job switch.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             You do not need to be senior to use DevOps job support. You do need access to your own environment and the willingness to type the commands yourself. That is how the learning sticks, and it keeps your company systems under your control.

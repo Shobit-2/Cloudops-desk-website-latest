@@ -101,7 +101,7 @@ const CloudJobSupportPage: React.FC = () => {
             <li>• Site-to-site VPN tunnels that show as up but pass no traffic, usually because of route propagation or an on-premises firewall rule.</li>
             <li>• Migration cutovers: lowering DNS TTLs in advance, keeping databases in sync with AWS DMS or Azure Database Migration Service, and planning the rollback.</li>
             <li>• Unexpected bills from NAT gateway data processing, unattached disks, old snapshots or idle load balancers.</li>
-            <li>• Terraform code that manages more than one cloud, with separate providers, state files and credentials. Our <Link to="/terraform-training" className="text-primary-600 dark:text-primary-400 hover:underline">Terraform training</Link> covers this in depth.</li>
+            <li>• Terraform code that manages more than one cloud, with separate providers, state files and credentials. Our <Link to="/terraform-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Terraform training</Link> covers this in depth.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Across all three providers the method is similar. Check identity and permissions first, then DNS, then routes and firewalls, then the service itself. An engineer who has worked with more than one cloud can show you where the providers behave differently, which is where most multi-cloud mistakes happen.
@@ -122,7 +122,7 @@ const CloudJobSupportPage: React.FC = () => {
             <li>6. You note the fix in your team runbook so the next environment is built correctly.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            For deeper Azure work, see our dedicated <Link to="/azure-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Azure job support</Link> page.
+            For deeper Azure work, see our dedicated <Link to="/azure-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Azure job support</Link> page.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Before a call like this, collect the error, the resource names with anything sensitive masked, and a simple diagram of how traffic should flow. Note which cloud, region and subscription or project you are in. If your company uses landing zones or policy-as-code, mention it early, because guardrails such as Azure Policy, SCPs or GCP organisation policies are often the hidden cause of a denied request.
@@ -148,10 +148,10 @@ const CloudJobSupportPage: React.FC = () => {
             <li>• Engineers who know one cloud well and have been moved to a project on another.</li>
             <li>• Solutions architects who need a second opinion on network design, IAM boundaries or disaster recovery plans.</li>
             <li>• Infrastructure and network engineers moving from data centre work into cloud roles.</li>
-            <li>• People studying for a cloud exam at the same time, such as the <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-600 dark:text-primary-400 hover:underline">GCP Associate Cloud Engineer certification</Link> or Azure AZ-104.</li>
+            <li>• People studying for a cloud exam at the same time, such as the <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">GCP Associate Cloud Engineer certification</Link> or Azure AZ-104.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            If your work is mostly on one platform, the dedicated <Link to="/aws-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">AWS job support</Link> page may be a better starting point. Either way, you keep full control of your accounts and subscriptions. We guide over screen share and never ask for credentials.
+            If your work is mostly on one platform, the dedicated <Link to="/aws-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS job support</Link> page may be a better starting point. Either way, you keep full control of your accounts and subscriptions. We guide over screen share and never ask for credentials.
           </p>
         </div>
 

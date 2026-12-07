@@ -108,7 +108,7 @@ const FullStackJobSupportPage: React.FC = () => {
             <li>6. The engineer suggests moving the origins into environment config so the same issue does not come back in staging or production.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            If your backend is Spring Boot, our <Link to="/java-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Java job support</Link> goes deeper into JPA, security and microservices. Our <Link to="/blog/java-spring-boot-interview-questions" className="text-primary-600 dark:text-primary-400 hover:underline">Java and Spring Boot interview questions</Link> are useful for revision too.
+            If your backend is Spring Boot, our <Link to="/java-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Java job support</Link> goes deeper into JPA, security and microservices. Our <Link to="/blog/java-spring-boot-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Java and Spring Boot interview questions</Link> are useful for revision too.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Before your session, pull the latest code, make sure the app runs locally, and note the ticket or bug description, the branch and any recent merges. Have the browser dev tools, server logs and database client ready. If the bug only happens in one environment, write down how that environment differs from your local setup, such as config values, feature flags or data.
@@ -134,7 +134,7 @@ const FullStackJobSupportPage: React.FC = () => {
             <li>• Frontend developers asked to build or fix APIs for the first time, and backend developers asked to work on React or Angular screens.</li>
             <li>• Developers who joined a team with a large existing codebase and need to understand how the parts connect.</li>
             <li>• Engineers working for overseas clients where the stack changes from project to project.</li>
-            <li>• Python backend developers using Django or FastAPI, who can also use our <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Python job support</Link>.</li>
+            <li>• Python backend developers using Django or FastAPI, who can also use our <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             You always write and commit the code yourself, in your own editor and repository. The engineer explains, reviews and suggests. We never ask for access to your company systems or accounts.

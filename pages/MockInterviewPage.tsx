@@ -102,8 +102,48 @@ const MockInterviewPage: React.FC = () => {
             Mock interviews are essential for anyone preparing for a tech job switch or promotion. Whether you are a fresher facing your first technical round or an experienced professional targeting a senior or lead role, simulated interview practice dramatically improves your performance. Most candidates find that after a few mock sessions, real interviews feel familiar instead of stressful.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Our sessions are conducted by engineers and hiring managers from top companies who understand exactly what interviewers look for. Every session includes a detailed scorecard covering technical accuracy, communication clarity, problem-solving approach, and areas for improvement.
+            Our sessions are run by working engineers who take technical interviews themselves and know what interviewers look for. Every session includes a detailed scorecard covering technical accuracy, communication clarity, problem-solving approach, and areas for improvement.
           </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Mock Interview Round Types</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Real hiring loops mix several kinds of rounds. You can book a mock interview for any one of them, or a sequence that mirrors the process you expect.
+          </p>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+            <li>• Technical screening: quick questions on fundamentals to check breadth, such as how DNS resolution works or what git rebase does to history.</li>
+            <li>• Scenario round: you get a broken setup or a production incident and explain how you would debug it, step by step.</li>
+            <li>• Coding round: a problem solved in a shared editor while you explain your thinking out loud.</li>
+            <li>• System design round: design something like a URL shortener or a notification service and discuss storage, caching and scaling trade-offs. Our <Link to="/system-design-mock-interview" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">system design mock interview</Link> focuses only on this round.</li>
+            <li>• Project deep dive: the interviewer picks one project from your resume and asks why you made each decision.</li>
+            <li>• Behavioural round: questions on conflict, failure and ownership, answered with the STAR structure.</li>
+          </ul>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Sample Mock Interview Questions by Domain</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            These are the kinds of questions our interviewers ask. They are typical of each field, not copies of any company's papers.
+          </p>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+            <li>• DevOps: "A pod is in CrashLoopBackOff. What are your first five commands?" and "How do you recover from a bad Terraform apply?" See the <Link to="/devops-mock-interview" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps mock interview</Link> page and our list of <Link to="/blog/devops-interview-questions-2026" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps interview questions</Link>.</li>
+            <li>• Java: "How does Spring Boot auto-configuration decide which beans to create?" and "How does ConcurrentHashMap behave under concurrent writes compared to HashMap?" See <Link to="/java-mock-interview" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Java mock interviews</Link>.</li>
+            <li>• Data engineering: "How do you handle late-arriving data in a daily batch pipeline?" and "When would you use a broadcast join in Spark?" See <Link to="/data-engineer-mock-interview" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">data engineer mock interviews</Link>.</li>
+            <li>• QA automation: "A Selenium test passes locally but fails in CI. How do you find out why?" More in our <Link to="/blog/selenium-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Selenium interview questions</Link>.</li>
+            <li>• Cloud: "How do you give an EC2 instance access to an S3 bucket without storing keys?" and "What is the difference between a security group and a network ACL?"</li>
+          </ul>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">How to Get the Most From a Mock Session</h2>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+            <li>• Share the job description and your resume beforehand so the interviewer can pitch questions at the right level.</li>
+            <li>• Treat it like the real thing: camera on, quiet room, no notes open.</li>
+            <li>• Say your reasoning out loud. Interviewers mark the approach as much as the final answer.</li>
+            <li>• After the session, pick the two weakest areas from your feedback and work on them before booking the next round.</li>
+            <li>• Practise your self-introduction. It sets the tone for the whole interview and is easy to improve.</li>
+          </ul>
         </div>
 
         <ClusterLinks group="Interviews & Resume" heading="Mock Interviews and Resume Services" exclude="/mock-interview-preparation" />
@@ -111,17 +151,19 @@ const MockInterviewPage: React.FC = () => {
         <FAQSection faqs={[
           { question: 'How long is each mock interview session?', answer: 'Each session is 60 minutes — 45 minutes of simulated interview followed by 15 minutes of detailed feedback and improvement tips. You can book multiple sessions for different rounds like DSA, system design, and behavioral.' },
           { question: 'Can I choose the domain for my mock interview?', answer: 'Yes, you specify your target role and domain when booking. We match you with an expert interviewer from that exact domain — DevOps, Full Stack, Data Engineering, AI/ML, Cloud, or QA.' },
-          { question: 'Do you use real company interview questions?', answer: 'Yes, our question bank includes real questions asked at companies like Amazon, Google, Microsoft, Flipkart, Swiggy, and top consulting firms. Questions are updated regularly based on candidate feedback.' },
+          { question: 'Do you use real company interview questions?', answer: 'We use realistic questions of the kind asked in technical interviews for each role and level, including scenario and follow-up questions. We update them regularly based on what candidates tell us they were asked.' },
           { question: 'Will I get a recording of my mock interview?', answer: 'We provide a detailed written scorecard and feedback report after each session. If you want a recording, let us know before the session and we can arrange it.' },
           { question: 'How many mock sessions should I take before a real interview?', answer: 'We recommend 3-5 sessions depending on your preparation level. Start with 2 sessions to identify weak areas, then take 1-2 focused sessions on those areas, and a final practice round for confidence.' },
           { question: 'Can I schedule a mock interview on short notice?', answer: 'Yes, we offer same-day and next-day scheduling for urgent interview preparations. WhatsApp us with your preferred time and domain, and we will match you with an available expert.' },
+          { question: "Is a mock interview the same as help during a real interview?", answer: "No. A mock interview is practice before your interview. We do not join, listen to or assist during real interviews, and we do not take interviews on anyone's behalf." },
+          { question: "Can I do a mock interview for a specific job description?", answer: "Yes. Send the job description when you book. The interviewer will focus on the tools and seniority it asks for, and on the projects in your resume that match it." },
         ]} />
 
         {/* Explore More Services */}
         <div className="mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Explore More Services</h2>
           <div className="flex flex-wrap gap-3">
-            <Link to="/interview-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Live Interview Support</Link>
+            <Link to="/devops-mock-interview" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">DevOps Mock Interview</Link>
             <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume & LinkedIn</Link>
             <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Preparation</Link>
             <Link to="/job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">IT Job Support</Link>

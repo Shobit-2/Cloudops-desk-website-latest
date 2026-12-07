@@ -103,7 +103,7 @@ const AWSJobSupportPage: React.FC = () => {
             <li>6. The engineer shows you how to run drift detection so you catch this earlier next time.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            If you are also preparing for the <Link to="/aws-solutions-architect-associate-certification" className="text-primary-600 dark:text-primary-400 hover:underline">AWS Solutions Architect Associate certification</Link>, this kind of hands-on fixing makes the exam topics much easier to remember.
+            If you are also preparing for the <Link to="/aws-solutions-architect-associate-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS Solutions Architect Associate certification</Link>, this kind of hands-on fixing makes the exam topics much easier to remember.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             To make the most of a session, have the console or CLI open with your own login, the region you are working in, and the error message copied in full. If the problem is permissions, note which role or user made the call. If it is networking, a quick sketch of the VPC, subnets and route tables saves time. Remove account IDs, ARNs and IP ranges from anything you send in writing if your company policy requires it.
@@ -128,8 +128,8 @@ const AWSJobSupportPage: React.FC = () => {
           <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
             <li>• Cloud and DevOps engineers who have just taken over an existing AWS account and need to understand how it is wired.</li>
             <li>• Developers who now own Lambda functions, API Gateway or DynamoDB tables in addition to application code.</li>
-            <li>• Engineers running Kubernetes on EKS. For cluster-level problems, <Link to="/kubernetes-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Kubernetes job support</Link> goes deeper.</li>
-            <li>• People who want to build fundamentals in parallel with <Link to="/aws-training" className="text-primary-600 dark:text-primary-400 hover:underline">AWS training</Link> or revise with our <Link to="/blog/aws-interview-questions" className="text-primary-600 dark:text-primary-400 hover:underline">AWS interview questions</Link> before a switch.</li>
+            <li>• Engineers running Kubernetes on EKS. For cluster-level problems, <Link to="/kubernetes-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Kubernetes job support</Link> goes deeper.</li>
+            <li>• People who want to build fundamentals in parallel with <Link to="/aws-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS training</Link> or revise with our <Link to="/blog/aws-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS interview questions</Link> before a switch.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             You work in your own account, with your own access. We do not log in to your company AWS account or ask for keys. The engineer guides; you click and type.

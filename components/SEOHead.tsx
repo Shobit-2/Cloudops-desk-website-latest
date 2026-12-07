@@ -14,13 +14,15 @@ interface SEOHeadProps {
   image?: string;
   /** Extra breadcrumb levels between Home and this page, e.g. Blog for a blog post */
   parents?: { name: string; path: string }[];
+  /** For error pages: adds robots noindex and omits the canonical tag */
+  noindex?: boolean;
 }
 
 const BASE_URL = 'https://cloudopsdesk.in';
 
 const SEOHead: React.FC<SEOHeadProps> = ({
   title, description, canonical, keywords, schema, pageType = 'WebPage',
-  ogType = 'website', image = `${BASE_URL}/og-image.png`, parents = [],
+  ogType = 'website', image = `${BASE_URL}/og-image.png`, parents = [], noindex = false,
 }) => {
   // Every page must point its canonical at itself; '/' is the homepage.
   const fullUrl = canonical && canonical !== '/' ? `${BASE_URL}${canonical}` : `${BASE_URL}/`;
@@ -50,13 +52,16 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       <title>{title}</title>
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
-      <link rel="canonical" href={fullUrl} />
+      {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={fullUrl} />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={fullUrl} />
       <meta property="og:site_name" content="CloudOpsDesk" />
       <meta property="og:image" content={image} />
+      {image.endsWith('/og-image.png') && <meta property="og:image:width" content="1200" />}
+      {image.endsWith('/og-image.png') && <meta property="og:image:height" content="630" />}
+      <meta property="og:image:alt" content={title} />
       <meta property="og:locale" content="en_IN" />
       <meta property="article:publisher" content="https://www.facebook.com/share/18egUGhFcr/" />
       <meta name="twitter:card" content="summary_large_image" />

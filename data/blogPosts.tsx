@@ -1,6 +1,7 @@
 import React from 'react';
 import { H2, H3, P, UL, OL, Code, C, A } from '../components/ArticleBlocks';
 import { interviewPosts } from './blogPostsInterview';
+import { interviewPosts2 } from './blogPostsInterview2';
 
 export interface BlogPost {
   slug: string;
@@ -335,6 +336,64 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
           revert it.
         </P>
 
+        <H2>Reading the lock message before you act</H2>
+        <P>
+          The lock error is more useful than it looks. It prints a block called Lock Info with the ID, the state path, the
+          operation (for example <C>OperationTypeApply</C>), who took the lock (user and machine name) and when. Use it to
+          answer three questions: is that person or CI job still running, how old is the lock, and was it a plan or an apply?
+          A lock from a CI runner created two hours ago, on a job that shows as cancelled, is almost certainly stale. A lock
+          created a minute ago by a colleague is not.
+        </P>
+        <P>
+          If runs regularly collide in CI, do not force-unlock every time. Make Terraform wait for the lock instead of failing
+          straight away, and make sure your pipeline does not start two runs for the same state at once (most CI tools have a
+          concurrency or resource lock setting for this).
+        </P>
+        <Code>{`terraform plan  -lock-timeout=5m
+terraform apply -lock-timeout=5m tfplan`}</Code>
+
+        <H2>Where the lock is stored</H2>
+        <P>
+          With the S3 backend, older setups keep the lock in a DynamoDB table, and newer Terraform versions can also lock with
+          a lock file in the bucket itself (the <C>use_lockfile</C> setting). Check the S3 backend documentation for the
+          version you run before changing this. Azure Storage uses a blob lease on the state file, and GCS writes a lock file
+          next to the state. If a force-unlock fails, look at the lock where it lives: a leftover DynamoDB item, or a blob
+          lease that never broke. Fix it there only as a last step, and only after confirming nothing is running.
+        </P>
+        <Code>{`terraform {
+  backend "s3" {
+    bucket       = "acme-tf-state"
+    key          = "network/prod/terraform.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}`}</Code>
+
+        <H2>"State snapshot was created by Terraform vX, which is newer than current"</H2>
+        <P>
+          Someone ran a newer Terraform version against the same state, and the state format moved forward. Older versions
+          then refuse to read it. Do not try to edit the version field by hand. Upgrade your local and CI binaries to at least
+          that version, then pin the version so it does not happen again: set <C>required_version</C> in the
+          <C> terraform</C> block and use a version manager such as tfenv, or a fixed image in CI.
+        </P>
+
+        <H2>"Backend configuration changed"</H2>
+        <P>
+          Terraform noticed the backend block differs from what was used at the last <C>init</C>, for example a new bucket or
+          key. Decide what you want. If you are moving the state to the new location, run <C>terraform init -migrate-state</C>{' '}
+          and Terraform copies it over. If the old location was simply wrong locally and the state already lives in the new
+          one, run <C>terraform init -reconfigure</C>. Take a <C>state pull</C> backup before either.
+        </P>
+
+        <H2>"Saved plan is stale"</H2>
+        <P>
+          You created a plan file, then something else changed the state before you applied it, often a second pipeline run
+          or a teammate's apply. Terraform refuses to apply an outdated plan, which is the safe behaviour. Run a fresh plan,
+          review it, and apply that. If this happens often, it is another sign that runs for the same state need to be
+          serialised.
+        </P>
+
         <H2>"Resource already exists"</H2>
         <P>
           The resource exists in the cloud but not in state, usually because it was created by hand or the state was lost.
@@ -366,6 +425,19 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
           any manual state surgery, take a copy with <C>terraform state pull &gt; backup.tfstate</C>.
         </P>
 
+        <H2>A safe routine for any manual state change</H2>
+        <OL>
+          <li>Stop all pipelines that touch this state and tell the team.</li>
+          <li>Back up the current state with <C>terraform state pull &gt; backup.tfstate</C>.</li>
+          <li>Prefer code-based changes (<C>import</C>, <C>moved</C> and <C>removed</C> blocks) over <C>terraform state</C> commands, so the change is reviewed in a pull request.</li>
+          <li>Run <C>terraform plan</C> and expect "No changes" or only the changes you intended.</li>
+          <li>Apply, then re-enable pipelines.</li>
+        </OL>
+        <P>
+          If you are preparing for interviews, state locking, drift and imports come up often; our{' '}
+          <A to="/blog/terraform-interview-questions">Terraform interview questions</A> cover them in question form.
+        </P>
+
         <H2>Team best practices</H2>
         <UL>
           <li>Remote backend with locking (S3 with locking, Azure Storage, GCS or Terraform Cloud) and encryption.</li>
@@ -374,6 +446,10 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
           <li>Scheduled plan jobs to catch drift early.</li>
         </UL>
 
+        <P>
+          To build these habits properly from the start, see our <A to="/terraform-training">Terraform training</A>, which
+          covers remote state, modules and pipelines hands-on.
+        </P>
         <P>
           Stuck on a Terraform problem at work? Our <A to="/devops-job-support">DevOps job support</A> engineers work through
           state issues, module refactors and pipeline failures with you over screen share.
@@ -385,7 +461,7 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
     slug: 'jenkins-pipeline-failures',
     title: 'Common Jenkins Pipeline Failures and How to Fix Them',
     description:
-      'Fix the Jenkins errors that block deployments: agent offline, workspace and disk issues, credentials not found, Docker permission denied and Groovy sandbox errors.',
+      'Fix Jenkins errors that block deployments: agent offline, disk full, credentials not found, Docker permission denied and Groovy sandbox errors.',
     category: 'Tutorial',
     date: '2026-11-26',
     readTime: '8 min read',
@@ -431,12 +507,90 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
           to move the logic into a shared library or a shell step.
         </P>
 
+        <H2>Git checkout fails</H2>
+        <P>
+          Errors such as <C>Couldn't find any revision to build</C>, <C>Host key verification failed</C> or
+          <C> Authentication failed</C> happen before any of your stages run. Check each layer in turn:
+        </P>
+        <UL>
+          <li>The branch name in the job matches a real branch (a renamed <C>master</C> to <C>main</C> is a common cause).</li>
+          <li>The credential attached to the SCM configuration is valid and has read access to the repository. Tokens expire.</li>
+          <li>For SSH URLs, the agent knows the Git server's host key. Configure the Git host key verification strategy in Manage Jenkins → Security instead of turning checks off.</li>
+          <li>For very large repositories, enable shallow clone and a reference repository to cut checkout time and timeouts.</li>
+        </UL>
+
+        <H2>"java.io.NotSerializableException"</H2>
+        <P>
+          Pipelines save their state between steps so they can survive a controller restart. If a Groovy variable holds an
+          object that cannot be serialised, such as a <C>java.util.regex.Matcher</C> or an open connection, when a step like
+          <C> sh</C> runs, the build fails with this error. Keep such objects inside a small method marked{' '}
+          <C>@NonCPS</C>, which returns only plain values, or do the parsing in a shell or Python script instead.
+        </P>
+        <Code>{`@NonCPS
+String extractVersion(String text) {
+  def m = text =~ /version=(\\d+\\.\\d+\\.\\d+)/
+  return m ? m[0][1] : null
+}`}</Code>
+
+        <H2>Builds hang and never finish</H2>
+        <P>
+          A build that sits for hours usually waits on something: an <C>input</C> step nobody approved, a test that never
+          exits, or a command prompting for a password. Add a global timeout with{' '}
+          <C>options {'{ timeout(time: 45, unit: \'MINUTES\') }'}</C>, run tools in non-interactive mode, and put
+          <C> input</C> steps outside an agent block so they do not hold an executor while waiting. A thread dump from the
+          build's page shows exactly which step is stuck.
+        </P>
+
+        <H2>The controller is slow or runs out of memory</H2>
+        <P>
+          Symptoms are a slow UI, builds queuing even though agents are free, and <C>java.lang.OutOfMemoryError</C> in the
+          Jenkins log. Common causes are thousands of old builds kept on disk, huge console logs, too many plugins, and builds
+          running on the controller itself. Set build retention on every job, set the controller's executors to zero, remove
+          plugins nobody uses, and size the Java heap for the load. Watch the controller with the Metrics or Prometheus plugin
+          so you see the trend before it falls over.
+        </P>
+
+        <H2>A plugin update broke the pipelines</H2>
+        <P>
+          Plugins depend on each other and on the Jenkins core version. An update can change a step's behaviour or fail to load
+          after a restart. Back up <C>JENKINS_HOME</C> before updates, read the plugin changelogs, and test updates on a
+          staging controller first. Teams that define plugins in a <C>plugins.txt</C> file and configuration with Configuration
+          as Code can roll back by redeploying the previous versions.
+        </P>
+
+        <H2>"script returned exit code 1" with no other clue</H2>
+        <P>
+          Jenkins only reports that the shell command failed; the real error is in the lines just above. If the output is
+          empty, the command probably failed quietly. Add <C>set -x</C> at the top of the <C>sh</C> block to print each command
+          as it runs, and make tools verbose (<C>mvn -e</C>, <C>npm --loglevel verbose</C>). For a command that may fail on
+          purpose, capture the status with <C>returnStatus: true</C> and decide in Groovy what to do, instead of letting the
+          whole stage fail.
+        </P>
+        <Code>{`def rc = sh(script: './scripts/smoke-test.sh', returnStatus: true)
+if (rc != 0) {
+  unstable("Smoke test failed with exit code \${rc}")
+}`}</Code>
+
         <H2>Pipeline works locally but fails in Jenkins</H2>
         <UL>
           <li>Different tool versions on the agent: pin them with the <C>tools</C> block or run steps inside a Docker image.</li>
           <li>Missing environment variables: print <C>sh 'env | sort'</C> (careful not to expose secrets).</li>
           <li>Network rules: the agent may not reach your artifact repository or registry.</li>
         </UL>
+
+        <H2>A repeatable way to debug any Jenkins failure</H2>
+        <OL>
+          <li>Find the first error in the console output, not the last line. Search for "ERROR" or "Exception".</li>
+          <li>Note which stage and which agent the failure happened on. Failures on one agent only point to that machine.</li>
+          <li>Check what changed: the Jenkinsfile, the shared library version, plugins, the agent image or credentials.</li>
+          <li>Use Replay on the failed build to test a small Jenkinsfile change without a new commit.</li>
+          <li>Once fixed, add a guard so it cannot fail silently again: a timeout, a pinned tool version or a clearer error message.</li>
+        </OL>
+        <P>
+          If you are preparing for a role that uses Jenkins, these failures make good interview stories. Our{' '}
+          <A to="/blog/jenkins-interview-questions">Jenkins interview questions</A> cover pipelines, agents and shared
+          libraries in question form.
+        </P>
 
         <P>
           Need hands-on help with a failing pipeline at work? Our engineers provide{' '}
@@ -471,6 +625,20 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
           <li>Save as PDF unless the job portal asks for Word.</li>
         </UL>
 
+        <H2>Summary: three lines that say who you are</H2>
+        <P>
+          The summary sits at the top and is often the only part read in full. Say your role, your experience, your main
+          stack and the kind of work you have done. Skip phrases like "hard-working team player"; every candidate writes
+          them.
+        </P>
+        <Code>{`DevOps Engineer with 4 years of experience running AWS workloads on EKS.
+Built Terraform modules and GitHub Actions pipelines used by 8 product teams,
+and set up Prometheus and Grafana alerting for production services.`}</Code>
+        <P>
+          Change the summary for each type of role. For an SRE post, lead with monitoring and incident work. For a platform
+          role, lead with Kubernetes and internal tooling.
+        </P>
+
         <H2>Skills section: match the job description</H2>
         <P>
           Group skills so they are easy to scan, and use the exact names from the job post: "Kubernetes" not "K8s only",
@@ -493,11 +661,54 @@ Scripting: Bash, Python`}</Code>
         </UL>
         <P>Only use numbers you can explain in an interview. Interviewers will ask.</P>
 
+        <H2>Turning everyday work into strong bullets</H2>
+        <P>
+          Many engineers think they have nothing to show because their work was "just support". Look at what you actually
+          did in the last year and ask what got faster, cheaper, safer or less manual. Typical sources:
+        </P>
+        <UL>
+          <li>A manual deployment you scripted or moved into a pipeline.</li>
+          <li>Alerts you tuned so the on-call team stopped getting woken up for noise.</li>
+          <li>A cost review that removed idle instances, old snapshots or oversized databases.</li>
+          <li>A security fix: secrets moved out of code, IAM permissions reduced, images scanned in CI.</li>
+          <li>An incident you helped resolve, and the change you made so it did not repeat.</li>
+        </UL>
+        <P>
+          If you do not have exact numbers, use honest approximate ones ("about 40%") or describe scale instead ("for 15
+          microservices"). Never invent figures you cannot defend.
+        </P>
+
         <H2>Projects, if you are early in your career</H2>
         <P>
           A public GitHub project beats a long list of tools. Build one end-to-end setup: Terraform creates the
           infrastructure, a CI pipeline builds and scans an image, Argo CD deploys it to Kubernetes, and Prometheus and
           Grafana monitor it. Link it at the top of your resume.
+        </P>
+
+        <H2>Certifications and education</H2>
+        <P>
+          List certifications with the full name and the year earned, such as AWS Certified Solutions Architect – Associate,
+          Certified Kubernetes Administrator (CKA) or HashiCorp Terraform Associate. Leave out expired ones unless you are
+          renewing them, and do not list exams you have not passed yet as if they were complete; "in progress" with a target
+          month is fine. If you are choosing which one to take next, our{' '}
+          <A to="/certification-guidance">certification guidance</A> can help you pick one that fits the roles you want.
+        </P>
+
+        <H2>A simple routine for tailoring each application</H2>
+        <OL>
+          <li>Copy the job description and highlight every tool, cloud service and responsibility it mentions.</li>
+          <li>Make sure the ones you genuinely know appear in your skills and in at least one bullet, using the same wording.</li>
+          <li>Reorder bullets so the most relevant work is at the top of each role.</li>
+          <li>Rewrite the summary's first line to match the job title.</li>
+          <li>Save the file with your name and the role, for example <C>Firstname_Lastname_DevOps_Engineer.pdf</C>, not <C>resume_final_v3.pdf</C>.</li>
+        </OL>
+
+        <H2>Freshers and career switchers</H2>
+        <P>
+          If you are moving from support, testing or development into DevOps, put a strong projects section above your
+          experience and connect your past work to DevOps skills: scripting you wrote, deployments you handled, Linux servers
+          you managed. Freshers should lead with education, projects, internships and any certification. Our{' '}
+          <A to="/fresher-it-resume-writing">fresher IT resume writing</A> service focuses on exactly this situation.
         </P>
 
         <H2>Mistakes that get DevOps resumes rejected</H2>
@@ -507,6 +718,31 @@ Scripting: Bash, Python`}</Code>
           <li>The same resume for every job. Adjust the summary and skills for each application.</li>
           <li>A LinkedIn profile that says something different from the resume.</li>
         </UL>
+
+        <H2>Keep LinkedIn in step</H2>
+        <P>
+          Recruiters in India and abroad often check LinkedIn before they open the resume. Use the same job titles and dates
+          on both. Put your target role and main tools in the headline, for example "DevOps Engineer | AWS, Kubernetes,
+          Terraform", and turn your best two or three bullets into short paragraphs in the experience section. Add your GitHub
+          project to the Featured section. Mark yourself open to work with the exact job titles you want, so recruiter
+          searches find you.
+        </P>
+
+        <H2>Before you send it: a final check</H2>
+        <UL>
+          <li>Open the PDF on your phone. If it is hard to read there, it is hard to read for a busy recruiter too.</li>
+          <li>Copy all the text from the PDF into a plain text editor. If the order is jumbled, an ATS will read it the same way.</li>
+          <li>Check that your email, phone number and LinkedIn link work and appear as plain text, not inside a header image.</li>
+          <li>Read every bullet out loud. Anything you stumble on needs rewriting.</li>
+        </UL>
+
+        <H2>Your resume is your interview script</H2>
+        <P>
+          Interviewers read your resume just before the call and pick lines to ask about. Every bullet should lead to a story
+          you can tell in two minutes: the problem, what you did, which tools you used and what changed. If a line would make
+          you nervous to explain, rewrite it or remove it. For a resume written specifically for DevOps and cloud roles, see
+          our <A to="/devops-resume-writing">DevOps resume writing</A> service.
+        </P>
 
         <P>
           Want an expert to rewrite it for you? Our <A to="/resume-linkedin-optimization">resume and LinkedIn optimization</A>{' '}
@@ -520,7 +756,7 @@ Scripting: Bash, Python`}</Code>
 ];
 
 // Newest first
-export const blogPosts: BlogPost[] = [...corePosts, ...interviewPosts].sort((a, b) => b.date.localeCompare(a.date));
+export const blogPosts: BlogPost[] = [...corePosts, ...interviewPosts, ...interviewPosts2].sort((a, b) => b.date.localeCompare(a.date));
 
 export const getPostBySlug = (slug: string | undefined) => blogPosts.find((p) => p.slug === slug);
 
