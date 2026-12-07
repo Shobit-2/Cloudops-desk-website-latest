@@ -98,7 +98,7 @@ Targets: LCP ≤ 2.5 s (met on service pages; blog pages are about 3 s simulated
 | T-11 | Services dropdown: no `aria-expanded`, Escape didn't close it, and hidden links were still reachable with Tab | **Fixed** |
 | T-12 | Mobile menu could be cut off on short screens with no way to scroll | **Fixed** |
 | T-15 | Low-contrast blog chips, metadata and footer labels | **Fixed** |
-| C-08 | White text on `sky-500` buttons is 2.8:1 (needs 4.5:1) | Rec, brand decision |
+| C-08 | White text on `sky-500` buttons is 2.8:1 (needs 4.5:1) | Kept by owner (brand colour) |
 | C-09 | Many 10–11 px uppercase labels | Rec |
 
 Lighthouse accessibility is 96 on all templates. The remaining deductions are C-08 and C-09.

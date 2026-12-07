@@ -69,7 +69,7 @@ Current coverage is in the "Category architecture" sheet of `COMPLETE_BLOG_AUDIT
 
 **Depth upgrades for existing posts:**
 - Expand the question banks from 21–30 to about 40 questions, split into fresher, experienced and scenario sections.
-- Add a named author once mentor profiles exist.
+- Mentor names can't be published (owner decision). Use anonymous expert profiles (role, years, stacks) and keep the "CloudOpsDesk engineering team" author.
 
 **Consolidation:** none needed now. The two overlaps found were fixed (B-03).
 

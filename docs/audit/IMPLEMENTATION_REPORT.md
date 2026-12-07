@@ -101,10 +101,10 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 
 ## Not done: needs the owner (by priority)
 
-1. **Unverified claims (C-04):** schema `numberOfEmployees` 10–50 and `foundingDate` 2023; "trainers 8+ yrs" and "100% terminal" on /corporate-training; "50+ Stacks Covered"; "NDA-protected" in the privacy text.
-2. **Trust information (C-05):** price ranges and currencies, payment methods, mentor profiles, business identity, Google Business Profile and reviews.
+1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.
+2. **Trust information (C-05):** mentor names can't be published. Use anonymous expert profiles instead (role, years, stacks, certifications; no names), plus price ranges and currencies, payment methods, business identity, Google Business Profile and reviews.
 3. **Telegram link (C-07):** a 58-member group, labelled "Instant Chat" in the footer.
-4. **Brand colour contrast (C-08)** and the 12 px minimum text size (C-09).
+4. **Brand colour contrast (C-08): kept by owner.** The brand colour stays as is. The 12 px minimum text size (C-09) is still a recommendation.
 5. **GA4 settings:** mark `generate_lead` as a Key event and register the `method`/`service` dimensions.
 
 ## Deployment checklist

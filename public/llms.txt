@@ -78,7 +78,7 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 
 ## Key Facts
 
-- Founded: 2023
+- Founded: 2025
 - Headquarters: India (Remote-first)
 - Technology Stacks Covered: 50+
 - Availability: sessions across IST, US and UK shifts

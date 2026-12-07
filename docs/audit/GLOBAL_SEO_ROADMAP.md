@@ -23,7 +23,7 @@ These are operating goals, not guaranteed Google outcomes.
 | 4 | Search Console: resubmit the sitemap (85 URLs); request indexing for `/privacy-policy`, `/terms` and the 10 queued pages; export the **baseline** (see SEO_PERFORMANCE_DASHBOARD.md) | **Owner** | Baseline sheet saved |
 | 5 | Bing Webmaster: confirm the sitemap import; check URL Inspection on 3 pages | **Owner** | Indexed |
 | 6 | Google Business Profile (service-area business, no public address needed); ask 5 past clients for reviews | **Owner** | GBP verified, first reviews |
-| 7 | Confirm or remove unverified claims: employees 10–50, founded 2023, "8+ yrs trainers", "50+ stacks", NDA wording (C-04); confirm the Telegram link (C-07) | **Owner** | Claims verified |
+| 7 | ~~Confirm claims (C-04)~~ Done: owner confirmed; founding year corrected to 2025. Still open: confirm the Telegram link (C-07) | **Owner** | Telegram decided |
 | 8 | Add Search Console query data to the keyword sheet; fill in "Current ranking" | Dev | Sheet updated |
 
 ## Month 2 (Jan 2027): trust and landing pages
@@ -36,7 +36,7 @@ These are operating goals, not guaranteed Google outcomes.
 | 4 | **Time zones and remote delivery** section on /job-support and /contact | Owner gives windows → Dev |
 | 5 | New P1 landing pages: `/azure-data-engineer-job-support`, `/aws-mock-interview`, `/software-engineer-resume-writing`, `/tech-mentorship` | Dev (only for services you can staff) |
 | 6 | Online booking link (Cal.com or Calendly) next to the WhatsApp buttons | Owner |
-| 7 | Brand-colour accessibility fix for the primary buttons (C-08), 12 px minimum text (C-09) | Dev |
+| 7 | 12 px minimum text (C-09). Brand button colour (C-08) is kept by owner decision | Dev |
 
 ## Month 3 (Feb 2027): content authority
 
