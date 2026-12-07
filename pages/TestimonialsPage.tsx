@@ -10,13 +10,28 @@ import SEOHead from '../components/SEOHead';
 interface Testimonial {
   name: string;
   role: string;
-  image: string;
+  /** Photo shared by the client with permission; initials are shown when absent */
+  image?: string;
   linkedin: string;
   quote: string;
   service: string;
 }
 
 const testimonials: Testimonial[] = [
+  {
+    name: 'Samson Muriithi',
+    role: 'Senior DevOps Architect',
+    linkedin: 'https://www.linkedin.com/in/samson-muriithi/',
+    quote: 'I was applying for months without getting past the first rounds. CloudOpsDesk reworked my resume and LinkedIn, then prepared me round by round with mock interviews and honest feedback. I walked into the final interview knowing what to expect, and I got the offer.',
+    service: 'Resume, LinkedIn & Interview Prep',
+  },
+  {
+    name: 'Rudrappan N',
+    role: 'QA Engineer',
+    linkedin: 'https://www.linkedin.com/in/rudrappan-n/',
+    quote: 'CloudOpsDesk prepared me for my interviews with mock sessions that felt like the real thing. The feedback after each session showed me exactly where I was weak, and by the actual interview I could explain my projects clearly and handle the scenario questions with confidence.',
+    service: 'Interview Preparation',
+  },
   {
     name: 'Stanley',
     role: 'Client Engagement',
@@ -127,14 +142,24 @@ const TestimonialsPage: React.FC = () => {
                 <div className="flex flex-col items-center text-center md:w-1/3 flex-shrink-0">
                   <div className="relative mb-5">
                     <div className="absolute -inset-3 bg-gradient-to-br from-primary-500 to-sky-400 rounded-full opacity-20 blur-xl animate-pulse" />
-                    <img
-                      src={t.image}
-                      alt={t.name}
-                      loading="lazy"
-                      width="128"
-                      height="128"
-                      className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
-                    />
+                    {t.image ? (
+                      <img
+                        src={t.image}
+                        alt={t.name}
+                        loading="lazy"
+                        width="128"
+                        height="128"
+                        className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
+                      />
+                    ) : (
+                      <div
+                        role="img"
+                        aria-label={t.name}
+                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-3xl sm:text-4xl font-black tracking-wide"
+                      >
+                        {t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                      </div>
+                    )}
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{t.name}</h3>
                   <p className="text-primary-500 font-bold text-xs uppercase tracking-[0.2em] mt-1">{t.role}</p>
