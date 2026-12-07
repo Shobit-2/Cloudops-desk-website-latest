@@ -95,7 +95,7 @@ const pages: LandingPageData[] = [
       {
         question: 'How long does SAA-C03 preparation take?',
         answer:
-          "It depends on your AWS experience and the hours you can give each week. Someone working on AWS daily needs less time than someone new to cloud. We set phase goals after the first session rather than promising a fixed number of weeks.",
+          "Typically 4-6 weeks at 6-8 hours a week if you use AWS at work, and 6-8 weeks if you are new to cloud. We set phase goals after the first session and adjust them to your practice scores.",
       },
       {
         question: 'What is the SAA-C03 exam fee and passing score?',

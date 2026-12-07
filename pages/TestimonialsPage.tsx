@@ -202,6 +202,22 @@ const TestimonialsPage: React.FC = () => {
         </div>
 
         {/* Trust Banner */}
+        {/* All reviews as plain content (the carousel above shows one at a time) */}
+        <section className="mt-16 sm:mt-24" aria-labelledby="all-reviews">
+          <h2 id="all-reviews" className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-8 text-center">All Client Reviews</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            {testimonials.map((r) => (
+              <figure key={r.name} className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">"{r.quote}"</blockquote>
+                <figcaption className="text-sm">
+                  <span className="font-bold text-slate-900 dark:text-white">{r.name}</span>
+                  <span className="text-slate-500"> · {r.role} · {r.service}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-16 sm:mt-24 text-center space-y-6 sm:space-y-8">
           <div className="flex items-center justify-center gap-1">
             {[...Array(5)].map((_, i) => (

@@ -106,7 +106,7 @@ const DataEngineerJobSupportPage: React.FC = () => {
             <li>6. The engineer explains how to spot skew early, so you can mention it in your design review rather than after an incident.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Much of this is Python work. If your role is more about Python services and scripts than pipelines, <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Python job support</Link> may suit you better.
+            Much of this is Python work. If your role is more about Python services and scripts than pipelines, <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link> may suit you better.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             To prepare, bring the job or DAG name, the full error and stack trace, the cluster or warehouse size, and a rough idea of data volumes before and after the problem started. If the issue is wrong numbers rather than a failure, bring one or two example records where the output is known to be wrong. That gives you something concrete to trace through the pipeline together.
@@ -132,7 +132,7 @@ const DataEngineerJobSupportPage: React.FC = () => {
             <li>• SQL developers and ETL developers moving from tools like Informatica or SSIS to Spark, dbt and cloud warehouses.</li>
             <li>• Data analysts who have been asked to own pipelines, not just reports.</li>
             <li>• Engineers who joined a team using Databricks, Snowflake or Airflow for the first time.</li>
-            <li>• People building fundamentals through <Link to="/data-engineering-training" className="text-primary-600 dark:text-primary-400 hover:underline">data engineering training</Link> or revising with our <Link to="/blog/data-engineer-interview-questions" className="text-primary-600 dark:text-primary-400 hover:underline">data engineer interview questions</Link>.</li>
+            <li>• People building fundamentals through <Link to="/data-engineering-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">data engineering training</Link> or revising with our <Link to="/blog/data-engineer-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">data engineer interview questions</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             You run the code and queries in your own environment. Data stays on your screen, and we never ask for database passwords or cloud keys. If you need to share an example, a few masked rows are usually enough.

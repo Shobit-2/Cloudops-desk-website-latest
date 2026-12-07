@@ -85,7 +85,7 @@ const QAJobSupportPage: React.FC = () => {
             <li>• RestAssured or Postman tests that break on dynamic values, token expiry or changes to the response structure, and adding JSON schema validation.</li>
             <li>• JMeter scripts that fail after the first request because dynamic values such as session IDs or CSRF tokens are not extracted and reused.</li>
             <li>• Appium sessions that will not start because of wrong capabilities, driver versions or device settings.</li>
-            <li>• Test stages in Jenkins or GitHub Actions that do not publish Allure or Extent reports. See our guide to <Link to="/blog/jenkins-pipeline-failures" className="text-primary-600 dark:text-primary-400 hover:underline">Jenkins pipeline failures</Link> for related CI issues.</li>
+            <li>• Test stages in Jenkins or GitHub Actions that do not publish Allure or Extent reports. See our guide to <Link to="/blog/jenkins-pipeline-failures" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Jenkins pipeline failures</Link> for related CI issues.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             A flaky test is still a bug, either in the test or in the product. We help you find out which one, fix the cause rather than adding retries, and write a short note for your team about what changed.
@@ -106,7 +106,7 @@ const QAJobSupportPage: React.FC = () => {
             <li>6. The engineer shows you how to tag and quarantine any remaining unstable test, so it does not block the whole team while you fix it.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Many Selenium frameworks are written in Java. If you also need help with core Java, collections or Maven builds, see our <Link to="/java-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Java job support</Link>.
+            Many Selenium frameworks are written in Java. If you also need help with core Java, collections or Maven builds, see our <Link to="/java-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Java job support</Link>.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Before the call, have the failing test names, the CI log or report, the browser and driver versions, and the command used to run the suite. If the failure is intermittent, a few runs worth of results helps you spot a pattern. You keep the repository and the test environment on your machine; the engineer only sees what you share on screen.
@@ -132,10 +132,10 @@ const QAJobSupportPage: React.FC = () => {
             <li>• Manual testers moving into automation and writing their first framework.</li>
             <li>• QA engineers who have joined a team using Playwright or Cypress after years of Selenium.</li>
             <li>• SDETs asked to add API, contract or performance tests to the CI pipeline.</li>
-            <li>• Testers who use Python with pytest, who can also use our <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Python job support</Link>.</li>
+            <li>• Testers who use Python with pytest, who can also use our <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            You run the tests on your own machine and push the changes yourself. We do not need access to your company test environment or credentials. Preparing for a switch to an SDET role? Our <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 hover:underline">mock interview preparation</Link> covers automation and coding rounds.
+            You run the tests on your own machine and push the changes yourself. We do not need access to your company test environment or credentials. Preparing for a switch to an SDET role? Our <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">mock interview preparation</Link> covers automation and coding rounds.
           </p>
         </div>
 

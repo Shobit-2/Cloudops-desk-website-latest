@@ -201,7 +201,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
     slug: 'kubernetes-interview-questions',
     title: 'Kubernetes Interview Questions and Answers for 2026',
     description:
-      'Kubernetes interview questions with clear answers: architecture, workloads, Services and Ingress, storage, scheduling, RBAC, autoscaling and real troubleshooting.',
+      'Kubernetes interview questions with clear answers: architecture, workloads, Services, Ingress, storage, scheduling, RBAC, autoscaling and troubleshooting.',
     category: 'Interview Prep',
     date: '2026-12-02',
     readTime: '13 min read',
@@ -983,7 +983,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
     slug: 'java-spring-boot-interview-questions',
     title: 'Java and Spring Boot Interview Questions and Answers (2026)',
     description:
-      'Java and Spring Boot interview questions with answers: collections, concurrency, Java 21 features, dependency injection, JPA, transactions, REST and microservices.',
+      'Java and Spring Boot interview questions with answers: collections, concurrency, Java 21, dependency injection, JPA, transactions, REST and microservices.',
     category: 'Interview Prep',
     date: '2026-11-12',
     readTime: '13 min read',

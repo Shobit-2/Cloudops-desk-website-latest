@@ -30,18 +30,17 @@ const CookieConsent: React.FC = () => {
 
   return (
     <div role="dialog" aria-live="polite" aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:max-w-md z-[9998] p-5 rounded-2xl shadow-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-        We use cookies from Google Analytics and Meta to understand which pages help visitors and to measure our ads.
-        They are only set if you accept. You can change this any time from "Cookie settings" in the footer.
+      className="fixed bottom-3 left-3 right-[92px] md:right-auto md:max-w-sm z-[10000] p-3 rounded-xl shadow-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+      <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug mb-2">
+        We use Google Analytics and Meta cookies only if you accept. Change anytime in "Cookie settings".
       </p>
-      <div className="flex gap-3">
+      <div className="flex gap-2">
         <button onClick={() => choose('granted')}
-          className="flex-1 px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition-colors">
+          className="flex-1 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition-colors">
           Accept
         </button>
         <button onClick={() => choose('denied')}
-          className="flex-1 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold hover:border-primary-500 transition-colors">
+          className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold hover:border-primary-500 transition-colors">
           Decline
         </button>
       </div>

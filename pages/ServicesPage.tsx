@@ -22,7 +22,7 @@ const services = [
     features: [
       { icon: <FileText className="w-5 h-5" />, text: 'ATS-Optimized Resume Writing', desc: 'Professionally crafted resumes tailored to pass automated screening systems used by top companies.' },
       { icon: <Linkedin className="w-5 h-5" />, text: 'LinkedIn Profile Optimization', desc: 'Complete overhaul of your LinkedIn — headline, summary, experience, skills, and endorsements strategy.' },
-      { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We apply to 50+ relevant positions weekly on your behalf with personalized cover letters.' },
+      { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We send 20-30 targeted applications a week to roles that match your profile, with tailored cover letters.' },
       { icon: <Target className="w-5 h-5" />, text: 'Recruiter Outreach Strategy', desc: 'Direct outreach to hiring managers and recruiters at your target companies.' },
       { icon: <Award className="w-5 h-5" />, text: 'Portfolio & GitHub Audit', desc: 'Review and enhancement of your GitHub repos and portfolio projects to showcase real skills.' },
       { icon: <Star className="w-5 h-5" />, text: 'Personal Branding Coaching', desc: 'Learn to position yourself as a thought leader in your domain through content and networking.' },
@@ -83,7 +83,7 @@ const services = [
     longDescription:
       'Whether you\'re a fresher looking to break into tech, an experienced professional wanting to switch domains, or a team lead seeking to upskill your squad — our Corporate Training programs are built for real-world impact. Every course is taught by active industry practitioners, not just trainers, ensuring you learn what actually matters on the job.',
     features: [
-      { icon: <BookOpen className="w-5 h-5" />, text: 'Structured Learning Roadmaps', desc: 'Step-by-step curriculum designed to take you from beginner to job-ready in 8-12 weeks.' },
+      { icon: <BookOpen className="w-5 h-5" />, text: 'Structured Learning Roadmaps', desc: 'Step-by-step curriculum designed to take you from beginner to interview-ready in 10-12 weeks.' },
       { icon: <Users className="w-5 h-5" />, text: 'Live 1:1 & Group Sessions', desc: 'Interactive sessions with real engineers — not pre-recorded videos.' },
       { icon: <CheckCircle className="w-5 h-5" />, text: 'Hands-on Project Practice', desc: 'Build real projects that go on your resume — not toy examples.' },
       { icon: <Zap className="w-5 h-5" />, text: 'Placement Assistance Included', desc: 'Resume prep, mock interviews, and job referrals bundled with every training program.' },
@@ -192,7 +192,7 @@ const ServicesPage: React.FC = () => {
         <FAQSection faqs={[
           { question: 'How do I choose the right service for me?', answer: 'It depends on where you are in your career journey. If you are already working and need task help, choose IT Job Support. If you are job searching, start with Resume & LinkedIn Optimization. For interview prep, combine Mock Interviews with Interview Preparation. Not sure? Book a free 15-minute consultation and we will recommend the best path.' },
           { question: 'Can I use multiple services together?', answer: 'Absolutely, and many clients do. The most popular combinations are Job Support + Resume Optimization for working professionals, and Mock Interview + Live Interview Support + Resume for job seekers. We offer bundled packages at discounted rates for combined services.' },
-          { question: 'How quickly can I get started?', answer: 'You can start the same day for most services. After a brief consultation via WhatsApp, we match you with the right expert and schedule your first session. For urgent needs like same-day interview support, we prioritize immediate matching.' },
+          { question: 'How quickly can I get started?', answer: 'Most people have their first session within 1-2 working days. After a brief consultation via WhatsApp, we match you with the right expert and schedule your first session. For urgent work issues, message us on WhatsApp and we will tell you how quickly an engineer can join.' },
           { question: 'Do you offer refunds if I am not satisfied?', answer: 'We have a satisfaction guarantee for all our services. If you are not happy with the quality of our first session, we will either assign a different expert or provide a full refund. Our 4.9/5 satisfaction rating reflects our commitment to quality.' },
           { question: 'Are your services available for non-IT professionals?', answer: 'Yes, our resume writing, LinkedIn optimization, mock interview, and interview preparation services are available for professionals in all domains — IT, marketing, finance, operations, HR, and more. IT job support and corporate training are specifically for technology roles.' },
           { question: 'What is the pricing structure?', answer: 'We offer flexible pricing with hourly, weekly, and monthly plans for job support, per-session pricing for interviews and coaching, and project-based pricing for resumes and assignments. Contact us via WhatsApp for detailed pricing — we customize based on your specific needs.' },

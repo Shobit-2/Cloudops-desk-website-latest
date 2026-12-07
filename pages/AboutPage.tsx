@@ -12,7 +12,7 @@ const AboutPage: React.FC = () => {
   }, []);
 
   const values = [
-    { icon: <Target className="w-7 h-7" />, title: 'Results-Driven', description: 'Every engagement is measured by outcomes — placements, promotions, and real career growth.' },
+    { icon: <Target className="w-7 h-7" />, title: 'Results-Driven', description: 'Every engagement is measured by outcomes: tasks delivered, interviews handled with confidence, and skills that last.' },
     { icon: <Heart className="w-7 h-7" />, title: 'People First', description: 'We treat every candidate as a partner, not a number. Personalized support is our default.' },
     { icon: <Shield className="w-7 h-7" />, title: 'Integrity', description: 'Transparent pricing, honest advice, and ethical practices — no shortcuts, no false promises.' },
     { icon: <Zap className="w-7 h-7" />, title: 'Speed & Quality', description: 'We move fast without cutting corners. High-quality delivery in every interaction.' },
@@ -28,8 +28,8 @@ const AboutPage: React.FC = () => {
   ];
 
   const team = [
-    { role: 'DevOps Engineers', desc: 'AWS, GCP, Azure certified professionals with 8+ years experience.' },
-    { role: 'Career Coaches', desc: 'HR and recruitment experts from top MNCs and startups.' },
+    { role: 'DevOps Engineers', desc: 'Engineers who work with AWS, Azure, GCP and Kubernetes on real projects.' },
+    { role: 'Career Coaches', desc: 'Coaches for resumes, LinkedIn profiles and interview communication.' },
     { role: 'Full Stack Developers', desc: 'Active engineers building production systems at scale.' },
     { role: 'Data & AI Specialists', desc: 'Experts in Spark, Kafka, ML pipelines, and modern data stacks.' },
   ];
@@ -38,7 +38,7 @@ const AboutPage: React.FC = () => {
     <>
       <SEOHead
         title="About CloudOpsDesk | IT Career Services India"
-        description="Learn about CloudOpsDesk — an IT career partner for job support, resume optimization, interview prep & corporate training."
+        description="About CloudOpsDesk, an India-based IT career services team for on-job support, resume writing, mock interviews, certification guidance and corporate training."
         canonical="/about"
       />
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">
@@ -58,7 +58,7 @@ const AboutPage: React.FC = () => {
               CloudOps Desk is a tech career services company for IT professionals in India and abroad. We help professionals land their dream roles, excel on the job, and grow into technical leaders — across every major technology domain.
             </p>
             <p className="text-slate-500 dark:text-slate-500 leading-relaxed max-w-xl">
-              Founded by industry practitioners who saw a massive gap between what companies need and what candidates offer, CloudOps Desk bridges that divide with hands-on mentorship, real-world training, and end-to-end career support.
+              Founded by industry practitioners who saw a gap between what companies need and what candidates offer, CloudOps Desk bridges that divide with hands-on mentorship, real-world training, and end-to-end career support.
             </p>
           </div>
 
@@ -91,7 +91,7 @@ const AboutPage: React.FC = () => {
           <div className="text-center space-y-4 sm:space-y-6 mb-10 sm:mb-16">
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight">Our Mission</h2>
             <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed font-medium">
-              To democratize access to high-quality tech career support — making world-class mentorship, training, and job assistance available to every aspiring tech professional, regardless of their background.
+              To democratize access to high-quality tech career support — making practical mentorship, training, and job assistance available to every aspiring tech professional, regardless of their background.
             </p>
           </div>
 
@@ -101,14 +101,14 @@ const AboutPage: React.FC = () => {
                 <Globe className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">Global Reach</h3>
-              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Supporting professionals across India, US, Canada, UK, and the Middle East in landing roles at top companies worldwide.</p>
+              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Supporting professionals across India, US, Canada, UK, and the Middle East in growing their careers.</p>
             </GlassCard>
             <GlassCard className="p-8 text-center space-y-4" hoverEffect>
               <div className="inline-flex p-4 bg-emerald-500/10 rounded-2xl text-emerald-500">
                 <Users className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">Expert Network</h3>
-              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Our mentors are active engineers and hiring managers at FAANG, top startups, and leading consulting firms.</p>
+              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Our mentors are working engineers who use the tools they teach every day.</p>
             </GlassCard>
             <GlassCard className="p-8 text-center space-y-4 md:col-span-2 lg:col-span-1" hoverEffect>
               <div className="inline-flex p-4 bg-amber-500/10 rounded-2xl text-amber-500">
@@ -179,16 +179,60 @@ const AboutPage: React.FC = () => {
         </div>
       </section>
 
+      <section className="py-10 sm:py-16 md:py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What CloudOpsDesk Does</h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              CloudOpsDesk is an India-based IT career services team. We help working professionals with their day-to-day technical work through <Link to="/job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">on-job support</Link>, and we help job seekers with resumes, LinkedIn profiles, <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> and <Link to="/certification-guidance" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">certification preparation</Link>. We also run individual training and <Link to="/corporate-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">corporate training</Link> for teams moving to new tools.
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">How We Work</h2>
+            <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+              <li>• One-on-one sessions online, over video call and screen share.</li>
+              <li>• You do the work. In job support you type the commands and write the code on your own system, and you never share passwords.</li>
+              <li>• We match you with an engineer who works with your stack.</li>
+              <li>• Sessions run in IST, US and UK shifts, planned around your working hours.</li>
+              <li>• Honest advice up front. If we cannot help with a technology, we say so.</li>
+            </ul>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Who We Help</h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Most people who contact us are IT professionals in India, or Indians working remotely for clients in the US, UK, Canada and Australia. They include freshers in their first job, developers and administrators moving into DevOps, cloud or data roles, engineers who have joined a team with an unfamiliar stack, and candidates preparing for a job switch.
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">How to Get Started</h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Send us a WhatsApp message or use the contact form with your role, your tech stack and what you need help with. We reply within 12 hours. After a free consultation, we suggest the service and schedule that fit, and share current pricing. There is no obligation to continue. If you are not sure which service fits, describe your situation in a few lines. For example, "I joined a new team that uses Kubernetes and I am stuck on deployments" or "I have a DevOps interview in three weeks". That is enough for us to point you in the right direction.
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What We Will Not Do</h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              We do not join or assist during live interviews, take interviews for anyone, or do work that a client then presents as their own. We do not promise jobs, interview calls or exam results. Our aim is that you can do the work yourself.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
       {/* FAQ Section */}
       <section className="py-10 sm:py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <FAQSection faqs={[
-            { question: 'What services does CloudOpsDesk provide?', answer: 'CloudOpsDesk provides comprehensive IT career services including real-time job support for all tech domains (DevOps, Full Stack, Data, AI/ML, Cloud, QA), professional resume writing and LinkedIn optimization, mock interview preparation, live interview support, IT certification guidance, technical assignment help, and corporate team training.' },
+            { question: 'What services does CloudOpsDesk provide?', answer: 'CloudOpsDesk provides comprehensive IT career services including real-time job support for all tech domains (DevOps, Full Stack, Data, AI/ML, Cloud, QA), professional resume writing and LinkedIn optimization, mock interview preparation, IT certification guidance, technical assignment guidance, and corporate team training.' },
             { question: 'Who can use CloudOpsDesk services?', answer: 'Our services are designed for IT professionals at all career stages — freshers entering the job market, experienced professionals switching roles or domains, employees on probation needing support, candidates preparing for interviews, and organizations looking for corporate training. We also help non-IT professionals with resume and interview services.' },
-            { question: 'How experienced are CloudOpsDesk mentors?', answer: 'All CloudOpsDesk mentors are active industry practitioners with 8+ years of hands-on experience. They are certified professionals (AWS, Azure, GCP, CKA, etc.) who have worked at or hired for top companies including TCS, Infosys, Wipro, Cognizant, Accenture, Amazon, and leading product companies.' },
+            { question: 'How experienced are CloudOpsDesk mentors?', answer: 'CloudOpsDesk mentors are working engineers with hands-on experience in the technologies they support. We match you with someone who uses your stack, and if we do not have the right person for a tool, we tell you.' },
             { question: 'Is CloudOpsDesk available outside India?', answer: 'While CloudOpsDesk is headquartered in India, we support professionals globally including India, United States, Canada, United Kingdom, Middle East, and Singapore. All services are delivered online via video call and screen share, making geography irrelevant.' },
-            { question: 'How do I get started with CloudOpsDesk?', answer: 'Getting started is simple — WhatsApp us or fill out the contact form on our website. We will schedule a free 15-minute consultation to understand your needs, recommend the right services, and share pricing. There is no obligation, and you can start the same day.' },
-            { question: 'What makes CloudOpsDesk different from other IT training companies?', answer: 'Unlike traditional training companies that sell pre-recorded courses, CloudOpsDesk provides personalized, 1-on-1, real-time support. Our mentors work with you on your actual job tasks, real interviews, and real career challenges. This practical, hands-on approach delivers results significantly faster than passive learning.' },
+            { question: 'How do I get started with CloudOpsDesk?', answer: 'Getting started is simple — WhatsApp us or fill out the contact form on our website. We will schedule a free consultation to understand your needs, recommend the right services, and share pricing. There is no obligation, and most people have their first session within 1-2 working days.' },
+            { question: 'What makes CloudOpsDesk different from other IT training companies?', answer: 'Unlike traditional training companies that sell pre-recorded courses, CloudOpsDesk provides personalized, 1-on-1, real-time support. Our mentors work with you on your actual job tasks, interview preparation, and real career challenges. This practical, hands-on approach delivers results significantly faster than passive learning.' },
           ]} />
 
           {/* Services Navigation */}
@@ -198,7 +242,7 @@ const AboutPage: React.FC = () => {
               <Link to="/job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">IT Job Support</Link>
               <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume & LinkedIn</Link>
               <Link to="/mock-interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Mock Interviews</Link>
-              <Link to="/interview-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Live Interview Support</Link>
+              <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Preparation</Link>
               <Link to="/certification-guidance" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Certification Guidance</Link>
               <Link to="/corporate-training" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Corporate Training</Link>
             </div>
@@ -211,7 +255,7 @@ const AboutPage: React.FC = () => {
         <div className="flex flex-col md:flex-row items-center justify-between p-5 sm:p-6 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] bg-slate-900 dark:bg-white/5 border border-white/10 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-primary-500/10 to-transparent pointer-events-none" />
           <div className="z-10 mb-8 md:mb-0">
-            <h4 className="text-xl sm:text-2xl font-black text-white mb-2">Ready to start your journey with us?</h4>
+            <h4 className="text-xl sm:text-2xl font-black text-white mb-2">Ready to talk about your next step?</h4>
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Let's discuss how we can help you achieve your career goals.</p>
           </div>
           <a href="/contact">

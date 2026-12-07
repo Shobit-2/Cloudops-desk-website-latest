@@ -31,8 +31,6 @@ const LandingPage: React.FC = () => {
           url: `${BASE_URL}${page.path}`,
           provider: { '@type': 'Organization', name: 'CloudOpsDesk', sameAs: BASE_URL },
           inLanguage: 'en',
-          hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'PT1H' },
-          offers: { '@type': 'Offer', category: 'Paid', availability: 'https://schema.org/InStock' },
         }
       : {
           '@context': 'https://schema.org',
