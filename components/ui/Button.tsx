@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Use 'span' when the button sits inside a link: a <button> inside <a> is invalid HTML. */
+  as?: 'button' | 'span';
   variant?: 'primary' | 'secondary' | 'ghost';
   withIcon?: boolean;
   className?: string;
@@ -9,6 +11,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const Button: React.FC<ButtonProps> = ({ 
+  as = 'button',
   variant = 'primary', 
   withIcon = false, 
   className = '', 
@@ -23,10 +26,11 @@ const Button: React.FC<ButtonProps> = ({
     ghost: "bg-transparent hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white",
   };
 
+  const Tag = as as React.ElementType;
   return (
-    <button 
+    <Tag
       className={`${baseStyles} ${variants[variant]} ${className}`}
-      {...props}
+      {...(as === 'button' ? props : {})}
     >
       <span className="relative z-10 flex items-center gap-2">
         {children}
@@ -34,7 +38,7 @@ const Button: React.FC<ButtonProps> = ({
           <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         )}
       </span>
-    </button>
+    </Tag>
   );
 };
 

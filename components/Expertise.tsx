@@ -72,7 +72,7 @@ const Expertise: React.FC = () => {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Technology Stack & Domain Expertise</p>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Technical Domain Expertise</h2>
           <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-base sm:text-lg font-medium">
-            Our coaches and mentors are active engineers working in top companies — not just trainers. Training, support & career services across all major tech domains.
+            Our coaches and mentors are working engineers, not just trainers. Training, support & career services across all major tech domains.
           </p>
         </div>
 

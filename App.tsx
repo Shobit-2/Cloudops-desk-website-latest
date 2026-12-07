@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -14,6 +14,8 @@ import homeFaqSchema from './data/homeFaqSchema';
 
 // Lazy load pages for code splitting
 const Careers = lazy(() => import('./components/Careers'));
+const PrivacyPolicyPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.TermsPage })));
 const Mentorship = lazy(() => import('./components/Mentorship'));
 const Testimonials = lazy(() => import('./components/Testimonials'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
@@ -44,10 +46,14 @@ const InterviewPreparationPage = lazy(() => import('./pages/InterviewPreparation
 // Scroll to top on route change
 const ScrollToTop = () => {
   const { pathname } = useLocation();
+  const firstRender = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
     // Page views: GA4 enhanced measurement tracks history (route) changes itself,
-    // so no manual page_view here (it would double-count).
+    // so no manual GA page_view here (it would double-count). The Meta Pixel does not,
+    // so send its PageView on client-side navigations (index.html sends the first one).
+    if (firstRender.current) { firstRender.current = false; return; }
+    (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.('track', 'PageView');
   }, [pathname]);
   return null;
 };
@@ -87,6 +93,8 @@ function App() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             {/* Service Landing Pages */}
             <Route path="/job-support" element={<JobSupportPage />} />
             <Route path="/resume-linkedin-optimization" element={<ResumeLinkedInPage />} />

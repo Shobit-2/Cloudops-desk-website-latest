@@ -17,6 +17,7 @@ const QuoteForm: React.FC = () => {
     const message = `*[NEW INQUIRY] ${serviceType}${name ? ` — ${name}` : ''}*\n\nName: ${name || 'Not provided'}\nService: ${serviceType}\n\nGoals & Details:\n${details || 'No details provided.'}\n\n--- Sent via CloudOps Desk Website ---`;
 
     const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    (window as unknown as { trackLead?: (m: string, x?: object) => void }).trackLead?.('quote_form', { service: serviceType });
     window.open(whatsappUrl, '_blank');
   };
 

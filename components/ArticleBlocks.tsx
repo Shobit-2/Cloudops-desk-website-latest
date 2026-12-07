@@ -27,3 +27,7 @@ export const A: React.FC<{ to: string; children: React.ReactNode }> = ({ to, chi
   <Link to={to} className="text-primary-600 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</Link>
 );
 
+/** Inline link to an external primary source (official docs, RFCs, release notes). */
+export const X: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+  <a href={href} target="_blank" rel="noopener" className="text-primary-600 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</a>
+);

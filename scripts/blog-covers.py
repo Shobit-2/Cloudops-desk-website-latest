@@ -56,4 +56,6 @@ for slug,v in P.items():
     open(h,'w').write(page(*v))
     subprocess.run([CHROME,'--headless=new','--disable-gpu','--hide-scrollbars','--force-device-scale-factor=1','--window-size=1200,630',f'--screenshot={png}',f'file://{h}'],check=True,capture_output=True)
     Image.open(png).convert('RGB').save(os.path.join(OUT,f'{slug}.jpg'),'JPEG',quality=82,optimize=True,progressive=True)
+    os.makedirs(os.path.join(OUT,'thumbs'),exist_ok=True)
+    Image.open(png).convert('RGB').resize((640,336),Image.LANCZOS).save(os.path.join(OUT,'thumbs',f'{slug}.webp'),'WEBP',quality=78,method=6)
     print(slug, os.path.getsize(os.path.join(OUT,f'{slug}.jpg'))//1024,'KB')

@@ -16,11 +16,11 @@ const services = [
     title: 'Profile Marketing',
     tagline: 'Get noticed before you even apply.',
     description:
-      'We transform your professional identity into a magnet for recruiters. Our expert team crafts ATS-optimized resumes, revamps your LinkedIn presence, and actively applies to top-tier roles on your behalf — so you can focus on preparing, not searching.',
+      'We write an ATS-friendly resume, rebuild your LinkedIn profile and, with your approval, apply to roles that match your target, so you can spend your time preparing instead of searching.',
     longDescription:
       'In today\'s hyper-competitive tech job market, your profile is your first impression. We go beyond just writing a resume — we engineer your entire professional brand. From keyword optimization that beats Applicant Tracking Systems, to LinkedIn profile makeovers that attract headhunters, to strategic job application campaigns targeting your ideal companies — we handle it all.',
     features: [
-      { icon: <FileText className="w-5 h-5" />, text: 'ATS-Optimized Resume Writing', desc: 'Professionally crafted resumes tailored to pass automated screening systems used by top companies.' },
+      { icon: <FileText className="w-5 h-5" />, text: 'ATS-Optimized Resume Writing', desc: 'Professionally crafted resumes tailored to pass the applicant tracking systems most employers use.' },
       { icon: <Linkedin className="w-5 h-5" />, text: 'LinkedIn Profile Optimization', desc: 'Complete overhaul of your LinkedIn — headline, summary, experience, skills, and endorsements strategy.' },
       { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We send 20-30 targeted applications a week to roles that match your profile, with tailored cover letters.' },
       { icon: <Target className="w-5 h-5" />, text: 'Recruiter Outreach Strategy', desc: 'Direct outreach to hiring managers and recruiters at your target companies.' },
@@ -37,7 +37,7 @@ const services = [
     title: 'Job Support',
     tagline: 'Your expert, always on standby.',
     description:
-      'Struggling with a production issue at work? Our senior engineers shadow you in real-time to help you resolve blockers, deliver tasks on time, and build confidence in high-complexity environments.',
+      'Struggling with a production issue at work? A senior engineer joins you on a screen-share to work through the blocker, explain the fix and help you deliver on time, so you build real confidence in a complex environment.',
     longDescription:
       'Starting a new role can be overwhelming, especially in fast-paced tech environments. Our On-Job Support service pairs you with an experienced engineer who works behind the scenes — helping you understand codebases, debug production issues, write clean code, and deliver on your tasks. Think of it as having a senior mentor on speed dial.',
     features: [
@@ -55,18 +55,18 @@ const services = [
     iconBg: 'bg-rose-500/10',
     iconColor: 'text-rose-500',
     accentColor: 'text-rose-500',
-    title: 'Interview Support',
-    tagline: 'Walk in confident. Walk out with an offer.',
+    title: 'Interview Preparation',
+    tagline: 'Walk in confident and prepared.',
     description:
-      'From mock interviews to live real-time coaching during technical rounds — we give you the edge to outperform every candidate in the room.',
+      'Mock interviews with working engineers, honest feedback after every session, and a focused plan to fix your weak spots before the real interview.',
     longDescription:
-      'Our Interview Support program is designed to make you unstoppable in any technical interview. We provide comprehensive mock interview sessions covering DSA, system design, behavioral rounds, and domain-specific questions. For the actual interviews, our coaches can provide real-time guidance to ensure you perform at your absolute best.',
+      'Our interview preparation covers DSA, system design, behavioral rounds and domain-specific questions through realistic mock interviews. After each session you get written feedback and a practice plan, so by interview day you can answer on your own with confidence.',
     features: [
-      { icon: <Target className="w-5 h-5" />, text: 'Mock Technical Interviews', desc: 'Realistic interview simulations with feedback from engineers at top companies.' },
-      { icon: <Headphones className="w-5 h-5" />, text: 'Live Interview Coaching', desc: 'Real-time support during your actual interviews for maximum confidence.' },
+      { icon: <Target className="w-5 h-5" />, text: 'Mock Technical Interviews', desc: 'Realistic interview simulations with feedback from engineers who run technical rounds.' },
+      { icon: <Headphones className="w-5 h-5" />, text: 'Feedback & Practice Plan', desc: 'Written feedback after each mock and a short list of what to practise next.' },
       { icon: <Shield className="w-5 h-5" />, text: 'System Design Mastery', desc: 'Deep-dive sessions on designing scalable systems — a key differentiator in senior interviews.' },
       { icon: <CheckCircle className="w-5 h-5" />, text: 'Salary Negotiation Guidance', desc: 'Learn how to negotiate a better compensation package with confidence.' },
-      { icon: <BookOpen className="w-5 h-5" />, text: 'DSA & Coding Prep', desc: 'Structured problem-solving practice with patterns used in FAANG interviews.' },
+      { icon: <BookOpen className="w-5 h-5" />, text: 'DSA & Coding Prep', desc: 'Structured problem-solving practice with the patterns big tech interviews use.' },
       { icon: <Star className="w-5 h-5" />, text: 'Behavioral Round Coaching', desc: 'STAR method training and storytelling techniques for behavioral questions.' },
     ],
   },
@@ -76,17 +76,17 @@ const services = [
     iconBg: 'bg-emerald-500/10',
     iconColor: 'text-emerald-500',
     accentColor: 'text-emerald-500',
-    title: 'Corporate Training',
+    title: 'Training & Career Switch',
     tagline: 'Upskill. Switch. Grow.',
     description:
       'Structured training programs for professionals looking to switch careers or get promoted. We cover all major tech domains with hands-on mentorship from working industry experts.',
     longDescription:
-      'Whether you\'re a fresher looking to break into tech, an experienced professional wanting to switch domains, or a team lead seeking to upskill your squad — our Corporate Training programs are built for real-world impact. Every course is taught by active industry practitioners, not just trainers, ensuring you learn what actually matters on the job.',
+      'Whether you\'re a fresher looking to break into tech, an experienced professional wanting to switch domains, or a team lead seeking to upskill your squad — our training programs (for individuals and for teams) are built for real-world impact. Every course is taught by active industry practitioners, not just trainers, ensuring you learn what actually matters on the job.',
     features: [
       { icon: <BookOpen className="w-5 h-5" />, text: 'Structured Learning Roadmaps', desc: 'Step-by-step curriculum designed to take you from beginner to interview-ready in 10-12 weeks.' },
       { icon: <Users className="w-5 h-5" />, text: 'Live 1:1 & Group Sessions', desc: 'Interactive sessions with real engineers — not pre-recorded videos.' },
       { icon: <CheckCircle className="w-5 h-5" />, text: 'Hands-on Project Practice', desc: 'Build real projects that go on your resume — not toy examples.' },
-      { icon: <Zap className="w-5 h-5" />, text: 'Placement Assistance Included', desc: 'Resume prep, mock interviews, and job referrals bundled with every training program.' },
+      { icon: <Zap className="w-5 h-5" />, text: 'Interview & Resume Prep', desc: 'Resume help and mock interviews after the course. We do not promise placement.' },
       { icon: <Briefcase className="w-5 h-5" />, text: 'All Tech Domains Covered', desc: 'DevOps, Cloud, Data Engineering, AI/ML, Full Stack, SAP, Workday, and more.' },
       { icon: <Award className="w-5 h-5" />, text: 'Progress Tracking & Reports', desc: 'Weekly progress reports and skill assessments to measure your growth.' },
     ],
@@ -191,9 +191,9 @@ const ServicesPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-10 sm:mt-16 md:mt-20">
         <FAQSection faqs={[
           { question: 'How do I choose the right service for me?', answer: 'It depends on where you are in your career journey. If you are already working and need task help, choose IT Job Support. If you are job searching, start with Resume & LinkedIn Optimization. For interview prep, combine Mock Interviews with Interview Preparation. Not sure? Book a free 15-minute consultation and we will recommend the best path.' },
-          { question: 'Can I use multiple services together?', answer: 'Absolutely, and many clients do. The most popular combinations are Job Support + Resume Optimization for working professionals, and Mock Interview + Live Interview Support + Resume for job seekers. We offer bundled packages at discounted rates for combined services.' },
+          { question: 'Can I use multiple services together?', answer: 'Yes, and many clients do. Common combinations are Job Support + Resume Optimization for working professionals, and Resume + Mock Interviews + Interview Preparation for job seekers. Ask us on WhatsApp about combined plans.' },
           { question: 'How quickly can I get started?', answer: 'Most people have their first session within 1-2 working days. After a brief consultation via WhatsApp, we match you with the right expert and schedule your first session. For urgent work issues, message us on WhatsApp and we will tell you how quickly an engineer can join.' },
-          { question: 'Do you offer refunds if I am not satisfied?', answer: 'We have a satisfaction guarantee for all our services. If you are not happy with the quality of our first session, we will either assign a different expert or provide a full refund. Our 4.9/5 satisfaction rating reflects our commitment to quality.' },
+          { question: 'Do you offer refunds if I am not satisfied?', answer: 'If the first session is not a good fit, tell us and we will assign a different expert. Refund and cancellation terms for your plan are agreed in writing before you pay, so you know exactly where you stand.' },
           { question: 'Are your services available for non-IT professionals?', answer: 'Yes, our resume writing, LinkedIn optimization, mock interview, and interview preparation services are available for professionals in all domains — IT, marketing, finance, operations, HR, and more. IT job support and corporate training are specifically for technology roles.' },
           { question: 'What is the pricing structure?', answer: 'We offer flexible pricing with hourly, weekly, and monthly plans for job support, per-session pricing for interviews and coaching, and project-based pricing for resumes and assignments. Contact us via WhatsApp for detailed pricing — we customize based on your specific needs.' },
         ]} />
@@ -208,7 +208,7 @@ const ServicesPage: React.FC = () => {
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Book a free 15-min strategy call and we'll map out your roadmap together.</p>
           </div>
           <Link to="/contact">
-            <Button variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
+            <Button as="span" variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Book Free Consultation
             </Button>
           </Link>
