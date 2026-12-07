@@ -22,7 +22,7 @@ const BlogPostPage: React.FC = () => {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
-    image: post.image,
+    image: `${BASE_URL}${post.image}`,
     datePublished: post.date,
     dateModified: post.date,
     author: { '@type': 'Organization', name: 'CloudOpsDesk', url: BASE_URL },

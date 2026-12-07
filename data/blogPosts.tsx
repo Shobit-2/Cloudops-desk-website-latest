@@ -33,7 +33,7 @@ const corePosts: BlogPost[] = [
     readTime: '12 min read',
     tags: ['Interview', 'DevOps', 'Kubernetes'],
     featured: true,
-    image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&q=80',
+    image: '/blog/devops-interview-questions-2026.jpg',
     related: { label: 'Book a DevOps mock interview', path: '/mock-interview-preparation' },
     body: () => (
       <>
@@ -162,7 +162,7 @@ const corePosts: BlogPost[] = [
     date: '2026-12-05',
     readTime: '7 min read',
     tags: ['Job Support', 'Career', 'India'],
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=1200&q=80',
+    image: '/blog/what-is-it-job-support.jpg',
     related: { label: 'See our IT job support plans', path: '/job-support' },
     body: () => (
       <>
@@ -230,7 +230,7 @@ const corePosts: BlogPost[] = [
     date: '2026-12-03',
     readTime: '11 min read',
     tags: ['Kubernetes', 'EKS', 'SRE'],
-    image: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=1200&q=80',
+    image: '/blog/kubernetes-production-troubleshooting.jpg',
     related: { label: 'Get DevOps job support', path: '/devops-job-support' },
     body: () => (
       <>
@@ -309,7 +309,7 @@ kubectl get pods -n <namespace> --show-labels`}</Code>
     date: '2026-11-30',
     readTime: '9 min read',
     tags: ['Terraform', 'IaC', 'AWS'],
-    image: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1200&q=80',
+    image: '/blog/terraform-state-lock-errors.jpg',
     related: { label: 'Get DevOps job support', path: '/devops-job-support' },
     body: () => (
       <>
@@ -466,7 +466,7 @@ terraform apply -lock-timeout=5m tfplan`}</Code>
     date: '2026-11-26',
     readTime: '8 min read',
     tags: ['Jenkins', 'CI/CD', 'DevOps'],
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80',
+    image: '/blog/jenkins-pipeline-failures.jpg',
     related: { label: 'Get DevOps job support', path: '/devops-job-support' },
     body: () => (
       <>
@@ -609,7 +609,7 @@ if (rc != 0) {
     date: '2026-11-22',
     readTime: '6 min read',
     tags: ['Resume', 'DevOps', 'Job Search'],
-    image: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&q=80',
+    image: '/blog/devops-resume-guide.jpg',
     related: { label: 'Get your resume rewritten', path: '/resume-linkedin-optimization' },
     body: () => (
       <>

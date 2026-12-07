@@ -13,7 +13,7 @@ export const interviewPosts: BlogPost[] = [
     date: '2026-12-06',
     readTime: '13 min read',
     tags: ['AWS', 'Interview', 'Cloud'],
-    image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&q=80',
+    image: '/blog/aws-interview-questions.jpg',
     related: { label: 'Explore AWS training', path: '/aws-training' },
     body: () => (
       <>
@@ -206,7 +206,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
     date: '2026-12-02',
     readTime: '13 min read',
     tags: ['Kubernetes', 'Interview', 'CKA'],
-    image: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=1200&q=80',
+    image: '/blog/kubernetes-interview-questions.jpg',
     related: { label: 'Explore Kubernetes training', path: '/kubernetes-training' },
     body: () => (
       <>
@@ -404,7 +404,7 @@ spec:
     date: '2026-11-28',
     readTime: '12 min read',
     tags: ['Terraform', 'IaC', 'Interview'],
-    image: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1200&q=80',
+    image: '/blog/terraform-interview-questions.jpg',
     related: { label: 'Explore Terraform training', path: '/terraform-training' },
     body: () => (
       <>
@@ -605,7 +605,7 @@ data "aws_vpc" "shared" {
     date: '2026-11-24',
     readTime: '12 min read',
     tags: ['Azure', 'Interview', 'Cloud'],
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=1200&q=80',
+    image: '/blog/azure-interview-questions.jpg',
     related: { label: 'Explore Azure training', path: '/azure-training' },
     body: () => (
       <>
@@ -794,7 +794,7 @@ az role assignment create \\
     date: '2026-11-18',
     readTime: '13 min read',
     tags: ['Data Engineering', 'Spark', 'SQL'],
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80',
+    image: '/blog/data-engineer-interview-questions.jpg',
     related: { label: 'Book a data engineer mock interview', path: '/data-engineer-mock-interview' },
     body: () => (
       <>
@@ -988,7 +988,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
     date: '2026-11-12',
     readTime: '13 min read',
     tags: ['Java', 'Spring Boot', 'Interview'],
-    image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&q=80',
+    image: '/blog/java-spring-boot-interview-questions.jpg',
     related: { label: 'Book a Java mock interview', path: '/java-mock-interview' },
     body: () => (
       <>

@@ -13,7 +13,7 @@ export const interviewPosts2: BlogPost[] = [
     date: '2026-11-08',
     readTime: '10 min read',
     tags: ['Docker', 'Interview', 'Containers'],
-    image: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=1200&q=80',
+    image: '/blog/docker-interview-questions.jpg',
     related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
@@ -230,7 +230,7 @@ docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'`}</Code>
     date: '2026-11-05',
     readTime: '11 min read',
     tags: ['Linux', 'Interview', 'SysAdmin'],
-    image: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1200&q=80',
+    image: '/blog/linux-interview-questions.jpg',
     related: { label: 'Get Linux job support', path: '/linux-job-support' },
     body: () => (
       <>
@@ -429,7 +429,7 @@ journalctl -u orders -f`}</Code>
     date: '2026-11-02',
     readTime: '10 min read',
     tags: ['Jenkins', 'Interview', 'CI/CD'],
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80',
+    image: '/blog/jenkins-interview-questions.jpg',
     related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     body: () => (
       <>
@@ -642,7 +642,7 @@ def call(Map cfg) {
     date: '2026-10-29',
     readTime: '10 min read',
     tags: ['Ansible', 'Interview', 'Automation'],
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=1200&q=80',
+    image: '/blog/ansible-interview-questions.jpg',
     related: { label: 'Explore DevOps training', path: '/devops-training' },
     body: () => (
       <>
@@ -870,7 +870,7 @@ ansible web -b -m ansible.builtin.service -a "name=nginx state=restarted"`}</Cod
     date: '2026-10-25',
     readTime: '11 min read',
     tags: ['Python', 'Interview', 'Programming'],
-    image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&q=80',
+    image: '/blog/python-interview-questions.jpg',
     related: { label: 'Get Python job support', path: '/python-job-support' },
     body: () => (
       <>
@@ -1112,7 +1112,7 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
     date: '2026-10-21',
     readTime: '11 min read',
     tags: ['SQL', 'Interview', 'Data'],
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80',
+    image: '/blog/sql-interview-questions.jpg',
     related: { label: 'Book a data engineer mock interview', path: '/data-engineer-mock-interview' },
     body: () => (
       <>
@@ -1329,7 +1329,7 @@ WHERE o.created_at >= DATE '2026-01-01' AND o.created_at < DATE '2026-02-01'
     date: '2026-10-16',
     readTime: '11 min read',
     tags: ['React', 'Interview', 'Frontend'],
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=1200&q=80',
+    image: '/blog/react-interview-questions.jpg',
     related: { label: 'Get React job support', path: '/react-job-support' },
     body: () => (
       <>
@@ -1533,7 +1533,7 @@ const visible = useMemo(
     date: '2026-10-11',
     readTime: '10 min read',
     tags: ['Selenium', 'Interview', 'QA Automation'],
-    image: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&q=80',
+    image: '/blog/selenium-interview-questions.jpg',
     related: { label: 'Get Selenium job support', path: '/selenium-job-support' },
     body: () => (
       <>
@@ -1742,7 +1742,7 @@ pay.click();`}</Code>
     date: '2026-10-06',
     readTime: '10 min read',
     tags: ['Git', 'Interview', 'Version Control'],
-    image: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=1200&q=80',
+    image: '/blog/git-interview-questions.jpg',
     related: { label: 'Explore DevOps training', path: '/devops-training' },
     body: () => (
       <>
