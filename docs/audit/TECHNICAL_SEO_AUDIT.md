@@ -93,7 +93,7 @@ Targets: LCP ≤ 2.5 s (met on service pages; blog pages are about 3 s simulated
 
 | ID | Issue | Status |
 |---|---|---|
-| T-03 | Pages scrolled sideways on mobile (501 px wide on a 390 px screen) on 4 pages, including the homepage | **Fixed** |
+| T-03 | Pages scrolled sideways on mobile (501 px wide on a 390 px screen) on 4 pages, including the homepage. Causes: decorative blobs and long unbreakable code strings. All 85 pages re-tested at 360 and 390 px | **Fixed** |
 | T-10 | `<button>` nested inside `<a>` (9 places) | **Fixed** |
 | T-11 | Services dropdown: no `aria-expanded`, Escape didn't close it, and hidden links were still reachable with Tab | **Fixed** |
 | T-12 | Mobile menu could be cut off on short screens with no way to scroll | **Fixed** |

@@ -27,7 +27,7 @@ Production numbers must be re-measured after deploy, because local tests don't i
 |---|---|---|
 | `entry-server.tsx` | `progressiveChunkSize: Infinity`, so page content is rendered inside `<main>` rather than in a hidden div swapped in by JS | T-01 |
 | `index.html` | Google Fonts removed; self-hosted font preloaded; duplicate robots meta removed; Organization schema corrected (no LocalBusiness, global description, Interview Preparation in the ItemList); lead-tracking helper and click listener; trackers load when idle | T-02, T-04, T-06, T-09, T-13 |
-| `index.css`, `tailwind.config.js`, `public/fonts/outfit-latin.woff2` | Outfit `@font-face` (variable, OFL licence) plus a metric-matched "Outfit Fallback"; `body { overflow-x: clip }` | T-02, T-03 |
+| `index.css`, `tailwind.config.js`, `public/fonts/outfit-latin.woff2` | Outfit `@font-face` (variable, OFL licence) plus a metric-matched "Outfit Fallback"; `body { overflow-x: clip }`; `overflow-wrap: anywhere` for text and code in `<main>` | T-02, T-03 |
 | `index.tsx` | `vite:preloadError` → reload once | T-08 |
 | `App.tsx` | Meta Pixel PageView on route change; routes for `/privacy-policy` and `/terms` | T-05, T-16 |
 | `vercel.json` | Cache headers for `/fonts/*` and blog images | T-17 |

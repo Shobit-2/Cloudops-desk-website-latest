@@ -27,9 +27,14 @@ Severity: **Critical** = breaks SEO or trust site-wide · **High** = visible bug
   1. Open the homepage on a phone (390 px wide).
   2. Swipe left.
 - **Actual:** the page is 501 px wide; the content shifts and a blank strip appears on the right.
-- **Cause:** decorative 500 px blurred circles (`w-[500px]`) in the CareerServices section, which had no `overflow-hidden`.
-- **Fix:** `overflow-hidden` on that section, plus a site-wide `body { overflow-x: clip }` safety net.
-- **Verified:** page width is 390 px on every page.
+- **Causes:**
+  - decorative 500 px blurred circles (`w-[500px]`) in the CareerServices section, which had no `overflow-hidden`;
+  - long unbreakable strings, e.g. `org.openqa.selenium.StaleElementReferenceException` and long inline code in two blog posts.
+- **Fix:**
+  - `overflow-hidden` on that section;
+  - a site-wide `body { overflow-x: clip }` safety net;
+  - `overflow-wrap: anywhere` for text and code inside `<main>`.
+- **Verified:** all 85 pages tested at 360 px and 390 px; none scroll sideways.
 
 ### BUG-02 · Critical · Page content hidden from crawlers that don't run JavaScript. **Fixed**
 - **URLs:** all.
