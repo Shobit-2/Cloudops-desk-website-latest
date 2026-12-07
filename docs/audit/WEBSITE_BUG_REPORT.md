@@ -125,7 +125,7 @@ Severity: **Critical** = breaks SEO or trust site-wide · **High** = visible bug
 - Back navigation works; the homepage cards' `/services#…` anchors exist.
 - No broken or distorted images, and no failed asset requests (aside from network timeouts on my side during the live run).
 - Dark mode: the toggle applies the dark background. Dark-mode contrast was not visually reviewed page by page, so that is open for a manual check.
-- External links: 130 checked, all resolve (WhatsApp, LinkedIn, YouTube, Telegram, Facebook and the article references).
+- External links: 130 checked, all resolve (WhatsApp, LinkedIn, YouTube, Telegram, Facebook and the article references). Telegram was later removed by owner decision (C-07).
 
 ## Not testable from outside
 

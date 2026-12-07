@@ -113,7 +113,7 @@ Lighthouse accessibility is 96 on all templates. The remaining deductions are C-
 ## 9. International SEO
 
 - **hreflang:** not appropriate today. There is one English site with no localized variants, and adding hreflang to a single language version gives no benefit.
-- **Currency:** no prices are published anywhere, so there is no currency to localize. Publishing price ranges in INR, USD and GBP would reduce friction for international buyers (**Owner C-05**). Competitors that show USD pricing are listed in COMPETITOR_ANALYSIS.xlsx.
+- **Currency:** the pricing FAQs, /contact and the Terms now say quotes are in INR, USD or GBP. No price figures are published; adding ranges would reduce friction further (**Owner C-05**). Competitors that show USD pricing are listed in COMPETITOR_ANALYSIS.xlsx.
 - **Country landing pages:** not created. The autocomplete data shows real demand differences only for broad terms (UK "CV", US "resume", "job support" meaning disability services in the US, government schemes in SG/AU). Country pages are justified only with genuinely different content (time zones, payment methods, local hiring norms). See GLOBAL_SEO_ROADMAP.md, Month 4.
 - **Time zones:** the site states IST/US/UK coverage. A "How remote support works across time zones" section is proposed in CONTENT_GAP_ANALYSIS.md.
 

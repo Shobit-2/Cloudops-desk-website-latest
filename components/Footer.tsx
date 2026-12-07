@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Linkedin, Send, Cloud, MessageCircle } from 'lucide-react';
+import { Mail, Linkedin, Youtube, Cloud, MessageCircle } from 'lucide-react';
 import Button from './ui/Button';
 import { Link } from 'react-router-dom';
 import { siteLinkGroups } from '../data/siteLinks';
@@ -45,14 +45,14 @@ const Footer: React.FC = () => {
                   </div>
                 </Button>
               </a>
-              <a href="https://t.me/devops_freelancers_india" target="_blank" rel="noreferrer" className="group">
+              <a href="https://wa.me/919509100704" target="_blank" rel="noreferrer" className="group">
                 <Button as="span" variant="secondary" className="w-full h-16 sm:h-20 text-base sm:text-lg justify-start px-4 sm:px-8 rounded-[2rem] border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all">
-                  <div className="p-2 sm:p-3 bg-sky-500/10 rounded-xl mr-3 sm:mr-4 text-sky-500 group-hover:scale-110 transition-transform">
-                    <Send className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <div className="p-2 sm:p-3 bg-green-500/10 rounded-xl mr-3 sm:mr-4 text-green-500 group-hover:scale-110 transition-transform">
+                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">Telegram</div>
-                    <div className="font-bold text-slate-900 dark:text-white">Instant Chat</div>
+                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">WhatsApp</div>
+                    <div className="font-bold text-slate-900 dark:text-white">Chat With Us</div>
                   </div>
                 </Button>
               </a>
@@ -69,14 +69,14 @@ const Footer: React.FC = () => {
                   </div>
                 </Button>
               </a>
-              <a href="https://wa.me/919509100704" target="_blank" rel="noreferrer" className="group">
+              <a href="https://www.youtube.com/@cloudopsdesk" target="_blank" rel="noreferrer" className="group">
                 <Button as="span" variant="secondary" className="w-full h-16 sm:h-20 text-base sm:text-lg justify-start px-4 sm:px-8 rounded-[2rem] border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all">
-                  <div className="p-2 sm:p-3 bg-green-500/10 rounded-xl mr-3 sm:mr-4 text-green-500 group-hover:scale-110 transition-transform">
-                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <div className="p-2 sm:p-3 bg-red-500/10 rounded-xl mr-3 sm:mr-4 text-red-500 group-hover:scale-110 transition-transform">
+                    <Youtube className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">WhatsApp</div>
-                    <div className="font-bold text-slate-900 dark:text-white">Quick Chat</div>
+                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">YouTube</div>
+                    <div className="font-bold text-slate-900 dark:text-white">Videos &amp; Guides</div>
                   </div>
                 </Button>
               </a>

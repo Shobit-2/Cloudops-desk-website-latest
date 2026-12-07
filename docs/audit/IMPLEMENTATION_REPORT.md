@@ -102,8 +102,8 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.
-2. **Trust information (C-05):** mentor names can't be published. Use anonymous expert profiles instead (role, years, stacks, certifications; no names), plus price ranges and currencies, payment methods, business identity, Google Business Profile and reviews.
-3. **Telegram link (C-07):** a 58-member group, labelled "Instant Chat" in the footer.
+2. **Trust information (C-05): partly done.** Quotes in INR, USD or GBP are now stated on the pricing FAQs, /contact, the Terms and `llms.txt`. The Terms have a "Who we are" section (remote-first, India, founded 2025, email, WhatsApp), and the ContactPoint schema has email, contact URL and worldwide area. Still open: Google Business Profile (owner is setting it up) and reviews; publishing price figures is optional. Mentor profiles are deferred, and names won't be published.
+3. **Telegram (C-07): removed.** Chat happens only on WhatsApp. Telegram is gone from the footer, the Organization schema and `llms.txt`; the footer now shows Email + WhatsApp and LinkedIn + YouTube.
 4. **Brand colour contrast (C-08): kept by owner.** The brand colour stays as is. The 12 px minimum text size (C-09) is still a recommendation.
 5. **GA4 settings:** mark `generate_lead` as a Key event and register the `method`/`service` dimensions.
 

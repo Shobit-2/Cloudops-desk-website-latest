@@ -65,11 +65,15 @@ export const TermsPage: React.FC = () => (
       canonical="/terms"
     />
     <Shell h1="Terms of Service">
+      <Section title="Who we are">
+        <p>CloudOpsDesk (cloudopsdesk.in) is a remote-first IT career services business based in India, founded in 2025. We work with clients worldwide, in English and Hindi.</p>
+        <p>Contact: <a className="underline" href="mailto:cloudopsdesk@gmail.com">cloudopsdesk@gmail.com</a> · WhatsApp <a className="underline" href="https://wa.me/919509100704">+91 95091 00704</a>.</p>
+      </Section>
       <Section title="Nature of the services">
         <p>Services are provided on a consultation, mentoring and support basis. Results such as interview outcomes, job offers or certification scores depend on individual effort and circumstances and are not guaranteed.</p>
       </Section>
       <Section title="Fees, refunds and cancellations">
-        <p>Fees, schedule and scope are agreed with you before work starts.</p>
+        <p>Fees, schedule and scope are agreed with you before work starts. Prices are quoted in INR, USD or GBP.</p>
         <p>Fees are non-refundable once an engagement has started, unless stated otherwise in writing for your plan.</p>
       </Section>
       <Section title="Acceptable use">

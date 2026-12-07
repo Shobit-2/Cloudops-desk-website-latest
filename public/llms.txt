@@ -68,11 +68,10 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 
 ## Contact
 
-- WhatsApp: +91-9509100704
+- WhatsApp: +91-9509100704 (all chat happens on WhatsApp)
 - Email: cloudopsdesk@gmail.com
 - LinkedIn: https://www.linkedin.com/company/cloudopsdesk
 - YouTube: https://www.youtube.com/@cloudopsdesk
-- Telegram: https://t.me/devops_freelancers_india
 - Facebook: https://www.facebook.com/share/18egUGhFcr/
 - Website: https://cloudopsdesk.in
 
@@ -85,6 +84,7 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 - Format: 1-on-1 with working engineers; free first consultation
 - Service Delivery: Online via video call and screen share
 - Languages: English, Hindi
+- Pricing: hourly, weekly and monthly plans; quotes in INR, USD or GBP
 
 ## FAQ
 
