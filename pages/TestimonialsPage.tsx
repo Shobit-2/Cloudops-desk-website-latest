@@ -4,19 +4,37 @@ import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
 import honorineImg from '../components/honorine.jpeg';
-import michaelImg from '../components/Michael.jpg';
+import rudrappanImg from '../components/rudrappan.jpg';
+import samsonImg from '../components/samson.jpg';
 import SEOHead from '../components/SEOHead';
 
 interface Testimonial {
   name: string;
   role: string;
-  image: string;
+  /** Photo shared by the client with permission; initials are shown when absent */
+  image?: string;
   linkedin: string;
   quote: string;
   service: string;
 }
 
 const testimonials: Testimonial[] = [
+  {
+    name: 'Samson Muriithi',
+    role: 'Senior DevOps Architect',
+    image: samsonImg,
+    linkedin: 'https://www.linkedin.com/in/samson-muriithi/',
+    quote: 'I was applying for months without getting past the first rounds. CloudOpsDesk reworked my resume and LinkedIn, then prepared me round by round with mock interviews and honest feedback. I walked into the final interview knowing what to expect, and I got the offer.',
+    service: 'Resume, LinkedIn & Interview Prep',
+  },
+  {
+    name: 'Rudrappan N',
+    role: 'QA Engineer',
+    image: rudrappanImg,
+    linkedin: 'https://www.linkedin.com/in/rudrappan-n/',
+    quote: 'CloudOpsDesk prepared me for my interviews with mock sessions that felt like the real thing. The feedback after each session showed me exactly where I was weak, and by the actual interview I could explain my projects clearly and handle the scenario questions with confidence.',
+    service: 'Interview Preparation',
+  },
   {
     name: 'Stanley',
     role: 'Client Engagement',
@@ -48,14 +66,6 @@ const testimonials: Testimonial[] = [
     linkedin: 'https://www.linkedin.com/in/tiwa-erick-k/',
     quote: 'Starting a role in a high-complexity environment was daunting. Having CloudOpsDesk as my "behind-the-scenes" consultant ensured every deployment was flawless. Their technical oversight is my secret weapon for delivering high-quality engineering.',
     service: 'Job Support',
-  },
-  {
-    name: 'Michael',
-    role: 'Cloud Engineer',
-    image: michaelImg,
-    linkedin: '#',
-    quote: 'CloudOps Desk helped me transition from a traditional IT support role to a full-fledged Cloud Engineer. The structured training and hands-on projects gave me the confidence to ace my interviews and land a role I never thought possible.',
-    service: 'Corporate Training',
   },
 ];
 
@@ -127,14 +137,24 @@ const TestimonialsPage: React.FC = () => {
                 <div className="flex flex-col items-center text-center md:w-1/3 flex-shrink-0">
                   <div className="relative mb-5">
                     <div className="absolute -inset-3 bg-gradient-to-br from-primary-500 to-sky-400 rounded-full opacity-20 blur-xl animate-pulse" />
-                    <img
-                      src={t.image}
-                      alt={t.name}
-                      loading="lazy"
-                      width="128"
-                      height="128"
-                      className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
-                    />
+                    {t.image ? (
+                      <img
+                        src={t.image}
+                        alt={t.name}
+                        loading="lazy"
+                        width="128"
+                        height="128"
+                        className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
+                      />
+                    ) : (
+                      <div
+                        role="img"
+                        aria-label={t.name}
+                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-3xl sm:text-4xl font-black tracking-wide"
+                      >
+                        {t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                      </div>
+                    )}
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{t.name}</h3>
                   <p className="text-primary-500 font-bold text-xs uppercase tracking-[0.2em] mt-1">{t.role}</p>
