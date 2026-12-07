@@ -6,6 +6,7 @@ import ericImg from '../components/eric.jpg';
 import honorineImg from '../components/honorine.jpeg';
 import michaelImg from '../components/Michael.jpg';
 import rudrappanImg from '../components/rudrappan.jpg';
+import samsonImg from '../components/samson.jpg';
 import SEOHead from '../components/SEOHead';
 
 interface Testimonial {
@@ -22,6 +23,7 @@ const testimonials: Testimonial[] = [
   {
     name: 'Samson Muriithi',
     role: 'Senior DevOps Architect',
+    image: samsonImg,
     linkedin: 'https://www.linkedin.com/in/samson-muriithi/',
     quote: 'I was applying for months without getting past the first rounds. CloudOpsDesk reworked my resume and LinkedIn, then prepared me round by round with mock interviews and honest feedback. I walked into the final interview knowing what to expect, and I got the offer.',
     service: 'Resume, LinkedIn & Interview Prep',
