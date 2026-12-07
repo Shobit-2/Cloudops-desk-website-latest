@@ -4,7 +4,6 @@ import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
 import honorineImg from '../components/honorine.jpeg';
-import michaelImg from '../components/Michael.jpg';
 import rudrappanImg from '../components/rudrappan.jpg';
 import samsonImg from '../components/samson.jpg';
 import SEOHead from '../components/SEOHead';
@@ -67,14 +66,6 @@ const testimonials: Testimonial[] = [
     linkedin: 'https://www.linkedin.com/in/tiwa-erick-k/',
     quote: 'Starting a role in a high-complexity environment was daunting. Having CloudOpsDesk as my "behind-the-scenes" consultant ensured every deployment was flawless. Their technical oversight is my secret weapon for delivering high-quality engineering.',
     service: 'Job Support',
-  },
-  {
-    name: 'Michael',
-    role: 'Cloud Engineer',
-    image: michaelImg,
-    linkedin: '#',
-    quote: 'CloudOps Desk helped me transition from a traditional IT support role to a full-fledged Cloud Engineer. The structured training and hands-on projects gave me the confidence to ace my interviews and land a role I never thought possible.',
-    service: 'Corporate Training',
   },
 ];
 

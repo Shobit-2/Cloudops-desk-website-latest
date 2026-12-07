@@ -4,7 +4,6 @@ import stanleyImg from './stanley.jpg';
 import maryImg from './mary.jpg';
 import ericImg from './eric.jpg';
 import honorineImg from './honorine.jpeg';
-import michaelImg from './Michael.jpg';
 
 const testimonials = [
   {
@@ -38,14 +37,6 @@ const testimonials = [
     linkedin: 'https://www.linkedin.com/in/tiwa-erick-k/',
     quote: 'Starting a role in a high-complexity environment was daunting. Having CloudOpsDesk as my behind-the-scenes consultant ensured every deployment was flawless. Their technical oversight is my secret weapon for delivering high-quality engineering.',
     color: 'primary',
-  },
-  {
-    name: 'Michael',
-    role: 'Cloud Architect',
-    image: michaelImg,
-    linkedin: '#',
-    quote: 'CloudOpsDesk helped me transition from a traditional sysadmin role to a full cloud-native engineer. Their hands-on approach and real-world scenarios made all the difference.',
-    color: 'accent',
   },
 ];
 
