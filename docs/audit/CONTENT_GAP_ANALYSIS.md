@@ -77,7 +77,7 @@ Current coverage is in the "Category architecture" sheet of `COMPLETE_BLOG_AUDIT
 
 | Page | Problem | Recommendation |
 |---|---|---|
-| `/interview-support` | Offers covert live-interview help (C-01) | Rewrite as interview-day preparation, or 301 it to `/interview-preparation` |
+| `/interview-support` | Offered covert live-interview help (C-01) | **Done:** rewritten as interview-day preparation, with an explicit "What we don't do" section |
 | `/careers` | 85 words | Add real roles and process, or noindex |
 | `/testimonials` | 352 words, 7 reviews | Add more verified reviews (with LinkedIn links, as now) and link to Google reviews once GBP is live |
 | `/contact` | No booking, no business hours by time zone | Add booking and time windows |

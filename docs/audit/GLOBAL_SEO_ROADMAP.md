@@ -4,7 +4,7 @@
 
 **What this plan assumes:**
 - The `global-seo-audit` branch is merged and deployed.
-- /interview-support is resolved (C-01). Until it is, an "ethical provider" message isn't credible.
+- /interview-support is resolved (C-01): rewritten as interview-day preparation in this branch.
 - Owner time is about 3–4 hours a week, plus mentors writing or reviewing one article a week.
 
 Who does what: **Dev** = code or content work in the repo (Claude can do this) · **Owner** = needs your information, accounts or decisions.
@@ -18,7 +18,7 @@ These are operating goals, not guaranteed Google outcomes.
 | # | Task | Who | Done when |
 |---|---|---|---|
 | 1 | Merge and deploy `global-seo-audit`. Re-run PageSpeed Insights on `/`, `/devops-job-support` and one blog post | Owner + Dev | Mobile LCP ≤ 2.5 s on service pages |
-| 2 | Decide on /interview-support: rewrite as interview-day prep, or 301 to /interview-preparation | **Owner** | Page and nav updated |
+| 2 | ~~Decide on /interview-support~~ Done: rewritten as interview-day prep | Dev | Page and nav updated ✅ |
 | 3 | GA4: mark `generate_lead` as a Key event; check events in Realtime | **Owner** | Leads visible by page and country |
 | 4 | Search Console: resubmit the sitemap (85 URLs); request indexing for `/privacy-policy`, `/terms` and the 10 queued pages; export the **baseline** (see SEO_PERFORMANCE_DASHBOARD.md) | **Owner** | Baseline sheet saved |
 | 5 | Bing Webmaster: confirm the sitemap import; check URL Inspection on 3 pages | **Owner** | Indexed |

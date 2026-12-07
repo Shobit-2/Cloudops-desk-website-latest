@@ -95,18 +95,17 @@ Changes in `data/blogPosts.tsx`, `data/blogPostsInterview.tsx` and `data/blogPos
 
 `COMPLETE_WEBSITE_AUDIT.xlsx`, `COMPLETE_BLOG_AUDIT.xlsx`, `GLOBAL_KEYWORD_RESEARCH.xlsx`, `COMPETITOR_ANALYSIS.xlsx`, `TECHNICAL_SEO_AUDIT.md`, `WEBSITE_BUG_REPORT.md`, `CONTENT_GAP_ANALYSIS.md`, `GLOBAL_SEO_ROADMAP.md`, `IMPLEMENTATION_REPORT.md`, `SEO_PERFORMANCE_DASHBOARD.md`.
 
+## Resolved after review: /interview-support (C-01)
+
+The owner chose option (a). The page keeps its URL and is now **Interview Day Prep**: a 60–90 minute warm-up, a role and round brief, a setup check, debriefs between rounds and a post-interview review. A "What we don't do" section and the FAQ say CloudOpsDesk is never on the interview call and gives no answers during interviews or assessments. Nav, hero card, `llms.txt`, home FAQ schema and the quote-form option now say "Interview Day Prep"; the page is in the site links. Checked: build, 360 and 390 px with no overflow, no hydration or console errors on `/interview-support`, `/` and `/services`.
+
 ## Not done: needs the owner (by priority)
 
-1. **/interview-support (C-01, Critical).** The page offers covert real-time help during live interviews. Choose one:
-   - (a) rewrite it as interview-day preparation (warm-up before, debrief after);
-   - (b) 301 it to `/interview-preparation` and remove it from the nav and the form.
-
-   It was deliberately not optimised. The nav label, footer link and quote-form option "Interview Support Services" still point to it.
-2. **Unverified claims (C-04):** schema `numberOfEmployees` 10–50 and `foundingDate` 2023; "trainers 8+ yrs" and "100% terminal" on /corporate-training; "50+ Stacks Covered"; "NDA-protected" in the privacy text.
-3. **Trust information (C-05):** price ranges and currencies, payment methods, mentor profiles, business identity, Google Business Profile and reviews.
-4. **Telegram link (C-07):** a 58-member group, labelled "Instant Chat" in the footer.
-5. **Brand colour contrast (C-08)** and the 12 px minimum text size (C-09).
-6. **GA4 settings:** mark `generate_lead` as a Key event and register the `method`/`service` dimensions.
+1. **Unverified claims (C-04):** schema `numberOfEmployees` 10–50 and `foundingDate` 2023; "trainers 8+ yrs" and "100% terminal" on /corporate-training; "50+ Stacks Covered"; "NDA-protected" in the privacy text.
+2. **Trust information (C-05):** price ranges and currencies, payment methods, mentor profiles, business identity, Google Business Profile and reviews.
+3. **Telegram link (C-07):** a 58-member group, labelled "Instant Chat" in the footer.
+4. **Brand colour contrast (C-08)** and the 12 px minimum text size (C-09).
+5. **GA4 settings:** mark `generate_lead` as a Key event and register the `method`/`service` dimensions.
 
 ## Deployment checklist
 

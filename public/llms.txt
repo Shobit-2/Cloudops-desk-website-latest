@@ -20,8 +20,8 @@ Professional ATS-friendly resume writing and LinkedIn profile optimization. Firs
 ### Profile Marketing / Job Application
 We make your IT profile visible to top recruiters.
 
-### Live Interview Support
-Real-time expert guidance during your actual technical interview rounds. 1-on-1 live coaching from senior engineers.
+### Interview Day Prep
+Preparation around a scheduled interview: a 60–90 minute warm-up with a working engineer, a role brief, a remote setup check, debriefs between rounds and a post-interview review. CloudOpsDesk is never on the interview call and does not assist while an interview is in progress.
 
 ### Certification Guidance
 Expert guidance for AWS, Azure, GCP, Kubernetes (CKA), Terraform and data certifications. Includes study materials, exam strategies and hands-on labs.
@@ -53,7 +53,7 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 - Resume & LinkedIn: https://cloudopsdesk.in/resume-linkedin-optimization
 - Mock Interview: https://cloudopsdesk.in/mock-interview-preparation
 - Job Application: https://cloudopsdesk.in/job-application
-- Interview Support: https://cloudopsdesk.in/interview-support
+- Interview Day Prep: https://cloudopsdesk.in/interview-support
 - Certification Guidance: https://cloudopsdesk.in/certification-guidance
 - Assignment Support: https://cloudopsdesk.in/assignment-support
 - Corporate Training: https://cloudopsdesk.in/corporate-training

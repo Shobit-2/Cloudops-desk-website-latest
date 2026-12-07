@@ -75,6 +75,7 @@ export const siteLinkGroups: SiteLinkGroup[] = [
       { label: 'Java Mock Interview', path: '/java-mock-interview' },
       { label: 'Data Engineer Mock Interview', path: '/data-engineer-mock-interview' },
       { label: 'System Design Mock Interview', path: '/system-design-mock-interview' },
+      { label: 'Interview Day Prep', path: '/interview-support' },
       { label: 'Resume & LinkedIn', path: '/resume-linkedin-optimization' },
       { label: 'DevOps Resume Writing', path: '/devops-resume-writing' },
       { label: 'Fresher IT Resume', path: '/fresher-it-resume-writing' },

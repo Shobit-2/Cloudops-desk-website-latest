@@ -28,7 +28,7 @@ const serviceCategories = [
     ],
   },
   {
-    label: 'Interview Support',
+    label: 'Interview Prep',
     path: '/interview-preparation',
     subItems: [
       { label: 'Interview Preparation', path: '/interview-preparation' },
@@ -36,7 +36,7 @@ const serviceCategories = [
       { label: 'DevOps Mock Interview', path: '/devops-mock-interview' },
       { label: 'System Design Mock', path: '/system-design-mock-interview' },
       { label: 'Assignment Support', path: '/assignment-support' },
-      { label: 'Interview Support', path: '/interview-support' },
+      { label: 'Interview Day Prep', path: '/interview-support' },
     ],
   },
   {
