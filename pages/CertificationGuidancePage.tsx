@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -32,7 +33,7 @@ const CertificationGuidancePage: React.FC = () => {
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
           <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Personalized Study Plan</span>
-          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">90%+ Pass Rate</span>
+          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">Exam-Focused Practice</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">Hands-On Labs</span>
         </div>
 
@@ -88,17 +89,19 @@ const CertificationGuidancePage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why IT Certifications Boost Your Career</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Cloud and DevOps certifications are among the highest-ROI career investments in IT. Certified professionals earn 15-25% more than their non-certified peers and are preferred by recruiters for senior and architect-level positions. Companies like AWS, Microsoft, and Google actively partner with organizations that have certified engineers, creating a growing demand for credential holders.
+            Cloud and DevOps certifications are a practical way to prove your skills on paper. Recruiters often filter for them when shortlisting for cloud, DevOps and architect roles, and many consulting companies need certified engineers to keep their AWS, Microsoft and Google partner status.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Our certification guidance goes beyond exam prep — we ensure you understand the concepts deeply enough to apply them in production environments. This combination of certification credentials and hands-on competence makes you an exceptionally strong candidate in the job market.
           </p>
         </div>
 
+        <ClusterLinks group="Certifications" heading="Certification Preparation Programs" exclude="/certification-guidance" />
+
         <FAQSection faqs={[
           { question: 'How long does it take to prepare for a cloud certification?', answer: 'Preparation time varies by certification. Associate-level certs (AWS SAA, AZ-104, GCP ACE) typically take 4-6 weeks with our guided study plan. Professional-level certs (AWS SAP, AZ-305) take 6-10 weeks. We create a personalized schedule based on your current knowledge and availability.' },
           { question: 'Do you provide study materials or do I need to buy them separately?', answer: 'We provide a complete curated resource package including our study guides, practice exams with detailed explanations, hands-on lab instructions, and a recommended reading list. You do not need to purchase any additional materials.' },
-          { question: 'What is your pass rate for certification candidates?', answer: 'Our candidates have a 90%+ first-attempt pass rate across all certifications. This is significantly higher than the industry average because we focus on hands-on understanding rather than just memorization of exam dumps.' },
+          { question: 'How do you help me pass on the first attempt?', answer: 'We build a study plan around the official exam guide, give you hands-on labs for every domain, run timed practice questions and review your weak areas before you book the exam. We focus on real understanding and never use exam dumps.' },
           { question: 'Can I get help with multiple certifications at once?', answer: 'We recommend focusing on one certification at a time for the best results. However, if you are preparing for related certifications (e.g., CKA followed by CKAD), we can create a combined study plan that covers overlapping topics efficiently.' },
           { question: 'Do you offer exam vouchers or discounts?', answer: 'We do not sell exam vouchers directly, but we guide you on how to access official discounts, free retake offers, and employer-sponsored voucher programs that can reduce your certification costs significantly.' },
           { question: 'Is the certification guidance available for teams?', answer: 'Yes, we offer group certification guidance for corporate teams. This is popular with organizations wanting to upskill their engineering teams with AWS, Azure, or Kubernetes certifications. Contact us for team pricing and custom curriculum.' },

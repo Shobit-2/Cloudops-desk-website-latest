@@ -19,12 +19,12 @@ const AboutPage: React.FC = () => {
   ];
 
   const stats = [
-    { value: '500+', label: 'Careers Launched' },
-    { value: '95%', label: 'Placement Rate' },
     { value: '50+', label: 'Tech Stacks Covered' },
-    { value: '24/7', label: 'Support Available' },
-    { value: '4.9/5', label: 'Client Satisfaction' },
-    { value: '12hrs', label: 'Avg. Response Time' },
+    { value: '1-on-1', label: 'Sessions With Working Engineers' },
+    { value: 'IST·US·UK', label: 'Shift Coverage' },
+    { value: 'Free', label: 'First Consultation' },
+    { value: '12hrs', label: 'Reply Within' },
+    { value: 'NDA', label: 'Confidential by Default' },
   ];
 
   const team = [
@@ -38,7 +38,7 @@ const AboutPage: React.FC = () => {
     <>
       <SEOHead
         title="About CloudOpsDesk | IT Career Services India"
-        description="Learn about CloudOpsDesk — India's trusted IT career partner for job support, resume optimization, interview prep & corporate training."
+        description="Learn about CloudOpsDesk — an IT career partner for job support, resume optimization, interview prep & corporate training."
         canonical="/about"
       />
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">
@@ -55,7 +55,7 @@ const AboutPage: React.FC = () => {
               <span className="text-gradient">Tech Careers</span>
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-medium max-w-xl">
-              CloudOps Desk is India's leading B2C tech career platform. We help professionals land their dream roles, excel on the job, and grow into technical leaders — across every major technology domain.
+              CloudOps Desk is a tech career services company for IT professionals in India and abroad. We help professionals land their dream roles, excel on the job, and grow into technical leaders — across every major technology domain.
             </p>
             <p className="text-slate-500 dark:text-slate-500 leading-relaxed max-w-xl">
               Founded by industry practitioners who saw a massive gap between what companies need and what candidates offer, CloudOps Desk bridges that divide with hands-on mentorship, real-world training, and end-to-end career support.
@@ -114,8 +114,8 @@ const AboutPage: React.FC = () => {
               <div className="inline-flex p-4 bg-amber-500/10 rounded-2xl text-amber-500">
                 <Award className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Proven Track Record</h3>
-              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">500+ careers launched with a 95% placement rate. Our results speak louder than any marketing.</p>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Outcome-Focused</h3>
+              <p className="text-slate-500 dark:text-slate-400 leading-relaxed">We judge our work by what you achieve: tickets closed, interviews cleared, certifications passed. Read real client stories on our testimonials page.</p>
             </GlassCard>
           </div>
         </div>

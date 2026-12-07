@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import { Mail, Linkedin, Send, Cloud, MessageCircle, X } from 'lucide-react';
 import Button from './ui/Button';
+import { Link } from 'react-router-dom';
+import { siteLinkGroups } from '../data/siteLinks';
+import { OPEN_CONSENT_EVENT } from './CookieConsent';
+
+// Kept static (not imported from data/blogPosts) so article bodies stay out of the main bundle.
+const resourceLinks = [
+  { label: 'DevOps Interview Questions', path: '/blog/devops-interview-questions-2026' },
+  { label: 'AWS Interview Questions', path: '/blog/aws-interview-questions' },
+  { label: 'Kubernetes Interview Questions', path: '/blog/kubernetes-interview-questions' },
+  { label: 'Data Engineer Interview Questions', path: '/blog/data-engineer-interview-questions' },
+  { label: 'What Is IT Job Support?', path: '/blog/what-is-it-job-support' },
+  { label: 'DevOps Resume Guide', path: '/blog/devops-resume-guide' },
+];
 
 const Footer: React.FC = () => {
   const [showPolicy, setShowPolicy] = useState(false);
@@ -72,6 +85,35 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
+        {/* Site-wide service directory: helps visitors and search engines reach every service page */}
+        <nav aria-label="Services directory" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 mb-16 text-sm">
+          {siteLinkGroups.map((g) => (
+            <div key={g.heading}>
+              <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white mb-4">{g.heading}</h3>
+              <ul className="space-y-2">
+                {g.links.map((l) => (
+                  <li key={l.path}>
+                    <Link to={l.path} className="text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white mb-4">Resources</h3>
+            <ul className="space-y-2">
+              {resourceLinks.map((l) => (
+                <li key={l.path}>
+                  <Link to={l.path} className="text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">{l.label}</Link>
+                </li>
+              ))}
+              <li><Link to="/blog" className="text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">All articles</Link></li>
+              <li><Link to="/about" className="text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">About us</Link></li>
+              <li><Link to="/contact" className="text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">Contact</Link></li>
+            </ul>
+          </div>
+        </nav>
+
         <div className="flex flex-col md:flex-row items-center justify-between pt-12 border-t border-slate-200 dark:border-white/5 text-slate-500 text-xs font-bold uppercase tracking-widest overflow-hidden">
           <div className="flex items-center gap-4 mb-8 md:mb-0">
             <div className="p-2 bg-slate-900 dark:bg-white rounded-lg">
@@ -86,6 +128,12 @@ const Footer: React.FC = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-primary-300 dark:hover:border-primary-500/30 hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest"
             >
               Privacy · Terms · &copy; {new Date().getFullYear()}
+            </button>
+            <button
+              onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}
+              className="px-3 py-1.5 rounded-lg hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest"
+            >
+              Cookie settings
             </button>
           </div>
 
@@ -118,7 +166,7 @@ const Footer: React.FC = () => {
                   <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> We do not sell, rent, or share your personal data with any third party.</li>
                   <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> All communications between you and CloudOps Desk are strictly confidential and NDA-protected.</li>
                   <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> Personal information collected (name, email, phone) is used solely to deliver our services and respond to inquiries.</li>
-                  <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> We use cookies only for essential site functionality and analytics. No third-party tracking cookies are used.</li>
+                  <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> With your consent, we use Google Analytics and Meta Pixel cookies to measure site usage and our ads. They are not set if you decline, and you can change your choice any time via "Cookie settings".</li>
                   <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> You may request complete deletion of your data at any time by emailing us.</li>
                   <li className="flex gap-2"><span className="text-primary-500 font-bold mt-0.5">•</span> We implement industry-standard security measures to protect your information from unauthorized access.</li>
                 </ul>

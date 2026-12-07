@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -18,7 +19,7 @@ const ResumeLinkedInPage: React.FC = () => {
     <>
       <SEOHead
         title="Resume Writing & LinkedIn Optimization | ATS Ready"
-        description="Professional ATS-friendly resume writing and LinkedIn optimization for IT professionals. 48-hour delivery. 1000+ resumes crafted successfully."
+        description="Professional ATS-friendly resume writing and LinkedIn optimization for IT professionals. 48-hour delivery. Written by IT engineers and recruiters."
         canonical="/resume-linkedin-optimization"
         keywords="resume writing service, linkedin profile optimization, ats resume writing, professional resume, devops resume, data engineer resume, linkedin optimization it professionals"
         schema={schema}
@@ -31,7 +32,7 @@ const ResumeLinkedInPage: React.FC = () => {
           Your resume not getting callbacks? Our certified writers create ATS-friendly resumes and optimize LinkedIn profiles to get you noticed by top recruiters.
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">1000+ Resumes Done</span>
+          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">ATS-Friendly Format</span>
           <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">48-Hour Delivery</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">ATS Optimized</span>
         </div>
@@ -39,7 +40,7 @@ const ResumeLinkedInPage: React.FC = () => {
         <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-2xl p-8 mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why Your Resume Gets Rejected</h2>
           <ul className="space-y-3 text-slate-700 dark:text-slate-300">
-            <li>• Not ATS-compatible — 75% of resumes are rejected by software before a human sees them</li>
+            <li>• Not ATS-compatible — many resumes are filtered out by software before a human sees them</li>
             <li>• Generic format with no industry-specific keywords</li>
             <li>• LinkedIn profile doesn't match resume or lacks keyword optimization</li>
             <li>• No quantifiable achievements — just listing responsibilities</li>
@@ -94,17 +95,19 @@ const ResumeLinkedInPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why a Professional Resume Matters in 2025</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            In today's competitive IT job market, your resume is your first impression. Over 75% of resumes are filtered out by Applicant Tracking Systems (ATS) before reaching a human recruiter. A professionally written, ATS-optimized resume with the right keywords, formatting, and achievement metrics can dramatically increase your interview callback rate.
+            In today's competitive IT job market, your resume is your first impression. Many resumes are filtered out by Applicant Tracking Systems (ATS) before reaching a human recruiter. A professionally written, ATS-optimized resume with the right keywords, formatting, and achievement metrics can dramatically increase your interview callback rate.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Our certified resume writers specialize in IT domains including DevOps, Full Stack Development, Data Engineering, AI/ML, Cloud Architecture, and QA Automation. We craft resumes that pass ATS filters and impress hiring managers at top companies like TCS, Infosys, Wipro, Cognizant, Accenture, and product companies.
           </p>
         </div>
 
+        <ClusterLinks group="Interviews & Resume" heading="Resume and Interview Services" exclude="/resume-linkedin-optimization" />
+
         <FAQSection faqs={[
           { question: 'How long does it take to get my resume?', answer: 'Standard delivery is 48 hours. Express 24-hour delivery is available for an additional fee. You receive the resume in PDF, DOCX, and TXT formats with 2 rounds of free revisions.' },
           { question: 'Do you write resumes for non-IT professionals?', answer: 'Yes, we write resumes for all professionals — IT and non-IT. Our writers have experience across domains including marketing, finance, operations, HR, and more. However, our strongest expertise is in IT and tech resumes.' },
-          { question: 'What is ATS-friendly resume formatting?', answer: 'ATS (Applicant Tracking System) friendly formatting means using clean layouts without tables, graphics, or headers/footers that confuse parsing software. We use the right section headings, keyword density, and file formats that score well in ATS scans used by 95% of Fortune 500 companies.' },
+          { question: 'What is ATS-friendly resume formatting?', answer: 'ATS (Applicant Tracking System) friendly formatting means using clean layouts without tables, graphics, or headers/footers that confuse parsing software. We use the right section headings, keyword density, and file formats that score well in the ATS scans most large companies use.' },
           { question: 'Will my LinkedIn profile be optimized for recruiter searches?', answer: 'Yes, we optimize your LinkedIn headline, about section, experience descriptions, and skills with targeted keywords that match what recruiters search for in your domain. This increases your profile visibility by 3-5x in LinkedIn recruiter searches.' },
           { question: 'Can you help with a career change resume?', answer: 'Absolutely. We specialize in career transition resumes that highlight transferable skills, reframe your experience for the target role, and position you competitively for the new domain you are moving into.' },
           { question: 'Do you offer resume + LinkedIn combo packages?', answer: 'Yes, we offer bundled packages for resume writing + LinkedIn optimization at a discounted rate. Most candidates see the best results when both are optimized together, as recruiters cross-check your resume against your LinkedIn profile.' },

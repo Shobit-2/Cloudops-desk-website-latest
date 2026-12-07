@@ -1,0 +1,128 @@
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import SEOHead from '../components/SEOHead';
+import QuoteForm from '../components/QuoteForm';
+import FAQSection from '../components/FAQSection';
+import RichText from '../components/RichText';
+import NotFoundPage from '../components/NotFoundPage';
+import { getLandingPage } from '../data/landing';
+import { siteLinkGroups } from '../data/siteLinks';
+
+const BASE_URL = 'https://cloudopsdesk.in';
+const labelFor = (path: string) =>
+  siteLinkGroups.flatMap((g) => g.links).find((l) => l.path === path)?.label ?? path;
+const WHATSAPP = 'https://wa.me/919509100704';
+
+// Renders any page defined in data/landing/*. Unknown paths fall through to the 404 page.
+const LandingPage: React.FC = () => {
+  const { pathname } = useLocation();
+  const page = getLandingPage(pathname.replace(/\/$/, '') || '/');
+  if (!page) return <NotFoundPage />;
+
+  const hub = siteLinkGroups.find((g) => g.links.some((l) => l.path === page.path));
+  const schema =
+    page.schema.type === 'Course'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: page.schema.name,
+          description: page.description,
+          url: `${BASE_URL}${page.path}`,
+          provider: { '@type': 'Organization', name: 'CloudOpsDesk', sameAs: BASE_URL },
+          inLanguage: 'en',
+          hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'PT1H' },
+          offers: { '@type': 'Offer', category: 'Paid', availability: 'https://schema.org/InStock' },
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: page.schema.name,
+          serviceType: page.schema.name,
+          description: page.description,
+          url: `${BASE_URL}${page.path}`,
+          provider: { '@type': 'Organization', name: 'CloudOpsDesk', url: BASE_URL },
+          areaServed: ['IN', 'US', 'GB', 'CA', 'AU'],
+          availableChannel: { '@type': 'ServiceChannel', serviceUrl: WHATSAPP },
+        };
+
+  return (
+    <>
+      <SEOHead
+        title={page.title}
+        description={page.description}
+        canonical={page.path}
+        schema={schema}
+        parents={hub && hub.hub !== page.path ? [{ name: labelFor(hub.hub), path: hub.hub }] : []}
+      />
+      <section className="pt-28 sm:pt-32 pb-12 px-4 max-w-5xl mx-auto">
+        {hub && hub.hub !== page.path && (
+          <nav aria-label="Breadcrumb" className="text-sm text-slate-500 mb-6">
+            <Link to="/" className="hover:text-primary-500">Home</Link> /{' '}
+            <Link to={hub.hub} className="hover:text-primary-500">{labelFor(hub.hub)}</Link> /{' '}
+            <span className="text-slate-700 dark:text-slate-300">{page.navLabel}</span>
+          </nav>
+        )}
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-6">{page.h1}</h1>
+        {page.intro.map((t, i) => (
+          <p key={i} className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-4 max-w-3xl">
+            <RichText text={t} />
+          </p>
+        ))}
+        <div className="flex flex-wrap gap-2 my-6">
+          {page.highlights.map((h) => (
+            <span key={h} className="inline-flex items-center gap-1.5 bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">
+              <CheckCircle2 className="w-4 h-4" /> {h}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-3 mb-12">
+          <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hi CloudOpsDesk, I'm interested in ${page.navLabel}.`)}`} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl font-bold hover:bg-primary-600 transition-colors">
+            Talk to an expert on WhatsApp <ArrowRight className="w-4 h-4" />
+          </a>
+          <a href="#quote" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary-500 transition-colors">
+            Request a free consultation
+          </a>
+        </div>
+
+        {page.sections.map((s) => (
+          <div key={s.heading} className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-6">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">{s.heading}</h2>
+            {s.paragraphs?.map((t, i) => (
+              <p key={i} className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4 last:mb-0"><RichText text={t} /></p>
+            ))}
+            {s.bullets && (
+              <ul className="list-disc pl-5 space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+                {s.bullets.map((t, i) => <li key={i}><RichText text={t} /></li>)}
+              </ul>
+            )}
+            {s.steps && (
+              <ol className="list-decimal pl-5 space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+                {s.steps.map((t, i) => <li key={i}><RichText text={t} /></li>)}
+              </ol>
+            )}
+          </div>
+        ))}
+
+        <div className="mt-12">
+          <FAQSection faqs={page.faqs} />
+        </div>
+
+        <div className="mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Related services</h2>
+          <div className="flex flex-wrap gap-3">
+            {page.related.map((p) => (
+              <Link key={p} to={p} className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">
+                {labelFor(p)}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      <QuoteForm />
+    </>
+  );
+};
+
+export default LandingPage;

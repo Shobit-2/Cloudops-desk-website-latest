@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -36,11 +37,11 @@ const JobSupportPage: React.FC = () => {
           IT Job Support — Real-Time Help for All Tech Domains
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-4 max-w-3xl">
-          Struggling with daily work tasks at your new job? CloudOpsDesk provides 24/7 real-time IT job support from senior engineers across all major technology domains.
+          Struggling with daily work tasks at your new job? CloudOpsDesk provides real-time IT job support from senior engineers across all major technology domains.
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">500+ Professionals Helped</span>
-          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">24/7 Available</span>
+          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">All Major Tech Stacks</span>
+          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">IST, US & UK Shifts</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">All Domains Covered</span>
         </div>
 
@@ -102,7 +103,7 @@ const JobSupportPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
             <div className="text-3xl mb-3">⏰</div>
             <h3 className="font-bold text-slate-900 dark:text-white mb-2">Flexible Timing</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Available 24/7 including weekends & urgent requests</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Sessions across IST, US & UK shifts, with weekend and urgent slots on request</p>
           </div>
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
             <div className="text-3xl mb-3">💰</div>
@@ -136,6 +137,8 @@ const JobSupportPage: React.FC = () => {
             IT job support from CloudOpsDesk solves this by providing you with an experienced engineer who guides you through your daily tasks in real-time. Unlike generic tutorials or courses, our support is contextualized to your actual work environment, tools, and challenges. You deliver quality work while building genuine expertise that stays with you long-term.
           </p>
         </div>
+
+        <ClusterLinks group="Job Support" heading="Job Support by Technology" exclude="/job-support" />
 
         <FAQSection faqs={[
           { question: 'What is IT job support?', answer: 'IT job support is a service where a senior engineer assists you with your daily work tasks in real-time. Through screen sharing and 1-on-1 sessions, you get expert guidance on coding, infrastructure, troubleshooting, and project delivery — helping you perform well at your job while learning on the go.' },

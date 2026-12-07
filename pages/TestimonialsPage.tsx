@@ -208,9 +208,9 @@ const TestimonialsPage: React.FC = () => {
               <Star key={i} className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500 fill-amber-500" />
             ))}
           </div>
-          <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white">4.9 out of 5 — Rated by 200+ Clients</h3>
+          <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white">Real Stories From Real Professionals</h3>
           <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto font-medium">
-            Join hundreds of professionals who trusted us to accelerate their careers. Your success story could be next.
+            Talk to us about where you are stuck. Your success story could be next.
           </p>
           <a href="/contact">
             <button className="px-6 sm:px-10 py-3 sm:py-5 bg-gradient-to-r from-primary-500 to-sky-500 hover:from-primary-400 hover:to-sky-400 text-white rounded-full font-black text-base sm:text-lg shadow-xl shadow-primary-500/25 hover:shadow-2xl hover:shadow-primary-500/30 transition-all duration-300 hover:-translate-y-0.5 mt-4">

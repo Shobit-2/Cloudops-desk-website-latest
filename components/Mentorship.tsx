@@ -74,7 +74,7 @@ const Mentorship: React.FC = () => {
                             Never feel overwhelmed in a new role. Our architects shadow you behind the scenes to help solve complex production blockers in real-time.
                         </p>
                         <ul className="space-y-4 mb-10 flex-grow">
-                            {['Real-time Bug Resolution', 'Task Implementation Guidance', 'Code Review & Audits', '24/7 "Panic Button" Support'].map((item) => (
+                            {['Real-time Bug Resolution', 'Task Implementation Guidance', 'Code Review & Audits', 'Urgent "Panic Button" Support'].map((item) => (
                                 <li key={item} className="flex items-center gap-3 text-sm font-bold text-slate-500 dark:text-slate-400">
                                     <Zap className="w-4 h-4 text-accent-500" />
                                     {item}

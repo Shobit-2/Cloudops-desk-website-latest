@@ -19,7 +19,7 @@ const CloudJobSupportPage: React.FC = () => {
     <>
       <SEOHead
         title="Cloud Engineer Job Support India | AWS, Azure, GCP"
-        description="Real-time cloud engineering job support for AWS, Azure & GCP. Help with infrastructure, migrations & multi-cloud setups. Available 24/7."
+        description="Cloud engineer job support for AWS, Azure and GCP. Screen-share help with networking, IAM, migrations and multi-cloud setups, in IST, US and UK shifts."
         canonical="/cloud-job-support"
         keywords="cloud engineer job support, aws cloud job support india, azure job support, gcp job support, cloud infrastructure support, cloud migration help india"
         schema={schema}
@@ -29,7 +29,7 @@ const CloudJobSupportPage: React.FC = () => {
           Cloud Engineer Job Support India
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Struggling with cloud infrastructure tasks, migrations, or cost optimization? Our certified cloud architects provide real-time support across AWS, Azure, and GCP.
+          Struggling with cloud infrastructure tasks, migrations, or cost optimization? Our experienced cloud engineers provide real-time support across AWS, Azure, and GCP.
         </p>
 
         <div className="grid md:grid-cols-3 gap-6 mb-10">
@@ -67,9 +67,9 @@ const CloudJobSupportPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why Choose Us</h2>
             <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-              <li>✅ AWS, Azure & GCP certified architects</li>
-              <li>✅ 10+ years of production cloud experience</li>
-              <li>✅ 24/7 availability for urgent issues</li>
+              <li>✅ Engineers who work across AWS, Azure & GCP</li>
+              <li>✅ Hands-on production cloud experience</li>
+              <li>✅ Urgent-issue help across IST, US & UK shifts</li>
               <li>✅ Screen-share based real-time guidance</li>
               <li>✅ Help you learn while delivering</li>
               <li>✅ Affordable India pricing</li>
@@ -81,17 +81,84 @@ const CloudJobSupportPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Cloud Engineering: The Backbone of Modern IT</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Cloud infrastructure is the foundation of every modern application. As organizations migrate to AWS, Azure, and GCP, the demand for skilled cloud engineers who can design, deploy, and manage cloud-native architectures continues to grow exponentially. Cloud roles require expertise across networking, security, compute, storage, and automation — a broad skillset that takes years to develop.
+            Cloud infrastructure is the foundation of every modern application. As organizations migrate to AWS, Azure, and GCP, the demand for skilled cloud engineers who can design, deploy, and manage cloud-native architectures keeps growing. Cloud roles require expertise across networking, security, compute, storage, and automation — a broad skillset that takes years to develop.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Our cloud job support accelerates your learning curve by providing real-time guidance from engineers who have designed and managed production cloud environments for Fortune 500 companies. Whether you are architecting a VPC, setting up cross-account IAM policies, or optimizing cloud costs, our experts help you deliver confidently.
+            Our cloud job support accelerates your learning curve by providing real-time guidance from engineers who have designed and managed production cloud environments. Whether you are architecting a VPC, setting up cross-account IAM policies, or optimizing cloud costs, our experts help you deliver confidently.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Cloud Problems We Help You Work Through</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Cloud engineer job support covers more than one provider, and the hardest issues often sit between services. Typical requests look like this:
+          </p>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
+            <li>• Azure private endpoints that resolve to a public IP because the privatelink DNS zone is not linked to the VNet, so traffic never reaches the private address.</li>
+            <li>• Azure "AuthorizationFailed" errors from a role assigned at the wrong scope, or a managed identity that is missing a role on the target resource.</li>
+            <li>• GCP errors saying an API "has not been used in project ... or it is disabled", and service accounts missing the roles a workload needs.</li>
+            <li>• VPC peering that cannot be created because of overlapping CIDR ranges, or Transit Gateway attachments with missing route table entries.</li>
+            <li>• Site-to-site VPN tunnels that show as up but pass no traffic, usually because of route propagation or an on-premises firewall rule.</li>
+            <li>• Migration cutovers: lowering DNS TTLs in advance, keeping databases in sync with AWS DMS or Azure Database Migration Service, and planning the rollback.</li>
+            <li>• Unexpected bills from NAT gateway data processing, unattached disks, old snapshots or idle load balancers.</li>
+            <li>• Terraform code that manages more than one cloud, with separate providers, state files and credentials. Our <Link to="/terraform-training" className="text-primary-600 dark:text-primary-400 hover:underline">Terraform training</Link> covers this in depth.</li>
+          </ul>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Across all three providers the method is similar. Check identity and permissions first, then DNS, then routes and firewalls, then the service itself. An engineer who has worked with more than one cloud can show you where the providers behave differently, which is where most multi-cloud mistakes happen.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Example: A Cloud Job Support Session</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Imagine an app on Azure App Service that should reach an Azure SQL database through a private endpoint, but every connection times out.
+          </p>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
+            <li>1. You share the error and a rough diagram of the VNet, subnets and private endpoint.</li>
+            <li>2. On the call, you run nslookup for the database hostname from inside the VNet. It returns a public IP, which is the first clue.</li>
+            <li>3. You check the privatelink.database.windows.net DNS zone together and find it is not linked to the VNet the app uses.</li>
+            <li>4. You add the VNet link yourself, confirm the record now resolves to the private IP and that App Service VNet integration is enabled.</li>
+            <li>5. The connection works. The engineer then explains how the same pattern applies to storage accounts and Key Vault.</li>
+            <li>6. You note the fix in your team runbook so the next environment is built correctly.</li>
+          </ul>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            For deeper Azure work, see our dedicated <Link to="/azure-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">Azure job support</Link> page.
+          </p>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Before a call like this, collect the error, the resource names with anything sensitive masked, and a simple diagram of how traffic should flow. Note which cloud, region and subscription or project you are in. If your company uses landing zones or policy-as-code, mention it early, because guardrails such as Azure Policy, SCPs or GCP organisation policies are often the hidden cause of a denied request.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Working Hours That Match Your Shift</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Cloud teams are spread out. A migration for a US client may have its cutover window in the US night, which is the Indian morning or afternoon. A UK client may want design reviews in their working day, which overlaps with the second half of the Indian day.
+          </p>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            We plan cloud sessions around three shifts: IST daytime for teams based in India, a UK-overlap slot in the Indian afternoon and evening, and a US-overlap slot from late evening onwards. For planned work like migrations, book ahead so the right engineer is free during your change window.
+          </p>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            If you are not sure which session type you need, start with a short call. You explain the project and the deadline, and we suggest whether regular sessions, a one-off design review or ad hoc help makes more sense. Contact us for current pricing and availability.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Who This Is For</h2>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
+            <li>• Engineers who know one cloud well and have been moved to a project on another.</li>
+            <li>• Solutions architects who need a second opinion on network design, IAM boundaries or disaster recovery plans.</li>
+            <li>• Infrastructure and network engineers moving from data centre work into cloud roles.</li>
+            <li>• People studying for a cloud exam at the same time, such as the <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-600 dark:text-primary-400 hover:underline">GCP Associate Cloud Engineer certification</Link> or Azure AZ-104.</li>
+          </ul>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            If your work is mostly on one platform, the dedicated <Link to="/aws-job-support" className="text-primary-600 dark:text-primary-400 hover:underline">AWS job support</Link> page may be a better starting point. Either way, you keep full control of your accounts and subscriptions. We guide over screen share and never ask for credentials.
           </p>
         </div>
 
         <FAQSection faqs={[
-          { question: 'Which cloud platforms do you provide support for?', answer: 'We provide comprehensive support for all three major cloud platforms — AWS, Microsoft Azure, and Google Cloud Platform (GCP). Our experts have hands-on production experience with 50+ services across each platform, including compute, networking, storage, databases, security, and serverless services.' },
+          { question: 'Which cloud platforms do you provide support for?', answer: 'We provide comprehensive support for all three major cloud platforms — AWS, Microsoft Azure, and Google Cloud Platform (GCP). Our engineers have hands-on production experience with the core services on each platform, including compute, networking, storage, databases, security, and serverless services.' },
           { question: 'Can you help with multi-cloud and hybrid cloud setups?', answer: 'Yes, we support multi-cloud architectures that span AWS, Azure, and GCP, as well as hybrid cloud setups connecting on-premises infrastructure with cloud services. We help with cross-cloud networking, unified monitoring, and consistent security policies across environments.' },
-          { question: 'Do you help with cloud cost optimization?', answer: 'Absolutely. Cost optimization is a critical part of cloud management. We help with right-sizing instances, implementing reserved/spot instances, setting up cost alerts, analyzing billing data, and designing cost-efficient architectures. Many clients reduce their cloud spend by 20-40% after our optimization guidance.' },
+          { question: 'Do you help with cloud cost optimization?', answer: 'Absolutely. Cost optimization is a critical part of cloud management. We help with right-sizing instances, implementing reserved/spot instances, setting up cost alerts, analyzing billing data, and designing cost-efficient architectures.' },
           { question: 'Can I get help with cloud security and compliance?', answer: 'Yes, cloud security is integral to our support. We help with IAM policy design, VPC security groups, encryption at rest and in transit, compliance frameworks (SOC 2, HIPAA, PCI DSS), security auditing, and implementing least-privilege access patterns.' },
           { question: 'Do you support serverless and container workloads?', answer: 'Yes, we cover serverless architectures (Lambda, Azure Functions, Cloud Functions), container orchestration (EKS, AKS, GKE), and serverless containers (Fargate, Cloud Run). We help you choose the right compute model and optimize for performance and cost.' },
           { question: 'Is cloud job support useful for Solutions Architect roles?', answer: 'Yes, many of our clients are in Solutions Architect positions. We help with architecture design reviews, Well-Architected Framework assessments, migration planning, and preparing architecture documentation and diagrams for stakeholder presentations.' },
@@ -106,6 +173,8 @@ const CloudJobSupportPage: React.FC = () => {
             <Link to="/data-engineer-job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Data Engineer Support</Link>
             <Link to="/certification-guidance" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Certification Guidance</Link>
             <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Prep</Link>
+            <Link to="/azure-job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Azure Job Support</Link>
+            <Link to="/terraform-training" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Terraform Training</Link>
           </div>
         </div>
 

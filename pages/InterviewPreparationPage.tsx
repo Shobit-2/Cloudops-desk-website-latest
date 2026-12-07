@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -97,6 +98,8 @@ const InterviewPreparationPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <ClusterLinks group="Interviews & Resume" heading="Interview Preparation by Role" exclude="/interview-preparation" />
 
         <FAQSection faqs={[
           { question: 'How is interview preparation different from mock interviews?', answer: 'Interview preparation is a comprehensive coaching program covering strategy, study plans, topic mastery, and practice across all interview rounds. Mock interviews are individual simulated sessions focused on practice. Our preparation packages often include mock interviews as part of the complete program.' },
