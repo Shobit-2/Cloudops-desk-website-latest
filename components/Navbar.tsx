@@ -10,6 +10,8 @@ const serviceCategories = [
     path: '/job-application',
     subItems: [
       { label: 'Resume & LinkedIn', path: '/resume-linkedin-optimization' },
+      { label: 'DevOps Resume Writing', path: '/devops-resume-writing' },
+      { label: 'Fresher IT Resume', path: '/fresher-it-resume-writing' },
       { label: 'Job Application', path: '/job-application' },
     ],
   },
@@ -18,32 +20,45 @@ const serviceCategories = [
     path: '/job-support',
     subItems: [
       { label: 'IT Job Support', path: '/job-support' },
+      { label: 'DevOps Job Support', path: '/devops-job-support' },
+      { label: 'AWS / Azure Job Support', path: '/cloud-job-support' },
+      { label: 'Java / Python Job Support', path: '/full-stack-job-support' },
+      { label: 'SAP Job Support', path: '/sap-job-support' },
+      { label: 'Workday / ServiceNow', path: '/workday-job-support' },
     ],
   },
   {
     label: 'Interview Support',
-    path: '/interview-support',
+    path: '/interview-preparation',
     subItems: [
+      { label: 'Interview Preparation', path: '/interview-preparation' },
       { label: 'Mock Interview Prep', path: '/mock-interview-preparation' },
+      { label: 'DevOps Mock Interview', path: '/devops-mock-interview' },
+      { label: 'System Design Mock', path: '/system-design-mock-interview' },
       { label: 'Assignment Support', path: '/assignment-support' },
       { label: 'Interview Support', path: '/interview-support' },
     ],
   },
   {
-    label: 'Corporate Training',
-    path: '/corporate-training',
+    label: 'Training',
+    path: '/training',
     subItems: [
-      { label: 'Hands-on Training', path: '/corporate-training' },
+      { label: 'All Training Programs', path: '/training' },
+      { label: 'DevOps Training', path: '/devops-training' },
+      { label: 'AWS Training', path: '/aws-training' },
       { label: 'Certification Guidance', path: '/certification-guidance' },
+      { label: 'Corporate Training', path: '/corporate-training' },
     ],
   },
 ];
 
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [theme, setTheme] = useState<Theme>(
-    document.documentElement.classList.contains('dark') ? Theme.DARK : Theme.LIGHT
-  );
+  // Start LIGHT so server-rendered HTML matches the first client render; sync with <html class> after mount.
+  const [theme, setTheme] = useState<Theme>(Theme.LIGHT);
+  useEffect(() => {
+    if (document.documentElement.classList.contains('dark')) setTheme(Theme.DARK);
+  }, []);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);

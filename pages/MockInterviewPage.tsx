@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -18,7 +19,7 @@ const MockInterviewPage: React.FC = () => {
     <>
       <SEOHead
         title="Mock Interview Preparation | 1-on-1 Coaching | CloudOpsDesk"
-        description="Practice with real industry experts. Detailed feedback after every session. All IT domains covered. 300+ candidates helped crack interviews."
+        description="1-on-1 mock interviews with working engineers for DevOps, cloud, Java, data and QA roles. Written feedback after every session. Book a free consultation."
         canonical="/mock-interview-preparation"
         keywords="mock interview online, devops mock interview, full stack developer mock interview, data engineer mock interview, interview coaching, technical interview preparation"
         schema={schema}
@@ -31,7 +32,7 @@ const MockInterviewPage: React.FC = () => {
           Crack your dream tech job with our expert-led 1-on-1 mock interview sessions. Realistic simulations with real company questions and detailed performance feedback.
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">300+ Candidates Placed</span>
+          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Written Feedback Report</span>
           <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">1-on-1 Expert Sessions</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">Flexible Scheduling</span>
         </div>
@@ -98,12 +99,14 @@ const MockInterviewPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Who Should Take Mock Interviews?</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Mock interviews are essential for anyone preparing for a tech job switch or promotion. Whether you are a fresher facing your first technical round or an experienced professional targeting a senior or lead role, simulated interview practice dramatically improves your performance. Candidates who complete 3-5 mock sessions report 2x higher confidence and a 60% better success rate in real interviews.
+            Mock interviews are essential for anyone preparing for a tech job switch or promotion. Whether you are a fresher facing your first technical round or an experienced professional targeting a senior or lead role, simulated interview practice dramatically improves your performance. Most candidates find that after a few mock sessions, real interviews feel familiar instead of stressful.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Our sessions are conducted by engineers and hiring managers from top companies who understand exactly what interviewers look for. Every session includes a detailed scorecard covering technical accuracy, communication clarity, problem-solving approach, and areas for improvement.
           </p>
         </div>
+
+        <ClusterLinks group="Interviews & Resume" heading="Mock Interviews and Resume Services" exclude="/mock-interview-preparation" />
 
         <FAQSection faqs={[
           { question: 'How long is each mock interview session?', answer: 'Each session is 60 minutes — 45 minutes of simulated interview followed by 15 minutes of detailed feedback and improvement tips. You can book multiple sessions for different rounds like DSA, system design, and behavioral.' },

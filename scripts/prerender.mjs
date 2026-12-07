@@ -1,0 +1,139 @@
+// Build step: render every route to its own static HTML file so crawlers and link previews
+// get the real title, description, canonical and content without running JavaScript.
+// Run after `vite build` (client) and `vite build --ssr entry-server.tsx` (server).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const SITE = 'https://cloudopsdesk.in';
+
+const { render, blogPosts, landingPages, siteLinkGroups } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
+const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+
+// Keep in sync with <Routes> in App.tsx. [path, sitemap priority, changefreq]
+const staticRoutes = [
+  ['/', 1.0, 'weekly'],
+  ['/services', 0.9, 'weekly'],
+  ['/job-support', 0.9, 'weekly'],
+  ['/devops-job-support', 0.9, 'weekly'],
+  ['/aws-job-support', 0.9, 'weekly'],
+  ['/cloud-job-support', 0.8, 'weekly'],
+  ['/full-stack-job-support', 0.8, 'weekly'],
+  ['/data-engineer-job-support', 0.8, 'weekly'],
+  ['/ai-ml-job-support', 0.8, 'weekly'],
+  ['/qa-job-support', 0.8, 'weekly'],
+  ['/resume-linkedin-optimization', 0.8, 'monthly'],
+  ['/mock-interview-preparation', 0.8, 'monthly'],
+  ['/interview-preparation', 0.8, 'monthly'],
+  ['/interview-support', 0.8, 'monthly'],
+  ['/job-application', 0.7, 'monthly'],
+  ['/certification-guidance', 0.7, 'monthly'],
+  ['/assignment-support', 0.7, 'monthly'],
+  ['/corporate-training', 0.7, 'monthly'],
+  ['/blog', 0.8, 'weekly'],
+  ['/about', 0.6, 'monthly'],
+  ['/contact', 0.6, 'monthly'],
+  ['/testimonials', 0.6, 'monthly'],
+  ['/careers', 0.4, 'monthly'],
+];
+const routes = [
+  ...staticRoutes.map(([p, priority, changefreq]) => ({ path: p, priority, changefreq })),
+  ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly' })),
+  ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.date })),
+];
+
+// React 19 emits hoistable <title>/<meta>/<link> at the start of the output for non-document roots.
+// Pull them (plus JSON-LD) out so they land in <head>.
+const HEAD_TAG = /^(?:<(?:title)[^>]*>[\s\S]*?<\/title>|<(?:meta|link)\b[^>]*\/?>|<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>)/;
+function splitHead(html) {
+  let head = '';
+  let rest = html;
+  for (let m = rest.match(HEAD_TAG); m; m = rest.match(HEAD_TAG)) {
+    head += m[0] + '\n  ';
+    rest = rest.slice(m[0].length);
+  }
+  return { head, body: rest };
+}
+
+const problems = [];
+const known = new Set(routes.map((r) => r.path));
+if (known.size !== routes.length) problems.push('duplicate route paths');
+for (const g of siteLinkGroups) for (const l of g.links) if (!known.has(l.path)) problems.push(`siteLinks: ${l.path} has no page`);
+const warnings = [];
+const seenTitle = new Map();
+const seenDesc = new Map();
+const linkedFrom = new Map(); // internal href -> first page linking to it
+async function renderTo(url, outFile) {
+  const { head, body } = splitHead(await render(url));
+  const page = template.replace('<!--app-head-->', head.trim()).replace('<!--app-html-->', body);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, page);
+  return page;
+}
+
+for (const r of routes) {
+  // /foo -> dist/foo.html (served at /foo via Vercel cleanUrls / nginx try_files)
+  const file = r.path === '/' ? path.join(dist, 'index.html') : path.join(dist, `${r.path.slice(1)}.html`);
+  const page = await renderTo(r.path, file);
+  const expected = `${SITE}${r.path === '/' ? '/' : r.path}`;
+  const canon = [...page.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
+  const titles = page.match(/<title>/g) || [];
+  if (canon.length !== 1 || canon[0] !== expected) problems.push(`${r.path}: canonical ${JSON.stringify(canon)}`);
+  if (titles.length !== 1) problems.push(`${r.path}: ${titles.length} <title> tags`);
+  const title = (page.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  const desc = (page.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  const tLen = title.replace(/&amp;/g, '&').length;
+  const dLen = desc.replace(/&amp;/g, '&').length;
+  if (tLen > 65) warnings.push(`${r.path}: title ${tLen} chars (Google truncates ~60)`);
+  if (dLen < 110 || dLen > 170) warnings.push(`${r.path}: description ${dLen} chars (aim 140-160)`);
+  if (seenTitle.has(title)) problems.push(`${r.path}: duplicate title of ${seenTitle.get(title)}`); else seenTitle.set(title, r.path);
+  if (seenDesc.has(desc)) problems.push(`${r.path}: duplicate description of ${seenDesc.get(desc)}`); else seenDesc.set(desc, r.path);
+  if (!/<h1[\s>]/.test(page)) problems.push(`${r.path}: no <h1>`);
+  for (const m of page.matchAll(/href="(\/[^"#?]*)/g)) {
+    const href = m[1].replace(/\/$/, '') || '/';
+    if (/\.[a-z0-9]+$/i.test(href)) continue; // static files
+    if (!linkedFrom.has(href)) linkedFrom.set(href, r.path);
+  }
+}
+for (const [href, from] of linkedFrom) if (!known.has(href)) problems.push(`broken internal link ${href} (on ${from})`);
+await renderTo('/__not-found__', path.join(dist, '404.html'));
+
+const today = new Date().toISOString().slice(0, 10);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${routes
+  .map(
+    (r) => `  <url>
+    <loc>${SITE}${r.path === '/' ? '/' : r.path}</loc>
+    <lastmod>${r.lastmod || today}</lastmod>
+    <changefreq>${r.changefreq}</changefreq>
+    <priority>${r.priority.toFixed(1)}</priority>
+  </url>`,
+  )
+  .join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
+
+// Append an up-to-date page index to llms.txt for AI search tools.
+const llmsFile = path.join(dist, 'llms.txt');
+if (fs.existsSync(llmsFile)) {
+  const lines = ['', '## Pages (auto-generated at build)', ''];
+  for (const g of siteLinkGroups) {
+    lines.push(`### ${g.heading}`);
+    for (const l of g.links) lines.push(`- [${l.label}](${SITE}${l.path})`);
+    lines.push('');
+  }
+  lines.push('### Articles');
+  for (const p of blogPosts) lines.push(`- [${p.title}](${SITE}/blog/${p.slug})`);
+  fs.appendFileSync(llmsFile, lines.join('\n') + '\n');
+}
+
+console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written.`);
+if (warnings.length) console.warn('SEO warnings:\n  ' + warnings.join('\n  '));
+if (problems.length) {
+  console.error('SEO check failed:\n  ' + problems.join('\n  '));
+  process.exit(1);
+}

@@ -8,18 +8,29 @@ interface SEOHeadProps {
   keywords?: string;
   schema?: object;
   pageType?: string;
+  /** 'article' for blog posts; defaults to 'website' */
+  ogType?: 'website' | 'article';
+  /** Absolute image URL for social previews; defaults to the site OG image */
+  image?: string;
+  /** Extra breadcrumb levels between Home and this page, e.g. Blog for a blog post */
+  parents?: { name: string; path: string }[];
 }
 
 const BASE_URL = 'https://cloudopsdesk.in';
 
-const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, keywords, schema, pageType = 'WebPage' }) => {
-  const fullUrl = canonical ? `${BASE_URL}${canonical}` : BASE_URL;
-  const breadcrumbSchema = canonical ? {
+const SEOHead: React.FC<SEOHeadProps> = ({
+  title, description, canonical, keywords, schema, pageType = 'WebPage',
+  ogType = 'website', image = `${BASE_URL}/og-image.png`, parents = [],
+}) => {
+  // Every page must point its canonical at itself; '/' is the homepage.
+  const fullUrl = canonical && canonical !== '/' ? `${BASE_URL}${canonical}` : `${BASE_URL}/`;
+  const breadcrumbSchema = canonical && canonical !== '/' ? {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
-      { "@type": "ListItem", "position": 2, "name": title.split('|')[0].trim(), "item": fullUrl }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `${BASE_URL}/` },
+      ...parents.map((p, i) => ({ "@type": "ListItem", "position": i + 2, "name": p.name, "item": `${BASE_URL}${p.path}` })),
+      { "@type": "ListItem", "position": parents.length + 2, "name": title.split('|')[0].trim(), "item": fullUrl }
     ]
   } : null;
 
@@ -42,16 +53,16 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, keywor
       <link rel="canonical" href={fullUrl} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={ogType} />
       <meta property="og:url" content={fullUrl} />
       <meta property="og:site_name" content="CloudOpsDesk" />
-      <meta property="og:image" content={`${BASE_URL}/og-image.png`} />
+      <meta property="og:image" content={image} />
       <meta property="og:locale" content="en_IN" />
       <meta property="article:publisher" content="https://www.facebook.com/share/18egUGhFcr/" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={`${BASE_URL}/og-image.png`} />
+      <meta name="twitter:image" content={image} />
       <meta name="twitter:site" content="@cloudopsdesk" />
       <script type="application/ld+json">
         {JSON.stringify(webPageSchema)}

@@ -76,7 +76,7 @@ const Testimonials: React.FC = () => {
         {/* Section Header */}
         <div className="mb-16 text-center space-y-4">
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight">Success Stories</h2>
-          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-lg font-medium">Trusted by visionaries to build the foundations of their digital empires.</p>
+          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-lg font-medium">Professionals who worked with us on their digital empires.</p>
         </div>
 
         {/* Slide Container */}

@@ -1,6 +1,6 @@
 # CloudOpsDesk
 
-> India's trusted IT career partner — providing job support, resume optimization, interview preparation, and corporate training for technology professionals.
+> IT career services for technology professionals — job support, training, certification preparation, resume optimization, interview preparation, and corporate training for technology professionals.
 
 ## About
 
@@ -9,13 +9,13 @@ CloudOpsDesk is an IT career services company based in India that helps technolo
 ## Services
 
 ### IT Job Support
-Real-time 24/7 job support from senior engineers for DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA professionals. Experts help you complete daily work tasks via screen share.
+Real-time job support from senior engineers across IST, US and UK shifts for DevOps, Cloud, Kubernetes, Full Stack, Java, Python, Data Engineering, AI/ML, QA, SAP, Workday, ServiceNow and Oracle EPM professionals. Experts help you complete daily work tasks via screen share.
 
 ### Resume & LinkedIn Optimization
-Professional ATS-friendly resume writing and LinkedIn profile optimization. We've crafted 1000+ resumes with a 48-hour turnaround.
+Professional ATS-friendly resume writing and LinkedIn profile optimization. 48-hour turnaround.
 
 ### Mock Interview Preparation
-1-on-1 practice sessions with real industry experts. Covers technical interviews, system design, DSA, and behavioral rounds. 300+ candidates helped.
+1-on-1 practice sessions with real industry experts. Covers technical interviews, system design, DSA, and behavioral rounds.
 
 ### Profile Marketing / Job Application
 We make your IT profile visible to top recruiters. Candidates start getting interview calls within 7 days.
@@ -80,12 +80,9 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 
 - Founded: 2023
 - Headquarters: India (Remote-first)
-- Clients Served: 500+
-- Placement Rate: 95%
-- Resumes Crafted: 1000+
-- Mock Interviews Conducted: 300+
 - Technology Stacks Covered: 50+
-- Availability: 24/7
+- Availability: sessions across IST, US and UK shifts
+- Format: 1-on-1 with working engineers; free first consultation
 - Service Delivery: Online via video call and screen share
 - Languages: English, Hindi
 
@@ -100,8 +97,8 @@ A: IT professionals at all levels — freshers, experienced developers, engineer
 **Q: What technologies do you support?**
 A: We cover DevOps, Cloud (AWS/Azure/GCP), Full Stack (React/Node/Java/Python), Data Engineering (Spark/Snowflake), AI/ML, and QA/Automation.
 
-**Q: Is job support available 24/7?**
-A: Yes, our senior engineers are available round the clock for real-time assistance via screen share.
+**Q: What hours is job support available?**
+A: Sessions run across IST, US and UK shifts. For urgent issues, message us on WhatsApp and we will tell you how quickly an engineer can join.
 
 **Q: How does resume writing work?**
 A: We create ATS-optimized resumes tailored to your domain and target roles with a 48-hour turnaround.

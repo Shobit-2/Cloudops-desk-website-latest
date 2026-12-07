@@ -44,7 +44,7 @@ const CareerServices: React.FC = () => {
       tagline: 'Your expert, always on standby.',
       description: 'Struggling with a production issue at work? Our engineers shadow you in real-time to help you resolve blockers, deliver tasks, and look like a rockstar on the job.',
       features: [
-        { icon: <Headphones className="w-4 h-4" />, text: '24/7 Real-Time Task Support' },
+        { icon: <Headphones className="w-4 h-4" />, text: 'Real-Time Task Support (IST/US/UK)' },
         { icon: <Shield className="w-4 h-4" />, text: 'Production Issue Resolution' },
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Code Review & Delivery Help' },
         { icon: <Zap className="w-4 h-4" />, text: '"Panic Button" Emergency Line' },

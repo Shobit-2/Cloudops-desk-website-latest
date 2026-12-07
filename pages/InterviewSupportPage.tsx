@@ -65,7 +65,7 @@ const InterviewSupportPage: React.FC = () => {
           <div className="grid md:grid-cols-3 gap-4">
             <div className="text-center p-4">
               <div className="text-3xl mb-2">🏆</div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">85% Success Rate</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">Senior Engineers</p>
               <p className="text-xs text-slate-500">Candidates who clear with our support</p>
             </div>
             <div className="text-center p-4">
@@ -88,7 +88,7 @@ const InterviewSupportPage: React.FC = () => {
             Technical interviews can be unpredictable — unexpected questions, complex system design scenarios, or unfamiliar technology stacks. Our live interview support connects you with a senior engineer who listens in real-time and provides guidance through a private channel, helping you frame better answers and navigate tricky questions with confidence.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            This service is particularly valuable for candidates interviewing for roles above their current experience level, switching domains, or facing interviews at top-tier companies with rigorous multi-round processes. With an 85% success rate, our supported candidates consistently outperform their peers.
+            This service is particularly valuable for candidates interviewing for roles above their current experience level, switching domains, or facing interviews at top-tier companies with rigorous multi-round processes.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ const InterviewSupportPage: React.FC = () => {
           { question: 'Can I get support for same-day interviews?', answer: 'Yes, we offer same-day booking. WhatsApp us as soon as you get the interview invite, and we will match you with an available expert. For best results, booking 24 hours in advance is recommended.' },
           { question: 'What technology domains do you support?', answer: 'We cover all major IT domains including DevOps, SRE, Full Stack (React, Node.js, Java, Python, .NET), Data Engineering (Spark, Kafka, SQL, Snowflake), AI/ML, Cloud Architecture (AWS, Azure, GCP), and QA Automation.' },
           { question: 'Do you support system design and architecture rounds?', answer: 'Yes, system design is one of our strongest areas. Our experts help you structure your answers, draw architecture diagrams, discuss trade-offs, and present scalable solutions that interviewers expect for senior and lead positions.' },
-          { question: 'What is the success rate of live interview support?', answer: 'Our candidates have an 85% success rate in clearing technical rounds with live support. The combination of domain expertise, real-time guidance, and post-interview feedback makes this our most effective service for immediate results.' },
+          { question: 'Who are the experts who support me?', answer: 'Senior engineers who work in your domain and know how technical rounds are run. After each interview they also give you feedback on what to improve for the next round.' },
         ]} />
 
         {/* Explore More Services */}

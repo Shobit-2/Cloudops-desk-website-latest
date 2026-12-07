@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import ClusterLinks from '../components/ClusterLinks';
 
 const schema = {
   "@context": "https://schema.org",
@@ -189,12 +190,14 @@ const CorporateTrainingPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Measurable Training Outcomes</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Our corporate training programs are designed to deliver measurable results. Unlike slide-based training that fades within weeks, our task-based approach ensures engineers can immediately apply what they learn. Teams typically see a 40-60% improvement in deployment frequency, reduced incident resolution times, and significantly higher infrastructure automation coverage within 4-6 weeks of completing our programs.
+            Our corporate training programs are designed to deliver measurable results. Unlike slide-based training that fades within weeks, our task-based approach ensures engineers can immediately apply what they learn. 
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Every training module ends with a working deliverable — a deployed pipeline, a configured monitoring stack, or an automated infrastructure — that your team can reference and build upon in their daily work.
           </p>
         </div>
+
+        <ClusterLinks group="Training" heading="Training Programs for Individuals and Teams" exclude="/corporate-training" />
 
         <FAQSection faqs={[
           { question: 'What is the minimum team size for corporate training?', answer: 'We work with teams as small as 3 and as large as 50 per batch. For larger teams, we run multiple parallel batches with consistent curriculum and quality. Each batch gets a dedicated trainer and lab environment.' },

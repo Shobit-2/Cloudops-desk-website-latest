@@ -39,9 +39,9 @@ const services = [
     description:
       'Struggling with a production issue at work? Our senior engineers shadow you in real-time to help you resolve blockers, deliver tasks on time, and build confidence in high-complexity environments.',
     longDescription:
-      'Starting a new role can be overwhelming, especially in fast-paced tech environments. Our On-Job Support service pairs you with an experienced engineer who works behind the scenes — helping you understand codebases, debug production issues, write clean code, and deliver on your tasks. Think of it as having a senior mentor on speed dial, 24/7.',
+      'Starting a new role can be overwhelming, especially in fast-paced tech environments. Our On-Job Support service pairs you with an experienced engineer who works behind the scenes — helping you understand codebases, debug production issues, write clean code, and deliver on your tasks. Think of it as having a senior mentor on speed dial.',
     features: [
-      { icon: <Headphones className="w-5 h-5" />, text: '24/7 Real-Time Task Support', desc: 'Round-the-clock availability for urgent production issues and daily task guidance.' },
+      { icon: <Headphones className="w-5 h-5" />, text: 'Real-Time Task Support', desc: 'Round-the-clock availability for urgent production issues and daily task guidance.' },
       { icon: <Shield className="w-5 h-5" />, text: 'Production Issue Resolution', desc: 'Expert help debugging and resolving critical production incidents under tight SLAs.' },
       { icon: <CheckCircle className="w-5 h-5" />, text: 'Code Review & Delivery Help', desc: 'Get your PRs reviewed, refactored, and ready for merge with best practices.' },
       { icon: <Zap className="w-5 h-5" />, text: '"Panic Button" Emergency Line', desc: 'Instant access to a senior engineer when you\'re stuck on a critical blocker.' },
@@ -64,8 +64,8 @@ const services = [
     features: [
       { icon: <Target className="w-5 h-5" />, text: 'Mock Technical Interviews', desc: 'Realistic interview simulations with feedback from engineers at top companies.' },
       { icon: <Headphones className="w-5 h-5" />, text: 'Live Interview Coaching', desc: 'Real-time support during your actual interviews for maximum confidence.' },
-      { icon: <Shield className="w-5 h-5" />, text: 'System Design Mastery', desc: 'Deep-dive sessions on designing scalable systems — the #1 interview differentiator.' },
-      { icon: <CheckCircle className="w-5 h-5" />, text: 'Salary Negotiation Guidance', desc: 'Learn proven strategies to negotiate 20-40% higher compensation packages.' },
+      { icon: <Shield className="w-5 h-5" />, text: 'System Design Mastery', desc: 'Deep-dive sessions on designing scalable systems — a key differentiator in senior interviews.' },
+      { icon: <CheckCircle className="w-5 h-5" />, text: 'Salary Negotiation Guidance', desc: 'Learn how to negotiate a better compensation package with confidence.' },
       { icon: <BookOpen className="w-5 h-5" />, text: 'DSA & Coding Prep', desc: 'Structured problem-solving practice with patterns used in FAANG interviews.' },
       { icon: <Star className="w-5 h-5" />, text: 'Behavioral Round Coaching', desc: 'STAR method training and storytelling techniques for behavioral questions.' },
     ],
