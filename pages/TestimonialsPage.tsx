@@ -5,6 +5,7 @@ import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
 import honorineImg from '../components/honorine.jpeg';
 import michaelImg from '../components/Michael.jpg';
+import rudrappanImg from '../components/rudrappan.jpg';
 import SEOHead from '../components/SEOHead';
 
 interface Testimonial {
@@ -28,6 +29,7 @@ const testimonials: Testimonial[] = [
   {
     name: 'Rudrappan N',
     role: 'QA Engineer',
+    image: rudrappanImg,
     linkedin: 'https://www.linkedin.com/in/rudrappan-n/',
     quote: 'CloudOpsDesk prepared me for my interviews with mock sessions that felt like the real thing. The feedback after each session showed me exactly where I was weak, and by the actual interview I could explain my projects clearly and handle the scenario questions with confidence.',
     service: 'Interview Preparation',
