@@ -19,7 +19,7 @@ const ResumeLinkedInPage: React.FC = () => {
     <>
       <SEOHead
         title="Resume Writing & LinkedIn Optimization | ATS Ready"
-        description="Professional ATS-friendly resume writing and LinkedIn optimization for IT professionals. 48-hour delivery. Written by IT engineers and recruiters."
+        description="Professional ATS-friendly resume writing and LinkedIn optimization for IT professionals. First draft in 3 working days. Written by IT engineers and recruiters."
         canonical="/resume-linkedin-optimization"
         keywords="resume writing service, linkedin profile optimization, ats resume writing, professional resume, devops resume, data engineer resume, linkedin optimization it professionals"
         schema={schema}
@@ -33,7 +33,7 @@ const ResumeLinkedInPage: React.FC = () => {
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
           <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">ATS-Friendly Format</span>
-          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">48-Hour Delivery</span>
+          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">First Draft in 3 Working Days</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">ATS Optimized</span>
         </div>
 
@@ -57,7 +57,7 @@ const ResumeLinkedInPage: React.FC = () => {
               <li>✅ Domain-specific keywords (DevOps, Full Stack, Data, AI)</li>
               <li>✅ Quantifiable achievement formatting</li>
               <li>✅ Multiple format delivery (PDF, DOCX, TXT)</li>
-              <li>✅ 2 rounds of free revisions</li>
+              <li>✅ 2 rounds of revisions within 14 days</li>
             </ul>
           </div>
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
@@ -82,7 +82,7 @@ const ResumeLinkedInPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
             <div className="text-3xl mb-3">⚡</div>
             <h3 className="font-bold text-slate-900 dark:text-white mb-2">Fast Turnaround</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Standard 48hrs, Express 24hrs available</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">First draft in 3 working days; 48-hour express on request</p>
           </div>
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
             <div className="text-3xl mb-3">🎯</div>
@@ -152,7 +152,7 @@ const ResumeLinkedInPage: React.FC = () => {
         <ClusterLinks group="Interviews & Resume" heading="Resume and Interview Services" exclude="/resume-linkedin-optimization" />
 
         <FAQSection faqs={[
-          { question: 'How long does it take to get my resume?', answer: 'Standard delivery is 48 hours. Express 24-hour delivery is available for an additional fee. You receive the resume in PDF, DOCX, and TXT formats with 2 rounds of free revisions.' },
+          { question: 'How long does it take to get my resume?', answer: 'The first draft reaches you within 3 working days of our intake call. A 48-hour express option is available for an additional fee. You receive the resume in PDF, DOCX, and TXT formats with 2 rounds of revisions within 14 days.' },
           { question: 'Do you write resumes for non-IT professionals?', answer: 'Yes, we write resumes for all professionals — IT and non-IT. Our writers have experience across domains including marketing, finance, operations, HR, and more. However, our strongest expertise is in IT and tech resumes.' },
           { question: 'What is ATS-friendly resume formatting?', answer: 'ATS (Applicant Tracking System) friendly formatting means using clean layouts without tables, graphics, or headers/footers that confuse parsing software. We use the right section headings, keyword density, and file formats that score well in the ATS scans most large companies use.' },
           { question: 'Will my LinkedIn profile be optimized for recruiter searches?', answer: 'Yes, we optimize your LinkedIn headline, about section, experience descriptions, and skills with targeted keywords that match what recruiters search for in your domain. This makes your profile easier to find in LinkedIn recruiter searches.' },

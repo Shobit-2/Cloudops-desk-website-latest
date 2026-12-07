@@ -98,7 +98,7 @@ const pages: LandingPageData[] = [
       {
         question: 'How long does each course take?',
         answer:
-          'It depends on the course, your starting level and how many hours a week you can give. Contact us and we will suggest a realistic plan.',
+          'Most programs take 4 to 12 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice): Terraform about 3-4 weeks, Kubernetes 5-6, AWS or Azure 6-8, and DevOps, data engineering or AI/ML 10-12. With more time each week you finish sooner; we agree a plan in the first session.',
       },
       {
         question: 'Do I need to pay for cloud accounts during training?',
@@ -201,7 +201,7 @@ const pages: LandingPageData[] = [
       {
         question: 'How long is the DevOps training online?',
         answer:
-          'It depends on your pace and how much practice time you have each week. Contact us with your background and we will suggest a plan.',
+          'Typically 10-12 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice). If you already use Linux and Git at work it is often closer to 8 weeks.',
       },
       {
         question: 'Do I need coding knowledge to learn DevOps?',
@@ -337,7 +337,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long does AWS training take?',
-        answer: 'That depends on your pace and weekly time. Contact us and we will share a plan that fits.',
+        answer: 'Typically 6-8 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice). Engineers already working near AWS often finish in 4-5 weeks.',
       },
       {
         question: 'Do you cover AWS networking in depth?',
@@ -457,7 +457,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long is the Azure course?',
-        answer: 'It depends on how fast you move and how much you already know. Contact us for a plan.',
+        answer: 'Typically 6-8 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice), including the Azure DevOps pipeline modules.',
       },
       {
         question: 'Do you cover Microsoft Entra ID and identity in detail?',
@@ -578,7 +578,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long does Kubernetes training take?',
-        answer: 'It depends on your pace and how much Linux and Docker you already know. Contact us for a plan.',
+        answer: 'Typically 5-6 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice), assuming you are comfortable with Linux and Docker. Add 1-2 weeks if you are not.',
       },
       {
         question: 'Is Kubernetes hard to learn?',
@@ -698,7 +698,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long is the Terraform training?',
-        answer: 'It depends on your pace and cloud background. Contact us and we will suggest a plan.',
+        answer: 'Typically 3-4 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice), if you already know one cloud platform.',
       },
       {
         question: "Can I bring my company's Terraform code to class?",
@@ -815,7 +815,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long is the data engineering course?',
-        answer: 'It depends on your SQL and Python level and your weekly time. Contact us for a plan.',
+        answer: 'Typically 10-12 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice), including the end-to-end pipeline project.',
       },
       {
         question: 'Is system design covered for data engineering interviews?',
@@ -935,7 +935,7 @@ const pages: LandingPageData[] = [
       },
       {
         question: 'How long is the AI/ML course?',
-        answer: 'It depends on your Python level and which modules you need. Contact us for a plan.',
+        answer: 'Typically 10-12 weeks at about 6-8 hours a week (an hour on weekdays plus weekend practice) for the full program; the LLM and RAG modules alone take about 4 weeks if you already know Python and ML basics.',
       },
       {
         question: 'Should I learn data engineering before AI/ML?',

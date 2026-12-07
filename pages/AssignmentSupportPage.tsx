@@ -31,7 +31,7 @@ const AssignmentSupportPage: React.FC = () => {
           Got a take-home assignment from a recruiter? An experienced engineer helps you understand the brief, plan your approach and review your code, so the work you submit is your own and you can explain every line.
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Same-Day Sessions on Request</span>
+          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Next-Day Sessions Usually Available</span>
           <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">All Tech Domains</span>
           <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">Your Code, Our Review</span>
         </div>
