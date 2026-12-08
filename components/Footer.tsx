@@ -120,7 +120,7 @@ const Footer: React.FC = () => {
             <div className="p-2 bg-slate-900 dark:bg-white rounded-lg">
               <Cloud className="w-4 h-4 text-white dark:text-slate-950" />
             </div>
-            <span className="text-slate-900 dark:text-white">CloudOps Desk</span>
+            <span className="text-slate-900 dark:text-white">CloudOpsDesk</span>
           </div>
 
           <div className="flex flex-wrap gap-2 sm:gap-6 items-center">

@@ -125,7 +125,7 @@ const Navbar: React.FC = () => {
             </div>
           </div>
           <span className="text-lg sm:text-2xl font-black tracking-tighter text-slate-900 dark:text-white truncate">
-            CloudOps <span className="text-primary-500 font-medium">Desk</span>
+            CloudOps<span className="text-primary-500 font-medium">Desk</span>
           </span>
         </Link>
 

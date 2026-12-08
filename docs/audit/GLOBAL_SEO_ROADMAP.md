@@ -20,7 +20,7 @@ These are operating goals, not guaranteed Google outcomes.
 | 1 | Merge and deploy `global-seo-audit`. Re-run PageSpeed Insights on `/`, `/devops-job-support` and one blog post | Owner + Dev | Mobile LCP ≤ 2.5 s on service pages |
 | 2 | ~~Decide on /interview-support~~ Done: rewritten as interview-day prep | Dev | Page and nav updated ✅ |
 | 3 | GA4: mark `generate_lead` as a Key event; check events in Realtime | **Owner** | Leads visible by page and country |
-| 4 | Search Console: resubmit the sitemap (85 URLs); request indexing for `/privacy-policy`, `/terms` and the 10 queued pages; export the **baseline** (see SEO_PERFORMANCE_DASHBOARD.md) | **Owner** | Baseline sheet saved |
+| 4 | Search Console: resubmit the sitemap (84 URLs; /careers is noindex); request indexing for `/privacy-policy`, `/terms` and the 10 queued pages; export the **baseline** (see SEO_PERFORMANCE_DASHBOARD.md) | **Owner** | Baseline sheet saved |
 | 5 | Bing Webmaster: confirm the sitemap import; check URL Inspection on 3 pages | **Owner** | Indexed |
 | 6 | Google Business Profile (service-area business, no public address needed; owner is setting it up); ask 5 past clients for reviews. Then add the GBP link to `sameAs` and /testimonials | **Owner** | GBP verified, first reviews |
 | 7 | ~~Confirm claims (C-04)~~ Done: owner confirmed; founding year corrected to 2025. Telegram removed; chat is WhatsApp-only (C-07) | Done | ✅ |
@@ -96,7 +96,7 @@ Earn links; don't buy them. No private blog networks, link farms, mass guest pos
 - Done: content is in the raw HTML (T-01), `llms.txt` lists every page, robots.txt allows the AI crawlers, and articles cite primary sources.
 - Next:
   - named authors with real credentials;
-  - consistent brand name "CloudOpsDesk" everywhere (fix "CloudOps Desk" spellings in the logo text and policy footers);
+  - consistent brand name "CloudOpsDesk" everywhere (done 8 Dec 2026: logo, footer, About, schema and form text now say "CloudOpsDesk");
   - FAQ blocks with short, direct answers;
   - a factual company page on Crunchbase and LinkedIn.
 - Showing up in AI answers can't be guaranteed. It follows from being cited, accurate and consistent.

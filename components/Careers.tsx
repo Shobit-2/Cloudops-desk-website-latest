@@ -30,6 +30,8 @@ const Careers: React.FC = () => {
       title="Careers at CloudOpsDesk | DevOps & Cloud Jobs"
       description="Join CloudOpsDesk: remote DevOps internships and cloud infrastructure roles working on real CI/CD, Terraform and AWS projects."
       canonical="/careers"
+      // Thin page (~85 words). Kept out of the index until it has real openings and a hiring process to describe.
+      noindex
     />
     <section className="pt-32 pb-24 min-h-screen relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">

@@ -12,7 +12,7 @@ const schema = {
   "description": "Complete interview preparation service including mock interviews, system design, DSA, and real-time interview coaching for tech professionals.",
   "provider": {
     "@type": "Organization",
-    "name": "CloudOps Desk"
+    "name": "CloudOpsDesk"
   }
 };
 
