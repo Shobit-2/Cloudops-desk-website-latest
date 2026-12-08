@@ -78,7 +78,7 @@ Current coverage is in the "Category architecture" sheet of `COMPLETE_BLOG_AUDIT
 | Page | Problem | Recommendation |
 |---|---|---|
 | `/interview-support` | Offered covert live-interview help (C-01) | **Done:** rewritten as interview-day preparation, with an explicit "What we don't do" section |
-| `/careers` | 85 words | Add real roles and process, or noindex |
+| `/careers` | 85 words | **Done:** set to noindex and removed from the sitemap. Re-index once it lists real roles and a hiring process |
 | `/testimonials` | 352 words, 7 reviews | Add more verified reviews (with LinkedIn links, as now) and link to Google reviews once GBP is live |
 | `/contact` | No booking, no business hours by time zone | Add booking and time windows |
 | `/corporate-training` | "8+ yrs trainers" and "100%" claims are unverified | Confirm or soften; add a sample agenda and team-size options |

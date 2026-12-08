@@ -55,10 +55,10 @@ const AboutPage: React.FC = () => {
               <span className="text-gradient">Tech Careers</span>
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-medium max-w-xl">
-              CloudOps Desk is a tech career services company for IT professionals in India and abroad. We help professionals land their dream roles, excel on the job, and grow into technical leaders — across every major technology domain.
+              CloudOpsDesk is a tech career services company for IT professionals in India and abroad. We help professionals land their dream roles, excel on the job, and grow into technical leaders — across every major technology domain.
             </p>
             <p className="text-slate-500 dark:text-slate-500 leading-relaxed max-w-xl">
-              Founded by industry practitioners who saw a gap between what companies need and what candidates offer, CloudOps Desk bridges that divide with hands-on mentorship, real-world training, and end-to-end career support.
+              Founded by industry practitioners who saw a gap between what companies need and what candidates offer, CloudOpsDesk bridges that divide with hands-on mentorship, real-world training, and end-to-end career support.
             </p>
           </div>
 
@@ -67,7 +67,7 @@ const AboutPage: React.FC = () => {
             <div className="bg-slate-950/95 backdrop-blur-2xl rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] p-8 space-y-6">
               <div className="flex items-center gap-3 mb-6">
                 <Cloud className="w-8 h-8 text-primary-500" />
-                <span className="text-xl font-black text-white">CloudOps Desk</span>
+                <span className="text-xl font-black text-white">CloudOpsDesk</span>
               </div>
               <p className="text-slate-400 leading-relaxed">
                 We're not just a training company — we're your complete career partner. From the first resume draft to your first production deployment in a new role, we're there at every step.

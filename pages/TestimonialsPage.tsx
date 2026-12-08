@@ -115,7 +115,7 @@ const TestimonialsPage: React.FC = () => {
           <span className="text-gradient">Say About Us</span>
         </h1>
         <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto font-medium leading-relaxed">
-          Real stories from real professionals whose careers were transformed by CloudOps Desk.
+          Real stories from real professionals whose careers were transformed by CloudOpsDesk.
         </p>
       </div>
 

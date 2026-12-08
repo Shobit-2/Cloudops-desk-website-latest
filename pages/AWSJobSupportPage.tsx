@@ -11,7 +11,7 @@ const schema = {
   "description": "Expert AWS job support for professionals. Get real-time help with EC2, S3, Lambda, EKS, CloudFormation, and all AWS services.",
   "provider": {
     "@type": "Organization",
-    "name": "CloudOps Desk"
+    "name": "CloudOpsDesk"
   }
 };
 

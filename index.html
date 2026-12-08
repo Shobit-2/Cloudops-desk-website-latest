@@ -132,8 +132,22 @@
 
       // Lead tracking: GA4 'generate_lead' + Meta 'Contact'/'Lead'. Respects the consent state above
       // (GA sends cookieless pings while denied; the Pixel sends nothing until granted).
+      // Service inferred from the page, using the same labels as the quote form's ServiceType values.
+      // The quote form passes its own `service`, which overrides this.
+      var serviceFromPath = function (p) {
+        if (p === '/interview-support') return 'Interview Day Prep';
+        if (/job-support$/.test(p)) return 'On-Job Support';
+        if (/certification/.test(p)) return 'Certification Preparation';
+        if (p === '/corporate-training') return 'Corporate Training';
+        if (/training$/.test(p)) return 'Career Switch & Growth Training';
+        if (/interview/.test(p) && p.indexOf('/blog/') !== 0) return 'Interview Preparation';
+        if (/resume|linkedin|job-application/.test(p) && p.indexOf('/blog/') !== 0) return 'Profile Marketing (Resume + LinkedIn)';
+        if (p === '/assignment-support') return 'Assignment Support';
+        if (p.indexOf('/blog') === 0) return 'Blog';
+        return 'General';
+      };
       window.trackLead = function (method, extra) {
-        var params = Object.assign({ method: method, page_path: location.pathname }, extra || {});
+        var params = Object.assign({ method: method, page_path: location.pathname, service: serviceFromPath(location.pathname) }, extra || {});
         gtag('event', 'generate_lead', params);
         fbq('track', method === 'quote_form' ? 'Lead' : 'Contact', params);
       };

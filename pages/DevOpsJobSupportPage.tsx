@@ -11,7 +11,7 @@ const schema = {
   "description": "Real-time DevOps job support from senior engineers across IST, US and UK shifts. Get help with AWS, Azure, Kubernetes, Terraform, CI/CD pipelines, and production issues.",
   "provider": {
     "@type": "Organization",
-    "name": "CloudOps Desk"
+    "name": "CloudOpsDesk"
   }
 };
 

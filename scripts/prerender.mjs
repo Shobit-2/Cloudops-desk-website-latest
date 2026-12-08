@@ -36,12 +36,13 @@ const staticRoutes = [
   ['/about', 0.6, 'monthly'],
   ['/contact', 0.6, 'monthly'],
   ['/testimonials', 0.6, 'monthly'],
-  ['/careers', 0.4, 'monthly'],
   ['/privacy-policy', 0.3, 'yearly'],
   ['/terms', 0.3, 'yearly'],
+  // Prerendered but left out of the sitemap: the page is noindex until it has real content.
+  ['/careers', 0.4, 'monthly', { sitemap: false }],
 ];
 const routes = [
-  ...staticRoutes.map(([p, priority, changefreq]) => ({ path: p, priority, changefreq })),
+  ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true })),
   ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly' })),
   ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.updated ?? p.date })),
 ];
@@ -82,7 +83,9 @@ for (const r of routes) {
   const expected = `${SITE}${r.path === '/' ? '/' : r.path}`;
   const canon = [...page.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
   const titles = page.match(/<title>/g) || [];
-  if (canon.length !== 1 || canon[0] !== expected) problems.push(`${r.path}: canonical ${JSON.stringify(canon)}`);
+  const noindex = /<meta name="robots" content="noindex/.test(page);
+  if (noindex && r.sitemap !== false) problems.push(`${r.path}: noindex page is listed in the sitemap`);
+  if (!noindex && (canon.length !== 1 || canon[0] !== expected)) problems.push(`${r.path}: canonical ${JSON.stringify(canon)}`);
   if (titles.length !== 1) problems.push(`${r.path}: ${titles.length} <title> tags`);
   const title = (page.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
   const desc = (page.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
@@ -111,6 +114,7 @@ const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes
+  .filter((r) => r.sitemap !== false)
   .map(
     (r) => `  <url>
     <loc>${SITE}${r.path === '/' ? '/' : r.path}</loc>

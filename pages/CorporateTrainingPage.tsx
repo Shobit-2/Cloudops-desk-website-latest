@@ -12,7 +12,7 @@ const schema = {
   "description": "Task-based, hands-on corporate training for DevOps, DevSecOps, Cloud Engineering, SRE and Platform Engineering teams. Real-world labs and production-grade scenarios.",
   "provider": {
     "@type": "Organization",
-    "name": "CloudOps Desk"
+    "name": "CloudOpsDesk"
   }
 };
 
@@ -164,7 +164,7 @@ const CorporateTrainingPage: React.FC = () => {
         {/* Why Choose Us */}
         <div className="grid md:grid-cols-2 gap-8 mb-10">
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why CloudOps Desk</h2>
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why CloudOpsDesk</h2>
             <ul className="space-y-3 text-slate-600 dark:text-slate-300">
               <li>✅ Trainers are practicing DevOps/Cloud engineers (8+ yrs)</li>
               <li>✅ Zero slides — 100% terminal & console work</li>

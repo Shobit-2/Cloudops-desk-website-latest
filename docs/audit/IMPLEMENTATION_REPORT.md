@@ -99,6 +99,12 @@ Changes in `data/blogPosts.tsx`, `data/blogPostsInterview.tsx` and `data/blogPos
 
 The owner chose option (a). The page keeps its URL and is now **Interview Day Prep**: a 60–90 minute warm-up, a role and round brief, a setup check, debriefs between rounds and a post-interview review. A "What we don't do" section and the FAQ say CloudOpsDesk is never on the interview call and gives no answers during interviews or assessments. Nav, hero card, `llms.txt`, home FAQ schema and the quote-form option now say "Interview Day Prep"; the page is in the site links. Checked: build, 360 and 390 px with no overflow, no hydration or console errors on `/interview-support`, `/` and `/services`.
 
+## Follow-up fixes (8 Dec 2026, after the production checks)
+
+- **Brand name:** "CloudOps Desk" replaced with "CloudOpsDesk" in the logo, footer, About, testimonials, corporate training, service schema and the quote-form message.
+- **Lead service for WhatsApp/email/phone clicks:** `generate_lead` now always carries `service`, inferred from the page (same labels as the quote form: On-Job Support, Interview Preparation, Interview Day Prep, Certification Preparation, Career Switch & Growth Training, Corporate Training, Profile Marketing, Assignment Support, Blog, General). The quote form still sends the service the visitor picked. Verified in a browser: a WhatsApp click on `/devops-job-support` pushes `{method: whatsapp, service: On-Job Support, page_path: /devops-job-support}`.
+- **/careers (C-06):** `noindex, follow`, removed from the sitemap (84 URLs now) but still prerendered, so the footer link works. The prerender check now flags any noindex page that appears in the sitemap.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.
@@ -112,5 +118,5 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 1. Merge the PR into `SEO_Updations` and let Vercel deploy.
 2. Check `https://cloudopsdesk.in/fonts/outfit-latin.woff2` returns 200 and `curl -s https://cloudopsdesk.in/devops-job-support | grep -c "Loading page content"` returns 0.
 3. Run PageSpeed Insights on `/`, `/devops-job-support` and `/blog/sql-interview-questions`.
-4. Search Console: resubmit `sitemap.xml` (85 URLs) and request indexing for `/privacy-policy` and `/terms`.
+4. Search Console: resubmit `sitemap.xml` (84 URLs; /careers is noindex) and request indexing for `/privacy-policy` and `/terms`.
 5. Accept the cookie banner, click a WhatsApp button, and confirm `generate_lead` appears in GA4 Realtime and `Contact` in Meta Events Manager → Test events.
