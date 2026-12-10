@@ -7,6 +7,10 @@ import honorineImg from '../components/honorine.jpeg';
 import rudrappanImg from '../components/rudrappan.jpg';
 import samsonImg from '../components/samson.jpg';
 import SEOHead from '../components/SEOHead';
+import arjunImg from '../components/anon/arjun.jpg';
+import rahulImg from '../components/anon/rahul.jpg';
+import priyaImg from '../components/anon/priya.jpg';
+import karthikImg from '../components/anon/karthik.jpg';
 
 interface Testimonial {
   name: string;
@@ -22,21 +26,21 @@ interface Testimonial {
 
 // Genuine client quotes, published with permission. These clients asked not to be named or pictured,
 // so each name below is invented (disclosed in the note under the page heading) and the avatar is a
-// generated, blurred illustration, not a photo of anyone.
+// blurred representative image (AI-generated, not a photo of the client) or a blurred illustration.
 const anonymousTestimonials: Testimonial[] = [
-  { name: 'Arjun', role: 'DevOps Engineer', service: 'Job Support', anonymous: true,
+  { name: 'Arjun', image: arjunImg, role: 'DevOps Engineer', service: 'Job Support', anonymous: true,
     quote: "I recently moved into a DevOps role where most of the work involved AWS, Kubernetes and Terraform. I was comfortable with the basics but struggled when it came to handling actual project tasks. The sessions helped me understand what was happening instead of just following commands. I've become much more comfortable handling deployments and troubleshooting issues on my own." },
   { name: 'Daniel', role: 'AWS Cloud Engineer', service: 'Interview Preparation', anonymous: true,
     quote: "I had been preparing for AWS interviews for a while, but I wasn't confident when interviewers asked scenario-based questions. The mock interviews helped me understand where I was going wrong, especially around VPC, IAM and architecture-related questions. The feedback was practical and not just theoretical. Definitely helped me prepare in a more structured way." },
-  { name: 'Priya', role: 'Working Professional', service: 'Resume & LinkedIn', anonymous: true,
+  { name: 'Priya', image: priyaImg, role: 'Working Professional', service: 'Resume & LinkedIn', anonymous: true,
     quote: "I was working full-time and barely getting time to update my resume or search for better opportunities. CloudOpsDesk helped restructure my resume and LinkedIn profile based on the roles I was targeting. I liked that they actually understood the technical side of my experience instead of simply adding keywords. The overall process was smooth." },
   { name: 'Marcus', role: 'Kubernetes / DevOps Engineer', service: 'Technical Assistance', anonymous: true,
     quote: "Had a few issues with our Kubernetes deployment that I couldn't figure out despite spending hours debugging. We connected over a screen-sharing session and went through the logs, configurations and deployment setup step by step. What I appreciated most was the explanation behind the fix. I learned quite a bit during the session." },
-  { name: 'Rahul', role: 'Aspiring DevOps Engineer', service: 'Training', anonymous: true,
+  { name: 'Rahul', image: rahulImg, role: 'Aspiring DevOps Engineer', service: 'Training', anonymous: true,
     quote: "I was coming from a system administration background and wanted to move towards DevOps. I had watched plenty of YouTube tutorials, but never really worked on a complete project. The hands-on sessions made a big difference. We covered Linux, Docker, Jenkins, Terraform and Kubernetes with practical exercises. I now have a much clearer understanding of how these tools fit together." },
   { name: 'Sophie', role: 'Data Engineer', service: 'Interview Preparation', anonymous: true,
     quote: "I needed help preparing for a Data Engineer interview, particularly SQL, Python and Airflow. The preparation was focused on the kind of questions I was actually expecting for the role. We also spent time discussing my previous projects and how to explain the technical decisions I had made. That part was especially useful." },
-  { name: 'Karthik', role: 'Azure Cloud Engineer', service: 'Job Support', anonymous: true,
+  { name: 'Karthik', image: karthikImg, role: 'Azure Cloud Engineer', service: 'Job Support', anonymous: true,
     quote: "My new project involved Azure services that I hadn't worked with extensively before. I needed someone who could help me understand the architecture and work through some of the implementation challenges. The guidance was useful, especially when dealing with Terraform configurations and networking. It saved me a lot of time going back and forth through documentation." },
   { name: 'Ethan', role: 'Software Developer', service: 'Career Guidance', anonymous: true,
     quote: "I was confused about whether I should continue with my current technology stack or move towards cloud and DevOps. We discussed my existing experience, career goals and what skills I actually needed to work on. I appreciated the honest suggestions rather than being pushed into buying a course. It helped me put together a realistic learning plan." },
@@ -150,7 +154,7 @@ const TestimonialsPage: React.FC = () => {
           Real stories from real professionals whose careers were transformed by CloudOpsDesk.
         </p>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
-          Some clients asked not to be identified, so their names are changed and their photos are replaced with placeholder images. Their words are their own.
+          Some clients asked not to be identified, so their names are changed and their photos are replaced with blurred representative images. Their words are their own.
         </p>
       </div>
 
@@ -161,7 +165,10 @@ const TestimonialsPage: React.FC = () => {
             <figure key={r.name} className="relative overflow-hidden flex flex-col p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
               <figcaption className="flex items-center gap-4 mb-5">
-                {r.anonymous ? (
+                {r.anonymous && r.image ? (
+                  <img src={r.image} alt="Representative image, client asked not to be pictured" loading="lazy" width="64" height="64"
+                    className="w-16 h-16 object-cover rounded-full border-[3px] border-[#e8e1d5] dark:border-slate-600 shadow-lg flex-shrink-0" />
+                ) : r.anonymous ? (
                   <BlurredAvatar seed={idx} />
                 ) : r.image ? (
                   <img src={r.image} alt={r.name} loading="lazy" width="64" height="64"
