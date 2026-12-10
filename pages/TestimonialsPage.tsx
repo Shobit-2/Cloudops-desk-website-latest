@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Linkedin, Star, UserRound } from 'lucide-react';
+import { Linkedin, Star } from 'lucide-react';
 import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
@@ -21,7 +21,8 @@ interface Testimonial {
 }
 
 // Genuine client quotes, published with permission. These clients asked not to be named or pictured,
-// so each name below is invented and the card says so; the avatar is a placeholder, not a photo.
+// so each name below is invented (disclosed in the note under the page heading) and the avatar is a
+// generated, blurred illustration, not a photo of anyone.
 const anonymousTestimonials: Testimonial[] = [
   { name: 'Arjun', role: 'DevOps Engineer', service: 'Job Support', anonymous: true,
     quote: "I recently moved into a DevOps role where most of the work involved AWS, Kubernetes and Terraform. I was comfortable with the basics but struggled when it came to handling actual project tasks. The sessions helped me understand what was happening instead of just following commands. I've become much more comfortable handling deployments and troubleshooting issues on my own." },
@@ -92,6 +93,31 @@ const testimonials: Testimonial[] = [
   },
 ];
 
+// Blurred head-and-shoulders illustration used instead of a photo for clients who asked not to be pictured.
+const SKIN = ['#e3b48f', '#c48c63', '#8f5b3c', '#f0c8a4', '#a8714c', '#d29f78', '#6f4630', '#e8bd9a'];
+const HAIR = ['#2a1c13', '#3a281c', '#191919', '#5e4029', '#231a14', '#4a3322', '#141414', '#6d4b2e'];
+const TOP = ['#1f2b45', '#3b404c', '#2d4b6c', '#4a3c32', '#1c3557', '#5b6573', '#2e2e3a', '#405a73'];
+const BG = ['#d8d2c8', '#cdd5db', '#d6ccc0', '#c8ccd2', '#d3cfc8', '#c9d1cf', '#d9d0c5', '#cfd3d9'];
+
+const BlurredAvatar: React.FC<{ seed: number }> = ({ seed }) => {
+  const i = seed % SKIN.length;
+  const longHair = seed % 3 === 2;
+  return (
+    <div role="img" aria-label="Blurred placeholder image, client asked not to be pictured"
+      className="relative w-16 h-16 rounded-full overflow-hidden border-[3px] border-[#e8e1d5] dark:border-slate-600 shadow-lg flex-shrink-0">
+      <svg viewBox="0 0 64 64" className="absolute inset-0 w-full h-full scale-110 blur-[3.5px]" aria-hidden="true">
+        <rect width="64" height="64" fill={BG[(seed + 3) % BG.length]} />
+        {longHair && <ellipse cx="32" cy="34" rx="15" ry="18" fill={HAIR[i]} />}
+        <path d="M6 64 C8 48 20 43 32 43 C44 43 56 48 58 64 Z" fill={TOP[(seed + 1) % TOP.length]} />
+        <path d="M27 43 L32 52 L37 43 Z" fill="#e9e6e1" />
+        <rect x="28" y="34" width="8" height="10" rx="3" fill={SKIN[i]} />
+        <ellipse cx="32" cy="27" rx="10" ry="12" fill={SKIN[i]} />
+        <ellipse cx="32" cy="18" rx="11" ry="6.5" fill={HAIR[i]} />
+      </svg>
+    </div>
+  );
+};
+
 const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
 const TestimonialsPage: React.FC = () => {
@@ -124,22 +150,19 @@ const TestimonialsPage: React.FC = () => {
           Real stories from real professionals whose careers were transformed by CloudOpsDesk.
         </p>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
-          Some clients asked not to be identified. For them we show a changed first name and no photo; their words are their own.
+          Some clients asked not to be identified, so their names are changed and their photos are replaced with placeholder images. Their words are their own.
         </p>
       </div>
 
       {/* Every review shown once, as plain content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
         <section aria-label="Client reviews" className="grid md:grid-cols-2 gap-6">
-          {[...testimonials, ...anonymousTestimonials].map((r) => (
+          {[...testimonials, ...anonymousTestimonials].map((r, idx) => (
             <figure key={r.name} className="relative overflow-hidden flex flex-col p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
               <figcaption className="flex items-center gap-4 mb-5">
                 {r.anonymous ? (
-                  <div role="img" aria-label="Placeholder avatar, client asked not to be pictured"
-                    className="relative w-16 h-16 rounded-full overflow-hidden border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0 bg-gradient-to-br from-slate-300 via-primary-200 to-sky-300 dark:from-slate-600 dark:via-primary-800 dark:to-sky-800">
-                    <UserRound className="absolute inset-0 m-auto w-14 h-14 translate-y-2 text-white/90 dark:text-slate-200/80 blur-[3px]" />
-                  </div>
+                  <BlurredAvatar seed={idx} />
                 ) : r.image ? (
                   <img src={r.image} alt={r.name} loading="lazy" width="64" height="64"
                     className="w-16 h-16 object-cover rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0" />
@@ -152,7 +175,6 @@ const TestimonialsPage: React.FC = () => {
                 <div className="min-w-0">
                   <div className="text-lg font-black text-slate-900 dark:text-white">
                     {r.name}
-                    {r.anonymous && <span className="ml-2 align-middle text-[11px] font-medium text-slate-500 dark:text-slate-400">(name changed for privacy)</span>}
                   </div>
                   <div className="text-primary-500 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
