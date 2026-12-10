@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Linkedin, Star } from 'lucide-react';
+import { Linkedin, Star, UserRound } from 'lucide-react';
 import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
@@ -13,10 +13,33 @@ interface Testimonial {
   role: string;
   /** Photo shared by the client with permission; initials are shown when absent */
   image?: string;
-  linkedin: string;
+  linkedin?: string;
   quote: string;
   service: string;
+  /** Real client who asked not to be identified: the name is changed and no photo is shown */
+  anonymous?: boolean;
 }
+
+// Genuine client quotes, published with permission. These clients asked not to be named or pictured,
+// so each name below is invented and the card says so; the avatar is a placeholder, not a photo.
+const anonymousTestimonials: Testimonial[] = [
+  { name: 'Arjun', role: 'DevOps Engineer', service: 'Job Support', anonymous: true,
+    quote: "I recently moved into a DevOps role where most of the work involved AWS, Kubernetes and Terraform. I was comfortable with the basics but struggled when it came to handling actual project tasks. The sessions helped me understand what was happening instead of just following commands. I've become much more comfortable handling deployments and troubleshooting issues on my own." },
+  { name: 'Daniel', role: 'AWS Cloud Engineer', service: 'Interview Preparation', anonymous: true,
+    quote: "I had been preparing for AWS interviews for a while, but I wasn't confident when interviewers asked scenario-based questions. The mock interviews helped me understand where I was going wrong, especially around VPC, IAM and architecture-related questions. The feedback was practical and not just theoretical. Definitely helped me prepare in a more structured way." },
+  { name: 'Priya', role: 'Working Professional', service: 'Resume & LinkedIn', anonymous: true,
+    quote: "I was working full-time and barely getting time to update my resume or search for better opportunities. CloudOpsDesk helped restructure my resume and LinkedIn profile based on the roles I was targeting. I liked that they actually understood the technical side of my experience instead of simply adding keywords. The overall process was smooth." },
+  { name: 'Marcus', role: 'Kubernetes / DevOps Engineer', service: 'Technical Assistance', anonymous: true,
+    quote: "Had a few issues with our Kubernetes deployment that I couldn't figure out despite spending hours debugging. We connected over a screen-sharing session and went through the logs, configurations and deployment setup step by step. What I appreciated most was the explanation behind the fix. I learned quite a bit during the session." },
+  { name: 'Rahul', role: 'Aspiring DevOps Engineer', service: 'Training', anonymous: true,
+    quote: "I was coming from a system administration background and wanted to move towards DevOps. I had watched plenty of YouTube tutorials, but never really worked on a complete project. The hands-on sessions made a big difference. We covered Linux, Docker, Jenkins, Terraform and Kubernetes with practical exercises. I now have a much clearer understanding of how these tools fit together." },
+  { name: 'Sophie', role: 'Data Engineer', service: 'Interview Preparation', anonymous: true,
+    quote: "I needed help preparing for a Data Engineer interview, particularly SQL, Python and Airflow. The preparation was focused on the kind of questions I was actually expecting for the role. We also spent time discussing my previous projects and how to explain the technical decisions I had made. That part was especially useful." },
+  { name: 'Karthik', role: 'Azure Cloud Engineer', service: 'Job Support', anonymous: true,
+    quote: "My new project involved Azure services that I hadn't worked with extensively before. I needed someone who could help me understand the architecture and work through some of the implementation challenges. The guidance was useful, especially when dealing with Terraform configurations and networking. It saved me a lot of time going back and forth through documentation." },
+  { name: 'Ethan', role: 'Software Developer', service: 'Career Guidance', anonymous: true,
+    quote: "I was confused about whether I should continue with my current technology stack or move towards cloud and DevOps. We discussed my existing experience, career goals and what skills I actually needed to work on. I appreciated the honest suggestions rather than being pushed into buying a course. It helped me put together a realistic learning plan." },
+];
 
 const testimonials: Testimonial[] = [
   {
@@ -100,16 +123,24 @@ const TestimonialsPage: React.FC = () => {
         <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto font-medium leading-relaxed">
           Real stories from real professionals whose careers were transformed by CloudOpsDesk.
         </p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
+          Some clients asked not to be identified. For them we show a changed first name and no photo; their words are their own.
+        </p>
       </div>
 
       {/* Every review shown once, as plain content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
         <section aria-label="Client reviews" className="grid md:grid-cols-2 gap-6">
-          {testimonials.map((r) => (
+          {[...testimonials, ...anonymousTestimonials].map((r) => (
             <figure key={r.name} className="relative overflow-hidden flex flex-col p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
               <figcaption className="flex items-center gap-4 mb-5">
-                {r.image ? (
+                {r.anonymous ? (
+                  <div role="img" aria-label="Placeholder avatar, client asked not to be pictured"
+                    className="relative w-16 h-16 rounded-full overflow-hidden border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0 bg-gradient-to-br from-slate-300 via-primary-200 to-sky-300 dark:from-slate-600 dark:via-primary-800 dark:to-sky-800">
+                    <UserRound className="absolute inset-0 m-auto w-14 h-14 translate-y-2 text-white/90 dark:text-slate-200/80 blur-[3px]" />
+                  </div>
+                ) : r.image ? (
                   <img src={r.image} alt={r.name} loading="lazy" width="64" height="64"
                     className="w-16 h-16 object-cover rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0" />
                 ) : (
@@ -119,13 +150,18 @@ const TestimonialsPage: React.FC = () => {
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-lg font-black text-slate-900 dark:text-white">{r.name}</div>
+                  <div className="text-lg font-black text-slate-900 dark:text-white">
+                    {r.name}
+                    {r.anonymous && <span className="ml-2 align-middle text-[11px] font-medium text-slate-500 dark:text-slate-400">(name changed for privacy)</span>}
+                  </div>
                   <div className="text-primary-500 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
-                    <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
-                      <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>
-                    </a>
+                    {r.linkedin && (
+                      <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
+                        <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </figcaption>
