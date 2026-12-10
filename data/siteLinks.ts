@@ -35,6 +35,10 @@ export const siteLinkGroups: SiteLinkGroup[] = [
       { label: 'Power BI Job Support', path: '/power-bi-job-support' },
       { label: 'Snowflake Job Support', path: '/snowflake-job-support' },
       { label: 'PySpark Job Support', path: '/pyspark-job-support' },
+      { label: '.NET Job Support', path: '/dotnet-job-support' },
+      { label: 'Salesforce Job Support', path: '/salesforce-job-support' },
+      { label: 'Angular Job Support', path: '/angular-job-support' },
+      { label: 'Informatica Job Support', path: '/informatica-job-support' },
     ],
   },
   {
