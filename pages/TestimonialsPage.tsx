@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Linkedin, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Linkedin, Star, UserRound } from 'lucide-react';
 import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
@@ -13,10 +13,33 @@ interface Testimonial {
   role: string;
   /** Photo shared by the client with permission; initials are shown when absent */
   image?: string;
-  linkedin: string;
+  linkedin?: string;
   quote: string;
   service: string;
+  /** Real client who asked not to be identified: the name is changed and no photo is shown */
+  anonymous?: boolean;
 }
+
+// Genuine client quotes, published with permission. These clients asked not to be named or pictured,
+// so each name below is invented and the card says so; the avatar is a placeholder, not a photo.
+const anonymousTestimonials: Testimonial[] = [
+  { name: 'Arjun', role: 'DevOps Engineer', service: 'Job Support', anonymous: true,
+    quote: "I recently moved into a DevOps role where most of the work involved AWS, Kubernetes and Terraform. I was comfortable with the basics but struggled when it came to handling actual project tasks. The sessions helped me understand what was happening instead of just following commands. I've become much more comfortable handling deployments and troubleshooting issues on my own." },
+  { name: 'Daniel', role: 'AWS Cloud Engineer', service: 'Interview Preparation', anonymous: true,
+    quote: "I had been preparing for AWS interviews for a while, but I wasn't confident when interviewers asked scenario-based questions. The mock interviews helped me understand where I was going wrong, especially around VPC, IAM and architecture-related questions. The feedback was practical and not just theoretical. Definitely helped me prepare in a more structured way." },
+  { name: 'Priya', role: 'Working Professional', service: 'Resume & LinkedIn', anonymous: true,
+    quote: "I was working full-time and barely getting time to update my resume or search for better opportunities. CloudOpsDesk helped restructure my resume and LinkedIn profile based on the roles I was targeting. I liked that they actually understood the technical side of my experience instead of simply adding keywords. The overall process was smooth." },
+  { name: 'Marcus', role: 'Kubernetes / DevOps Engineer', service: 'Technical Assistance', anonymous: true,
+    quote: "Had a few issues with our Kubernetes deployment that I couldn't figure out despite spending hours debugging. We connected over a screen-sharing session and went through the logs, configurations and deployment setup step by step. What I appreciated most was the explanation behind the fix. I learned quite a bit during the session." },
+  { name: 'Rahul', role: 'Aspiring DevOps Engineer', service: 'Training', anonymous: true,
+    quote: "I was coming from a system administration background and wanted to move towards DevOps. I had watched plenty of YouTube tutorials, but never really worked on a complete project. The hands-on sessions made a big difference. We covered Linux, Docker, Jenkins, Terraform and Kubernetes with practical exercises. I now have a much clearer understanding of how these tools fit together." },
+  { name: 'Sophie', role: 'Data Engineer', service: 'Interview Preparation', anonymous: true,
+    quote: "I needed help preparing for a Data Engineer interview, particularly SQL, Python and Airflow. The preparation was focused on the kind of questions I was actually expecting for the role. We also spent time discussing my previous projects and how to explain the technical decisions I had made. That part was especially useful." },
+  { name: 'Karthik', role: 'Azure Cloud Engineer', service: 'Job Support', anonymous: true,
+    quote: "My new project involved Azure services that I hadn't worked with extensively before. I needed someone who could help me understand the architecture and work through some of the implementation challenges. The guidance was useful, especially when dealing with Terraform configurations and networking. It saved me a lot of time going back and forth through documentation." },
+  { name: 'Ethan', role: 'Software Developer', service: 'Career Guidance', anonymous: true,
+    quote: "I was confused about whether I should continue with my current technology stack or move towards cloud and DevOps. We discussed my existing experience, career goals and what skills I actually needed to work on. I appreciated the honest suggestions rather than being pushed into buying a course. It helped me put together a realistic learning plan." },
+];
 
 const testimonials: Testimonial[] = [
   {
@@ -69,29 +92,12 @@ const testimonials: Testimonial[] = [
   },
 ];
 
-const TestimonialsPage: React.FC = () => {
-  const [current, setCurrent] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
+const TestimonialsPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
-
-  const next = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % testimonials.length);
-  }, []);
-
-  const prev = useCallback(() => {
-    setCurrent((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  }, []);
-
-  useEffect(() => {
-    if (!isAutoPlaying) return;
-    const interval = setInterval(next, 5000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, next]);
-
-  const t = testimonials[current];
 
   return (
     <>
@@ -117,125 +123,53 @@ const TestimonialsPage: React.FC = () => {
         <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto font-medium leading-relaxed">
           Real stories from real professionals whose careers were transformed by CloudOpsDesk.
         </p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
+          Some clients asked not to be identified. For them we show a changed first name and no photo; their words are their own.
+        </p>
       </div>
 
-      {/* Modern Carousel */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 relative">
-        <div
-          className="relative"
-          onMouseEnter={() => setIsAutoPlaying(false)}
-          onMouseLeave={() => setIsAutoPlaying(true)}
-        >
-          {/* Slide Card */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-white to-slate-50 dark:from-slate-800 dark:via-slate-800/90 dark:to-slate-900 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)] border border-slate-100 dark:border-white/5">
-            {/* Gradient accent bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
-
-            <div className="p-8 sm:p-12 md:p-16 min-h-[400px] flex items-center">
-              <div className="w-full flex flex-col md:flex-row items-center gap-8 md:gap-12">
-                {/* Left - Avatar & Info */}
-                <div className="flex flex-col items-center text-center md:w-1/3 flex-shrink-0">
-                  <div className="relative mb-5">
-                    <div className="absolute -inset-3 bg-gradient-to-br from-primary-500 to-sky-400 rounded-full opacity-20 blur-xl animate-pulse" />
-                    {t.image ? (
-                      <img
-                        src={t.image}
-                        alt={t.name}
-                        loading="lazy"
-                        width="128"
-                        height="128"
-                        className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
-                      />
-                    ) : (
-                      <div
-                        role="img"
-                        aria-label={t.name}
-                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-3xl sm:text-4xl font-black tracking-wide"
-                      >
-                        {t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-                      </div>
+      {/* Every review shown once, as plain content */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
+        <section aria-label="Client reviews" className="grid md:grid-cols-2 gap-6">
+          {[...testimonials, ...anonymousTestimonials].map((r) => (
+            <figure key={r.name} className="relative overflow-hidden flex flex-col p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
+              <figcaption className="flex items-center gap-4 mb-5">
+                {r.anonymous ? (
+                  <div role="img" aria-label="Placeholder avatar, client asked not to be pictured"
+                    className="relative w-16 h-16 rounded-full overflow-hidden border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0 bg-gradient-to-br from-slate-300 via-primary-200 to-sky-300 dark:from-slate-600 dark:via-primary-800 dark:to-sky-800">
+                    <UserRound className="absolute inset-0 m-auto w-14 h-14 translate-y-2 text-white/90 dark:text-slate-200/80 blur-[3px]" />
+                  </div>
+                ) : r.image ? (
+                  <img src={r.image} alt={r.name} loading="lazy" width="64" height="64"
+                    className="w-16 h-16 object-cover rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0" />
+                ) : (
+                  <div role="img" aria-label={r.name}
+                    className="w-16 h-16 rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-xl font-black flex-shrink-0">
+                    {initials(r.name)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-lg font-black text-slate-900 dark:text-white">
+                    {r.name}
+                    {r.anonymous && <span className="ml-2 align-middle text-[11px] font-medium text-slate-500 dark:text-slate-400">(name changed for privacy)</span>}
+                  </div>
+                  <div className="text-primary-500 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
+                    {r.linkedin && (
+                      <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
+                        <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>
+                      </a>
                     )}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{t.name}</h3>
-                  <p className="text-primary-500 font-bold text-xs uppercase tracking-[0.2em] mt-1">{t.role}</p>
-                  <span className="mt-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-primary-500/10 to-sky-500/10 border border-primary-500/20 text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
-                    {t.service}
-                  </span>
-                  <a
-                    href={t.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-primary-500 transition-colors"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span className="font-medium">LinkedIn</span>
-                  </a>
                 </div>
-
-                {/* Right - Quote */}
-                <div className="md:w-2/3 relative">
-                  <svg className="absolute -top-4 -left-2 w-12 h-12 text-primary-500/10" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151C7.546 6.068 5.983 8.789 5.983 11H10v10H0z" />
-                  </svg>
-                  <p className="text-lg sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300 leading-relaxed font-medium italic pl-4 md:pl-8 border-l-4 border-primary-500/30">
-                    {t.quote}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Navigation Arrows - Modern pill style */}
-          <button
-            onClick={prev}
-            className="absolute top-1/2 -translate-y-1/2 -left-2 sm:-left-4 md:-left-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-xl border border-slate-200/50 dark:border-white/10 flex items-center justify-center text-slate-500 hover:text-primary-500 hover:scale-110 hover:shadow-2xl transition-all duration-300"
-            aria-label="Previous testimonial"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            onClick={next}
-            className="absolute top-1/2 -translate-y-1/2 -right-2 sm:-right-4 md:-right-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-xl border border-slate-200/50 dark:border-white/10 flex items-center justify-center text-slate-500 hover:text-primary-500 hover:scale-110 hover:shadow-2xl transition-all duration-300"
-            aria-label="Next testimonial"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Progress Dots - Modern pill style */}
-        <div className="flex items-center justify-center gap-2 mt-10">
-          {testimonials.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrent(idx)}
-              className={`h-2 rounded-full transition-all duration-500 ease-out ${idx === current ? 'bg-gradient-to-r from-primary-500 to-sky-400 w-10 shadow-md shadow-primary-500/30' : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 w-2'}`}
-              aria-label={`Go to testimonial ${idx + 1}`}
-            />
+              </figcaption>
+              <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed italic border-l-4 border-primary-500/30 pl-4 flex-1">
+                &ldquo;{r.quote}&rdquo;
+              </blockquote>
+            </figure>
           ))}
-        </div>
-
-        {/* Counter */}
-        <div className="text-center mt-4">
-          <span className="text-sm font-mono text-slate-400 dark:text-slate-500">
-            {String(current + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
-          </span>
-        </div>
-
-        {/* Trust Banner */}
-        {/* All reviews as plain content (the carousel above shows one at a time) */}
-        <section className="mt-16 sm:mt-24" aria-labelledby="all-reviews">
-          <h2 id="all-reviews" className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-8 text-center">All Client Reviews</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {testimonials.map((r) => (
-              <figure key={r.name} className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">"{r.quote}"</blockquote>
-                <figcaption className="text-sm">
-                  <span className="font-bold text-slate-900 dark:text-white">{r.name}</span>
-                  <span className="text-slate-500"> · {r.role} · {r.service}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
         </section>
 
         <div className="mt-16 sm:mt-24 text-center space-y-6 sm:space-y-8">
