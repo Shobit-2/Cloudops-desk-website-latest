@@ -27,8 +27,8 @@ const JobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="IT Job Support | Real-Time Help | CloudOpsDesk"
-        description="IT job support over screen share for DevOps, cloud, full stack, data, SAP and QA work. Engineers guide you on your real tasks in IST, US and UK shifts."
+        title="Job Support for IT Professionals | CloudOpsDesk"
+        description="Online IT job support from India for DevOps, cloud, .NET, Java, Salesforce, data and SAP work. Engineers guide you on real tasks in IST, US and UK shifts."
         canonical="/job-support"
         keywords="it job support, real time it job support, devops job support, full stack job support, data engineer job support, ai engineer job support, online job assistance"
         schema={schema}
@@ -181,7 +181,8 @@ const JobSupportPage: React.FC = () => {
             <li>• Front end and back end: <Link to="/react-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">React job support</Link> for state management and rendering bugs, along with Java, Python and Node.js services.</li>
             <li>• Test automation: <Link to="/selenium-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Selenium job support</Link> for flaky locators, wait strategies and page object frameworks in Java or Python.</li>
             <li>• Data platforms: <Link to="/snowflake-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Snowflake job support</Link> for slow queries, warehouse sizing and data loading, as well as PySpark and Power BI.</li>
-            <li>• Enterprise platforms: SAP, Workday, ServiceNow and Oracle EPM.</li>
+            <li>• Application stacks: <Link to="/dotnet-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">.NET job support</Link> for C#, ASP.NET Core and EF Core, and <Link to="/angular-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Angular job support</Link> for components, RxJS and upgrades.</li>
+            <li>• Enterprise platforms: <Link to="/salesforce-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Salesforce job support</Link> for Apex, LWC and Flows, plus SAP, Workday, ServiceNow and Oracle EPM. For ETL, see <Link to="/informatica-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Informatica job support</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             The full list is in the grid below. If your stack is not there, ask anyway. We will tell you honestly whether we have an engineer who can help.

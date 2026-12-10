@@ -187,6 +187,26 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
   - post weekly about the service on LinkedIn;
   - track these queries in Search Console: job application service, apply for jobs on my behalf, done for you job applications, reverse recruiter. Add them to `90_DAY_SEO_PLAN.md` once PR #16 merges.
 
+## Job support: 4 new technology pages and a retitled hub page (10 Dec 2026)
+
+- **New pages** (the owner confirmed the team supports these technologies):
+  - `/dotnet-job-support`
+  - `/salesforce-job-support`
+  - `/angular-job-support`
+  - `/informatica-job-support`
+
+  Each is about 1,000–1,150 words and follows the existing tech-page structure: areas covered, real error messages, a migration or upgrade section, how a session works, who it's for, what to send, and a 6-question FAQ. The new pages are in the footer, the hub's "Technologies we cover" list and `llms.txt`.
+- **`/job-support` hub:**
+  - title is now "Job Support for IT Professionals | CloudOpsDesk", leading with the exact phrase people search;
+  - description mentions online job support from India and the new stacks.
+- **Inline code on landing pages:** `RichText` now renders `` `code` `` as inline code. Before this, existing pages (for example GCP job support) showed raw backticks.
+- **Checked:**
+  - `tsc` passes, and the build prerenders 94 pages (sitemap: 93 URLs);
+  - titles are 55–59 characters and descriptions 154–160;
+  - no hydration or console errors on the 5 pages;
+  - no overflow at 360 px on all 15 `jobSupport2`/`jobSupport3` pages;
+  - desktop and mobile screenshots checked.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

@@ -69,6 +69,10 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 - QA Job Support: https://cloudopsdesk.in/qa-job-support
 - Interview Preparation: https://cloudopsdesk.in/interview-preparation
 - Azure Data Engineer Job Support: https://cloudopsdesk.in/azure-data-engineer-job-support
+- .NET Job Support: https://cloudopsdesk.in/dotnet-job-support
+- Salesforce Job Support: https://cloudopsdesk.in/salesforce-job-support
+- Angular Job Support: https://cloudopsdesk.in/angular-job-support
+- Informatica Job Support: https://cloudopsdesk.in/informatica-job-support
 - AWS Mock Interview: https://cloudopsdesk.in/aws-mock-interview
 - Software Engineer Resume Writing: https://cloudopsdesk.in/software-engineer-resume-writing
 - Tech Mentorship: https://cloudopsdesk.in/tech-mentorship
