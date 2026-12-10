@@ -34,7 +34,7 @@ These are operating goals, not guaranteed Google outcomes.
 | 2 | **Mentor profiles** (3–8 real people), linked as authors on blog posts (adds Person schema) | Owner → Dev |
 | 3 | ~~**Ethics / acceptable use** page~~ Done 11 Dec 2026: `/ethics`, linked from the footer and all 32 job-support pages | Dev ✅ |
 | 4 | **Time zones and remote delivery** section on /job-support and /contact | Owner gives windows → Dev |
-| 5 | New P1 landing pages: `/azure-data-engineer-job-support`, `/aws-mock-interview`, `/software-engineer-resume-writing`, `/tech-mentorship`. Owner confirmed all four can be staffed (11 Dec 2026) | Dev |
+| 5 | ~~New P1 landing pages~~ Done 10 Dec 2026: `/azure-data-engineer-job-support`, `/aws-mock-interview`, `/software-engineer-resume-writing`, `/tech-mentorship` | Dev ✅ |
 | 6 | Online booking link (Cal.com or Calendly) next to the WhatsApp buttons | Owner |
 | 7 | ~~12 px minimum text (C-09)~~ Done 11 Dec 2026. Brand button colour (C-08) is kept by owner decision | Dev ✅ |
 

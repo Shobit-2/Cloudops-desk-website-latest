@@ -785,6 +785,247 @@ const pages: LandingPageData[] = [
     ],
     schema: { type: 'Service', name: 'Fresher IT Resume Writing Service' },
   },
+
+  // ---------------------------------------------------------------------------
+  // AWS mock interview
+  // ---------------------------------------------------------------------------
+  {
+    path: '/aws-mock-interview',
+    cluster: 'interview',
+    navLabel: 'AWS Mock Interview',
+    title: 'AWS Mock Interview with a Working Cloud Engineer',
+    description:
+      'AWS mock interview for cloud engineer, solutions architect and AWS DevOps roles: VPC, IAM, EC2, EKS, Lambda, S3 and design rounds, with written feedback.',
+    h1: 'AWS Mock Interview for Cloud, DevOps and Architect Roles',
+    intro: [
+      'An **AWS mock interview** is a practice round run by an engineer who builds on AWS every day. You answer the kind of questions AWS-heavy roles ask, from "how does a private subnet reach the internet?" to "design this for two regions", and the interviewer keeps asking follow-ups until the gaps show.',
+      'Knowing service names is not enough in these interviews. Panels test whether you understand how IAM policies are evaluated, why a route table sends traffic where it does, and what you would trade off between cost, availability and effort. The mock finds where your answers stop, before a real panel does.',
+    ],
+    highlights: [
+      '1-on-1 video rounds',
+      'Written gap report',
+      'Cloud, DevOps & architect roles',
+      'IST, UK & US time slots',
+    ],
+    sections: [
+      {
+        heading: 'Roles we run AWS mock interviews for',
+        bullets: [
+          '**AWS cloud engineer:** networking, IAM, compute, storage and day-to-day operations.',
+          '**AWS solutions architect:** design rounds with requirements, trade-offs and the Well-Architected pillars.',
+          '**AWS DevOps engineer:** CI/CD into AWS, infrastructure as code, EKS or ECS, and monitoring.',
+          '**Data engineer on AWS:** S3 data lakes, Glue, Athena, EMR, Redshift and Kinesis.',
+        ],
+        paragraphs: [
+          'Tell us the role and share the job description. We pick the rounds and the difficulty to match it.',
+        ],
+      },
+      {
+        heading: 'AWS topics covered',
+        bullets: [
+          '**Networking:** VPC design, public and private subnets, route tables, NAT gateways, security groups versus NACLs, VPC endpoints, peering and Transit Gateway.',
+          '**IAM:** policy evaluation, explicit deny, roles and AssumeRole, instance profiles, permission boundaries and SCPs in AWS Organizations.',
+          '**Compute:** EC2 and Auto Scaling groups, load balancers, Lambda limits and cold starts, ECS and EKS basics.',
+          '**Storage and databases:** S3 storage classes, lifecycle rules and bucket policies, EBS versus EFS, RDS Multi-AZ versus read replicas, Aurora, and DynamoDB key design.',
+          '**Infrastructure as code and delivery:** CloudFormation, CDK or Terraform, CodePipeline or GitHub Actions deploying to AWS.',
+          '**Operations:** CloudWatch metrics, logs and alarms, CloudTrail, cost basics and backup and recovery.',
+        ],
+      },
+      {
+        heading: 'Sample AWS interview questions from a mock',
+        paragraphs: [
+          'These show the style. In the session, each one leads to two or three follow-ups.',
+        ],
+        bullets: [
+          'An EC2 instance in a private subnet cannot download packages. Walk me through what you check.',
+          'A user has an IAM policy that allows s3:GetObject, but gets Access Denied. What else could be blocking it?',
+          'When would you choose RDS Multi-AZ, a read replica, or both?',
+          'Design a web application that must survive the loss of one Availability Zone. Now make it cheaper.',
+          'A Lambda function times out when it calls an RDS database. What are the likely causes?',
+          'How would you give an application on EKS access to an S3 bucket without storing keys?',
+        ],
+      },
+      {
+        heading: 'How the AWS mock interview works',
+        steps: [
+          'Send your resume, the job description and your target role on WhatsApp.',
+          'We agree the rounds and a time slot in IST, UK or US hours.',
+          'The interview runs 1-on-1 over video in interview conditions: no notes, follow-up questions and a time limit. Design rounds use a shared whiteboard.',
+          'You get spoken feedback straight away, then a written report on weak topics, answers to restructure and what to study next.',
+          'You can book another round later to check that the gaps are closed.',
+        ],
+      },
+      {
+        heading: 'Prepare before your session',
+        paragraphs: [
+          'Work through our [AWS interview questions](/blog/aws-interview-questions) and be ready to explain one AWS architecture you have built or run, including why it was set up that way. If you hold or are studying for an AWS certification, the mock helps you turn exam knowledge into spoken answers; see [AWS Solutions Architect Associate](/aws-solutions-architect-associate-certification) or [AWS DevOps Engineer Professional](/aws-devops-engineer-professional-certification) guidance.',
+          'For a general DevOps panel with Kubernetes, Terraform and Linux rounds, the [DevOps mock interview](/devops-mock-interview) is a better fit. For architecture-only rounds across any stack, see the [system design mock interview](/system-design-mock-interview).',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is an AWS mock interview?',
+        answer:
+          'It is a practice interview with an engineer who works on AWS. You answer technical, scenario and design questions live, then get feedback on your gaps and on how you explained your answers.',
+      },
+      {
+        question: 'Do you run AWS solutions architect mock interviews?',
+        answer:
+          'Yes. Architect mocks focus on design rounds: gathering requirements, choosing services, and explaining trade-offs in cost, availability, security and effort.',
+      },
+      {
+        question: 'Can I do an AWS DevOps mock interview?',
+        answer:
+          'Yes. We cover CI/CD into AWS, CloudFormation, CDK or Terraform, EKS or ECS, IAM for pipelines, and monitoring with CloudWatch.',
+      },
+      {
+        question: 'Will the questions match a specific company?',
+        answer:
+          'We use your job description to choose topics and difficulty. We do not claim to know any company\'s actual questions.',
+      },
+      {
+        question: 'Is this useful if I have an AWS certification already?',
+        answer:
+          'Yes. Certifications test recognition of the right answer. Interviews test whether you can explain and defend it, which needs separate practice.',
+      },
+      {
+        question: 'How much does an AWS mock interview cost?',
+        answer:
+          'It depends on the number of rounds. Message us on WhatsApp with your target role for a quote in INR, USD or GBP.',
+      },
+    ],
+    related: [
+      '/mock-interview-preparation',
+      '/aws-job-support',
+      '/aws-training',
+      '/blog/aws-interview-questions',
+      '/devops-mock-interview',
+      '/system-design-mock-interview',
+    ],
+    schema: { type: 'Service', name: 'AWS Mock Interview' },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Software engineer resume writing
+  // ---------------------------------------------------------------------------
+  {
+    path: '/software-engineer-resume-writing',
+    cluster: 'resume',
+    navLabel: 'Software Engineer Resume',
+    title: 'Software Engineer Resume Writing Service | CloudOpsDesk',
+    description:
+      'Resume writing service for software engineers: backend, frontend, full stack and mobile. Achievement-led bullets, ATS-friendly layout, written by working developers.',
+    h1: 'Resume Writing Service for Software Engineers',
+    intro: [
+      'Our **software engineer resume writing** service rewrites your resume so it shows what you built, how it worked and what changed because of it. The people who write it are working developers, so the technical details are accurate and you can defend every line in an interview.',
+      'Most developer resumes list a stack and then describe duties: "Developed REST APIs using Spring Boot." That tells a hiring manager very little. We turn it into evidence: what the service did, how much traffic or data it handled, what you designed yourself, and what improved.',
+    ],
+    highlights: [
+      'Written by working developers',
+      'ATS-friendly, single column',
+      'Backend, frontend, full stack, mobile',
+      'Quotes in INR, USD or GBP',
+    ],
+    sections: [
+      {
+        heading: 'What we change on a software engineer resume',
+        bullets: [
+          '**Summary:** two or three lines with your role, years of experience, main languages and the kind of systems you work on.',
+          '**Skills:** grouped as languages, frameworks, data stores, cloud and tools, and cut down to what you can talk about in depth.',
+          '**Experience bullets:** rewritten as action, technology and result, with real numbers where you have them.',
+          '**Projects:** side projects, open-source work or final-year projects written like engineering work, with links to GitHub or a live demo.',
+          '**Order and length:** recent, relevant work in detail; older or unrelated roles shortened.',
+          '**Layout:** one clean column with standard headings, so it reads well to people and parses cleanly in applicant tracking systems.',
+        ],
+      },
+      {
+        heading: 'Before and after examples',
+        paragraphs: [
+          'These are generic examples. Your resume will use your own work and your own numbers.',
+        ],
+        bullets: [
+          '**Before:** Developed REST APIs using Spring Boot. **After:** Built Spring Boot REST services for order management, with PostgreSQL, Redis caching and contract tests, deployed on Kubernetes.',
+          '**Before:** Worked on frontend in React. **After:** Rebuilt the checkout flow in React and TypeScript, split the bundle by route and added end-to-end tests with Playwright.',
+          '**Before:** Fixed bugs and did code reviews. **After:** Led the fix for an intermittent payment timeout by tracing it to a connection-pool limit, and added alerting so it was caught early next time.',
+          '**Before:** Used AWS. **After:** Moved image processing from a cron server to AWS Lambda and S3 events, removing a server the team had to patch.',
+        ],
+      },
+      {
+        heading: 'Different roles, different emphasis',
+        bullets: [
+          '**Backend engineers:** APIs, data modelling, performance, reliability and the scale of the systems you run.',
+          '**Frontend engineers:** user-facing features, performance and accessibility work, design systems and testing.',
+          '**Full stack engineers:** features you delivered end to end, and the decisions you made at each layer.',
+          '**Mobile engineers:** apps and releases, crash-rate or performance work, and native versus cross-platform experience.',
+          '**Freshers and career switchers:** projects, internships and what you can show on GitHub. Freshers can also see our [fresher IT resume service](/fresher-it-resume-writing).',
+        ],
+      },
+      {
+        heading: 'Resumes for India, the US and the UK',
+        paragraphs: [
+          'Expectations differ by market. US employers usually expect a short resume with no photo or personal details. UK employers often say "CV" and accept two pages for experienced candidates. Indian employers vary, and some still ask for notice period and current location. Tell us where you are applying and we format it to suit.',
+        ],
+      },
+      {
+        heading: 'How the process works',
+        steps: [
+          'Send your current resume and two or three job descriptions you are targeting on WhatsApp.',
+          'A short call to go through your projects and what you personally did on each.',
+          'We send a first draft, with LinkedIn headline and About suggestions if you want them.',
+          'You review it and we revise it based on your comments.',
+          'You get the final files, ready to upload.',
+        ],
+      },
+      {
+        heading: 'After the resume',
+        paragraphs: [
+          'A better resume brings harder questions: interviewers pick a bullet and ask you to explain it. Practise that in a [Java mock interview](/java-mock-interview) or a [system design mock interview](/system-design-mock-interview). For a full LinkedIn rewrite as well, see [resume and LinkedIn optimization](/resume-linkedin-optimization).',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Who writes the software engineer resume?',
+        answer:
+          'People with hands-on software development experience, so languages, frameworks and architecture terms are used correctly and in context.',
+      },
+      {
+        question: 'Will the resume pass ATS checks?',
+        answer:
+          'We use a single-column layout, standard headings and plain text for important content, so ATS software can parse it. Keywords from the job description appear only where they are true.',
+      },
+      {
+        question: 'How long should a software engineer resume be?',
+        answer:
+          'One page is usually enough for under about ten years of experience; two pages for senior engineers with relevant work to show. UK CVs are often two pages.',
+      },
+      {
+        question: 'Do you add skills I do not have?',
+        answer:
+          'No. Listing tools you cannot discuss tends to fail you in the technical round. We present what you really did as clearly as possible.',
+      },
+      {
+        question: 'Can you include my GitHub and personal projects?',
+        answer:
+          'Yes. We pick the projects that best support the roles you want and describe them as engineering work, with links.',
+      },
+      {
+        question: 'How much does the service cost?',
+        answer:
+          'It depends on your experience level and whether you want LinkedIn help too. Message us on WhatsApp for a quote in INR, USD or GBP.',
+      },
+    ],
+    related: [
+      '/resume-linkedin-optimization',
+      '/fresher-it-resume-writing',
+      '/devops-resume-writing',
+      '/java-mock-interview',
+      '/system-design-mock-interview',
+      '/job-application',
+    ],
+    schema: { type: 'Service', name: 'Software Engineer Resume Writing Service' },
+  },
 ];
 
 export default pages;

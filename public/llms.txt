@@ -29,6 +29,9 @@ Expert guidance for AWS, Azure, GCP, Kubernetes (CKA), Terraform and data certif
 ### Assignment Support
 Help with take-home coding assignments and technical case studies from recruiters. All tech domains covered.
 
+### Tech Mentorship
+One-to-one or group mentorship with working engineers. Sessions last 1 to 3 hours depending on the goal and tech stack, once a day Monday to Friday. Open to freshers, career switchers and experienced engineers.
+
 ### Corporate Training
 Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering, SRE, Platform Engineering and Observability teams.
 
@@ -65,6 +68,10 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 - Cloud Job Support: https://cloudopsdesk.in/cloud-job-support
 - QA Job Support: https://cloudopsdesk.in/qa-job-support
 - Interview Preparation: https://cloudopsdesk.in/interview-preparation
+- Azure Data Engineer Job Support: https://cloudopsdesk.in/azure-data-engineer-job-support
+- AWS Mock Interview: https://cloudopsdesk.in/aws-mock-interview
+- Software Engineer Resume Writing: https://cloudopsdesk.in/software-engineer-resume-writing
+- Tech Mentorship: https://cloudopsdesk.in/tech-mentorship
 - Ethics (what we do and don't do): https://cloudopsdesk.in/ethics
 
 ## Contact

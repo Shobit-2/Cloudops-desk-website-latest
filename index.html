@@ -147,6 +147,7 @@
         if (/interview/.test(p) && p.indexOf('/blog/') !== 0) return 'Interview Preparation';
         if (/resume|linkedin|job-application/.test(p) && p.indexOf('/blog/') !== 0) return 'Profile Marketing (Resume + LinkedIn)';
         if (p === '/assignment-support') return 'Assignment Support';
+        if (p === '/tech-mentorship') return 'Tech Mentorship';
         if (p.indexOf('/blog') === 0) return 'Blog';
         return 'General';
       };

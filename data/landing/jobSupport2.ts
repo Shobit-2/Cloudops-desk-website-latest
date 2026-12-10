@@ -1243,6 +1243,118 @@ const pages: LandingPageData[] = [
     related: ['/data-engineer-job-support', '/snowflake-job-support', '/python-job-support', '/data-engineering-training', '/data-engineer-mock-interview'],
     schema: { type: 'Service', name: 'PySpark Job Support' },
   },
+
+  // ---------------------------------------------------- Azure Data Engineer
+  {
+    path: '/azure-data-engineer-job-support',
+    cluster: 'job-support',
+    navLabel: 'Azure Data Engineer Job Support',
+    title: 'Azure Data Engineer Job Support: ADF, Databricks',
+    description:
+      'Azure data engineer job support for Data Factory, Databricks, Synapse, ADLS Gen2 and Delta Lake. Fix failing pipelines and slow Spark jobs with a working engineer.',
+    h1: 'Azure Data Engineer Job Support',
+    intro: [
+      '**Azure data engineer job support** is live help with the data platform work you are doing on Microsoft Azure. That might be an Azure Data Factory pipeline that fails on a self-hosted integration runtime, a Databricks job that ran in ten minutes last week and now takes two hours, or a 403 from ADLS Gen2 that only happens in production. An engineer who builds on the same services works through it with you.',
+      'You keep your own access and do the work. We share the screen with you, read the logs and the Spark UI together, explain what Azure is doing, and help you choose the fix.',
+    ],
+    highlights: [
+      'Data Factory & Synapse pipelines',
+      'Databricks & Delta Lake',
+      'ADLS Gen2 security',
+      'Quotes in INR, USD or GBP',
+    ],
+    sections: [
+      {
+        heading: 'Azure data services we help with',
+        bullets: [
+          '**Azure Data Factory and Synapse pipelines:** copy activities, data flows, linked services, self-hosted and Azure integration runtimes, parameterised pipelines, triggers including tumbling windows, and CI/CD with the publish branch or ARM templates.',
+          '**Azure Databricks:** job and cluster configuration, notebooks and workflows, Unity Catalog permissions, Databricks Asset Bundles, and Spark performance tuning.',
+          '**Delta Lake:** MERGE and upsert patterns, schema evolution, OPTIMIZE and Z-ordering, VACUUM retention, time travel and concurrent write conflicts.',
+          '**ADLS Gen2:** folder layout for bronze, silver and gold layers, Azure RBAC versus POSIX ACLs, managed identities and service principals, firewall and Private Endpoint access.',
+          '**Synapse Analytics:** serverless SQL over the lake, dedicated SQL pools, distribution and indexing choices, and COPY or PolyBase loads.',
+          '**Streaming:** Event Hubs, Structured Streaming checkpoints, Auto Loader and late-arriving data.',
+          '**Microsoft Fabric:** lakehouses, pipelines and notebooks for teams moving from Synapse or Databricks.',
+        ],
+      },
+      {
+        heading: 'Typical Azure data issues we troubleshoot',
+        bullets: [
+          'An ADF copy activity times out through a self-hosted integration runtime. We check the IR node health, its network path to the source and the parallel copy settings.',
+          'A Databricks job slows down as data grows. We open the Spark UI, look for skewed partitions, large shuffles and spill to disk, then test fixes such as salting a join key or changing the partition count.',
+          'A Delta MERGE fails with ConcurrentAppendException. We look at which jobs write to the same table and how partitioning and merge conditions can keep them apart.',
+          'Reading from ADLS Gen2 returns 403 AuthorizationPermissionMismatch. We check whether the identity has a Storage Blob Data role, whether folder ACLs block it, and whether a firewall rule is involved.',
+          'A dedicated SQL pool query is slow after a load. We check the table distribution, skew across distributions and whether statistics are up to date.',
+          'An ADF release to the test factory overwrites parameters. We review the ARM template parameter file and the global parameters for each environment.',
+        ],
+      },
+      {
+        heading: 'How a session works',
+        steps: [
+          'Send the error message, the service involved and a short description of the pipeline or job on WhatsApp.',
+          'We confirm an engineer who works with that part of Azure and agree a time slot in IST, UK or US hours.',
+          'In the session you share your screen. We trace the problem from the failed run to its cause using monitoring views, driver logs, the Spark UI or query plans.',
+          'You make the change in your own environment and rerun the job to confirm it works.',
+          'If the fix is a pattern you will reuse, we talk it through so you can apply it to the next pipeline yourself.',
+        ],
+      },
+      {
+        heading: 'Who uses Azure data engineer job support',
+        bullets: [
+          'SQL, ETL and BI developers moving into Azure data engineering.',
+          'Data engineers who know AWS or on-premises Hadoop and have joined an Azure project.',
+          'Engineers who have taken over a Data Factory or Databricks setup built by someone else.',
+          'Teams planning a lakehouse migration from Synapse or on-premises SQL Server.',
+        ],
+      },
+      {
+        heading: 'Getting the most from a session',
+        paragraphs: [
+          'Have the failed run open before the call: the ADF run ID, the Databricks job run or the slow query. For Spark problems, a run that shows the issue matters more than the code alone, because most of the evidence is in the Spark UI. Note roughly how much data the job reads and how that has changed.',
+          'We never ask for your passwords, keys, tokens or connection strings, and we do not take copies of your data.',
+        ],
+      },
+      {
+        heading: 'Related help',
+        paragraphs: [
+          'For Spark code and performance outside Azure, see [PySpark job support](/pyspark-job-support). For Snowflake work, see [Snowflake job support](/snowflake-job-support). For the infrastructure around the data platform, such as VNets, Private Endpoints and Azure DevOps pipelines, see [Azure job support](/azure-job-support). Preparing for a new role? Read the [data engineer interview questions](/blog/data-engineer-interview-questions) or book a [data engineer mock interview](/data-engineer-mock-interview).',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is Azure data engineer job support?',
+        answer:
+          'It is live help with your Azure data work, such as Data Factory pipelines, Databricks jobs, Delta Lake tables, Synapse and ADLS Gen2 access. You share your screen and make every change yourself; we help you find the cause and the fix.',
+      },
+      {
+        question: 'Can you help with Databricks performance problems?',
+        answer:
+          'Yes. We go through the Spark UI with you to find skew, large shuffles, spill and small-file problems, and test changes such as broadcast joins, repartitioning, OPTIMIZE or cluster sizing.',
+      },
+      {
+        question: 'Do you support Azure Data Factory CI/CD?',
+        answer:
+          'Yes. We help with Git integration, the publish branch, ARM template parameters, global parameters and release pipelines in Azure DevOps or GitHub Actions.',
+      },
+      {
+        question: 'Do you need access to my Azure subscription or data?',
+        answer:
+          'No. You use your own access and share your screen. We never ask for credentials and do not copy your data.',
+      },
+      {
+        question: 'Which time zones do you cover?',
+        answer:
+          'We have sessions in Indian business hours and in slots that suit UK and US working hours. Tell us your time zone when you book.',
+      },
+      {
+        question: 'How much does Azure data engineer job support cost?',
+        answer:
+          'It depends on how many hours you need and the services involved. Message us on WhatsApp for a quote in INR, USD or GBP.',
+      },
+    ],
+    related: ['/data-engineer-job-support', '/azure-job-support', '/pyspark-job-support', '/snowflake-job-support', '/data-engineering-training', '/data-engineer-mock-interview'],
+    schema: { type: 'Service', name: 'Azure Data Engineer Job Support' },
+  },
 ];
 
 export default pages;

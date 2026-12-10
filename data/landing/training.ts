@@ -115,7 +115,7 @@ const pages: LandingPageData[] = [
         answer: 'Ask us. Slots depend on trainer availability and the format you choose.',
       },
     ],
-    related: ['/devops-training', '/aws-training', '/corporate-training', '/certification-guidance', '/job-support', '/interview-preparation'],
+    related: ['/devops-training', '/aws-training', '/corporate-training', '/certification-guidance', '/tech-mentorship', '/job-support'],
     schema: { type: 'Service', name: 'IT Training Online' },
   },
 
@@ -949,6 +949,116 @@ const pages: LandingPageData[] = [
     ],
     related: ['/ai-ml-job-support', '/data-engineering-training', '/resume-linkedin-optimization', '/mock-interview-preparation', '/training'],
     schema: { type: 'Course', name: 'AI/ML Training Online' },
+  },
+
+  // ---------------------------------------------------------------- Mentorship
+  {
+    path: '/tech-mentorship',
+    cluster: 'training',
+    navLabel: 'Tech Mentorship',
+    title: 'Tech Mentorship Program: 1:1 & Group | CloudOpsDesk',
+    description:
+      'Tech mentorship with working engineers: 1:1 or group sessions of 1 to 3 hours, once a day on weekdays, for freshers, career switchers and experienced engineers.',
+    h1: 'Tech Mentorship Program with Working Engineers',
+    intro: [
+      'Our **tech mentorship program** pairs you with an engineer who does the work you want to do. Sessions run once a day on weekdays, last between one and three hours, and can be one-to-one or in a small group. Together you decide what to learn, build and practise, and the mentor keeps you moving.',
+      'It suits anyone in tech: a fresher choosing a direction, a tester or support engineer moving into development or DevOps, or an experienced engineer stepping up to a senior role or a new stack.',
+    ],
+    highlights: [
+      '1:1 or group sessions',
+      '1 to 3 hours per session',
+      'Once a day, Monday to Friday',
+      'All experience levels',
+    ],
+    sections: [
+      {
+        heading: 'How the mentorship works',
+        bullets: [
+          '**Session length:** 1 to 3 hours. Short sessions suit reviews and questions; longer ones suit hands-on work such as building a pipeline or debugging a project together. The length depends on your goal and your tech stack.',
+          '**Frequency:** once a day, Monday to Friday. Weekends are off, which gives you time to practise on your own.',
+          '**Format:** one-to-one sessions if you want the plan built entirely around you, or group sessions with other learners on the same track.',
+          '**Time zones:** slots in Indian, UK and US hours, agreed when you start.',
+        ],
+      },
+      {
+        heading: 'What a mentor helps with',
+        bullets: [
+          '**A learning plan:** what to learn first, what to skip, and in what order, for a target role such as DevOps engineer, cloud engineer, data engineer or full stack developer.',
+          '**Hands-on projects:** building something real, with review of your code, infrastructure or pipelines as you go.',
+          '**Code and design reviews:** feedback on how you structure code, name things, test and document.',
+          '**Career moves:** choosing between offers, preparing for a promotion conversation, or planning a switch into a new area.',
+          '**Interview readiness:** turning what you have built into clear answers, with practice questions along the way.',
+          '**Working habits:** reading unfamiliar codebases, writing tickets and pull requests, and handling on-call or production issues calmly.',
+        ],
+      },
+      {
+        heading: '1:1 or group: which to choose',
+        paragraphs: [
+          '**One-to-one** mentorship is best when your goal is specific: a role change, a stack you need to learn for a new job, or a project you want reviewed in depth. Every minute is spent on your work.',
+          '**Group** mentorship works well when several people share a goal, such as learning Kubernetes or preparing for cloud roles. You learn from other people\'s questions and mistakes as well as your own, and the cost is shared.',
+        ],
+      },
+      {
+        heading: 'Who the mentorship is for',
+        bullets: [
+          'Freshers and students who want direction and a portfolio project.',
+          'Testers, support engineers and system administrators moving into development, DevOps or cloud.',
+          'Developers learning a new stack or moving from frontend to full stack.',
+          'Experienced engineers preparing for senior, lead or architect roles.',
+          'Engineers returning to tech after a career break.',
+        ],
+      },
+      {
+        heading: 'Getting started',
+        steps: [
+          'Message us on WhatsApp with your current role, your goal and the technologies you work with.',
+          'We match you with a mentor whose work fits your goal and suggest a session length and format.',
+          'The first session sets the plan: what you will learn, build and practise, and how you will measure progress.',
+          'Daily weekday sessions follow, with work to try between them.',
+          'We review progress with you regularly and adjust the plan as your goal gets closer.',
+        ],
+      },
+      {
+        heading: 'Mentorship, training or job support?',
+        paragraphs: [
+          'Mentorship is guidance built around your own goal. If you want a structured syllabus for one tool, see our [training programs](/training), such as [DevOps training](/devops-training) or [AWS training](/aws-training). If you already have a job and need help with tasks at work, [IT job support](/job-support) is the better fit. Read [how we work](/ethics) for what we will and won\'t do.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How long is each mentorship session?',
+        answer:
+          'Between 1 and 3 hours. The length depends on what you are working on and your tech stack; we suggest a length when you start and adjust it as needed.',
+      },
+      {
+        question: 'How often are sessions held?',
+        answer:
+          'Once a day, Monday to Friday. Weekends are off.',
+      },
+      {
+        question: 'Is the mentorship one-to-one or in a group?',
+        answer:
+          'Both are available. Choose one-to-one for a plan built entirely around you, or a group if you share a goal with others.',
+      },
+      {
+        question: 'Who can join the tech mentorship program?',
+        answer:
+          'Anyone working in or moving into tech: freshers, career switchers, and experienced engineers aiming for senior roles or a new stack.',
+      },
+      {
+        question: 'Which technologies do mentors cover?',
+        answer:
+          'Mentors work across DevOps, cloud (AWS, Azure and GCP), Kubernetes, data engineering, AI/ML, full stack development, Java, Python and QA automation. Tell us your goal and we match a mentor to it.',
+      },
+      {
+        question: 'How much does mentorship cost?',
+        answer:
+          'It depends on session length, one-to-one or group, and how many weeks you need. Message us on WhatsApp for a quote in INR, USD or GBP.',
+      },
+    ],
+    related: ['/training', '/job-support', '/interview-preparation', '/resume-linkedin-optimization', '/devops-training', '/aws-training'],
+    schema: { type: 'Service', name: 'Tech Mentorship Program' },
   },
 ];
 
