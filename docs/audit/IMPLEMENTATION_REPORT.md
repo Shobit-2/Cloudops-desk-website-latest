@@ -115,6 +115,23 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 - **Owner confirmed** Azure Data Engineer job support, AWS mock interviews, software engineer resume writing and tech mentorship can be staffed (new pages planned for the week of 18 Dec).
 - Checked: build (86 pages prerendered, 85 in the sitemap), no mobile overflow on 85 pages at 360/390 px, no hydration or console errors on 10 changed pages, screenshots of the hero, footer, ethics page and the new cloud cards.
 
+## Brand and new pages (10 Dec 2026)
+
+- **Logo:** the "M" badge is replaced with a navy square and a cloud with a `>_` prompt, in the navbar, footer, About page, favicons, app icons, `logo.png` (schema), and the link-preview image. Social images are in `docs/brand/`.
+- **Google favicon:** added `/favicon.ico` (16/32/48 px) and 48, 96 and 192 px PNG icons. Before this, `/favicon.ico` returned 404 and no icon was a multiple of 48 px, so Google Search showed a blank globe.
+- **Four P1 landing pages** (from CONTENT_GAP_ANALYSIS.md; the owner confirmed each can be staffed):
+  - `/azure-data-engineer-job-support`: Data Factory, Databricks, Delta Lake, ADLS Gen2, Synapse, Fabric; typical issues; the ethics box.
+  - `/aws-mock-interview`: cloud engineer, solutions architect, AWS DevOps and data roles; topics and sample questions.
+  - `/software-engineer-resume-writing`: backend, frontend, full stack and mobile; before and after examples; India, US and UK formats.
+  - `/tech-mentorship`: format as confirmed by the owner (1 to 3 hours, once a day Monday to Friday, 1:1 or group, all levels).
+- **Internal links to the new pages:** site links (footer and hub breadcrumbs), `llms.txt`, /data-engineer-job-support, /mock-interview-preparation, /resume-linkedin-optimization, the /training hub, and the AWS and data engineer interview-question posts.
+- **Lead tracking:** WhatsApp clicks on /tech-mentorship now carry `service: Tech Mentorship`. The other three pages map to existing labels.
+- **Checked:**
+  - build: 90 pages prerendered;
+  - mobile: no overflow at 360 and 390 px on the four pages;
+  - console: no hydration or console errors on the four pages and the six pages that link to them;
+  - screenshot of /tech-mentorship.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

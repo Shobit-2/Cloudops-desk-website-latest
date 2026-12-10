@@ -224,7 +224,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
         <P>
           For structured learning, our <A to="/aws-training">AWS training</A> is hands-on and built around real tasks. If you
           want to hear how your answers land with an experienced engineer, book a{' '}
-          <A to="/devops-mock-interview">DevOps and cloud mock interview</A>. Already in an AWS role and stuck on a task? Our{' '}
+          <A to="/aws-mock-interview">AWS mock interview</A>. Already in an AWS role and stuck on a task? Our{' '}
           <A to="/aws-job-support">AWS job support</A> pairs you with an engineer over screen share. If the work spans Azure
           or GCP as well, see <A to="/cloud-job-support">cloud job support</A>.
         </P>
@@ -1208,7 +1208,8 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
           <A to="/data-engineer-mock-interview">data engineer mock interview</A>. If you need to build the skills first, see our{' '}
           <A to="/data-engineering-training">data engineering training</A>. Already in a data role and stuck on a pipeline? Our{' '}
           <A to="/data-engineer-job-support">data engineer job support</A> works through it with you, with dedicated help for{' '}
-          <A to="/pyspark-job-support">PySpark</A> and <A to="/snowflake-job-support">Snowflake</A>. If your pipelines feed
+          <A to="/pyspark-job-support">PySpark</A>, <A to="/snowflake-job-support">Snowflake</A> and{' '}
+          <A to="/azure-data-engineer-job-support">Azure Data Factory and Databricks</A>. If your pipelines feed
           machine learning models, <A to="/ai-ml-job-support">AI/ML job support</A> covers feature pipelines and model serving.
         </P>
       </>

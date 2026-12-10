@@ -107,7 +107,7 @@ const DataEngineerJobSupportPage: React.FC = () => {
             <li>6. The engineer explains how to spot skew early, so you can mention it in your design review rather than after an incident.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Much of this is Python work. If your role is more about Python services and scripts than pipelines, <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link> may suit you better.
+            Much of this is Python work. If your role is more about Python services and scripts than pipelines, <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link> may suit you better. Working mainly on Azure Data Factory, Databricks or Synapse? See <Link to="/azure-data-engineer-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Azure data engineer job support</Link>.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             To prepare, bring the job or DAG name, the full error and stack trace, the cluster or warehouse size, and a rough idea of data volumes before and after the problem started. If the issue is wrong numbers rather than a failure, bring one or two example records where the output is known to be wrong. That gives you something concrete to trace through the pipeline together.
