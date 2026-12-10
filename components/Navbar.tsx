@@ -6,13 +6,13 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 const serviceCategories = [
   {
-    label: 'Profile Marketing',
+    label: 'Resume & Job Applications',
     path: '/job-application',
     subItems: [
       { label: 'Resume & LinkedIn', path: '/resume-linkedin-optimization' },
       { label: 'DevOps Resume Writing', path: '/devops-resume-writing' },
       { label: 'Fresher IT Resume', path: '/fresher-it-resume-writing' },
-      { label: 'Job Application', path: '/job-application' },
+      { label: 'Job Application Service', path: '/job-application' },
     ],
   },
   {

@@ -103,7 +103,8 @@ const InterviewSupportPage: React.FC = () => {
             </ul>
             <p className="text-slate-600 dark:text-slate-300 mt-4">
               Have a week or more? Start with <Link to="/mock-interview-preparation" className="underline font-semibold">mock interviews</Link> and
-              structured <Link to="/interview-preparation" className="underline font-semibold">interview preparation</Link> instead. Interview-day prep works best on top of that.
+              structured <Link to="/interview-preparation" className="underline font-semibold">interview preparation</Link> instead. Interview-day prep works best on top of that. Still waiting for interview calls? Our{' '}
+              <Link to="/job-application" className="underline font-semibold">job application service</Link> applies to matching jobs for you every day.
             </p>
           </div>
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
@@ -149,6 +150,7 @@ const InterviewSupportPage: React.FC = () => {
             <Link to="/devops-mock-interview" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">DevOps Mock Interview</Link>
             <Link to="/system-design-mock-interview" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">System Design Mock</Link>
             <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume &amp; LinkedIn</Link>
+            <Link to="/job-application" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Job Application Service</Link>
           </div>
         </div>
 

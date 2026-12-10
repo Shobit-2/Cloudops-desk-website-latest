@@ -48,7 +48,7 @@ const Engagement: React.FC = () => {
                 <p className="text-primary-300 font-bold uppercase text-xs tracking-widest">Full Career Acceleration</p>
               </div>
               <ul className="space-y-5 mb-10 flex-grow">
-                {['Profile Marketing (Resume + LinkedIn)', 'Interview Prep & Mock Rounds', 'On-Job Support (Monthly)', 'Priority WhatsApp Response', 'Dedicated Career Mentor'].map((item) => (
+                {['Resume, LinkedIn & Job Applications', 'Interview Prep & Mock Rounds', 'On-Job Support (Monthly)', 'Priority WhatsApp Response', 'Dedicated Career Mentor'].map((item) => (
                   <li key={item} className="flex items-center gap-3 text-white font-medium">
                     <div className="p-1 bg-primary-500/20 rounded-full">
                       <Check className="w-4 h-4 text-primary-400" />

@@ -72,7 +72,7 @@ const Hero: React.FC = () => {
               </div>
 
               {[
-                { icon: <Briefcase className="w-5 h-5" />, label: 'Profile Marketing', sub: 'Resume · LinkedIn · Job Apps', color: 'text-primary-400', bg: 'bg-primary-500/10', slug: 'profile-marketing' },
+                { icon: <Briefcase className="w-5 h-5" />, label: 'Resume & Job Applications', sub: 'Resume · LinkedIn · We Apply For You', color: 'text-primary-400', bg: 'bg-primary-500/10', slug: 'profile-marketing' },
                 { icon: <Target className="w-5 h-5" />, label: 'Interview Prep', sub: 'Mock Interviews · Interview Day Prep', color: 'text-amber-400', bg: 'bg-amber-500/10', slug: 'interview-support' },
                 { icon: <Users className="w-5 h-5" />, label: 'Corporate Training', sub: 'Career Switch · Tech Upskilling', color: 'text-emerald-400', bg: 'bg-emerald-500/10', slug: 'corporate-training' },
                 { icon: <TrendingUp className="w-5 h-5" />, label: 'On-Job Support', sub: 'Real-time Help, IST/US/UK Shifts', color: 'text-purple-400', bg: 'bg-purple-500/10', slug: 'job-support' },

@@ -83,7 +83,7 @@ export const siteLinkGroups: SiteLinkGroup[] = [
       { label: 'Software Engineer Resume', path: '/software-engineer-resume-writing' },
       { label: 'DevOps Resume Writing', path: '/devops-resume-writing' },
       { label: 'Fresher IT Resume', path: '/fresher-it-resume-writing' },
-      { label: 'Job Application Support', path: '/job-application' },
+      { label: 'Job Application Service', path: '/job-application' },
       { label: 'Assignment Support', path: '/assignment-support' },
     ],
   },
