@@ -22,7 +22,7 @@ const services = [
     features: [
       { icon: <FileText className="w-5 h-5" />, text: 'ATS-Optimized Resume Writing', desc: 'Professionally crafted resumes tailored to pass the applicant tracking systems most employers use.' },
       { icon: <Linkedin className="w-5 h-5" />, text: 'LinkedIn Profile Optimization', desc: 'Complete overhaul of your LinkedIn — headline, summary, experience, skills, and endorsements strategy.' },
-      { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We send 20-30 targeted applications a week to roles that match your profile, with tailored cover letters.' },
+      { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We apply to 15–20 matching jobs a day on the job sites you agree, and log each one in a shared tracker. You attend the interviews.' },
       { icon: <Target className="w-5 h-5" />, text: 'Recruiter Outreach Strategy', desc: 'Direct outreach to hiring managers and recruiters at your target companies.' },
       { icon: <Award className="w-5 h-5" />, text: 'Portfolio & GitHub Audit', desc: 'Review and enhancement of your GitHub repos and portfolio projects to showcase real skills.' },
       { icon: <Star className="w-5 h-5" />, text: 'Personal Branding Coaching', desc: 'Learn to position yourself as a thought leader in your domain through content and networking.' },

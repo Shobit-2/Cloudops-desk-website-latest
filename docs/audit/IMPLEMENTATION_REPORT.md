@@ -155,6 +155,20 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
   - no page-level overflow at 360 and 390 px;
   - home FAQ screenshot checked.
 
+## /job-application rebuilt as a done-for-you application service (10 Dec 2026)
+
+- The page now describes the service as the owner described it:
+  - 15–20 applications a day on 10–15 job sites agreed with the client, in any country;
+  - the resume is prepared for the client;
+  - the client approves the role list, and every application goes in a shared tracker;
+  - price agreed on a call; no refunds, but a role can be replaced;
+  - the client attends every interview.
+- **Account use:** the page says applications use the client's accounts with written permission. It also warns that some job sites don't allow anyone else to use a member's account.
+- **Sections:** hero ("We apply. You interview."), fact tiles, what's included, a sample tracker labelled "Sample data shown", 5 steps, control and expectations, cross-links to interview prep, an 8-question FAQ, and a new title and description.
+- **Anonymous testimonial cards:** role, background, score out of 10, quote, and "Interviewed at" or industries. They come from `data/jobApplicationTestimonials.ts`, and the section stays hidden while the list is empty. Clients don't want to be named, so entries must be real client quotes, published with their permission.
+- Services page ("20–30 a week" → 15–20 a day) and `llms.txt` updated to match.
+- **Checked:** `tsc`, build, no hydration or console errors on `/job-application` and `/services`, no page overflow at 360 and 390 px, and screenshots of a temporary layout-test entry (removed before commit).
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

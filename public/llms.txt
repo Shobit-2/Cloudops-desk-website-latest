@@ -17,8 +17,8 @@ Professional ATS-friendly resume writing and LinkedIn profile optimization. Firs
 ### Mock Interview Preparation
 1-on-1 practice sessions with real industry experts. Covers technical interviews, system design, DSA, and behavioral rounds.
 
-### Profile Marketing / Job Application
-We make your IT profile visible to top recruiters.
+### Job Application Service
+Done-for-you job applications: CloudOpsDesk prepares the client's resume and applies to 15–20 matching jobs a day on 10–15 job sites agreed with the client, in any country, using the client's accounts with written permission. Every application is logged in a shared tracker. The client approves target roles and attends every interview personally. Pricing depends on role, location and tech stack; payments are non-refundable, and a role that turns out not to suit the client is replaced.
 
 ### Interview Day Prep
 Preparation around a scheduled interview: a 60–90 minute warm-up with a working engineer, a role brief, a remote setup check, debriefs between rounds and a post-interview review. CloudOpsDesk is never on the interview call and does not assist while an interview is in progress.

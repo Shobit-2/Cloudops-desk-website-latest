@@ -1,158 +1,274 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Star, UserRound } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import testimonials from '../data/jobApplicationTestimonials';
+
+const WHATSAPP = 'https://wa.me/919509100704';
+const linkClass = 'text-primary-600 dark:text-primary-400 underline underline-offset-2';
 
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  "name": "Job Application",
-  "provider": { "@type": "Organization", "name": "CloudOpsDesk", "url": "https://cloudopsdesk.in" },
-  "serviceType": "Job Application",
-  "description": "Job application service to help IT professionals get noticed by recruiters and attract more interview calls without applying to jobs."
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Job Application Service',
+  serviceType: 'Job Application Service',
+  provider: { '@type': 'Organization', name: 'CloudOpsDesk', url: 'https://cloudopsdesk.in' },
+  areaServed: 'Worldwide',
+  description:
+    'Done-for-you job application service: CloudOpsDesk prepares your resume and applies to 15 to 20 matching jobs a day on the job sites you agree, in any country. You attend the interviews.',
 };
+
+const included = [
+  { title: 'Resume prepared for you', text: 'An ATS-friendly resume written for your target roles, plus variants for different role types.' },
+  { title: '15–20 applications a day', text: 'Tailored applications to roles that match your skills, experience, location and work authorisation.' },
+  { title: '10–15 job sites', text: 'LinkedIn, Indeed, Naukri, Dice, company career sites and regional boards, chosen with you for your target countries.' },
+  { title: 'Role list you approve', text: 'We agree target roles, seniority, locations and salary range with you before the first application.' },
+  { title: 'Shared tracker', text: 'Every application logged with company, role, date and status, so you always know where you stand.' },
+  { title: 'Interview-ready support', text: 'Add mock interviews or interview day prep when the calls start coming in.' },
+];
+
+const steps = [
+  { title: 'Discovery call', text: 'We discuss your experience, target roles, countries and the job sites to use. You get a quote based on role, location and tech stack.' },
+  { title: 'Resume and profiles', text: 'We prepare your resume and update your profiles on the agreed job sites, using only true information.' },
+  { title: 'You approve the plan', text: 'You confirm the role list, locations and any companies to avoid, including your current employer.' },
+  { title: 'We apply every day', text: 'Our team submits 15–20 tailored applications a day and logs each one in your tracker.' },
+  { title: 'You interview', text: 'Recruiters contact you directly. You attend every interview yourself, and we help you prepare.' },
+];
+
+const sampleTracker = [
+  { company: 'Fintech company', location: 'London, UK', role: 'Senior DevOps Engineer', date: '2 Mar', status: 'Interview scheduled' },
+  { company: 'SaaS company', location: 'Austin, US', role: 'Cloud Engineer (AWS)', date: '2 Mar', status: 'Recruiter screen' },
+  { company: 'E-commerce company', location: 'Bengaluru, IN', role: 'Platform Engineer', date: '1 Mar', status: 'Applied' },
+  { company: 'Healthcare tech company', location: 'Toronto, CA', role: 'Site Reliability Engineer', date: '1 Mar', status: 'Applied' },
+  { company: 'Logistics company', location: 'Dubai, AE', role: 'DevOps Engineer', date: '28 Feb', status: 'Not selected' },
+];
+
+const statusClass = (s: string) =>
+  s.startsWith('Interview') ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+    : s.startsWith('Recruiter') ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300'
+    : s.startsWith('Not') ? 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+    : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+
+const card = 'bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm';
+const h2 = 'text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-4';
+const chip = 'inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300';
 
 const ProfileMarketingPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="Job Application Support for IT Roles | CloudOpsDesk"
-        description="Job application support for IT professionals. We optimise your LinkedIn and Naukri profiles and run targeted outreach so recruiters can find you."
+        title="Job Application Service: We Apply, You Interview"
+        description="We prepare your resume and apply to 15–20 matching jobs a day on 10–15 job sites, in any country, and log each one in a tracker. You attend the interviews."
         canonical="/job-application"
-        keywords="job application support, recruiter visibility service, how to get interview calls, job application strategy, job search strategy, get recruiter calls"
+        keywords="job application service, apply for jobs on my behalf, done for you job applications, job search assistant, reverse recruiting, it job application service"
         schema={schema}
       />
-      <section className="pt-32 pb-20 px-4 max-w-6xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-          Job Application
+      <section className="pt-32 pb-12 px-4 max-w-6xl mx-auto">
+        <p className="text-sm font-bold tracking-wide uppercase text-primary-600 dark:text-primary-400 mb-3">Job Application Service</p>
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-6">
+          We apply.<br />You interview.
         </h1>
-        <p className="text-lg text-slate-600 dark:text-slate-300 mb-4 max-w-3xl">
-          Tired of applying to hundreds of jobs with no response? Our job application service makes your profile easier for recruiters to find, so more opportunities can come to you.
+        <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 mb-8 max-w-3xl leading-relaxed">
+          Stop spending your evenings filling in application forms. Our team prepares your resume, finds roles that fit you and
+          submits <strong className="text-slate-900 dark:text-white">15–20 tailored applications every day</strong> on the job
+          sites you choose, in any country. You spend your time preparing for interviews.
         </p>
         <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Profile Optimisation + Outreach</span>
-          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">All IT Domains</span>
+          <a href={`${WHATSAPP}?text=${encodeURIComponent("Hi CloudOpsDesk, I'm interested in the job application service.")}`} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl font-bold hover:bg-primary-600 transition-colors">
+            Get started on WhatsApp <ArrowRight className="w-4 h-4" />
+          </a>
+          <a href="#quote" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary-500 transition-colors">
+            Book a free discovery call
+          </a>
         </div>
 
-        <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-2xl p-8 mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why You're Not Getting Interview Calls</h2>
-          <ul className="space-y-3 text-slate-700 dark:text-slate-300">
-            <li>• Your profile is not optimized for recruiter search algorithms</li>
-            <li>• You're only using job portals (LinkedIn apply button, Indeed)</li>
-            <li>• Your profile doesn't appear when recruiters search for your skills</li>
-            <li>• No proactive outreach strategy to hiring managers</li>
-            <li>• Wrong keywords in your profile — recruiters can't find you</li>
-          </ul>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14">
+          {[
+            ['15–20', 'applications a day'],
+            ['10–15', 'job sites per client'],
+            ['Any country', 'US, UK, Canada, Europe, India, Gulf and more'],
+            ['You approve', 'every target role'],
+          ].map(([big, small]) => (
+            <div key={big} className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm">
+              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{big}</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">{small}</div>
+            </div>
+          ))}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 mb-10">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What We Do For You</h2>
-            <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-              <li>🎯 Profile optimization across all job portals</li>
-              <li>📧 Targeted outreach to relevant recruiters</li>
-              <li>🔑 Keyword optimization for recruiter searches</li>
-              <li>📊 LinkedIn, Indeed, Glassdoor profile boost</li>
-              <li>🤝 Direct connection with hiring managers</li>
-              <li>📈 Weekly progress report on profile views & calls</li>
+        <div className="mb-14">
+          <h2 className={h2}>Everything included</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {included.map((i) => (
+              <div key={i.title} className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-bold text-slate-900 dark:text-white mb-1">{i.title}</h3>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{i.text}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={`${card} mb-14`}>
+          <h2 className={h2}>Every application tracked for you</h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+            You get a shared tracker that lists each application with the company, role, date and status. You can see what
+            was sent, what is moving, and where to focus your interview preparation.
+          </p>
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[560px] text-sm text-left">
+              <caption className="text-left text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">Sample data shown</caption>
+              <thead>
+                <tr className="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <th scope="col" className="py-2 pr-4 font-semibold">Company</th>
+                  <th scope="col" className="py-2 pr-4 font-semibold">Role</th>
+                  <th scope="col" className="py-2 pr-4 font-semibold">Applied</th>
+                  <th scope="col" className="py-2 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sampleTracker.map((r) => (
+                  <tr key={r.role} className="border-b border-slate-100 dark:border-slate-700/60 last:border-0">
+                    <td className="py-3 pr-4 text-slate-900 dark:text-white">{r.company}<div className="text-xs text-slate-500 dark:text-slate-400">{r.location}</div></td>
+                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">{r.role}</td>
+                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">{r.date}</td>
+                    <td className="py-3"><span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass(r.status)}`}>{r.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="mb-14">
+          <h2 className={h2}>How it works</h2>
+          <ol className="grid md:grid-cols-5 gap-4">
+            {steps.map((s, i) => (
+              <li key={s.title} className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400 font-black flex items-center justify-center mb-3">{i + 1}</div>
+                <h3 className="font-bold text-slate-900 dark:text-white mb-1">{s.title}</h3>
+                <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {testimonials.length > 0 && (
+          <div className="mb-14">
+            <h2 className={h2}>Real clients. Real interviews.</h2>
+            <p className="text-slate-600 dark:text-slate-300 mb-6 max-w-3xl">
+              Our clients&apos; own words. Most prefer not to be named, so we show their role and background instead.
+            </p>
+            <div className="grid md:grid-cols-2 gap-5">
+              {testimonials.map((t, idx) => (
+                <figure key={idx} className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col">
+                  <figcaption className="flex items-start gap-4 mb-5">
+                    <div className="w-12 h-12 rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                      <UserRound className="w-6 h-6" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-slate-900 dark:text-white">{t.role}</div>
+                      {t.background && <div className="text-sm text-slate-600 dark:text-slate-400">{t.background}</div>}
+                      {t.score !== undefined && (
+                        <div className="flex gap-0.5 text-amber-500 mt-1" aria-hidden="true">
+                          {Array.from({ length: 5 }, (_, i) => <Star key={i} className={`w-4 h-4 ${i < Math.round(t.score! / 2) ? 'fill-current' : ''}`} />)}
+                        </div>
+                      )}
+                    </div>
+                    {t.score !== undefined && (
+                      <div className="text-xl font-black text-amber-600 dark:text-amber-400" aria-label={`Rated ${t.score} out of 10`}>{t.score}/10</div>
+                    )}
+                  </figcaption>
+                  <blockquote className="text-slate-700 dark:text-slate-300 italic leading-relaxed flex-1">“{t.quote}”</blockquote>
+                  {((t.interviewedAt && t.interviewedAt.length > 0) || (t.industries && t.industries.length > 0)) && (
+                    <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700">
+                      <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 text-center mb-3">
+                        {t.interviewedAt && t.interviewedAt.length > 0 ? 'Interviewed at' : 'Interviewed with'}
+                      </div>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        {(t.interviewedAt && t.interviewedAt.length > 0 ? t.interviewedAt : t.industries!.map((i) => `${i} companies`)).map((c) => (
+                          <span key={c} className={chip}>{c}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="grid md:grid-cols-2 gap-6 mb-14">
+          <div className={card}>
+            <h2 className={h2}>What you stay in control of</h2>
+            <ul className="space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li>• <strong className="text-slate-900 dark:text-white">Which roles and companies.</strong> You approve the role list and can exclude any employer, including your current one.</li>
+              <li>• <strong className="text-slate-900 dark:text-white">Your accounts.</strong> We apply through the job sites you agree on, using your accounts with your written permission. You can change your passwords at any time, and we stop on request.</li>
+              <li>• <strong className="text-slate-900 dark:text-white">Your facts.</strong> Every application uses true information. We never add employers, experience, skills or qualifications you do not have.</li>
+              <li>• <strong className="text-slate-900 dark:text-white">Your interviews.</strong> Recruiters contact you directly, and you attend every interview yourself.</li>
             </ul>
           </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What You Can Expect</h2>
-            <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-              <li>✅ A profile that shows up for the right recruiter searches</li>
-              <li>✅ Applications aimed at roles that fit your skills</li>
-              <li>✅ Clear weekly reporting on views and responses</li>
-              <li>✅ Positioning that supports a fair salary discussion</li>
-              <li>✅ Recruiter connections that help with future moves</li>
-            </ul>
+          <div className={card}>
+            <h2 className={h2}>Honest expectations</h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              More applications improve your chances, but no service can promise interviews or a job. Hiring depends on demand
+              for your skills, your experience, location, work authorisation, notice period and timing.
+            </p>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Payments are not refundable. If a role we applied to turns out not to suit you, we replace it with another
+              application. Some job sites do not allow anyone else to use a member&apos;s account; we explain the options for
+              each site on the discovery call so you can decide.
+            </p>
           </div>
         </div>
 
-        {/* How Job Application Strategy Works */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">The Smart Job Application Strategy</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Most IT professionals waste months mass-applying to hundreds of jobs with generic applications, getting zero callbacks. The problem is not your skills — it is your visibility. Recruiters search for candidates using specific keywords, and if your profiles are not optimized with the right terms, you remain invisible to them.
-          </p>
+        <div className={`${card} mb-14`}>
+          <h2 className={h2}>When the calls start, be ready</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Our job application service takes a targeted approach. We optimize your profiles across LinkedIn, Indeed, Naukri, and other platforms with domain-specific keywords, then proactively connect you with hiring managers and recruiters in your target companies. You see the activity in a weekly report, so nothing is hidden.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">How Our Profile Marketing Works</h2>
-          <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-            <li>1. Profile review: we check your resume, LinkedIn and job portal profiles such as Naukri, and how they appear for the searches recruiters in your field run.</li>
-            <li>2. Positioning: we agree the target roles, seniority, locations and work mode with you, so effort goes into jobs you actually want.</li>
-            <li>3. Optimisation: headlines, summaries, skills and keywords are updated to match those roles. If your resume needs a full rewrite first, we suggest <Link to="/resume-linkedin-optimization" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">resume and LinkedIn optimization</Link>.</li>
-            <li>4. Outreach: we identify relevant openings and recruiters, and prepare targeted applications and messages.</li>
-            <li>5. Weekly update: you get a summary of profile views, applications and responses, so you can see what is working and what to change.</li>
-          </ul>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What You Stay in Control Of</h2>
-          <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-            <li>• Which roles, companies and locations you are put forward for. You can exclude any employer, including your current one.</li>
-            <li>• Your accounts. Tell us how you want profile changes and applications handled, and we work within that.</li>
-            <li>• Every conversation. Recruiters contact you directly, and you decide which ones to take forward.</li>
-            <li>• Your facts. Everything on your profile must be true. We will not add employers, experience or skills you do not have.</li>
-          </ul>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Honest Expectations</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            No service can promise interview calls or a job. Hiring depends on demand for your skills, your experience level, notice period, location and timing. Better visibility improves your chances of being found. It does not decide the outcome.
-          </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            A few things that affect results: a long notice period reduces calls from companies that need someone quickly. Niche roles have fewer openings. Freshers face more competition, so projects and certifications matter more, and <Link to="/fresher-it-resume-writing" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">a fresher-focused resume</Link> helps. If we think your profile needs work before marketing makes sense, we will tell you up front.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Where Recruiters Look for IT Candidates</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            In India, most IT recruiters search Naukri and LinkedIn first. For roles abroad, LinkedIn matters most, along with regional job boards. Each platform ranks profiles differently. Naukri gives weight to how recently a profile was updated and to the key skills field. LinkedIn search leans on your headline, current title, skills and location settings.
-          </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            That is why we update each profile separately rather than pasting the same text everywhere. Small details count: a current title that matches what recruiters type, a notice period that is filled in, and preferred locations that match the jobs you want.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Getting Ready for Recruiter Calls</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            When recruiters call, you need to be ready. Keep a short self-introduction prepared, know your notice period and expected salary, and practise talking about your main project. Our <Link to="/interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">interview preparation</Link> coaching and a role-specific <Link to="/devops-mock-interview" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps mock interview</Link> help you turn those calls into offers. If you want a certification to strengthen your profile, see our <Link to="/certification-guidance" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">certification guidance</Link>.
+            More applications mean more recruiter screens and technical rounds. Pair the service with a{' '}
+            <Link to="/mock-interview-preparation" className={linkClass}>mock interview</Link> for your target role, our{' '}
+            <Link to="/interview-preparation" className={linkClass}>interview preparation</Link> coaching, or{' '}
+            <Link to="/interview-support" className={linkClass}>interview day prep</Link> before an important round. If you only
+            want a new resume and LinkedIn profile, see{' '}
+            <Link to="/resume-linkedin-optimization" className={linkClass}>resume and LinkedIn optimization</Link>; freshers can
+            start with a <Link to="/fresher-it-resume-writing" className={linkClass}>fresher-focused resume</Link>.
           </p>
         </div>
 
         <FAQSection faqs={[
-          { question: 'How is this different from just applying on job portals?', answer: 'Job portals show your application to one recruiter for one job. Our service optimizes your entire profile so that recruiters actively searching for your skills find you organically. This means multiple opportunities come to you, rather than you chasing each one individually.' },
-          { question: 'Which job portals do you optimize profiles on?', answer: 'We optimize your profiles on LinkedIn, Naukri, Indeed, Glassdoor, Dice, and other relevant platforms based on your target geography and domain. Each portal has different algorithm behaviors, and we optimize accordingly.' },
-          { question: 'How soon will I start getting interview calls?', answer: 'We cannot promise a timeline. It depends on your domain, experience level, notice period and current demand for your skills. Your weekly report shows profile views and responses, so you can see how things are moving.' },
-          { question: 'Is this service available for freshers?', answer: 'Yes, we help freshers and experienced professionals alike. For freshers, we focus on highlighting projects, internships, certifications, and academic achievements to position you competitively in the entry-level market.' },
-          { question: 'Do you guarantee job placement?', answer: 'We do not guarantee placement as hiring decisions are made by companies. What we do is make your profile easier to find and put it in front of relevant recruiters, which improves your chances.' },
-          { question: 'Can you help with job applications for roles outside India?', answer: 'Yes, we help professionals target roles in India, US, Canada, UK, Middle East, and Singapore. Our profile optimization includes location-specific keywords and recruiter outreach strategies for international job markets.' },
-          { question: "What do I need to share to get started?", answer: "Your current resume, links to your LinkedIn and job portal profiles, your target roles and locations, notice period and any companies you want to avoid. We use that to plan the positioning and outreach." },
+          { question: 'What is a job application service?', answer: 'It is a done-for-you service where our team finds jobs that match your profile and submits applications for you, so you can focus on interviews. We prepare your resume, apply to 15–20 matching jobs a day on the job sites you agree, and log every application in a shared tracker.' },
+          { question: 'How many applications do you send?', answer: '15–20 tailored applications a day, to roles from the list you approve. We prefer well-matched applications over mass-applying to anything.' },
+          { question: 'Which job sites and countries do you cover?', answer: 'We use 10–15 job sites per client, such as LinkedIn, Indeed, Naukri, Dice, company career sites and regional job boards. We choose them with you based on your target countries. We support job searches in any country.' },
+          { question: 'Do you write my resume as well?', answer: 'Yes. We prepare an ATS-friendly resume for your target roles before we start applying, and update your profiles on the agreed job sites. Everything on them must be true.' },
+          { question: 'Who attends the interviews?', answer: 'You do. Recruiters contact you directly, and you attend every interview yourself. We can help you prepare with mock interviews and interview day prep.' },
+          { question: 'How much does it cost?', answer: 'It depends on the role, location and tech stack. We agree a price on the discovery call and quote in INR, USD or GBP.' },
+          { question: 'Do you offer refunds?', answer: 'No. Payments are not refundable. If a role we applied to turns out not to suit you, we replace it with another application.' },
+          { question: 'Can you guarantee interviews or a job?', answer: 'No. Hiring decisions are made by employers. We increase the number of well-matched applications and keep everything tracked, which improves your chances.' },
         ]} />
 
-        {/* Explore More Services */}
         <div className="mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Explore More Services</h2>
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Explore more services</h2>
           <div className="flex flex-wrap gap-3">
-            <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume & LinkedIn</Link>
-            <Link to="/mock-interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Mock Interview Prep</Link>
-            <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Preparation</Link>
-            <Link to="/job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">IT Job Support</Link>
-            <Link to="/corporate-training" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Corporate Training</Link>
+            {[
+              ['/resume-linkedin-optimization', 'Resume & LinkedIn'],
+              ['/software-engineer-resume-writing', 'Software Engineer Resume'],
+              ['/mock-interview-preparation', 'Mock Interviews'],
+              ['/interview-preparation', 'Interview Preparation'],
+              ['/interview-support', 'Interview Day Prep'],
+            ].map(([to, label]) => (
+              <Link key={to} to={to} className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">{label}</Link>
+            ))}
           </div>
         </div>
-
-        <QuoteForm />
       </section>
+      <QuoteForm />
     </>
   );
 };
