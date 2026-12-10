@@ -158,7 +158,7 @@ const TestimonialsPage: React.FC = () => {
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{t.name}</h3>
                   <p className="text-primary-500 font-bold text-xs uppercase tracking-[0.2em] mt-1">{t.role}</p>
-                  <span className="mt-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-primary-500/10 to-sky-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
+                  <span className="mt-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-primary-500/10 to-sky-500/10 border border-primary-500/20 text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
                     {t.service}
                   </span>
                   <a

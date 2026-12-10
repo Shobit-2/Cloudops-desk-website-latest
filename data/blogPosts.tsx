@@ -266,7 +266,7 @@ const corePosts: BlogPost[] = [
         <H2>Typical areas of support</H2>
         <UL>
           <li><A to="/devops-job-support">DevOps</A>: Jenkins and GitHub Actions failures, Helm charts, monitoring setup, plus dedicated help for <A to="/kubernetes-job-support">Kubernetes</A> and <A to="/terraform-job-support">Terraform</A>.</li>
-          <li><A to="/aws-job-support">AWS</A>, <A to="/azure-job-support">Azure</A> and <A to="/gcp-job-support">GCP</A>: IAM issues, networking, cost clean-up, migrations.</li>
+          <li><A to="/aws-job-support">AWS</A>, <A to="/azure-job-support">Azure</A> and <A to="/gcp-job-support">GCP</A>, or <A to="/cloud-job-support">several clouds at once</A>: IAM issues, networking, cost clean-up, migrations.</li>
           <li><A to="/data-engineer-job-support">Data engineering</A>: Spark performance, Airflow DAGs, Snowflake and dbt models.</li>
           <li><A to="/full-stack-job-support">Full stack</A>: React, Node.js, <A to="/java-job-support">Java Spring Boot</A> and <A to="/python-job-support">Python</A> APIs.</li>
           <li><A to="/qa-job-support">QA automation</A>: Selenium, Playwright, Cypress and API test frameworks.</li>
@@ -432,7 +432,8 @@ kubectl exec -it dnsutils -- nslookup my-svc.my-namespace`}</Code>
         <P>
           Write down what you checked as you go. When you escalate or hand over, that list is the fastest way for someone
           else to help. If you are stuck on a production cluster at work, our engineers provide{' '}
-          <A to="/kubernetes-job-support">Kubernetes job support</A> for EKS, AKS and GKE. To build these skills from the
+          <A to="/kubernetes-job-support">Kubernetes job support</A> for EKS, AKS and GKE, and{' '}
+          <A to="/devops-job-support">DevOps job support</A> for the CI/CD pipelines that deploy to them. To build these skills from the
           ground up, see our <A to="/kubernetes-training">Kubernetes training</A> and{' '}
           <A to="/cka-certification-training">CKA certification training</A>. The same scenarios also come up in our{' '}
           <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A>.
@@ -636,7 +637,8 @@ terraform state push restored.tfstate`}</Code>
         </P>
         <P>
           Stuck on a Terraform problem at work? Our <A to="/terraform-job-support">Terraform job support</A> engineers work
-          through state issues, module refactors and pipeline failures with you over screen share.
+          through state issues, module refactors and pipeline failures with you over screen share. If the lock problem is
+          really an S3 or IAM permission issue, <A to="/aws-job-support">AWS job support</A> covers that side.
         </P>
       </>
     ),

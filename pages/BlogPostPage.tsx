@@ -115,7 +115,7 @@ const BlogPostPage: React.FC = () => {
               to={`/blog/${p.slug}`}
               className="block p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors"
             >
-              <p className="text-[10px] font-black tracking-widest uppercase text-slate-500 mb-2">{p.category}</p>
+              <p className="text-xs font-black tracking-widest uppercase text-slate-500 mb-2">{p.category}</p>
               <p className="font-bold text-slate-900 dark:text-white">{p.title}</p>
             </Link>
           ))}

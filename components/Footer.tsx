@@ -40,7 +40,7 @@ const Footer: React.FC = () => {
                     <Mail className="w-6 h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">Email Us</div>
+                    <div className="text-xs font-black uppercase tracking-widest opacity-70">Email Us</div>
                     <div className="font-bold text-slate-900 dark:text-white">Direct Inquiry</div>
                   </div>
                 </Button>
@@ -51,7 +51,7 @@ const Footer: React.FC = () => {
                     <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">WhatsApp</div>
+                    <div className="text-xs font-black uppercase tracking-widest opacity-70">WhatsApp</div>
                     <div className="font-bold text-slate-900 dark:text-white">Chat With Us</div>
                   </div>
                 </Button>
@@ -64,7 +64,7 @@ const Footer: React.FC = () => {
                     <Linkedin className="w-6 h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">LinkedIn</div>
+                    <div className="text-xs font-black uppercase tracking-widest opacity-70">LinkedIn</div>
                     <div className="font-bold text-slate-900 dark:text-white">Company Updates</div>
                   </div>
                 </Button>
@@ -75,7 +75,7 @@ const Footer: React.FC = () => {
                     <Youtube className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] font-black uppercase tracking-widest opacity-70">YouTube</div>
+                    <div className="text-xs font-black uppercase tracking-widest opacity-70">YouTube</div>
                     <div className="font-bold text-slate-900 dark:text-white">Videos &amp; Guides</div>
                   </div>
                 </Button>
@@ -126,6 +126,7 @@ const Footer: React.FC = () => {
           <div className="flex flex-wrap gap-2 sm:gap-6 items-center">
             <Link to="/privacy-policy" className="px-3 py-1.5 rounded-lg hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest">Privacy</Link>
             <Link to="/terms" className="px-3 py-1.5 rounded-lg hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest">Terms</Link>
+            <Link to="/ethics" className="px-3 py-1.5 rounded-lg hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest">Ethics</Link>
             <button
               onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}
               className="px-3 py-1.5 rounded-lg hover:text-primary-500 transition-all text-xs font-bold uppercase tracking-widest"

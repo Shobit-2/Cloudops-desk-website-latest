@@ -2,34 +2,35 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
+import EthicsNote from '../components/EthicsNote';
 import FAQSection from '../components/FAQSection';
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "name": "Cloud Engineer Job Support India",
+  "name": "Cloud Job Support for AWS, Azure and GCP",
   "provider": { "@type": "Organization", "name": "CloudOpsDesk", "url": "https://cloudopsdesk.in" },
   "serviceType": "Cloud Engineer Job Support",
-  "description": "Real-time job support for Cloud Engineers working with AWS, Azure, GCP and multi-cloud environments in India.",
-  "areaServed": { "@type": "Country", "name": "India" }
+  "description": "Screen-share job support for cloud engineers working with AWS, Azure, GCP and multi-cloud environments, in IST, UK and US hours.",
+  "areaServed": "Worldwide"
 };
 
 const CloudJobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="Cloud Engineer Job Support India | AWS, Azure, GCP"
-        description="Cloud engineer job support for AWS, Azure and GCP. Screen-share help with networking, IAM, migrations and multi-cloud setups, in IST, US and UK shifts."
+        title="Cloud Job Support: AWS, Azure & GCP Engineer Help"
+        description="Cloud job support from working engineers: screen-share help with AWS, Azure and GCP networking, IAM, migrations and costs, in IST, UK and US hours."
         canonical="/cloud-job-support"
-        keywords="cloud engineer job support, aws cloud job support india, azure job support, gcp job support, cloud infrastructure support, cloud migration help india"
+        keywords="cloud job support, cloud support, cloud engineer job support, aws cloud job support india, azure job support, gcp job support, cloud infrastructure support, cloud migration help india"
         schema={schema}
       />
       <section className="pt-32 pb-20 px-4 max-w-6xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-          Cloud Engineer Job Support India
+          Cloud Job Support for AWS, Azure and GCP Engineers
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Struggling with cloud infrastructure tasks, migrations, or cost optimization? Our experienced cloud engineers provide real-time support across AWS, Azure, and GCP.
+          Stuck on a cloud task at work: a private endpoint that won&apos;t resolve, an IAM denial you can&apos;t explain, a migration with a fixed cutover window? Our cloud support sessions pair you with a working cloud engineer over screen share. You stay in your own console; they help you find the cause and fix it.
         </p>
 
         <div className="grid md:grid-cols-3 gap-6 mb-10">
@@ -72,19 +73,52 @@ const CloudJobSupportPage: React.FC = () => {
               <li>✅ Urgent-issue help across IST, US & UK shifts</li>
               <li>✅ Screen-share based real-time guidance</li>
               <li>✅ Help you learn while delivering</li>
-              <li>✅ Affordable India pricing</li>
+              <li>✅ Quotes in INR, USD or GBP</li>
             </ul>
           </div>
         </div>
 
-        {/* Cloud Engineering Landscape */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Cloud Engineering: The Backbone of Modern IT</h2>
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Where to Look First on Each Cloud</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Cloud infrastructure is the foundation of every modern application. As organizations migrate to AWS, Azure, and GCP, the demand for skilled cloud engineers who can design, deploy, and manage cloud-native architectures keeps growing. Cloud roles require expertise across networking, security, compute, storage, and automation — a broad skillset that takes years to develop.
+            Most cloud support calls start with the same four questions. Each provider has its own built-in tool for answering them, and knowing which one to open saves a lot of guessing:
           </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Our cloud job support accelerates your learning curve by providing real-time guidance from engineers who have designed and managed production cloud environments. Whether you are architecting a VPC, setting up cross-account IAM policies, or optimizing cloud costs, our experts help you deliver confidently.
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+              <h3 className="font-bold text-slate-900 dark:text-white mb-3">Who is allowed to do what</h3>
+              <dl className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">AWS: </dt><dd className="inline">IAM policy simulator, CloudTrail event history</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">Azure: </dt><dd className="inline">Activity log, &quot;Check access&quot; on the resource</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">GCP: </dt><dd className="inline">Policy Troubleshooter, Cloud Audit Logs</dd></div>
+              </dl>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+              <h3 className="font-bold text-slate-900 dark:text-white mb-3">Can traffic get from A to B</h3>
+              <dl className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">AWS: </dt><dd className="inline">VPC Reachability Analyzer, VPC Flow Logs</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">Azure: </dt><dd className="inline">Network Watcher: IP flow verify, Connection troubleshoot</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">GCP: </dt><dd className="inline">Connectivity Tests, VPC Flow Logs</dd></div>
+              </dl>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+              <h3 className="font-bold text-slate-900 dark:text-white mb-3">Is a guardrail blocking it</h3>
+              <dl className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">AWS: </dt><dd className="inline">Service control policies (Organizations)</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">Azure: </dt><dd className="inline">Azure Policy compliance and deny events</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">GCP: </dt><dd className="inline">Organization policy constraints</dd></div>
+              </dl>
+            </div>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+              <h3 className="font-bold text-slate-900 dark:text-white mb-3">Where did the money go</h3>
+              <dl className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">AWS: </dt><dd className="inline">Cost Explorer, Cost and Usage Report</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">Azure: </dt><dd className="inline">Cost Management cost analysis</dd></div>
+                <div><dt className="inline font-bold text-slate-900 dark:text-white">GCP: </dt><dd className="inline">Billing reports, BigQuery billing export</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mt-4">
+            An engineer who has used all three can show you where the providers behave differently, for example how a deny in an AWS service control policy overrides an allow in IAM, or how an Azure role assigned at the resource-group scope does not reach a resource in another group.
           </p>
         </div>
 
@@ -156,12 +190,13 @@ const CloudJobSupportPage: React.FC = () => {
         </div>
 
         <FAQSection faqs={[
-          { question: 'Which cloud platforms do you provide support for?', answer: 'We provide comprehensive support for all three major cloud platforms — AWS, Microsoft Azure, and Google Cloud Platform (GCP). Our engineers have hands-on production experience with the core services on each platform, including compute, networking, storage, databases, security, and serverless services.' },
+          { question: 'What is cloud job support?', answer: 'Cloud job support is one-to-one help with the cloud work you are doing in your job. You share your screen, explain the task or error, and a working cloud engineer helps you find the cause and fix it. You keep control of your accounts and do the work yourself; we never ask for credentials.' },
+          { question: 'Which cloud platforms do you provide support for?', answer: 'AWS, Microsoft Azure and Google Cloud (GCP), plus setups that use more than one of them. Sessions cover compute, networking, storage, databases, identity and access, serverless and containers.' },
           { question: 'Can you help with multi-cloud and hybrid cloud setups?', answer: 'Yes, we support multi-cloud architectures that span AWS, Azure, and GCP, as well as hybrid cloud setups connecting on-premises infrastructure with cloud services. We help with cross-cloud networking, unified monitoring, and consistent security policies across environments.' },
-          { question: 'Do you help with cloud cost optimization?', answer: 'Absolutely. Cost optimization is a critical part of cloud management. We help with right-sizing instances, implementing reserved/spot instances, setting up cost alerts, analyzing billing data, and designing cost-efficient architectures.' },
-          { question: 'Can I get help with cloud security and compliance?', answer: 'Yes, cloud security is integral to our support. We help with IAM policy design, VPC security groups, encryption at rest and in transit, compliance frameworks (SOC 2, HIPAA, PCI DSS), security auditing, and implementing least-privilege access patterns.' },
+          { question: 'Do you help with cloud cost optimization?', answer: 'Yes. We help with right-sizing instances, implementing reserved/spot instances, setting up cost alerts, analyzing billing data, and designing cost-efficient architectures.' },
+          { question: 'Can I get help with cloud security and compliance?', answer: 'Yes. We help with IAM policy design, VPC security groups, encryption at rest and in transit, compliance frameworks (SOC 2, HIPAA, PCI DSS), security auditing, and implementing least-privilege access patterns.' },
           { question: 'Do you support serverless and container workloads?', answer: 'Yes, we cover serverless architectures (Lambda, Azure Functions, Cloud Functions), container orchestration (EKS, AKS, GKE), and serverless containers (Fargate, Cloud Run). We help you choose the right compute model and optimize for performance and cost.' },
-          { question: 'Is cloud job support useful for Solutions Architect roles?', answer: 'Yes, many of our clients are in Solutions Architect positions. We help with architecture design reviews, Well-Architected Framework assessments, migration planning, and preparing architecture documentation and diagrams for stakeholder presentations.' },
+          { question: 'Is cloud job support useful for Solutions Architect roles?', answer: 'Yes. For solutions architects we help with architecture design reviews, Well-Architected Framework assessments, migration planning, and preparing architecture documentation and diagrams for stakeholder presentations.' },
         ]} />
 
         {/* Related Services — Internal Linking */}
@@ -178,6 +213,7 @@ const CloudJobSupportPage: React.FC = () => {
           </div>
         </div>
 
+        <EthicsNote />
         <QuoteForm />
       </section>
     </>

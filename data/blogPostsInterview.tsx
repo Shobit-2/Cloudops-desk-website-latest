@@ -225,7 +225,8 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
           For structured learning, our <A to="/aws-training">AWS training</A> is hands-on and built around real tasks. If you
           want to hear how your answers land with an experienced engineer, book a{' '}
           <A to="/devops-mock-interview">DevOps and cloud mock interview</A>. Already in an AWS role and stuck on a task? Our{' '}
-          <A to="/aws-job-support">AWS job support</A> pairs you with an engineer over screen share.
+          <A to="/aws-job-support">AWS job support</A> pairs you with an engineer over screen share. If the work spans Azure
+          or GCP as well, see <A to="/cloud-job-support">cloud job support</A>.
         </P>
       </>
     ),
@@ -738,7 +739,8 @@ module "cdn_cert" {
         <P>
           Our <A to="/terraform-training">Terraform training</A> goes through these topics with hands-on labs. To rehearse
           answers out loud, book a <A to="/devops-mock-interview">DevOps mock interview</A>. If you work with Terraform daily and
-          want an engineer alongside you on a hard change, look at <A to="/terraform-job-support">Terraform job support</A>.
+          want an engineer alongside you on a hard change, look at <A to="/terraform-job-support">Terraform job support</A>, or{' '}
+          <A to="/cloud-job-support">cloud job support</A> when the change spans more than one provider.
           Cloud-specific rounds often follow, so our <A to="/blog/aws-interview-questions">AWS</A> and{' '}
           <A to="/blog/azure-interview-questions">Azure interview questions</A> are worth a read too.
         </P>
@@ -1206,7 +1208,8 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
           <A to="/data-engineer-mock-interview">data engineer mock interview</A>. If you need to build the skills first, see our{' '}
           <A to="/data-engineering-training">data engineering training</A>. Already in a data role and stuck on a pipeline? Our{' '}
           <A to="/data-engineer-job-support">data engineer job support</A> works through it with you, with dedicated help for{' '}
-          <A to="/pyspark-job-support">PySpark</A> and <A to="/snowflake-job-support">Snowflake</A>.
+          <A to="/pyspark-job-support">PySpark</A> and <A to="/snowflake-job-support">Snowflake</A>. If your pipelines feed
+          machine learning models, <A to="/ai-ml-job-support">AI/ML job support</A> covers feature pipelines and model serving.
         </P>
       </>
     ),

@@ -2,34 +2,35 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
+import EthicsNote from '../components/EthicsNote';
 import FAQSection from '../components/FAQSection';
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "name": "AI/ML Engineer Job Support India",
+  "name": "AI/ML Job Support: MLOps, LLMs and RAG",
   "provider": { "@type": "Organization", "name": "CloudOpsDesk", "url": "https://cloudopsdesk.in" },
   "serviceType": "AI ML Job Support",
-  "description": "Real-time job support for AI/ML Engineers working with Python, TensorFlow, PyTorch, LangChain, MLOps and Generative AI in India.",
-  "areaServed": { "@type": "Country", "name": "India" }
+  "description": "Screen-share job support for AI/ML engineers working with Python, PyTorch, TensorFlow, LangChain, MLOps, LLM serving and RAG, in IST, UK and US hours.",
+  "areaServed": "Worldwide"
 };
 
 const AIMLJobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="AI/ML Job Support India | TensorFlow & LangChain"
-        description="Real-time AI/ML job support for engineers. Get help with ML models, MLOps, LLMs, Python, TensorFlow, PyTorch & LangChain from senior experts."
+        title="AI/ML Job Support: MLOps, LLM & RAG Engineer Help"
+        description="AI/ML job support from working engineers: screen-share help with MLOps pipelines, model serving, LLM apps, RAG, PyTorch and TensorFlow, in IST, UK and US hours."
         canonical="/ai-ml-job-support"
-        keywords="ai engineer job support, machine learning job support india, mlops job support, llm engineer support, ai ml job support india, generative ai support, tensorflow help india"
+        keywords="ai ml job support, mlops job support, llm job support, ai engineer job support, machine learning job support india, mlops job support, llm engineer support, ai ml job support india, generative ai support, tensorflow help india"
         schema={schema}
       />
       <section className="pt-32 pb-20 px-4 max-w-6xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-          AI/ML Engineer Job Support India
+          AI/ML Job Support: MLOps, LLMs and RAG
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Need help with ML model training, LLM integration, MLOps pipelines, or GenAI applications? Our senior AI/ML engineers provide real-time support for production machine learning and GenAI work.
+          Model training that runs out of GPU memory, a RAG chatbot that gives wrong answers, an MLOps pipeline nobody on the team has built before? Our AI/ML job support pairs you with a working ML engineer over screen share. You run the code; they help you find the cause and fix it.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">
@@ -63,17 +64,24 @@ const AIMLJobSupportPage: React.FC = () => {
 
         <div className="bg-purple-50 dark:bg-purple-900/10 border border-purple-200 dark:border-purple-800 rounded-2xl p-8 mb-10">
           <h2 className="text-xl font-black text-slate-900 dark:text-white mb-3">Help With Newer GenAI Work</h2>
-          <p className="text-slate-600 dark:text-slate-300">Many AI/ML roles now include work that was rare in ML teams until recently: LLM integration, RAG pipelines, evaluation and MLOps. If you're in a new AI/ML role and your team expects you to deliver this quickly, our AI/ML job support gives you an experienced engineer to work through it with.</p>
+          <p className="text-slate-600 dark:text-slate-300">Many AI/ML roles now include work that was rare in ML teams until recently: LLM integration, RAG pipelines, evaluation and MLOps. If you're in a new AI/ML role and your team expects you to deliver this quickly, AI/ML job support gives you an experienced engineer to work through it with.</p>
         </div>
 
-        {/* AI/ML Industry Context */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">AI/ML Engineering in Production</h2>
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">MLOps and LLM Serving Work We Help With</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            The explosion of generative AI, large language models, and enterprise AI adoption has created strong demand for ML engineers who can build production AI systems. Companies are racing to integrate LLMs, build RAG pipelines, deploy ML models at scale, and implement responsible AI practices. As a result, many professionals enter AI/ML roles without prior production experience.
+            Getting a model to work in a notebook is the first half. Most AI/ML job support requests are about the second half: running it reliably, cheaply and repeatably.
           </p>
+          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
+            <li>• <strong className="text-slate-900 dark:text-white">Experiment tracking and the model registry.</strong> Logging runs, parameters and artifacts in MLflow, and promoting models with registry aliases such as &quot;champion&quot; (newer MLflow versions deprecate the old Staging/Production stages).</li>
+            <li>• <strong className="text-slate-900 dark:text-white">Training pipelines.</strong> Turning notebook steps into a Kubeflow, SageMaker or Vertex AI pipeline with cached steps, so a change to evaluation doesn&apos;t retrain from scratch.</li>
+            <li>• <strong className="text-slate-900 dark:text-white">GPUs on Kubernetes.</strong> Pods stuck in Pending because the node has no allocatable <code>nvidia.com/gpu</code> resource, usually a missing NVIDIA device plugin, driver or node taint toleration.</li>
+            <li>• <strong className="text-slate-900 dark:text-white">LLM serving.</strong> Choosing between a hosted API and self-hosting with a server such as vLLM, sizing GPU memory for the model plus its KV cache, and tracking latency and token cost per request.</li>
+            <li>• <strong className="text-slate-900 dark:text-white">Evaluation and monitoring.</strong> Building a fixed evaluation set for an LLM or RAG app, measuring retrieval and answer quality, and alerting on data drift for classic models.</li>
+            <li>• <strong className="text-slate-900 dark:text-white">Guardrails.</strong> Validating structured output, limiting what tools an agent can call, and handling prompt injection in retrieved documents.</li>
+          </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Our AI/ML job support bridges this gap by providing expert guidance on real-world AI engineering tasks — from fine-tuning foundation models and building vector databases to implementing MLOps pipelines and deploying models on cloud platforms. Whether you are working with TensorFlow, PyTorch, LangChain, Hugging Face, or custom ML frameworks, our engineers can work through it with you.
+            The platform side of this, such as clusters, CI/CD and infrastructure as code, overlaps with <Link to="/devops-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps job support</Link> and <Link to="/cloud-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">cloud job support</Link>; we can bring in an engineer from either area for the same session.
           </p>
         </div>
 
@@ -145,11 +153,11 @@ const AIMLJobSupportPage: React.FC = () => {
 
         <FAQSection faqs={[
           { question: 'What AI/ML technologies do you support?', answer: 'We provide support for TensorFlow, PyTorch, scikit-learn, Hugging Face Transformers, LangChain, LlamaIndex, OpenAI API, vector databases (Pinecone, Weaviate, ChromaDB), MLflow, Kubeflow, SageMaker, Vertex AI, and Azure ML. We cover both traditional ML and modern generative AI workflows.' },
-          { question: 'Can you help with LLM integration and RAG pipelines?', answer: 'Yes, this is one of our most requested services. We help with building RAG (Retrieval Augmented Generation) pipelines, fine-tuning LLMs, prompt engineering, embedding generation, vector store setup, and integrating LLMs into production applications using LangChain, LlamaIndex, or custom frameworks.' },
-          { question: 'Do you support MLOps and model deployment?', answer: 'Absolutely. We cover the full MLOps lifecycle including model training pipelines, experiment tracking (MLflow, W&B), model serving (TorchServe, TF Serving, FastAPI), containerization, CI/CD for ML, monitoring for data drift, and deployment on AWS SageMaker, GCP Vertex AI, and Azure ML.' },
+          { question: 'Can you help with LLM integration and RAG pipelines?', answer: 'Yes. We help with building RAG (Retrieval Augmented Generation) pipelines, fine-tuning LLMs, prompt engineering, embedding generation, vector store setup, and integrating LLMs into production applications using LangChain, LlamaIndex, or custom frameworks.' },
+          { question: 'Do you support MLOps and model deployment?', answer: 'Yes. We cover the MLOps lifecycle, including model training pipelines, experiment tracking (MLflow, W&B), model serving (TorchServe, TF Serving, FastAPI), containerization, CI/CD for ML, monitoring for data drift, and deployment on AWS SageMaker, GCP Vertex AI, and Azure ML.' },
           { question: 'Is support available for data science tasks like EDA and feature engineering?', answer: 'Yes, we help with exploratory data analysis, feature engineering, data preprocessing, statistical analysis, A/B testing, and building ML pipelines from data to prediction. Our experts use pandas, NumPy, Spark ML, and cloud-native data tools.' },
-          { question: 'Can I get help with deep learning and computer vision projects?', answer: 'Yes, we support deep learning projects including CNNs for image classification, object detection (YOLO, Faster R-CNN), NLP models, transformer architectures, GANs, and reinforcement learning. Our engineers have worked on production deep learning systems.' },
-          { question: 'How is AI/ML job support different from online courses?', answer: 'Online courses teach theory with toy datasets. Our support helps you with your actual work tasks — real data, production constraints, and company-specific requirements. You learn by solving real problems with an expert guiding you, which builds genuine competence much faster than passive learning.' },
+          { question: 'Can I get help with deep learning and computer vision projects?', answer: 'Yes. We support deep learning projects, including CNNs for image classification, object detection (YOLO, Faster R-CNN), NLP models, transformer architectures, GANs and reinforcement learning.' },
+          { question: 'How is AI/ML job support different from online courses?', answer: 'Courses teach concepts on clean example datasets. Job support works on your actual task, with your data, your constraints and your team\'s stack. You do the work and an engineer guides you, so you can explain and maintain the result afterwards.' },
         ]} />
 
         {/* Related Services — Internal Linking */}
@@ -166,6 +174,7 @@ const AIMLJobSupportPage: React.FC = () => {
           </div>
         </div>
 
+        <EthicsNote />
         <QuoteForm />
       </section>
     </>

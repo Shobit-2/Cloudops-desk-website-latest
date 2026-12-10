@@ -24,7 +24,7 @@ These are operating goals, not guaranteed Google outcomes.
 | 5 | Bing Webmaster: confirm the sitemap import; check URL Inspection on 3 pages | **Owner** | Indexed |
 | 6 | Google Business Profile (service-area business, no public address needed; owner is setting it up); ask 5 past clients for reviews. Then add the GBP link to `sameAs` and /testimonials | **Owner** | GBP verified, first reviews |
 | 7 | ~~Confirm claims (C-04)~~ Done: owner confirmed; founding year corrected to 2025. Telegram removed; chat is WhatsApp-only (C-07) | Done | ✅ |
-| 8 | Add Search Console query data to the keyword sheet; fill in "Current ranking" | Dev | Sheet updated |
+| 8 | Add Search Console query data to the keyword sheet; fill in "Current ranking" | Dev | ✅ 11 Dec (2 days of data; refresh with the 28-day export in January) |
 
 ## Month 2 (Jan 2027): trust and landing pages
 
@@ -32,11 +32,11 @@ These are operating goals, not guaranteed Google outcomes.
 |---|---|---|
 | 1 | **Pricing / How it works** page. Currencies (INR/USD/GBP) are already stated; add figures and payment methods if the owner wants them public | Owner gives prices → Dev builds |
 | 2 | **Mentor profiles** (3–8 real people), linked as authors on blog posts (adds Person schema) | Owner → Dev |
-| 3 | **Ethics / acceptable use** page, linked from the footer and the job-support pages | Dev (after C-01) |
+| 3 | ~~**Ethics / acceptable use** page~~ Done 11 Dec 2026: `/ethics`, linked from the footer and all 32 job-support pages | Dev ✅ |
 | 4 | **Time zones and remote delivery** section on /job-support and /contact | Owner gives windows → Dev |
-| 5 | New P1 landing pages: `/azure-data-engineer-job-support`, `/aws-mock-interview`, `/software-engineer-resume-writing`, `/tech-mentorship` | Dev (only for services you can staff) |
+| 5 | New P1 landing pages: `/azure-data-engineer-job-support`, `/aws-mock-interview`, `/software-engineer-resume-writing`, `/tech-mentorship`. Owner confirmed all four can be staffed (11 Dec 2026) | Dev |
 | 6 | Online booking link (Cal.com or Calendly) next to the WhatsApp buttons | Owner |
-| 7 | 12 px minimum text (C-09). Brand button colour (C-08) is kept by owner decision | Dev |
+| 7 | ~~12 px minimum text (C-09)~~ Done 11 Dec 2026. Brand button colour (C-08) is kept by owner decision | Dev ✅ |
 
 ## Month 3 (Feb 2027): content authority
 

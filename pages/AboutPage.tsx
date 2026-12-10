@@ -76,7 +76,7 @@ const AboutPage: React.FC = () => {
                 {stats.slice(0, 4).map((stat, i) => (
                   <div key={i} className="p-4 bg-white/5 rounded-xl border border-white/5">
                     <div className="text-2xl font-black text-white">{stat.value}</div>
-                    <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
+                    <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -128,7 +128,7 @@ const AboutPage: React.FC = () => {
             {stats.map((stat, i) => (
               <GlassCard key={i} className="!p-6 text-center" hoverEffect>
                 <div className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</div>
-                <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
+                <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
               </GlassCard>
             ))}
           </div>

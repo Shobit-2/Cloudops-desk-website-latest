@@ -105,6 +105,16 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 - **Lead service for WhatsApp/email/phone clicks:** `generate_lead` now always carries `service`, inferred from the page (same labels as the quote form: On-Job Support, Interview Preparation, Interview Day Prep, Certification Preparation, Career Switch & Growth Training, Corporate Training, Profile Marketing, Assignment Support, Blog, General). The quote form still sends the service the visitor picked. Verified in a browser: a WhatsApp click on `/devops-job-support` pushes `{method: whatsapp, service: On-Job Support, page_path: /devops-job-support}`.
 - **/careers (C-06):** `noindex, follow`, removed from the sitemap (84 URLs now) but still prerendered, so the footer link works. The prerender check now flags any noindex page that appears in the sitemap.
 
+## Week of 11 Dec 2026
+
+- **/cloud-job-support** (position 11.7) and **/ai-ml-job-support** (22.5): titles, H1s and intros retargeted to "cloud job support" / "AI/ML job support" for a worldwide audience (schema `areaServed` Worldwide). Cloud page: new "Where to look first on each cloud" cards (IAM, network, guardrail and cost tools on AWS, Azure and GCP). AI/ML page: new "MLOps and LLM serving" section replacing a generic industry paragraph. Unverifiable lines removed ("one of our most requested services", "senior experts", "Affordable India pricing").
+- **Contextual blog links:** 7 new in-article links to /cloud-job-support (3), /ai-ml-job-support (2), /aws-job-support (1) and /devops-job-support (1).
+- **/ethics** ("What we do and don't do"): new page, linked from the footer and an "How we work" box on all 32 job-support pages. Every commitment on it already appears elsewhere on the site (Terms, /interview-support, /assignment-support, /certification-guidance, the resume and job-support guides).
+- **C-09:** all text is now at least 12 px.
+- **Keyword sheet:** "Current ranking" filled from the owner's Search Console check; new "Search Console queries" sheet.
+- **Owner confirmed** Azure Data Engineer job support, AWS mock interviews, software engineer resume writing and tech mentorship can be staffed (new pages planned for the week of 18 Dec).
+- Checked: build (86 pages prerendered, 85 in the sitemap), no mobile overflow on 85 pages at 360/390 px, no hydration or console errors on 10 changed pages, screenshots of the hero, footer, ethics page and the new cloud cards.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

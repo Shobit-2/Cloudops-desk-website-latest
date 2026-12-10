@@ -1368,7 +1368,8 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
         <P>
           Already working in Python and stuck on a task at work? Our <A to="/python-job-support">Python job support</A>{' '}
           engineers pair with you over screen share while you stay in control of your code. For rehearsal with feedback, see
-          our <A to="/interview-preparation">interview preparation</A> sessions.
+          our <A to="/interview-preparation">interview preparation</A> sessions. If your Python work is machine learning or LLM
+          code, <A to="/ai-ml-job-support">AI/ML job support</A> is the closer fit.
         </P>
       </>
     ),
