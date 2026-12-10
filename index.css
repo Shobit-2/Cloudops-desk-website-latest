@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Base styles and utilities */
 * {
   margin: 0;
@@ -5,29 +9,63 @@
   box-sizing: border-box;
 }
 
+/* WhatsApp Pulse Animation */
+@keyframes waPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
+  50% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+}
+
+/* Self-hosted Outfit variable font (SIL Open Font License), latin subset. */
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/outfit-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Long unbroken strings (exception names, CLI flags, inline code) would otherwise widen the mobile
+   layout viewport. 'anywhere' only breaks a word when it can't fit on its own line. */
+main :where(p, li, td, dd, code, a, h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+/* Arial tuned to Outfit's metrics, so the swap to Outfit barely moves the layout (CLS). */
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 98.84%;
+  ascent-override: 101.17%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+
 body {
-  font-family: 'Outfit', 'Inter', sans-serif;
+  /* Decorative blurred blobs must never cause sideways scrolling on phones.
+     'clip' (unlike 'hidden') doesn't create a scroll container, so sticky/fixed elements keep working. */
+  overflow-x: clip;
+  font-family: 'Outfit', 'Outfit Fallback', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
 }
 
-/* Premium Noise Texture Overlay */
-body::before {
+/* Premium Noise Texture Overlay — loaded via JS to avoid render blocking */
+body.texture-loaded::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+  background-image: url("/noise.svg");
   opacity: 0.15;
   pointer-events: none;
   z-index: 9999;
   mix-blend-mode: overlay;
 }
 
-.dark body::before {
+.dark body.texture-loaded::before {
   opacity: 0.25;
 }
 
@@ -71,9 +109,10 @@ body::before {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-primary-500 dark:from-indigo-300 dark:to-primary-300;
 }
 
-/* Smooth transitions for theme changes */
-* {
-  transition-property: background-color, border-color, color, fill, stroke, transform, opacity;
+/* Smooth transitions for theme changes — only on interactive elements */
+a, button, input, select, textarea,
+[class*="bg-"], [class*="text-"], [class*="border-"] {
+  transition-property: background-color, border-color, color, fill, stroke, opacity;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
 }

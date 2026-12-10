@@ -1,0 +1,105 @@
+# CloudOpsDesk
+
+> IT career services for technology professionals — job support, training, certification preparation, resume optimization, interview preparation, and corporate training for technology professionals.
+
+## About
+
+CloudOpsDesk is an IT career services company based in India that helps technology professionals at every stage of their career. We serve freshers, experienced professionals, and companies looking for team training.
+
+## Services
+
+### IT Job Support
+Real-time job support from senior engineers across IST, US and UK shifts for DevOps, Cloud, Kubernetes, Full Stack, Java, Python, Data Engineering, AI/ML, QA, SAP, Workday, ServiceNow and Oracle EPM professionals. Experts help you complete daily work tasks via screen share.
+
+### Resume & LinkedIn Optimization
+Professional ATS-friendly resume writing and LinkedIn profile optimization. First draft in 3 working days; 48-hour express on request.
+
+### Mock Interview Preparation
+1-on-1 practice sessions with real industry experts. Covers technical interviews, system design, DSA, and behavioral rounds.
+
+### Profile Marketing / Job Application
+We make your IT profile visible to top recruiters.
+
+### Interview Day Prep
+Preparation around a scheduled interview: a 60–90 minute warm-up with a working engineer, a role brief, a remote setup check, debriefs between rounds and a post-interview review. CloudOpsDesk is never on the interview call and does not assist while an interview is in progress.
+
+### Certification Guidance
+Expert guidance for AWS, Azure, GCP, Kubernetes (CKA), Terraform and data certifications. Includes study materials, exam strategies and hands-on labs.
+
+### Assignment Support
+Help with take-home coding assignments and technical case studies from recruiters. All tech domains covered.
+
+### Corporate Training
+Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering, SRE, Platform Engineering and Observability teams.
+
+## Technology Domains Covered
+
+- **DevOps**: AWS, Kubernetes, Terraform, Docker, Jenkins, GitLab CI, ArgoCD
+- **Full Stack**: React, Node.js, Java, Python, Angular, .NET
+- **Data Engineering**: Apache Spark, Snowflake, dbt, Airflow, SQL, Kafka
+- **AI/ML**: TensorFlow, PyTorch, LangChain, MLOps, Generative AI
+- **Cloud**: AWS, Microsoft Azure, Google Cloud Platform (GCP)
+- **QA/Automation**: Selenium, Playwright, Cypress, API Testing, Performance Testing
+
+## Pages
+
+- Home: https://cloudopsdesk.in/
+- Services: https://cloudopsdesk.in/services
+- About: https://cloudopsdesk.in/about
+- Contact: https://cloudopsdesk.in/contact
+- Blog: https://cloudopsdesk.in/blog
+- Testimonials: https://cloudopsdesk.in/testimonials
+- IT Job Support: https://cloudopsdesk.in/job-support
+- Resume & LinkedIn: https://cloudopsdesk.in/resume-linkedin-optimization
+- Mock Interview: https://cloudopsdesk.in/mock-interview-preparation
+- Job Application: https://cloudopsdesk.in/job-application
+- Interview Day Prep: https://cloudopsdesk.in/interview-support
+- Certification Guidance: https://cloudopsdesk.in/certification-guidance
+- Assignment Support: https://cloudopsdesk.in/assignment-support
+- Corporate Training: https://cloudopsdesk.in/corporate-training
+- DevOps Job Support: https://cloudopsdesk.in/devops-job-support
+- AWS Job Support: https://cloudopsdesk.in/aws-job-support
+- Full Stack Job Support: https://cloudopsdesk.in/full-stack-job-support
+- Data Engineer Job Support: https://cloudopsdesk.in/data-engineer-job-support
+- AI/ML Job Support: https://cloudopsdesk.in/ai-ml-job-support
+- Cloud Job Support: https://cloudopsdesk.in/cloud-job-support
+- QA Job Support: https://cloudopsdesk.in/qa-job-support
+- Interview Preparation: https://cloudopsdesk.in/interview-preparation
+- Ethics (what we do and don't do): https://cloudopsdesk.in/ethics
+
+## Contact
+
+- WhatsApp: +91-9509100704 (all chat happens on WhatsApp)
+- Email: cloudopsdesk@gmail.com
+- LinkedIn: https://www.linkedin.com/company/cloudopsdesk
+- YouTube: https://www.youtube.com/@cloudopsdesk
+- Facebook: https://www.facebook.com/share/18egUGhFcr/
+- Website: https://cloudopsdesk.in
+
+## Key Facts
+
+- Founded: 2025
+- Headquarters: India (Remote-first)
+- Technology Stacks Covered: 50+
+- Availability: sessions across IST, US and UK shifts
+- Format: 1-on-1 with working engineers; free first consultation
+- Service Delivery: Online via video call and screen share
+- Languages: English, Hindi
+- Pricing: hourly, weekly and monthly plans; quotes in INR, USD or GBP
+
+## FAQ
+
+**Q: What is CloudOpsDesk?**
+A: CloudOpsDesk is an IT career services company based in India providing real-time job support, resume writing, mock interviews, profile marketing, certification guidance and corporate training for technology professionals.
+
+**Q: Who can use CloudOpsDesk?**
+A: IT professionals at all levels — freshers, experienced developers, engineers switching careers, and companies needing team training.
+
+**Q: What technologies do you support?**
+A: We cover DevOps, Cloud (AWS/Azure/GCP), Full Stack (React/Node/Java/Python), Data Engineering (Spark/Snowflake), AI/ML, and QA/Automation.
+
+**Q: What hours is job support available?**
+A: Sessions run across IST, US and UK shifts. For urgent issues, message us on WhatsApp and we will tell you how quickly an engineer can join.
+
+**Q: How does resume writing work?**
+A: We create ATS-optimized resumes tailored to your domain and target roles. First draft in 3 working days, with 2 revision rounds.

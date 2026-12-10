@@ -10,10 +10,10 @@ const Hero: React.FC = () => {
   };
 
   const stats = [
-    { value: '500+', label: 'Careers Launched' },
-    { value: '95%', label: 'Placement Rate' },
-    { value: '24/7', label: 'On-Job Support' },
+    { value: '1-on-1', label: 'With Working Engineers' },
+    { value: 'IST·US·UK', label: 'Shift Coverage' },
     { value: '50+', label: 'Tech Stacks' },
+    { value: 'Free', label: 'First Consultation' },
   ];
 
   return (
@@ -25,10 +25,10 @@ const Hero: React.FC = () => {
         <div className="space-y-10 z-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
-            India's #1 B2C Tech Career Platform
+            Job Support · Training · Interview Prep
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[0.95]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[0.95]">
             Land Your <br />
             <span className="text-gradient">Dream Tech</span>
             <br />Role. Fast.
@@ -51,7 +51,7 @@ const Hero: React.FC = () => {
             {stats.map((stat, i) => (
               <div key={i} className="group flex flex-col gap-1">
                 <div className="font-extrabold text-slate-900 dark:text-white text-2xl transition-transform group-hover:scale-110">{stat.value}</div>
-                <div className="text-[10px] uppercase tracking-widest font-bold opacity-60">{stat.label}</div>
+                <div className="text-xs uppercase tracking-widest font-bold opacity-60">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -68,20 +68,20 @@ const Hero: React.FC = () => {
                 <div className="w-3 h-3 rounded-full bg-rose-500/80" />
                 <div className="w-3 h-3 rounded-full bg-amber-500/80" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <div className="ml-4 text-[10px] font-mono text-slate-500 tracking-widest uppercase">career-roadmap.tsx</div>
+                <div className="ml-4 text-xs font-mono text-slate-500 tracking-widest uppercase">career-roadmap.tsx</div>
               </div>
 
               {[
-                { icon: <Briefcase className="w-5 h-5" />, label: 'Profile Marketing', sub: 'Resume · LinkedIn · Job Apps', color: 'text-sky-400', bg: 'bg-sky-500/10', slug: 'profile-marketing' },
-                { icon: <Target className="w-5 h-5" />, label: 'Interview Support', sub: 'Mock Interviews · Live Guidance', color: 'text-amber-400', bg: 'bg-amber-500/10', slug: 'interview-support' },
+                { icon: <Briefcase className="w-5 h-5" />, label: 'Profile Marketing', sub: 'Resume · LinkedIn · Job Apps', color: 'text-primary-400', bg: 'bg-primary-500/10', slug: 'profile-marketing' },
+                { icon: <Target className="w-5 h-5" />, label: 'Interview Prep', sub: 'Mock Interviews · Interview Day Prep', color: 'text-amber-400', bg: 'bg-amber-500/10', slug: 'interview-support' },
                 { icon: <Users className="w-5 h-5" />, label: 'Corporate Training', sub: 'Career Switch · Tech Upskilling', color: 'text-emerald-400', bg: 'bg-emerald-500/10', slug: 'corporate-training' },
-                { icon: <TrendingUp className="w-5 h-5" />, label: 'On-Job Support', sub: '24/7 Real-time Task Help', color: 'text-purple-400', bg: 'bg-purple-500/10', slug: 'job-support' },
+                { icon: <TrendingUp className="w-5 h-5" />, label: 'On-Job Support', sub: 'Real-time Help, IST/US/UK Shifts', color: 'text-purple-400', bg: 'bg-purple-500/10', slug: 'job-support' },
               ].map((item, i) => (
                 <Link key={i} to={`/services#${item.slug}`} className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer">
                   <div className={`p-2 ${item.bg} rounded-lg ${item.color}`}>{item.icon}</div>
                   <div>
                     <div className="text-sm font-bold text-white">{item.label}</div>
-                    <div className="text-[11px] text-slate-500">{item.sub}</div>
+                    <div className="text-xs text-slate-500">{item.sub}</div>
                   </div>
                   <div className="ml-auto">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -90,18 +90,18 @@ const Hero: React.FC = () => {
               ))}
 
               <div className="pt-2 border-t border-white/5">
-                <div className="text-[11px] text-slate-500 font-mono">+ Cloud · DevOps · Data · AI · Java · Python · SAP · Workday...</div>
+                <div className="text-xs text-slate-500 font-mono">+ Cloud · DevOps · Data · AI · Java · Python · SAP · Workday...</div>
               </div>
             </div>
 
             {/* Floating badge */}
             <div className="absolute -right-4 sm:-right-8 -top-6 bg-slate-900/90 backdrop-blur-xl p-3 sm:p-4 rounded-2xl border border-white/10 shadow-2xl animate-float hidden sm:block">
               <div className="text-xs font-black text-white uppercase tracking-widest">All Tech</div>
-              <div className="text-[10px] text-slate-500">50+ Stacks Covered</div>
+              <div className="text-xs text-slate-500">50+ Stacks Covered</div>
             </div>
             <div className="absolute -left-4 sm:-left-10 -bottom-4 bg-slate-900/90 backdrop-blur-xl p-3 sm:p-4 rounded-2xl border border-white/10 shadow-2xl animate-float hidden sm:block" style={{ animationDelay: '1.5s' }}>
               <div className="text-xs font-black text-emerald-400 uppercase tracking-widest">B2C Focus</div>
-              <div className="text-[10px] text-slate-500">Individual Support</div>
+              <div className="text-xs text-slate-500">Individual Support</div>
             </div>
           </div>
         </div>

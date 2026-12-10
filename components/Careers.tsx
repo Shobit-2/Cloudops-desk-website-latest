@@ -2,6 +2,7 @@ import React from 'react';
 import { Briefcase, MapPin, Clock, ArrowRight, Code, Terminal, Cpu } from 'lucide-react';
 import GlassCard from './ui/GlassCard';
 import Button from './ui/Button';
+import SEOHead from './SEOHead';
 
 const jobs = [
   {
@@ -24,14 +25,21 @@ const jobs = [
 
 const Careers: React.FC = () => {
   return (
-
+    <>
+    <SEOHead
+      title="Careers at CloudOpsDesk | DevOps & Cloud Jobs"
+      description="Join CloudOpsDesk: remote DevOps internships and cloud infrastructure roles working on real CI/CD, Terraform and AWS projects."
+      canonical="/careers"
+      // Thin page (~85 words). Kept out of the index until it has real openings and a hiring process to describe.
+      noindex
+    />
     <section className="pt-32 pb-24 min-h-screen relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="mb-16 text-center">
-          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+          <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
             Join Our Team
-          </h2>
+          </h1>
           <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-lg">
             We are looking for passionate individuals to help us grow and deliver great products to our clients.
           </p>
@@ -68,7 +76,7 @@ const Careers: React.FC = () => {
               <Button
                 variant="outline"
                 className="w-full justify-center group/btn"
-                onClick={() => window.location.href = 'mailto:careers@yourdomain.com?subject=Application for ' + job.title}
+                onClick={() => window.location.href = 'mailto:cloudopsdesk@gmail.com?subject=Application for ' + job.title}
               >
                 Apply Now <ArrowRight className="ml-2 w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
@@ -85,6 +93,7 @@ const Careers: React.FC = () => {
         </GlassCard>
       </div>
     </section>
+    </>
   );
 };
 

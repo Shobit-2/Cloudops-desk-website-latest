@@ -14,9 +14,10 @@ const QuoteForm: React.FC = () => {
     if (!serviceType) return;
 
     const phone = '919509100704';
-    const message = `*[NEW INQUIRY] ${serviceType}${name ? ` — ${name}` : ''}*\n\nName: ${name || 'Not provided'}\nService: ${serviceType}\n\nGoals & Details:\n${details || 'No details provided.'}\n\n--- Sent via CloudOps Desk Website ---`;
+    const message = `*[NEW INQUIRY] ${serviceType}${name ? ` — ${name}` : ''}*\n\nName: ${name || 'Not provided'}\nService: ${serviceType}\n\nGoals & Details:\n${details || 'No details provided.'}\n\n--- Sent via CloudOpsDesk Website ---`;
 
     const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    (window as unknown as { trackLead?: (m: string, x?: object) => void }).trackLead?.('quote_form', { service: serviceType });
     window.open(whatsappUrl, '_blank');
   };
 
@@ -40,8 +41,9 @@ const QuoteForm: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Your Name</label>
+                <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1" htmlFor="quote-name">Your Name</label>
                 <input
+                  id="quote-name"
                   type="text"
                   placeholder="e.g. Rahul Sharma"
                   className="w-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl px-4 sm:px-6 py-3 sm:py-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-4 focus:ring-primary-500/10 transition-all font-medium"
@@ -50,9 +52,10 @@ const QuoteForm: React.FC = () => {
                 />
               </div>
               <div className="space-y-3">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Service You Need</label>
+                <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1" htmlFor="quote-service">Service You Need</label>
                 <div className="relative">
                   <select
+                    id="quote-service"
                     className="w-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl px-4 sm:px-6 py-3 sm:py-4 text-slate-900 dark:text-white appearance-none focus:outline-none focus:border-primary-500/50 focus:ring-4 focus:ring-primary-500/10 transition-all font-bold"
                     value={serviceType}
                     onChange={(e) => setServiceType(e.target.value as ServiceType)}
@@ -70,8 +73,9 @@ const QuoteForm: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1">Your Goals & Current Situation</label>
+              <label className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1" htmlFor="quote-details">Your Goals & Current Situation</label>
               <textarea
+                id="quote-details"
                 className="w-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl px-4 sm:px-6 py-4 sm:py-6 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-primary-500/50 focus:ring-4 focus:ring-primary-500/10 transition-all min-h-[120px] sm:min-h-[160px] resize-y font-medium text-base hover:bg-slate-200/50 dark:hover:bg-white/10"
                 placeholder="Tell us about your current role, the tech you work with, what you're trying to achieve, or any challenges you're facing..."
                 value={details}

@@ -22,7 +22,7 @@ const CareerServices: React.FC = () => {
       accentColor: 'text-sky-500',
       title: 'Profile Marketing',
       tagline: 'Get noticed before you even apply.',
-      description: 'We transform your professional identity into a magnet for recruiters. ATS-optimized resume, LinkedIn overhaul, and active job application support — all handled for you.',
+      description: 'An ATS-friendly resume, a LinkedIn profile recruiters can find, and help sending targeted job applications, so your experience gets noticed.',
       features: [
         { icon: <FileText className="w-4 h-4" />, text: 'ATS-Optimized Resume Writing' },
         { icon: <Linkedin className="w-4 h-4" />, text: 'LinkedIn Profile Optimization' },
@@ -42,12 +42,12 @@ const CareerServices: React.FC = () => {
       accentColor: 'text-purple-500',
       title: 'On-Job Support',
       tagline: 'Your expert, always on standby.',
-      description: 'Struggling with a production issue at work? Our engineers shadow you in real-time to help you resolve blockers, deliver tasks, and look like a rockstar on the job.',
+      description: 'Stuck on a production issue or a task in a new stack? A working engineer joins you on a screen-share, explains the fix and helps you deliver it with confidence.',
       features: [
-        { icon: <Headphones className="w-4 h-4" />, text: '24/7 Real-Time Task Support' },
+        { icon: <Headphones className="w-4 h-4" />, text: 'Real-Time Task Support (IST/US/UK)' },
         { icon: <Shield className="w-4 h-4" />, text: 'Production Issue Resolution' },
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Code Review & Delivery Help' },
-        { icon: <Zap className="w-4 h-4" />, text: '"Panic Button" Emergency Line' },
+        { icon: <Zap className="w-4 h-4" />, text: 'Urgent Help via WhatsApp' },
       ],
       span: 'md:col-span-6',
     },
@@ -60,14 +60,14 @@ const CareerServices: React.FC = () => {
       iconBg: 'bg-emerald-500/10',
       iconColor: 'text-emerald-500',
       accentColor: 'text-emerald-500',
-      title: 'Corporate Training',
+      title: 'Training & Career Switch',
       tagline: 'Upskill. Switch. Grow.',
       description: 'Structured training programs for professionals looking to switch careers or get promoted. We cover all major tech domains with hands-on mentorship from working industry experts.',
       features: [
         { icon: <BookOpen className="w-4 h-4" />, text: 'Structured Learning Roadmaps' },
         { icon: <Users className="w-4 h-4" />, text: 'Live 1:1 & Group Sessions' },
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Hands-on Project Practice' },
-        { icon: <Zap className="w-4 h-4" />, text: 'Placement Assistance Included' },
+        { icon: <Zap className="w-4 h-4" />, text: 'Interview & Resume Prep After Training' },
       ],
       span: 'md:col-span-7',
     },
@@ -75,17 +75,17 @@ const CareerServices: React.FC = () => {
       id: 4,
       slug: 'interview-support',
       icon: <Target className="w-9 h-9" />,
-      badge: 'High Success Rate',
+      badge: 'Interview Ready',
       badgeColor: 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400',
       iconBg: 'bg-rose-500/10',
       iconColor: 'text-rose-500',
       accentColor: 'text-rose-500',
-      title: 'Interview Support',
-      tagline: 'Walk in confident. Walk out with an offer.',
-      description: 'From mock interviews to live real-time coaching during technical rounds — we give you the edge to outperform every candidate in the room.',
+      title: 'Interview Preparation',
+      tagline: 'Walk in confident and prepared.',
+      description: 'Mock interviews with engineers who run real hiring rounds, honest feedback after every session, and a plan to fix your weak spots before the real thing.',
       features: [
         { icon: <Target className="w-4 h-4" />, text: 'Mock Technical Interviews' },
-        { icon: <Headphones className="w-4 h-4" />, text: 'Live Interview Coaching' },
+        { icon: <Headphones className="w-4 h-4" />, text: 'Detailed Feedback & Practice Plan' },
         { icon: <Shield className="w-4 h-4" />, text: 'System Design Mastery' },
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Salary Negotiation Guidance' },
       ],
@@ -94,7 +94,7 @@ const CareerServices: React.FC = () => {
   ];
 
   return (
-    <section id="career" className="py-16 relative">
+    <section id="career" className="py-16 relative overflow-hidden">
       <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-primary-500/5 rounded-full blur-[120px] -z-10" />
       <div className="absolute bottom-1/4 left-0 w-[500px] h-[500px] bg-accent-500/5 rounded-full blur-[120px] -z-10" />
 
@@ -120,12 +120,12 @@ const CareerServices: React.FC = () => {
                   <div className={`p-4 ${service.iconBg} rounded-2xl ${service.iconColor} transition-transform group-hover:scale-110`}>
                     {service.icon}
                   </div>
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-black tracking-widest uppercase ${service.badgeColor}`}>
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${service.badgeColor}`}>
                     {service.badge}
                   </div>
                 </div>
 
-                <h3 className="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">{service.title}</h3>
+                <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-2">{service.title}</h3>
                 <p className={`text-sm font-bold ${service.accentColor} mb-4 uppercase tracking-wider`}>{service.tagline}</p>
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-8 flex-grow">{service.description}</p>
 
@@ -150,7 +150,7 @@ const CareerServices: React.FC = () => {
             <p className="text-slate-400 font-medium max-w-md">Book a free 15-min strategy call and we'll map out your roadmap together.</p>
           </div>
           <Link to="/contact">
-            <Button variant="primary" className="!px-6 !py-3 sm:!px-8 sm:!py-4 md:!px-10 md:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
+            <Button as="span" variant="primary" className="!px-6 !py-3 sm:!px-8 sm:!py-4 md:!px-10 md:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Book Free Consultation
             </Button>
           </Link>

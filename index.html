@@ -4,7 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudOps Desk | Advanced Infrastructure Engineering</title>
+  <meta name="author" content="CloudOpsDesk" />
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <!--app-head-->
   <!-- Theme persistence script - runs before page render to prevent flash -->
   <script>
     (function () {
@@ -16,98 +28,155 @@
       }
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500&display=swap"
-    rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Outfit', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            primary: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e',
-              950: '#082f49',
-            },
-            accent: {
-              500: '#6366f1',
-              600: '#4f46e5',
-            }
-          },
-          animation: {
-            'float': 'float 6s ease-in-out infinite',
-            'pulse-glow': 'pulse-glow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'shimmer': 'shimmer 2s linear infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-20px)' },
-            },
-            'pulse-glow': {
-              '0%, 100%': { opacity: '0.5' },
-              '50%': { opacity: '1' },
-            },
-            shimmer: {
-              '0%': { backgroundPosition: '-200% 0' },
-              '100%': { backgroundPosition: '200% 0' },
-            }
-          }
-        },
-      },
-    }
-  </script>
-  <style>
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
-  </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0"
-  }
-}
-</script>
+  <!-- Fonts: preconnect + preload for LCP -->
+  <!-- Outfit (OFL) is self-hosted: one variable woff2 covers all weights; preloaded so text rarely reflows. -->
+  <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/index.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "CloudOpsDesk",
+        "url": "https://cloudopsdesk.in",
+        "logo": "https://cloudopsdesk.in/logo.png",
+        "description": "CloudOpsDesk provides IT job support, resume writing, LinkedIn optimization, mock interview preparation, profile marketing, certification guidance, assignment support and corporate training for DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA professionals, delivered remotely by working engineers.",
+        "address": { "@type": "PostalAddress", "addressCountry": "IN" },
+        "telephone": "+91-9509100704",
+        "email": "cloudopsdesk@gmail.com",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "Customer Service",
+          "telephone": "+91-9509100704",
+          "email": "cloudopsdesk@gmail.com",
+          "url": "https://cloudopsdesk.in/contact",
+          "areaServed": "Worldwide",
+          "availableLanguage": ["English", "Hindi"]
+        },
+        "sameAs": [
+          "https://www.linkedin.com/company/cloudopsdesk",
+          "https://www.youtube.com/@cloudopsdesk",
+          "https://www.facebook.com/share/18egUGhFcr/"
+        ],
+        "foundingDate": "2025",
+        "numberOfEmployees": { "@type": "QuantitativeValue", "minValue": 10, "maxValue": 50 },
+        "knowsAbout": ["DevOps", "Cloud Computing", "AWS", "Azure", "GCP", "Kubernetes", "Docker", "Terraform", "Full Stack Development", "React", "Node.js", "Java", "Python", "Data Engineering", "Apache Spark", "Snowflake", "AI/ML", "TensorFlow", "LangChain", "QA Automation", "Selenium", "Playwright", "Cypress", "Resume Writing", "Mock Interview", "IT Job Support", "Corporate Training"],
+        "areaServed": [
+          { "@type": "Country", "name": "India" },
+          { "@type": "Country", "name": "United States" },
+          { "@type": "Country", "name": "United Kingdom" },
+          { "@type": "Country", "name": "Canada" }
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "name": "CloudOpsDesk",
+        "url": "https://cloudopsdesk.in"
+      },
+      {
+        "@type": "ItemList",
+        "name": "CloudOpsDesk Services",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "IT Job Support", "url": "https://cloudopsdesk.in/job-support" },
+          { "@type": "ListItem", "position": 2, "name": "Resume & LinkedIn Optimization", "url": "https://cloudopsdesk.in/resume-linkedin-optimization" },
+          { "@type": "ListItem", "position": 3, "name": "Mock Interview Preparation", "url": "https://cloudopsdesk.in/mock-interview-preparation" },
+          { "@type": "ListItem", "position": 4, "name": "Job Application", "url": "https://cloudopsdesk.in/job-application" },
+          { "@type": "ListItem", "position": 5, "name": "Interview Preparation", "url": "https://cloudopsdesk.in/interview-preparation" },
+          { "@type": "ListItem", "position": 6, "name": "Certification Guidance", "url": "https://cloudopsdesk.in/certification-guidance" },
+          { "@type": "ListItem", "position": 7, "name": "Assignment Support", "url": "https://cloudopsdesk.in/assignment-support" },
+          { "@type": "ListItem", "position": 8, "name": "Corporate Team Training", "url": "https://cloudopsdesk.in/corporate-training" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 
 <body
   class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-300 overflow-x-hidden">
-  <div id="root"></div>
+  <div id="root"><!--app-html--></div>
   <script type="module" src="/index.tsx"></script>
+  <!-- Analytics (GA4) + Meta Pixel, gated by cookie consent (components/CookieConsent.tsx).
+       Until the visitor accepts: GA4 runs in Consent Mode (no cookies, anonymous pings only)
+       and the Meta Pixel sends nothing. Choice is stored in localStorage 'cookie-consent'. -->
+  <script>
+    (function () {
+      var GA_ID = 'G-X3GCH9XYFV';
+      var PIXEL_ID = '29354579564185162';
+      var choice = null;
+      try { choice = localStorage.getItem('cookie-consent'); } catch (e) {}
+      var granted = choice === 'granted';
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = gtag;
+      var state = granted ? 'granted' : 'denied';
+      gtag('consent', 'default', { analytics_storage: state, ad_storage: state, ad_user_data: state, ad_personalization: state });
+      gtag('js', new Date());
+      gtag('config', GA_ID);
+
+      // Meta Pixel stub; events stay unsent while consent is revoked.
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];}(window, document);
+      fbq('consent', granted ? 'grant' : 'revoke');
+      fbq('init', PIXEL_ID);
+      fbq('track', 'PageView');
+
+      // Called by the consent banner.
+      window.setCookieConsent = function (value) {
+        try { localStorage.setItem('cookie-consent', value); } catch (e) {}
+        var v = value === 'granted' ? 'granted' : 'denied';
+        gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+        fbq('consent', value === 'granted' ? 'grant' : 'revoke');
+      };
+
+      // Lead tracking: GA4 'generate_lead' + Meta 'Contact'/'Lead'. Respects the consent state above
+      // (GA sends cookieless pings while denied; the Pixel sends nothing until granted).
+      // Service inferred from the page, using the same labels as the quote form's ServiceType values.
+      // The quote form passes its own `service`, which overrides this.
+      var serviceFromPath = function (p) {
+        if (p === '/interview-support') return 'Interview Day Prep';
+        if (/job-support$/.test(p)) return 'On-Job Support';
+        if (/certification/.test(p)) return 'Certification Preparation';
+        if (p === '/corporate-training') return 'Corporate Training';
+        if (/training$/.test(p)) return 'Career Switch & Growth Training';
+        if (/interview/.test(p) && p.indexOf('/blog/') !== 0) return 'Interview Preparation';
+        if (/resume|linkedin|job-application/.test(p) && p.indexOf('/blog/') !== 0) return 'Profile Marketing (Resume + LinkedIn)';
+        if (p === '/assignment-support') return 'Assignment Support';
+        if (p.indexOf('/blog') === 0) return 'Blog';
+        return 'General';
+      };
+      window.trackLead = function (method, extra) {
+        var params = Object.assign({ method: method, page_path: location.pathname, service: serviceFromPath(location.pathname) }, extra || {});
+        gtag('event', 'generate_lead', params);
+        fbq('track', method === 'quote_form' ? 'Lead' : 'Contact', params);
+      };
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        var method = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? 'whatsapp'
+          : href.indexOf('mailto:') === 0 ? 'email'
+          : href.indexOf('tel:') === 0 ? 'phone' : null;
+        if (method) window.trackLead(method, { link_text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 80) });
+      }, true);
+
+      // Load the third-party scripts once the page is idle after load, so they don't compete with rendering.
+      window.addEventListener('load', function () {
+        var inject = function () {
+          [ 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID,
+            'https://connect.facebook.net/en_US/fbevents.js' ].forEach(function (src) {
+            var el = document.createElement('script'); el.async = true; el.src = src; document.head.appendChild(el);
+          });
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(inject, { timeout: 2500 }); else setTimeout(inject, 1500);
+      });
+    })();
+  </script>
 </body>
 
 </html>
