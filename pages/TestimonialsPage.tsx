@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Linkedin, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Linkedin, Star } from 'lucide-react';
 import stanleyImg from '../components/stanley.jpg';
 import maryImg from '../components/mary.jpg';
 import ericImg from '../components/eric.jpg';
@@ -69,29 +69,12 @@ const testimonials: Testimonial[] = [
   },
 ];
 
-const TestimonialsPage: React.FC = () => {
-  const [current, setCurrent] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
+const TestimonialsPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
-
-  const next = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % testimonials.length);
-  }, []);
-
-  const prev = useCallback(() => {
-    setCurrent((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  }, []);
-
-  useEffect(() => {
-    if (!isAutoPlaying) return;
-    const interval = setInterval(next, 5000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, next]);
-
-  const t = testimonials[current];
 
   return (
     <>
@@ -119,123 +102,38 @@ const TestimonialsPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Modern Carousel */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 relative">
-        <div
-          className="relative"
-          onMouseEnter={() => setIsAutoPlaying(false)}
-          onMouseLeave={() => setIsAutoPlaying(true)}
-        >
-          {/* Slide Card */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-white to-slate-50 dark:from-slate-800 dark:via-slate-800/90 dark:to-slate-900 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)] border border-slate-100 dark:border-white/5">
-            {/* Gradient accent bar */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
-
-            <div className="p-8 sm:p-12 md:p-16 min-h-[400px] flex items-center">
-              <div className="w-full flex flex-col md:flex-row items-center gap-8 md:gap-12">
-                {/* Left - Avatar & Info */}
-                <div className="flex flex-col items-center text-center md:w-1/3 flex-shrink-0">
-                  <div className="relative mb-5">
-                    <div className="absolute -inset-3 bg-gradient-to-br from-primary-500 to-sky-400 rounded-full opacity-20 blur-xl animate-pulse" />
-                    {t.image ? (
-                      <img
-                        src={t.image}
-                        alt={t.name}
-                        loading="lazy"
-                        width="128"
-                        height="128"
-                        className="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl"
-                      />
-                    ) : (
-                      <div
-                        role="img"
-                        aria-label={t.name}
-                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-full relative border-[3px] border-white dark:border-slate-700 shadow-2xl bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-3xl sm:text-4xl font-black tracking-wide"
-                      >
-                        {t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-                      </div>
-                    )}
+      {/* Every review shown once, as plain content */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
+        <section aria-label="Client reviews" className="grid md:grid-cols-2 gap-6">
+          {testimonials.map((r) => (
+            <figure key={r.name} className="relative overflow-hidden flex flex-col p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-white/5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-sky-400 to-accent-500" />
+              <figcaption className="flex items-center gap-4 mb-5">
+                {r.image ? (
+                  <img src={r.image} alt={r.name} loading="lazy" width="64" height="64"
+                    className="w-16 h-16 object-cover rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg flex-shrink-0" />
+                ) : (
+                  <div role="img" aria-label={r.name}
+                    className="w-16 h-16 rounded-full border-[3px] border-white dark:border-slate-700 shadow-lg bg-gradient-to-br from-primary-500 to-sky-400 flex items-center justify-center text-white text-xl font-black flex-shrink-0">
+                    {initials(r.name)}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{t.name}</h3>
-                  <p className="text-primary-500 font-bold text-xs uppercase tracking-[0.2em] mt-1">{t.role}</p>
-                  <span className="mt-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-primary-500/10 to-sky-500/10 border border-primary-500/20 text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
-                    {t.service}
-                  </span>
-                  <a
-                    href={t.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-primary-500 transition-colors"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span className="font-medium">LinkedIn</span>
-                  </a>
+                )}
+                <div className="min-w-0">
+                  <div className="text-lg font-black text-slate-900 dark:text-white">{r.name}</div>
+                  <div className="text-primary-500 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
+                    <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
+                      <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>
+                    </a>
+                  </div>
                 </div>
-
-                {/* Right - Quote */}
-                <div className="md:w-2/3 relative">
-                  <svg className="absolute -top-4 -left-2 w-12 h-12 text-primary-500/10" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151C7.546 6.068 5.983 8.789 5.983 11H10v10H0z" />
-                  </svg>
-                  <p className="text-lg sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300 leading-relaxed font-medium italic pl-4 md:pl-8 border-l-4 border-primary-500/30">
-                    {t.quote}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Navigation Arrows - Modern pill style */}
-          <button
-            onClick={prev}
-            className="absolute top-1/2 -translate-y-1/2 -left-2 sm:-left-4 md:-left-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-xl border border-slate-200/50 dark:border-white/10 flex items-center justify-center text-slate-500 hover:text-primary-500 hover:scale-110 hover:shadow-2xl transition-all duration-300"
-            aria-label="Previous testimonial"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            onClick={next}
-            className="absolute top-1/2 -translate-y-1/2 -right-2 sm:-right-4 md:-right-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-xl border border-slate-200/50 dark:border-white/10 flex items-center justify-center text-slate-500 hover:text-primary-500 hover:scale-110 hover:shadow-2xl transition-all duration-300"
-            aria-label="Next testimonial"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Progress Dots - Modern pill style */}
-        <div className="flex items-center justify-center gap-2 mt-10">
-          {testimonials.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrent(idx)}
-              className={`h-2 rounded-full transition-all duration-500 ease-out ${idx === current ? 'bg-gradient-to-r from-primary-500 to-sky-400 w-10 shadow-md shadow-primary-500/30' : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 w-2'}`}
-              aria-label={`Go to testimonial ${idx + 1}`}
-            />
+              </figcaption>
+              <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed italic border-l-4 border-primary-500/30 pl-4 flex-1">
+                &ldquo;{r.quote}&rdquo;
+              </blockquote>
+            </figure>
           ))}
-        </div>
-
-        {/* Counter */}
-        <div className="text-center mt-4">
-          <span className="text-sm font-mono text-slate-400 dark:text-slate-500">
-            {String(current + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}
-          </span>
-        </div>
-
-        {/* Trust Banner */}
-        {/* All reviews as plain content (the carousel above shows one at a time) */}
-        <section className="mt-16 sm:mt-24" aria-labelledby="all-reviews">
-          <h2 id="all-reviews" className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-8 text-center">All Client Reviews</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {testimonials.map((r) => (
-              <figure key={r.name} className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">"{r.quote}"</blockquote>
-                <figcaption className="text-sm">
-                  <span className="font-bold text-slate-900 dark:text-white">{r.name}</span>
-                  <span className="text-slate-500"> · {r.role} · {r.service}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
         </section>
 
         <div className="mt-16 sm:mt-24 text-center space-y-6 sm:space-y-8">
