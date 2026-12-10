@@ -13,7 +13,7 @@ const services = [
     iconBg: 'bg-sky-500/10',
     iconColor: 'text-sky-500',
     accentColor: 'text-sky-500',
-    title: 'Profile Marketing',
+    title: 'Resume & Job Applications',
     tagline: 'Get noticed before you even apply.',
     description:
       'We write an ATS-friendly resume, rebuild your LinkedIn profile and, with your approval, apply to roles that match your target, so you can spend your time preparing instead of searching.',
@@ -22,7 +22,7 @@ const services = [
     features: [
       { icon: <FileText className="w-5 h-5" />, text: 'ATS-Optimized Resume Writing', desc: 'Professionally crafted resumes tailored to pass the applicant tracking systems most employers use.' },
       { icon: <Linkedin className="w-5 h-5" />, text: 'LinkedIn Profile Optimization', desc: 'Complete overhaul of your LinkedIn — headline, summary, experience, skills, and endorsements strategy.' },
-      { icon: <Send className="w-5 h-5" />, text: 'Job Application Assistance', desc: 'We apply to 15–20 matching jobs a day on the job sites you agree, and log each one in a shared tracker. You attend the interviews.' },
+      { icon: <Send className="w-5 h-5" />, text: 'Job Application Service', desc: 'We apply to 15–20 matching jobs a day on the job sites you agree, and log each one in a shared tracker. You attend the interviews.' },
       { icon: <Target className="w-5 h-5" />, text: 'Recruiter Outreach Strategy', desc: 'Direct outreach to hiring managers and recruiters at your target companies.' },
       { icon: <Award className="w-5 h-5" />, text: 'Portfolio & GitHub Audit', desc: 'Review and enhancement of your GitHub repos and portfolio projects to showcase real skills.' },
       { icon: <Star className="w-5 h-5" />, text: 'Personal Branding Coaching', desc: 'Learn to position yourself as a thought leader in your domain through content and networking.' },

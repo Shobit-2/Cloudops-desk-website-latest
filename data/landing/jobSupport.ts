@@ -209,7 +209,7 @@ const pages: LandingPageData[] = [
         heading: 'Your data and access',
         paragraphs: [
           'Workday holds sensitive employee and financial data. We never ask for credentials or proxy access. If your project rules require it, use test data or blur personal fields during the call. Our role is to explain and guide; the work in the tenant is done by you.',
-          'Planning your next role? Our [job application support](/job-application) and [interview preparation](/interview-preparation) services can help once your project is stable. You can also browse every area we cover on the [IT job support](/job-support) page.',
+          'Planning your next role? Our [job application service](/job-application) and [interview preparation](/interview-preparation) services can help once your project is stable. You can also browse every area we cover on the [IT job support](/job-support) page.',
         ],
       },
     ],

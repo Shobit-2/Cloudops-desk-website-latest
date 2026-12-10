@@ -169,6 +169,24 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 - Services page ("20–30 a week" → 15–20 a day) and `llms.txt` updated to match.
 - **Checked:** `tsc`, build, no hydration or console errors on `/job-application` and `/services`, no page overflow at 360 and 390 px, and screenshots of a temporary layout-test entry (removed before commit).
 
+## /job-application: one name everywhere and links from related pages (10 Dec 2026)
+
+- **One name: "Job Application Service".** Updated in:
+  - nav: the category is now "Resume & Job Applications" and the item "Job Application Service";
+  - footer, home Hero card, home Career Services card, Services page, Engagement list and home FAQ;
+  - the anchor text on the cloud job-support page;
+  - the `index.html` ItemList schema.
+- **Left unchanged on purpose:**
+  - Stanley's testimonial tag stays "Profile Marketing", because that is what he bought;
+  - the GA `serviceFromPath` label stays the same, so past reports remain comparable.
+- **New links to `/job-application`** from `/mock-interview-preparation`, `/interview-preparation`, `/interview-support` (Explore chips, plus a sentence on Interview Day Prep), the DevOps, Java, AWS and data-engineer mock interview pages (related links), and the DevOps resume guide.
+- **Owner to do after deploy:**
+  - request indexing for `/job-application` in Search Console;
+  - add "Job application service" to the Google Business Profile;
+  - ask clients for Google reviews, written in their own words;
+  - post weekly about the service on LinkedIn;
+  - track these queries in Search Console: job application service, apply for jobs on my behalf, done for you job applications, reverse recruiter. Add them to `90_DAY_SEO_PLAN.md` once PR #16 merges.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

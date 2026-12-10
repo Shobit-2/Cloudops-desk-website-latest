@@ -3,7 +3,7 @@ const homeFaqs = [
   {
     question: 'What services does CloudOpsDesk provide?',
     answer:
-      'CloudOpsDesk provides IT job support, resume and LinkedIn optimization, mock interview preparation, profile marketing to attract recruiter calls, interview-day preparation, IT certification guidance, technical assignment help, and corporate team training across all domains including DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA.',
+      'CloudOpsDesk provides IT job support, resume and LinkedIn optimization, mock interview preparation, a job application service where our team applies to matching jobs for you, interview-day preparation, IT certification guidance, technical assignment help, and corporate team training across all domains including DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA.',
   },
   {
     question: 'Who can use CloudOpsDesk services?',

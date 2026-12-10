@@ -994,7 +994,8 @@ Scripting: Bash, Python`}</Code>
           Want an expert to write it with you? Our <A to="/devops-resume-writing">DevOps resume writing</A> service builds
           ATS-friendly resumes for DevOps and cloud roles, and our{' '}
           <A to="/resume-linkedin-optimization">resume and LinkedIn optimization</A> service brings your LinkedIn profile in
-          line with it.
+          line with it. Once your resume is ready, our <A to="/job-application">job application service</A> can apply to
+          matching DevOps roles for you every day while you prepare for interviews.
         </P>
       </>
     ),
