@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Linkedin, Youtube, Cloud, MessageCircle } from 'lucide-react';
+import { Mail, Linkedin, Youtube, MessageCircle } from 'lucide-react';
 import Button from './ui/Button';
 import { Link } from 'react-router-dom';
 import { siteLinkGroups } from '../data/siteLinks';
@@ -117,9 +117,7 @@ const Footer: React.FC = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-12 border-t border-slate-200 dark:border-white/5 text-slate-500 text-xs font-bold uppercase tracking-widest overflow-hidden">
           <div className="flex items-center gap-4 mb-8 md:mb-0">
-            <div className="p-2 bg-slate-900 dark:bg-white rounded-lg">
-              <Cloud className="w-4 h-4 text-white dark:text-slate-950" />
-            </div>
+            <img src="/favicon.svg" alt="" width={32} height={32} className="w-8 h-8 rounded-lg" />
             <span className="text-slate-900 dark:text-white">CloudOpsDesk</span>
           </div>
 
