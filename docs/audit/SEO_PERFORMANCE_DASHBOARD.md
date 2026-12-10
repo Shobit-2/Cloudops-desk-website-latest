@@ -59,7 +59,7 @@ Google had data for only two days (6 and 7 Dec 2026), so this is a starting poin
 
 **Notes from the baseline:**
 - **"exam dumps"** most likely matches the sentence "We do not use exam dumps" on /certification-guidance. The impression is harmless (position 28.7, no clicks) and the sentence is an honest policy statement, so it stays. Watch it; if dumps-type queries grow, reword it to "unofficial question banks".
-- **cloudopsdesk.weebly.com is still live** ("CloudOpsDesk - Blog", technical posts on AWS, Argo CD, MLflow), and someone searched for it. If it is yours: link every post to the matching page on cloudopsdesk.in, move any useful posts here (rewritten, not copied), then unpublish it. Free Weebly sites cannot 301-redirect, so the links do that job until then. If it isn't yours, report the use of the brand name to Weebly.
+- **cloudopsdesk.weebly.com is not ours** (owner confirmed, 10 Dec 2026). It is a Weebly template site called "CloudOpsDesk - Blog" with generic cloud posts dated 22–27 Aug 2025, a placeholder "Get in Touch" page and no contact details, so it doesn't collect leads. Don't link to it. Make the real brand unambiguous instead: Google Business Profile, consistent name/phone/email in directories, LinkedIn/YouTube/Facebook in `sameAs`. Report it to Weebly/Square as brand impersonation if it starts copying our content or collecting contact details, or if branded searches keep showing it. Check the "cloudopsdesk" query in Search Console monthly.
 
 ## 2. Targets (operating goals)
 
