@@ -41,11 +41,11 @@ const Engagement: React.FC = () => {
             <div className="absolute -inset-1 bg-gradient-to-r from-primary-500 to-accent-500 rounded-[2.5rem] blur-sm opacity-60 group-hover/card:opacity-80 transition duration-500" />
             <GlassCard className="p-5 sm:p-6 md:p-10 flex flex-col h-full bg-gradient-to-br from-primary-600 to-primary-800 border-primary-400/50 relative overflow-hidden" hoverEffect={false}>
               <div className="absolute top-0 right-0 px-4 sm:px-6 py-1.5 sm:py-2 bg-gradient-to-r from-primary-500 to-accent-500 rounded-bl-2xl">
-                <span className="text-[10px] font-black text-white uppercase tracking-[0.2em]">Best Value</span>
+                <span className="text-xs font-black text-white uppercase tracking-[0.2em]">Best Value</span>
               </div>
               <div className="mb-6 sm:mb-8">
                 <h3 className="text-2xl sm:text-3xl font-black text-white mb-2">Growth Package</h3>
-                <p className="text-primary-300 font-bold uppercase text-[10px] tracking-widest">Full Career Acceleration</p>
+                <p className="text-primary-300 font-bold uppercase text-xs tracking-widest">Full Career Acceleration</p>
               </div>
               <ul className="space-y-5 mb-10 flex-grow">
                 {['Profile Marketing (Resume + LinkedIn)', 'Interview Prep & Mock Rounds', 'On-Job Support (Monthly)', 'Priority WhatsApp Response', 'Dedicated Career Mentor'].map((item) => (

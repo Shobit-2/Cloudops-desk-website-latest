@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
+import EthicsNote from '../components/EthicsNote';
 import FAQSection from '../components/FAQSection';
 
 const schema = {
@@ -157,6 +158,7 @@ const DevOpsJobSupportPage: React.FC = () => {
           </div>
         </div>
 
+        <EthicsNote />
         <QuoteForm />
       </section>
     </>

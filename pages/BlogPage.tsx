@@ -52,10 +52,10 @@ const BlogPage: React.FC = () => {
               <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 md:gap-10 items-center">
                 <div className="space-y-6">
                   <div className="flex items-center gap-3">
-                    <span className={`px-3 py-1 rounded-full border text-[10px] font-black tracking-widest uppercase ${categoryColors[featuredPost.category]}`}>
+                    <span className={`px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${categoryColors[featuredPost.category]}`}>
                       {featuredPost.category}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-black tracking-widest uppercase">
+                    <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black tracking-widest uppercase">
                       Featured
                     </span>
                   </div>
@@ -116,7 +116,7 @@ const BlogPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-3 mb-4">
-                  <span className={`px-3 py-1 rounded-full border text-[10px] font-black tracking-widest uppercase ${categoryColors[post.category] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                  <span className={`px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${categoryColors[post.category] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                     {post.category}
                   </span>
                 </div>
@@ -131,7 +131,7 @@ const BlogPage: React.FC = () => {
 
                 <div className="flex flex-wrap gap-2 mb-6">
                   {post.tags.map((tag) => (
-                    <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                    <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                       <Tag className="w-3 h-3" />
                       {tag}
                     </span>

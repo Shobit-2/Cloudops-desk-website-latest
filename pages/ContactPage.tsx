@@ -42,7 +42,7 @@ const ContactPage: React.FC = () => {
                 <Mail className="w-7 h-7" />
               </div>
               <div>
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Email Us</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Email Us</div>
                 <div className="font-bold text-slate-900 dark:text-white">cloudopsdesk@gmail.com</div>
               </div>
             </GlassCard>
@@ -53,7 +53,7 @@ const ContactPage: React.FC = () => {
                 <MessageCircle className="w-7 h-7" />
               </div>
               <div>
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">WhatsApp</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">WhatsApp</div>
                 <div className="font-bold text-slate-900 dark:text-white">+91 95091 00704</div>
               </div>
             </GlassCard>
@@ -63,7 +63,7 @@ const ContactPage: React.FC = () => {
               <MapPin className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Location</div>
+              <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Location</div>
               <div className="font-bold text-slate-900 dark:text-white">Remote — Worldwide</div>
             </div>
           </GlassCard>

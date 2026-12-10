@@ -25,6 +25,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 // Data-driven keyword landing pages (data/landing/*); renders the 404 page for unknown paths
 const LandingPage = lazy(() => import('./pages/LandingPage'));
+const EthicsPage = lazy(() => import('./pages/EthicsPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const JobSupportPage = lazy(() => import('./pages/JobSupportPage'));
 const ResumeLinkedInPage = lazy(() => import('./pages/ResumeLinkedInPage'));
@@ -95,6 +96,7 @@ function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/ethics" element={<EthicsPage />} />
             {/* Service Landing Pages */}
             <Route path="/job-support" element={<JobSupportPage />} />
             <Route path="/resume-linkedin-optimization" element={<ResumeLinkedInPage />} />

@@ -65,6 +65,7 @@ Hands-on, task-based corporate training for DevOps, DevSecOps, Cloud Engineering
 - Cloud Job Support: https://cloudopsdesk.in/cloud-job-support
 - QA Job Support: https://cloudopsdesk.in/qa-job-support
 - Interview Preparation: https://cloudopsdesk.in/interview-preparation
+- Ethics (what we do and don't do): https://cloudopsdesk.in/ethics
 
 ## Contact
 

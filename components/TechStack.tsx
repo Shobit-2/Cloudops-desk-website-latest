@@ -53,19 +53,19 @@ const TechStack: React.FC = () => {
   return (
     <div id="techstack" className="py-24 border-y border-slate-200 dark:border-white/5 bg-slate-50/50 dark:bg-slate-900/20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
-        <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Supported Technology Stack</p>
+        <p className="text-center text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Supported Technology Stack</p>
         <p className="text-center text-slate-500 dark:text-slate-500 text-sm font-medium mb-16">Training, support & career services across all major tech domains</p>
 
         <div className="space-y-12">
           {techCategories.map((cat) => (
             <div key={cat.label}>
-              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-500 mb-6 ml-1">{cat.label}</p>
+              <p className="text-xs font-black uppercase tracking-[0.25em] text-primary-500 mb-6 ml-1">{cat.label}</p>
               <div className="flex flex-wrap items-center gap-8 md:gap-14 opacity-50 hover:opacity-100 transition-opacity grayscale hover:grayscale-0 duration-700">
                 {cat.techs.map((tech) => (
                   <div key={tech.name} className="flex flex-col items-center gap-2 group">
                     <img src={tech.icon} alt={tech.name} loading="lazy"
                       className="w-10 h-10 transition-transform duration-500 group-hover:scale-125 group-hover:-rotate-6" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">{tech.name}</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">{tech.name}</span>
                   </div>
                 ))}
                 <div className="text-xs font-bold text-slate-400 italic">+ many more</div>

@@ -120,7 +120,7 @@ const CareerServices: React.FC = () => {
                   <div className={`p-4 ${service.iconBg} rounded-2xl ${service.iconColor} transition-transform group-hover:scale-110`}>
                     {service.icon}
                   </div>
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-black tracking-widest uppercase ${service.badgeColor}`}>
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${service.badgeColor}`}>
                     {service.badge}
                   </div>
                 </div>

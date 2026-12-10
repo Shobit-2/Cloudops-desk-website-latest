@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import FAQSection from '../components/FAQSection';
+import EthicsNote from '../components/EthicsNote';
 import RichText from '../components/RichText';
 import NotFoundPage from '../components/NotFoundPage';
 import { getLandingPage } from '../data/landing';
@@ -106,6 +107,8 @@ const LandingPage: React.FC = () => {
         <div className="mt-12">
           <FAQSection faqs={page.faqs} />
         </div>
+
+        {page.path.endsWith('job-support') && <EthicsNote />}
 
         <div className="mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Related services</h2>
