@@ -156,7 +156,7 @@ const pages: LandingPageData[] = [
           '**Git:** branching, merge vs. rebase, resolving conflicts, pull requests, tags and a simple branching strategy for a team.',
           '**CI/CD:** Jenkins pipelines (declarative Jenkinsfile, agents, credentials) and GitHub Actions workflows; build, test, scan and deploy stages; artifacts and versioning.',
           '**Docker:** images vs. containers, writing lean Dockerfiles, multi-stage builds, volumes, networks, Docker Compose and pushing to a registry.',
-          '**Kubernetes:** Pods, Deployments, Services, Ingress, ConfigMaps, Secrets, probes, resource limits, Helm charts, and debugging CrashLoopBackOff and ImagePullBackOff.',
+          '**Kubernetes:** Pods, Deployments, Services, Ingress and Gateway API, ConfigMaps, Secrets, probes, resource limits, Helm charts, and debugging CrashLoopBackOff and ImagePullBackOff.',
           '**Terraform:** providers, resources, variables, outputs, remote state with locking, modules, and plan/apply in a pipeline.',
           '**Ansible:** inventory, playbooks, roles, handlers, templates and idempotent server configuration.',
           '**Cloud basics (AWS focus):** IAM, VPC, EC2, S3, load balancers and a managed Kubernetes cluster.',
@@ -431,7 +431,7 @@ const pages: LandingPageData[] = [
       {
         heading: 'After the course',
         paragraphs: [
-          'For certification, continue with [AZ-104 Azure Administrator prep](/azure-az-104-certification) or [AZ-400 Azure DevOps Engineer prep](/azure-az-400-certification). Review our [Azure interview questions](/blog/azure-interview-questions) before a technical round. If you start an Azure role and hit tricky tasks, [Azure job support](/azure-job-support) pairs you with an engineer.',
+          'For certification, continue with [AZ-104 Azure Administrator prep](/azure-az-104-certification) or [AZ-400 Azure DevOps Engineer prep](/azure-az-400-certification) (AZ-400 retires on 1 February 2027). Review our [Azure interview questions](/blog/azure-interview-questions) before a technical round. If you start an Azure role and hit tricky tasks, [Azure job support](/azure-job-support) pairs you with an engineer.',
         ],
       },
     ],
@@ -444,7 +444,7 @@ const pages: LandingPageData[] = [
       {
         question: 'Is the course aligned to AZ-104 or AZ-400?',
         answer:
-          'The infrastructure modules cover much of the AZ-104 skill set, and the DevOps module overlaps with AZ-400. Exam objectives change, so check the official Microsoft study guide and add our focused cert prep if you plan to sit an exam.',
+          'The infrastructure modules cover much of the AZ-104 skill set, and the DevOps module overlaps with AZ-400, which Microsoft retires on 1 February 2027. Exam objectives change, so check the official Microsoft study guide and add our focused cert prep if you plan to sit an exam.',
       },
       {
         question: 'I know AWS. Will this be repetitive?',
@@ -513,7 +513,7 @@ const pages: LandingPageData[] = [
           '**Cluster setup:** local clusters with kind or minikube, a kubeadm cluster on VMs, and a managed cluster on EKS or AKS.',
           '**Workloads:** Pods, ReplicaSets, Deployments, rolling updates and rollbacks, DaemonSets, StatefulSets, Jobs and CronJobs.',
           '**Configuration:** ConfigMaps, Secrets, environment variables, resource requests and limits, liveness, readiness and startup probes.',
-          '**Networking:** Services (ClusterIP, NodePort, LoadBalancer), CoreDNS, Ingress controllers, and NetworkPolicies.',
+          '**Networking:** Services (ClusterIP, NodePort, LoadBalancer), CoreDNS, Gateway API (Gateway and HTTPRoute), Ingress and how to migrate off the retired ingress-nginx controller, and NetworkPolicies.',
           '**Storage:** Volumes, PersistentVolumes, PersistentVolumeClaims, StorageClasses and dynamic provisioning.',
           '**Scheduling:** node selectors, affinity, taints and tolerations, and Horizontal Pod Autoscaler with metrics-server.',
           '**Security:** ServiceAccounts, RBAC Roles and ClusterRoles, Pod Security Standards and image pull secrets.',

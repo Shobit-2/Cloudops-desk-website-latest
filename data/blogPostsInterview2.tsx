@@ -1387,7 +1387,7 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
     readTime: '10 min read',
     tags: ['SQL', 'Interview', 'Data'],
     image: '/blog/sql-interview-questions.jpg',
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     sources: [
       { label: 'PostgreSQL docs: TRUNCATE', url: 'https://www.postgresql.org/docs/current/sql-truncate.html' },
       { label: 'PostgreSQL docs: Combining queries (UNION, INTERSECT, EXCEPT)', url: 'https://www.postgresql.org/docs/current/queries-union.html' },
@@ -1446,7 +1446,7 @@ HAVING COUNT(*) > 5;`}</Code>
           <li><C>FULL OUTER JOIN</C>: all rows from both sides.</li>
           <li><C>CROSS JOIN</C>: every combination of rows.</li>
           <li>A self join joins a table to itself, for example employees to their managers.</li>
-          <li>An anti join returns rows with no match on the other side, written with <C>NOT EXISTS</C> or a LEFT JOIN with <C>IS NULL</C> (as in the departments query above).</li>
+          <li>An anti join returns rows with no match on the other side, written with <C>NOT EXISTS</C> or a LEFT JOIN with <C>IS NULL</C> (see question 7).</li>
         </UL>
         <H3>6. List each employee with their manager's name.</H3>
         <Code>{`SELECT e.name AS employee, m.name AS manager
@@ -1541,8 +1541,10 @@ DELETE FROM orders WHERE id IN (SELECT id FROM d WHERE rn > 1);`}</Code>
         </P>
         <H3>19. EXISTS vs IN?</H3>
         <P>
-          Both test membership. <C>EXISTS</C> stops at the first match and handles NULLs safely, which makes it the safer
-          default for correlated checks. For a short literal list, <C>IN</C> is fine and readable.
+          Both test membership, and for positive checks they return the same rows; most optimisers produce the same plan
+          for both. <C>EXISTS</C> reads naturally for correlated checks, and <C>IN</C> is fine and readable for a short literal
+          list. The difference that matters is in the negated forms: <C>NOT IN</C> returns no rows at all if the subquery
+          yields a NULL, while <C>NOT EXISTS</C> does not have this problem, so prefer <C>NOT EXISTS</C>.
         </P>
 
         <H2>Indexes, performance and transactions</H2>

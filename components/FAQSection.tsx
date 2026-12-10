@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
@@ -12,8 +12,11 @@ interface FAQSectionProps {
   heading?: string;
 }
 
+// Answers are always rendered (hidden until opened) so search engines and AI crawlers can read them
+// in the prerendered HTML, matching the FAQPage schema below.
 const FAQSection: React.FC<FAQSectionProps> = ({ faqs, heading = 'Frequently Asked Questions' }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const idBase = useId();
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -45,6 +48,7 @@ const FAQSection: React.FC<FAQSectionProps> = ({ faqs, heading = 'Frequently Ask
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
                 className="w-full flex items-center justify-between p-5 text-left"
                 aria-expanded={openIndex === index}
+                aria-controls={`${idBase}-a${index}`}
               >
                 <span className="font-bold text-slate-900 dark:text-white pr-4">{faq.question}</span>
                 <ChevronDown
@@ -53,11 +57,13 @@ const FAQSection: React.FC<FAQSectionProps> = ({ faqs, heading = 'Frequently Ask
                   }`}
                 />
               </button>
-              {openIndex === index && (
-                <div className="px-5 pb-5 text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {faq.answer}
-                </div>
-              )}
+              <div
+                id={`${idBase}-a${index}`}
+                hidden={openIndex !== index}
+                className="px-5 pb-5 text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                {faq.answer}
+              </div>
             </div>
           ))}
         </div>
