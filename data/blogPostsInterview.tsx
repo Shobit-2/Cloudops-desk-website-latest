@@ -11,7 +11,7 @@ export const interviewPosts: BlogPost[] = [
       'AWS interview questions and answers for 2026: IAM, VPC networking, EC2, S3, RDS, DynamoDB, security and design scenarios, with short, accurate sample answers.',
     category: 'Interview Prep',
     date: '2026-12-06',
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     readTime: '10 min read',
     tags: ['AWS', 'Interview', 'Cloud'],
     image: '/blog/aws-interview-questions.jpg',
@@ -106,8 +106,9 @@ export const interviewPosts: BlogPost[] = [
           A cold start happens when Lambda creates a new execution environment: it downloads the code, starts the runtime and
           runs your init code. Reduce it with smaller packages, lighter runtimes, initialising clients outside the handler,
           SnapStart (supported for Java, Python and .NET runtimes, it restores from a snapshot of the initialised environment)
-          and provisioned concurrency for latency-sensitive paths. Remember the 15-minute maximum timeout: long jobs belong in Step
-          Functions, ECS or Batch.
+          and provisioned concurrency for latency-sensitive paths. Know the timeout: since November 2026, on-demand functions can run for up
+          to 30 minutes (it was 15 minutes from 2018 until then). For longer multi-step work use Step Functions or Lambda
+          durable functions, and use ECS or Batch for heavy, long-running compute.
         </P>
 
         <H3>11. ECS or EKS for containers?</H3>
@@ -223,7 +224,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
         </UL>
         <P>
           For structured learning, our <A to="/aws-training">AWS training</A> is hands-on and built around real tasks. If you
-          want to hear how your answers land with an experienced engineer, book a{' '}
+          want to hear how your answers land with an experienced engineer, book an{' '}
           <A to="/aws-mock-interview">AWS mock interview</A>. Already in an AWS role and stuck on a task? Our{' '}
           <A to="/aws-job-support">AWS job support</A> pairs you with an engineer over screen share. If the work spans Azure
           or GCP as well, see <A to="/cloud-job-support">cloud job support</A>.
@@ -240,7 +241,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
       'Kubernetes interview questions with clear answers: architecture, workloads, Services, Ingress, storage, scheduling, RBAC, autoscaling and troubleshooting.',
     category: 'Interview Prep',
     date: '2026-12-02',
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     readTime: '10 min read',
     tags: ['Kubernetes', 'Interview', 'CKA'],
     image: '/blog/kubernetes-interview-questions.jpg',
@@ -343,12 +344,13 @@ kubectl rollout undo deployment/api --to-revision=3`}</Code>
         </P>
         <H3>11. Ingress vs Gateway API?</H3>
         <P>
-          Ingress defines HTTP routing rules that an ingress controller (NGINX, Traefik, AWS Load Balancer Controller)
+          Ingress defines HTTP routing rules that an ingress controller (for example Traefik, HAProxy, F5 NGINX Ingress Controller or the AWS Load Balancer Controller)
           implements. Gateway API is the newer, more expressive model that splits responsibilities: platform teams own{' '}
           <C>Gateway</C> objects, app teams own <C>HTTPRoute</C> objects. It supports header matching, traffic splitting and
           more protocols without controller-specific annotations. Know that the community ingress-nginx controller was{' '}
-          <X href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">retired</X>, with best-effort maintenance
-          ending in March 2026, so new clusters should plan for Gateway API or another maintained controller.
+          <X href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">retired</X> in March 2026 and no longer
+          receives releases or security fixes, so clusters still running it should migrate now, to Gateway API or another
+          maintained controller. Interviewers increasingly ask how you would plan that migration.
         </P>
         <H3>12. How do NetworkPolicies work?</H3>
         <P>
@@ -965,7 +967,7 @@ az role assignment create \\
           <li>Deploy a hub-and-spoke lab with a private endpoint and fix the DNS yourself at least once.</li>
           <li>Practise scoping a role assignment and a policy assignment from the CLI, and explaining why you chose that scope.</li>
           <li>Learn enough KQL to filter, summarise and chart. It shows up in admin and SRE rounds.</li>
-          <li>If you are targeting a certificate, see our guidance for <A to="/azure-az-104-certification">AZ-104 (Administrator)</A> and <A to="/azure-az-400-certification">AZ-400 (DevOps Engineer)</A>, and check the official Microsoft exam page for the current skills outline.</li>
+          <li>If you are targeting a certificate, see our guidance for <A to="/azure-az-104-certification">AZ-104 (Administrator)</A> and <A to="/azure-az-400-certification">AZ-400 (DevOps Engineer, retiring on 1 February 2027)</A>, and check the official Microsoft exam page for the current skills outline.</li>
         </UL>
         <P>
           Our <A to="/azure-training">Azure training</A> uses labs built around these scenarios. If you already work on Azure
@@ -1224,7 +1226,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
       'Java and Spring Boot interview questions with answers: collections, streams, concurrency, Java 21/25, GC, dependency injection, JPA, transactions and REST.',
     category: 'Interview Prep',
     date: '2026-11-12',
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     readTime: '9 min read',
     tags: ['Java', 'Spring Boot', 'Interview'],
     image: '/blog/java-spring-boot-interview-questions.jpg',
@@ -1402,8 +1404,9 @@ List<Order> findWithItems(@Param("customerId") Long customerId);`}</Code>
           Plain unit tests with JUnit 5 and Mockito for services, using constructor injection so no Spring context is needed.
           Slice tests for layers: <C>@WebMvcTest</C> with MockMvc for controllers and <C>@DataJpaTest</C> for repositories. A
           few <C>@SpringBootTest</C> integration tests with Testcontainers running a real database, because an in-memory database
-          hides dialect differences. To replace a bean with a mock in a Spring test, use <C>@MockitoBean</C>; the older{' '}
-          <C>@MockBean</C> is deprecated since Spring Boot 3.4.
+          hides dialect differences. To replace a bean with a mock in a Spring test, use <C>@MockitoBean</C> (Spring Framework
+          6.2+). The older <C>@MockBean</C> was deprecated in Spring Boot 3.4 and removed in Spring Boot 4.0, so code that
+          still uses it will not compile after an upgrade.
         </P>
         <H2>REST, security and microservices</H2>
         <H3>21. How do you handle errors and validation in a REST API?</H3>

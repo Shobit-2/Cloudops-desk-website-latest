@@ -132,6 +132,29 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
   - console: no hydration or console errors on the four pages and the six pages that link to them;
   - screenshot of /tech-mentorship.
 
+## Audit fixes, batch 1 (10 Dec 2026, from docs/audit-2026-12)
+
+- **FAQ answers are crawlable:**
+  - `FAQSection` now always renders every answer, hidden until opened (`hidden` plus `aria-controls`). All 63 pages with FAQPage schema now have their answers in the prerendered HTML (checked by script: 0 missing).
+  - The home page now shows its FAQ (`data/homeFaqs.ts`) instead of carrying schema with no visible FAQ.
+  - The home mock-interview answer no longer promises "real company questions".
+- **AZ-400 retirement (1 Feb 2027, per Microsoft Learn):**
+  - `/azure-az-400-certification`: a notice in the intro, a highlight chip, a new FAQ, an updated description, and the first skill area renamed to "Design and implement processes and communications".
+  - Notes added on `/azure-az-104-certification`, `/azure-training`, `/certification-guidance` and the Azure interview post.
+  - The successor's exam code and prerequisites are not stated, because Microsoft's announcement could not be read.
+- **Outdated facts in blog posts:**
+  - **AWS:** the Lambda timeout is now 30 minutes (since Nov 2026); also "an AWS mock interview".
+  - **Kubernetes:** ingress-nginx is described as retired with no security fixes, so migrate now, and is no longer listed as an example controller. Gateway API was added to `/kubernetes-job-support`, `/kubernetes-training`, the DevOps training Kubernetes module and the CKA page.
+  - **Terraform state lock:** the version-mismatch example now matches real behaviour (pre-0.14 only; on 1.x, provider version errors). The S3 restore uses `state pull` as a backup, then `state push -force`.
+  - **Java / Spring Boot:** `@MockBean` was removed in Boot 4.0.
+  - **SQL:** `IN` vs `EXISTS` corrected (the NULL trap is `NOT IN`); fixed the reference to "the departments query above".
+- **Checked:**
+  - `tsc` passes, and the build prerenders 90 pages;
+  - no hydration or console errors on 14 changed pages (console-enabled build);
+  - the accordion opens and closes, with `aria-expanded` and `hidden` in sync;
+  - no page-level overflow at 360 and 390 px;
+  - home FAQ screenshot checked.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

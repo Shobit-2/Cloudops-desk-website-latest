@@ -449,7 +449,7 @@ kubectl exec -it dnsutils -- nslookup my-svc.my-namespace`}</Code>
       'Fix "Error acquiring the state lock", state drift, resources that already exist and corrupted Terraform state, with safe commands and team best practices.',
     category: 'Tutorial',
     date: '2026-11-30',
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     readTime: '7 min read',
     tags: ['Terraform', 'IaC', 'AWS'],
     image: '/blog/terraform-state-lock-errors.jpg',
@@ -538,12 +538,15 @@ terraform apply -lock-timeout=5m tfplan`}</Code>
 
         <H2>"State snapshot was created by Terraform vX.Y.Z, which is newer than current"</H2>
         <P>
-          The full message reads like <C>state snapshot was created by Terraform v1.9.0, which is newer than current v1.5.7;
-          upgrade to Terraform v1.9.0 or greater to work with this state</C>. Someone ran a newer Terraform version against
-          the same state, and an older binary refuses to read it. It is most common with old (pre-1.0) binaries, but the fix
-          is the same for any version. Do not edit the version field by hand. Upgrade your local and CI binaries to at least
-          that version, then pin the version so it does not happen again: set <C>required_version</C> in the{' '}
-          <C>terraform</C> block and use a version manager such as tfenv, or a fixed image in CI.
+          The full message reads like <C>state snapshot was created by Terraform v0.14.5, which is newer than current
+          v0.13.0; upgrade to Terraform v0.14.5 or greater to work with this state</C>. You will only see this with very old
+          binaries (0.12 to early 0.13). Since late 0.13 and 0.14, Terraform accepts state written by newer versions as long
+          as the state format stays at version 4, which every 1.x release uses. On Terraform 1.x, version skew shows up
+          differently: usually as <C>Resource instance managed by newer provider version</C>, or as a syntax error when
+          someone used a language feature your binary does not have. Either way, do not edit the state by hand. Upgrade your
+          local and CI binaries (and providers) to match what the team uses, then pin versions so it does not happen again:
+          set <C>required_version</C> in the <C>terraform</C> block, commit <C>.terraform.lock.hcl</C> for providers, and use
+          a version manager such as tfenv, or a fixed image in CI.
         </P>
 
         <H2>"Backend configuration changed"</H2>
@@ -602,10 +605,12 @@ terraform apply -lock-timeout=5m tfplan`}</Code>
         <Code>{`aws s3api list-object-versions --bucket acme-tf-state --prefix network/prod/terraform.tfstate
 aws s3api get-object --bucket acme-tf-state --key network/prod/terraform.tfstate \\
   --version-id <VERSION_ID> restored.tfstate
-terraform state push restored.tfstate`}</Code>
+terraform state pull > current-backup.tfstate
+terraform state push -force restored.tfstate`}</Code>
         <P>
-          <C>state push</C> refuses a file with a lower serial or a different lineage. Only override that with{' '}
-          <C>-force</C> when you are sure the file is the right one, and follow the routine below.
+          <C>state push</C> normally refuses a file with a lower serial or a different lineage, and a restored older version
+          always has a lower serial, so the restore needs <C>-force</C>. Take the <C>state pull</C> backup first, only force
+          the push when you are sure the file is the right one, and follow the routine below.
         </P>
 
         <H2>A safe routine for any manual state change</H2>

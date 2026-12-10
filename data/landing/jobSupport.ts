@@ -876,7 +876,7 @@ const pages: LandingPageData[] = [
           '**Managed platforms:** Amazon EKS (IAM roles for service accounts, VPC CNI, managed node groups), AKS, GKE and Red Hat OpenShift (routes, SCCs, projects).',
           '**Workloads:** Deployments, StatefulSets, DaemonSets, Jobs and CronJobs, probes, resource requests and limits.',
           '**Helm:** chart structure, values files, templating errors, hooks, failed releases and rollbacks.',
-          '**Networking:** Services, ingress controllers such as NGINX Ingress, cert-manager, NetworkPolicies, CoreDNS and CNI plugins.',
+          '**Networking:** Services, Gateway API and ingress controllers, migrating off the retired community ingress-nginx controller, cert-manager, NetworkPolicies, CoreDNS and CNI plugins.',
           '**Storage:** StorageClasses, PersistentVolumes, PVCs, CSI drivers and volume attach problems.',
           '**Security:** RBAC Roles and ClusterRoles, ServiceAccounts, Pod Security admission and secrets handling.',
           '**Scaling:** Horizontal Pod Autoscaler, metrics-server, Cluster Autoscaler and Karpenter basics.',

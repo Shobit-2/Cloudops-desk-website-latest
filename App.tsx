@@ -10,7 +10,8 @@ import Footer from './components/Footer';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import CookieConsent from './components/CookieConsent';
 import SEOHead from './components/SEOHead';
-import homeFaqSchema from './data/homeFaqSchema';
+import homeFaqs from './data/homeFaqs';
+import FAQSection from './components/FAQSection';
 
 // Lazy load pages for code splitting
 const Careers = lazy(() => import('./components/Careers'));
@@ -67,12 +68,14 @@ const Home = () => (
       description="CloudOpsDesk: IT job support, resume optimization, mock interviews, certification guidance & corporate training for DevOps, Cloud, Data & AI pros in India."
       canonical="/"
       keywords="it job support india, devops job support, resume writing service india, linkedin optimization india, mock interview india, aws job support, full stack job support, data engineer job support, ai engineer job support"
-      schema={homeFaqSchema}
     />
     <Hero />
     <CareerServices />
     <Expertise />
     <Engagement />
+    <div className="max-w-4xl mx-auto px-6">
+      <FAQSection faqs={homeFaqs} />
+    </div>
     <QuoteForm />
   </>
 );

@@ -293,7 +293,7 @@ const pages: LandingPageData[] = [
         steps: [
           'Foundations: pods, deployments, services and the kubectl workflow until it feels natural.',
           'Cluster operations: build a cluster with kubeadm, upgrade it, back up and restore etcd.',
-          'Security and networking: RBAC, ServiceAccounts, NetworkPolicies, Ingress and DNS.',
+          'Security and networking: RBAC, ServiceAccounts, NetworkPolicies, Gateway API, Ingress and DNS.',
           'Storage and scheduling: PV/PVC, StorageClasses, taints, tolerations and affinity.',
           'Troubleshooting sprints: timed broken-cluster scenarios.',
           'Full mock tasks under exam conditions, then review of every slow or wrong task.',
@@ -379,7 +379,7 @@ const pages: LandingPageData[] = [
         heading: 'Who the Azure Administrator certification is for',
         paragraphs: [
           "AZ-104 earns the Microsoft Certified: Azure Administrator Associate credential. It suits system administrators, Windows and Linux admins moving to cloud, support engineers, and anyone who manages Azure resources day to day.",
-          "The certification is common in job posts for Azure administrator, cloud engineer, cloud operations and infrastructure support roles. It is also a prerequisite path for AZ-400 and a useful base before the Azure Solutions Architect Expert exam.",
+          "The certification is common in job posts for Azure administrator, cloud engineer, cloud operations and infrastructure support roles. It is a prerequisite for the DevOps Engineer Expert certification (whose AZ-400 exam retires on 1 February 2027) and a useful base before the Azure Solutions Architect Expert exam.",
         ],
       },
       {
@@ -490,13 +490,14 @@ const pages: LandingPageData[] = [
     navLabel: 'Azure AZ-400 DevOps',
     title: 'AZ-400 Training | Azure DevOps Engineer Expert Prep',
     description:
-      "AZ-400 training for the Azure DevOps Engineer Expert: Azure Pipelines YAML, GitHub Actions, repos strategy, security and monitoring labs. No exam dumps.",
+      "AZ-400 prep before the exam retires on 1 Feb 2027: Azure Pipelines YAML, GitHub Actions, security and monitoring labs, and advice on what comes next.",
     h1: 'AZ-400 Training for the Azure DevOps Engineer Expert Certification',
     intro: [
+      "**Important:** Microsoft retires the AZ-400 exam and the DevOps Engineer Expert certification on **1 February 2027**, and has announced a new Agentic DevOps Engineer Expert certification to follow it. If you can sit AZ-400 before that date, we help you prepare now. If not, talk to us first: the pipeline, GitHub and security skills below carry over, and we will plan your prep around the new certification's official skills outline once Microsoft publishes it. Check the DevOps Engineer Expert certification page on Microsoft Learn for the latest details.",
       "Our AZ-400 training prepares you for the exam behind the Microsoft Certified: DevOps Engineer Expert credential. The exam covers both Azure DevOps and GitHub, so you practise YAML pipelines, branching strategies, release gates, package feeds and security scanning on real projects.",
       "Sessions are one-to-one or small group, in IST, US or UK hours. We do not use exam dumps. You will build and break pipelines until the concepts behind each question make sense.",
     ],
-    highlights: ['Azure DevOps & GitHub', 'YAML pipeline labs', 'Five AZ-400 skill areas', 'No exam dumps', 'IST, US & UK shifts'],
+    highlights: ['Exam retires 1 Feb 2027', 'Azure DevOps & GitHub', 'YAML pipeline labs', 'No exam dumps', 'IST, US & UK shifts'],
     sections: [
       {
         heading: 'Who AZ-400 is for',
@@ -511,7 +512,7 @@ const pages: LandingPageData[] = [
           "The exam is delivered by Microsoft and may use multiple choice, case studies, drag-and-drop and other question types listed on Microsoft Learn. The official study guide groups skills into these areas:",
         ],
         bullets: [
-          '**Configure processes and communications** – Azure Boards, GitHub Projects, traceability, dashboards and team notifications.',
+          '**Design and implement processes and communications** – Azure Boards, GitHub Projects, traceability, dashboards and team notifications.',
           '**Design and implement a source control strategy** – branching (trunk-based, feature, release), pull request policies, Git LFS, repository structure.',
           '**Design and implement build and release pipelines** – YAML pipelines, agents and pools, templates, GitHub Actions workflows, deployment strategies, package management with Azure Artifacts.',
           '**Develop a security and compliance plan** – service connections, managed identities, Key Vault, secret scanning, dependency scanning, GitHub Advanced Security.',
@@ -569,6 +570,11 @@ const pages: LandingPageData[] = [
       },
     ],
     faqs: [
+      {
+        question: 'Is AZ-400 being retired?',
+        answer:
+          "Yes. Microsoft retires the AZ-400 exam, the DevOps Engineer Expert certification and its renewal assessments on 1 February 2027, and has announced a new Agentic DevOps Engineer Expert certification. Pass AZ-400 before that date for it to count. For the successor's exam and prerequisites, check Microsoft Learn, as details are still being published.",
+      },
       {
         question: 'What is the prerequisite for Azure DevOps Engineer Expert?',
         answer:
