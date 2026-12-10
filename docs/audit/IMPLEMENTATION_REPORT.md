@@ -108,7 +108,7 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 ## Week of 11 Dec 2026
 
 - **/cloud-job-support** (position 11.7) and **/ai-ml-job-support** (22.5): titles, H1s and intros retargeted to "cloud job support" / "AI/ML job support" for a worldwide audience (schema `areaServed` Worldwide). Cloud page: new "Where to look first on each cloud" cards (IAM, network, guardrail and cost tools on AWS, Azure and GCP). AI/ML page: new "MLOps and LLM serving" section replacing a generic industry paragraph. Unverifiable lines removed ("one of our most requested services", "senior experts", "Affordable India pricing").
-- **Contextual blog links:** 7 new in-article links to /cloud-job-support (3), /ai-ml-job-support (2), /aws-job-support (1) and /devops-job-support (1).
+- **Contextual blog links:** 8 new in-article links. Posts linking each page now: /devops-job-support 7, /cloud-job-support 4, /aws-job-support 4, /ai-ml-job-support 3.
 - **/ethics** ("What we do and don't do"): new page, linked from the footer and an "How we work" box on all 32 job-support pages. Every commitment on it already appears elsewhere on the site (Terms, /interview-support, /assignment-support, /certification-guidance, the resume and job-support guides).
 - **C-09:** all text is now at least 12 px.
 - **Keyword sheet:** "Current ranking" filled from the owner's Search Console check; new "Search Console queries" sheet.

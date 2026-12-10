@@ -151,7 +151,8 @@ const corePosts: BlogPost[] = [
         <P>
           Multi-AZ: an ALB across at least two availability zones, an auto scaling group or EKS nodes in private subnets, RDS
           Multi-AZ, static assets on S3 behind CloudFront, and Route 53 health checks. Mention backups and a tested restore.
-          Our <A to="/blog/aws-interview-questions">AWS interview questions</A> cover more design scenarios.
+          Our <A to="/blog/aws-interview-questions">AWS interview questions</A> cover more design scenarios. If you already work on AWS and need help with a live task,
+          see <A to="/aws-job-support">AWS job support</A>.
         </P>
         <H3>15. What happens when you type a URL in the browser?</H3>
         <P>
