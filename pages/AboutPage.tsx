@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cloud, Users, Target, Award, Zap, Shield, Globe, Heart, CheckCircle } from 'lucide-react';
+import { Users, Target, Award, Zap, Shield, Globe, Heart, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
@@ -66,7 +66,7 @@ const AboutPage: React.FC = () => {
             <div className="absolute -inset-4 bg-primary-500/10 rounded-[2.5rem] blur-3xl -z-10" />
             <div className="bg-slate-950/95 backdrop-blur-2xl rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] p-8 space-y-6">
               <div className="flex items-center gap-3 mb-6">
-                <Cloud className="w-8 h-8 text-primary-500" />
+                <img src="/favicon.svg" alt="" width={40} height={40} className="w-10 h-10 rounded-xl" />
                 <span className="text-xl font-black text-white">CloudOpsDesk</span>
               </div>
               <p className="text-slate-400 leading-relaxed">

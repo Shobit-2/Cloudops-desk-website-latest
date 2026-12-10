@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Cloud, Sun, Moon, Menu, X, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Menu, X, ChevronDown } from 'lucide-react';
 import { Theme } from '../types';
 import Button from './ui/Button';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -119,10 +119,8 @@ const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between">
         <Link to="/" aria-label="CloudOpsDesk home" className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={(e) => { e.preventDefault(); scrollToTop(); }}>
           <div className="relative flex-shrink-0">
-            <div className="absolute inset-0 bg-primary-500 rounded-lg blur opacity-20 group-hover:opacity-40 transition-opacity" />
-            <div className="relative p-2 sm:p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-white/10 group-hover:border-primary-500/50 transition-all shadow-sm">
-              <Cloud className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" />
-            </div>
+            <div className="absolute inset-0 bg-primary-500 rounded-xl blur opacity-20 group-hover:opacity-40 transition-opacity" />
+            <img src="/favicon.svg" alt="" width={44} height={44} className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl shadow-sm" />
           </div>
           <span className="text-lg sm:text-2xl font-black tracking-tighter text-slate-900 dark:text-white truncate">
             CloudOps<span className="text-primary-500 font-medium">Desk</span>
