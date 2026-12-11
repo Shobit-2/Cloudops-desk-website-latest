@@ -58,7 +58,7 @@ const Careers: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">{job.title}</h3>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">{job.title}</h2>
 
               <div className="flex flex-wrap gap-4 mb-6 text-sm text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-1">
@@ -86,7 +86,7 @@ const Careers: React.FC = () => {
 
         {/* Culture Note */}
         <GlassCard className="p-10 text-center bg-sky-500/5 border-sky-500/20">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Don't see a perfect fit?</h3>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Don't see a perfect fit?</h2>
           <p className="text-slate-600 dark:text-slate-400">
             We're always looking for talent. Send your resume to <span className="text-sky-500 font-medium">cloudopsdesk@gmail.com</span> and we'll keep you in mind.
           </p>

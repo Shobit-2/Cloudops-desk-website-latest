@@ -36,17 +36,17 @@ const CloudJobSupportPage: React.FC = () => {
         <div className="grid md:grid-cols-3 gap-6 mb-10">
           <div className="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-2xl p-6 text-center">
             <div className="text-3xl mb-3">☁️</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">AWS</h3>
+            <p className="font-bold text-slate-900 dark:text-white mb-2">AWS</p>
             <p className="text-sm text-slate-600 dark:text-slate-400">EC2, EKS, Lambda, CloudFormation, S3, RDS, IAM</p>
           </div>
           <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 text-center">
             <div className="text-3xl mb-3">🔷</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Azure</h3>
+            <p className="font-bold text-slate-900 dark:text-white mb-2">Azure</p>
             <p className="text-sm text-slate-600 dark:text-slate-400">AKS, Functions, ARM, VNet, SQL, AD, DevOps</p>
           </div>
           <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-2xl p-6 text-center">
             <div className="text-3xl mb-3">🌐</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">GCP</h3>
+            <p className="font-bold text-slate-900 dark:text-white mb-2">GCP</p>
             <p className="text-sm text-slate-600 dark:text-slate-400">GKE, Cloud Run, BigQuery, Pub/Sub, IAM</p>
           </div>
         </div>

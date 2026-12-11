@@ -222,3 +222,15 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
 3. Run PageSpeed Insights on `/`, `/devops-job-support` and `/blog/sql-interview-questions`.
 4. Search Console: resubmit `sitemap.xml` (84 URLs; /careers is noindex) and request indexing for `/privacy-policy` and `/terms`.
 5. Accept the cookie banner, click a WhatsApp button, and confirm `generate_lead` appears in GA4 Realtime and `Contact` in Meta Events Manager → Test events.
+
+## Technical SEO: security headers, dependency fixes, small metadata fixes (11 Dec 2026)
+
+Done (tested on a local production build; headers need a deploy to verify):
+- `vercel.json`: every response now sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'` and a `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB. HSTS was already sent by Vercel and is unchanged. No full CSP: the site loads inline scripts, GA and the Meta Pixel, and a wrong CSP would break them.
+- Dependencies: `react-router-dom` 7.12.0 → 7.18.7, `vite` 6.4.1 → 6.4.6, `postcss` 8.5.14 → 8.5.35, plus patched transitive packages (rollup, picomatch, nanoid, source-map-js, browserslist, @babel/core). `npm audit` went from 11 (9 high) to 0. Both `package-lock.json` and `pnpm-lock.yaml` updated.
+- `/privacy-policy` title: "Privacy Policy: Cookies and Your Data | CloudOpsDesk" (was 29 characters).
+- Meta descriptions brought under 160 characters: `/azure-data-engineer-job-support` (163 → 156), `/software-engineer-resume-writing` (165 → 157).
+- Heading levels: no skips left on any page. `/about` and `/services` CTA H4 → H2, `/services` feature items H4 → H3, `/testimonials` closing heading H3 → H2, `/careers` job titles and closing heading H3 → H2, the platform cards at the top of `/cloud-job-support` and `/certification-guidance` are now plain text (they were H3s straight after the H1). Look unchanged (Tailwind resets heading styles; the classes set the size).
+- Mixed-case URLs (`/DevOps-Job-Support`) used to show the 404 page. A small inline script in `index.html` now sends any URL with capitals to its lowercase form, keeping query and hash. Vercel config cannot lowercase paths, so this is client-side; the first response is still a 404.
+
+Checks: `tsc` clean; build prerenders 94 pages; scan of every built page finds no title or description out of range (other than the noindexed 404) and no heading skips; browser test of the 7 changed pages shows no console or hydration errors; `/DevOps-Job-Support` and `/Blog/AWS-Interview-Questions?x=1#faq` land on the right lowercase page.

@@ -184,7 +184,7 @@ const TestimonialsPage: React.FC = () => {
               <Star key={i} className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500 fill-amber-500" />
             ))}
           </div>
-          <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white">Real Stories From Real Professionals</h3>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white">Real Stories From Real Professionals</h2>
           <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto font-medium">
             Talk to us about where you are stuck. Your success story could be next.
           </p>

@@ -915,7 +915,7 @@ const pages: LandingPageData[] = [
     navLabel: 'Software Engineer Resume',
     title: 'Software Engineer Resume Writing Service | CloudOpsDesk',
     description:
-      'Resume writing service for software engineers: backend, frontend, full stack and mobile. Achievement-led bullets, ATS-friendly layout, written by working developers.',
+      'Resume writing for software engineers: backend, frontend, full stack and mobile. Achievement-led bullets, ATS-friendly layout, written by working developers.',
     h1: 'Resume Writing Service for Software Engineers',
     intro: [
       'Our **software engineer resume writing** service rewrites your resume so it shows what you built, how it worked and what changed because of it. The people who write it are working developers, so the technical details are accurate and you can defend every line in an interview.',
