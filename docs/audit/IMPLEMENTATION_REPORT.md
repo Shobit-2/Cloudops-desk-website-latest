@@ -207,6 +207,29 @@ The owner chose option (a). The page keeps its URL and is now **Interview Day Pr
   - no overflow at 360 px on all 15 `jobSupport2`/`jobSupport3` pages;
   - desktop and mobile screenshots checked.
 
+## Technical SEO: IndexNow, WebP blog covers, analytics only after consent (11 Dec 2026)
+
+- **IndexNow:**
+  - key file `public/81044102e012914c7eb2aaac9703caf4.txt`;
+  - `npm run indexnow` sends every sitemap URL, and `npm run indexnow -- /path …` sends only the paths given;
+  - notifies Bing, Yandex, Seznam and others, so Bing-based results (ChatGPT search, Copilot) pick up changes quickly;
+  - run it after each production deploy, once the key file is live.
+- **Blog covers:**
+  - each `public/blog/*.jpg` now has a `.webp` (1200 px) and a `-640.webp`;
+  - `BlogPostPage` serves them through `<picture>`, with the JPG as fallback. The JPG is still the og:image;
+  - total cover size: 1,085 KB as JPG, 472 KB as WebP. The mobile 640 px cover is about 10 KB (the JPG is about 55 KB).
+- **Analytics after consent:**
+  - `gtag.js` and `fbevents.js` are downloaded only after the visitor accepts, now or on an earlier visit. Before this they loaded for everyone, and GA sent cookieless pings while consent was denied;
+  - pages no longer download about 128 KB of third-party JS for visitors who haven't accepted;
+  - the privacy policy now says nothing is sent to Google or Meta until the visitor accepts;
+  - trade-off: GA loses cookieless modelling data for visitors who decline.
+- **Checked:**
+  - consent test on a local build: no choice → 0 tracker requests and no cookies; stored "denied" → 0; clicking Accept → gtag, fbevents and a GA collect hit with `_ga` cookies; stored "granted" → loads on idle with `_ga` and `_fbp`;
+  - WebP selection: 390 px at 1x gets the 640 file, high-DPR screens get the 1200 file;
+  - no hydration or console errors on `/`, `/blog`, 2 posts and `/privacy-policy`;
+  - Lighthouse mobile, home: 98 / 96 / 100 / 100;
+  - blog post scores 91 in Lighthouse both before and after this change. That number comes from Lighthouse's simulated render delay; in a throttled real browser (4x CPU, slow 4G) the cover is the LCP at about 1.1 s.
+
 ## Not done: needs the owner (by priority)
 
 1. **Claims (C-04): resolved.** The owner confirmed the employee range, trainer experience, 50+ stacks and NDA wording are accurate. The founding year was wrong; schema `foundingDate` and `llms.txt` now say 2025.

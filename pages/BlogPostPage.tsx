@@ -72,14 +72,22 @@ const BlogPostPage: React.FC = () => {
           <span className="flex items-center gap-2"><Clock className="w-4 h-4" />{post.readTime}</span>
           <span>By the <Link to="/about" className="underline underline-offset-2">CloudOpsDesk engineering team</Link></span>
         </div>
-        <img
-          src={post.image}
-          alt={`${post.category} cover: ${post.title}`}
-          fetchPriority="high"
-          width="1200"
-          height="630"
-          className="w-full rounded-2xl border border-slate-200 dark:border-white/5 mb-10 object-cover aspect-[1200/630]"
-        />
+        {/* WebP (640 and 1200 wide) with the JPG as fallback; the JPG stays the og:image */}
+        <picture>
+          <source
+            type="image/webp"
+            srcSet={`${post.image.replace(/\.jpg$/, '-640.webp')} 640w, ${post.image.replace(/\.jpg$/, '.webp')} 1200w`}
+            sizes="(max-width: 800px) 100vw, 768px"
+          />
+          <img
+            src={post.image}
+            alt={`${post.category} cover: ${post.title}`}
+            fetchPriority="high"
+            width="1200"
+            height="630"
+            className="w-full rounded-2xl border border-slate-200 dark:border-white/5 mb-10 object-cover aspect-[1200/630]"
+          />
+        </picture>
         <Body />
 
         {post.sources?.length ? (

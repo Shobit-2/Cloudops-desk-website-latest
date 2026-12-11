@@ -44,7 +44,7 @@ export const PrivacyPolicyPage: React.FC = () => (
         <p>Communications between you and CloudOpsDesk are kept confidential.</p>
       </Section>
       <Section title="Cookies and analytics">
-        <p>With your consent, we use Google Analytics and the Meta Pixel to understand how the site is used and to measure our ads. If you decline, these cookies are not set: Google Analytics may send cookieless, aggregated measurements, and the Meta Pixel sends nothing.</p>
+        <p>With your consent, we use Google Analytics and the Meta Pixel to understand how the site is used and to measure our ads. Until you accept, neither script is loaded and nothing is sent to Google or Meta. If you decline, they stay off.</p>
         <p>You can change your choice at any time using <strong>Cookie settings</strong> in the site footer.</p>
       </Section>
       <Section title="Services we rely on">
