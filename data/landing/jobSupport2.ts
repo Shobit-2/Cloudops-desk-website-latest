@@ -1251,7 +1251,7 @@ const pages: LandingPageData[] = [
     navLabel: 'Azure Data Engineer Job Support',
     title: 'Azure Data Engineer Job Support: ADF, Databricks',
     description:
-      'Azure data engineer job support for Data Factory, Databricks, Synapse, ADLS Gen2 and Delta Lake. Fix failing pipelines and slow Spark jobs with a working engineer.',
+      'Azure data engineer job support for Data Factory, Databricks, Synapse, ADLS Gen2 and Delta Lake. Fix failing pipelines and slow Spark jobs with an engineer.',
     h1: 'Azure Data Engineer Job Support',
     intro: [
       '**Azure data engineer job support** is live help with the data platform work you are doing on Microsoft Azure. That might be an Azure Data Factory pipeline that fails on a self-hosted integration runtime, a Databricks job that ran in ten minutes last week and now takes two hours, or a 403 from ADLS Gen2 that only happens in production. An engineer who builds on the same services works through it with you.',

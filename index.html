@@ -17,6 +17,14 @@
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#0ea5e9" />
   <!--app-head-->
+  <!-- Every route is lowercase and Vercel matches paths case-sensitively, so /DevOps-Job-Support
+       gets 404.html. Send such visits to the lowercase URL before anything renders. -->
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (/[A-Z]/.test(p)) location.replace(p.toLowerCase() + location.search + location.hash);
+    })();
+  </script>
   <!-- Theme persistence script - runs before page render to prevent flash -->
   <script>
     (function () {

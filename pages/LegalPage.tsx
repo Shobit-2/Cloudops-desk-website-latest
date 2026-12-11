@@ -29,7 +29,7 @@ const Shell: React.FC<{ h1: string; children: React.ReactNode }> = ({ h1, childr
 export const PrivacyPolicyPage: React.FC = () => (
   <>
     <SEOHead
-      title="Privacy Policy | CloudOpsDesk"
+      title="Privacy Policy: Cookies and Your Data | CloudOpsDesk"
       description="How CloudOpsDesk collects, uses and protects your information, which cookies the site uses with your consent, and how to request deletion of your data."
       canonical="/privacy-policy"
     />

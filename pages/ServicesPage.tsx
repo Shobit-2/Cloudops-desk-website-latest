@@ -175,7 +175,7 @@ const ServicesPage: React.FC = () => {
                         {feat.icon}
                       </div>
                       <div>
-                        <h4 className="font-bold text-slate-900 dark:text-white mb-1">{feat.text}</h4>
+                        <h3 className="font-bold text-slate-900 dark:text-white mb-1">{feat.text}</h3>
                         <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{feat.desc}</p>
                       </div>
                     </GlassCard>
@@ -204,7 +204,7 @@ const ServicesPage: React.FC = () => {
         <div className="flex flex-col md:flex-row items-center justify-between p-5 sm:p-6 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] bg-slate-900 dark:bg-white/5 border border-white/10 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-primary-500/10 to-transparent pointer-events-none" />
           <div className="z-10 mb-8 md:mb-0">
-            <h4 className="text-xl sm:text-2xl font-black text-white mb-2">Not sure which service is right for you?</h4>
+            <h2 className="text-xl sm:text-2xl font-black text-white mb-2">Not sure which service is right for you?</h2>
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Book a free 15-min strategy call and we'll map out your roadmap together.</p>
           </div>
           <Link to="/contact">

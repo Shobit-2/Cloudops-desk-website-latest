@@ -40,22 +40,22 @@ const CertificationGuidancePage: React.FC = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           <div className="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">☁️</div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">AWS</h3>
+            <p className="font-bold text-sm text-slate-900 dark:text-white">AWS</p>
             <p className="text-xs text-slate-500 mt-1">SA, Developer, SysOps, DevOps Pro</p>
           </div>
           <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">🔷</div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Azure</h3>
+            <p className="font-bold text-sm text-slate-900 dark:text-white">Azure</p>
             <p className="text-xs text-slate-500 mt-1">AZ-104, AZ-400, AZ-305, AZ-900</p>
           </div>
           <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">🌐</div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">GCP</h3>
+            <p className="font-bold text-sm text-slate-900 dark:text-white">GCP</p>
             <p className="text-xs text-slate-500 mt-1">PDE, ACE, PCA, ML Engineer</p>
           </div>
           <div className="bg-purple-50 dark:bg-purple-900/10 border border-purple-200 dark:border-purple-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">⚙️</div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">K8s & Terraform</h3>
+            <p className="font-bold text-sm text-slate-900 dark:text-white">K8s & Terraform</p>
             <p className="text-xs text-slate-500 mt-1">CKA, CKAD, CKS, Terraform Assoc</p>
           </div>
         </div>
