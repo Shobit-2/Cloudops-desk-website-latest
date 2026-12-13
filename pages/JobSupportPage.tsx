@@ -83,12 +83,12 @@ const JobSupportPage: React.FC = () => {
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm">
               <h3 className="font-bold text-slate-900 dark:text-white mb-3">Domains We Support</h3>
               <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-                <li>⚙️ <Link to="/devops-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps</Link> — AWS, Kubernetes, Terraform, Docker, Jenkins</li>
-                <li>💻 <Link to="/full-stack-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Full Stack</Link> — React, Node.js, Java, Python, Angular</li>
-                <li>📊 <Link to="/data-engineer-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Data Engineering</Link> — Spark, Snowflake, dbt, Airflow, SQL</li>
-                <li>🤖 <Link to="/ai-ml-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AI/ML</Link> — TensorFlow, LangChain, MLOps, Python</li>
-                <li>☁️ <Link to="/cloud-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Cloud</Link> — AWS, Azure, GCP Multi-Cloud</li>
-                <li>🔍 <Link to="/qa-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">QA</Link> — Selenium, Playwright, API Testing, Performance</li>
+                <li>⚙️ <Link to="/devops-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">DevOps</Link> — AWS, Kubernetes, Terraform, Docker, Jenkins</li>
+                <li>💻 <Link to="/full-stack-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Full Stack</Link> — React, Node.js, Java, Python, Angular</li>
+                <li>📊 <Link to="/data-engineer-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Data Engineering</Link> — Spark, Snowflake, dbt, Airflow, SQL</li>
+                <li>🤖 <Link to="/ai-ml-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AI/ML</Link> — TensorFlow, LangChain, MLOps, Python</li>
+                <li>☁️ <Link to="/cloud-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Cloud</Link> — AWS, Azure, GCP Multi-Cloud</li>
+                <li>🔍 <Link to="/qa-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">QA</Link> — Selenium, Playwright, API Testing, Performance</li>
               </ul>
             </div>
           </div>
@@ -166,7 +166,7 @@ const JobSupportPage: React.FC = () => {
             <li>4. End of the week: you look back at what you delivered, note the concepts that still feel shaky, and plan the next sessions around upcoming sprint work.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            You type the commands and write the code. You stay logged in to your own systems and never share passwords. For more background, read our explainer on <Link to="/blog/what-is-it-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">what IT job support is and is not</Link>.
+            You type the commands and write the code. You stay logged in to your own systems and never share passwords. For more background, read our explainer on <Link to="/blog/what-is-it-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">what IT job support is and is not</Link>.
           </p>
         </div>
 
@@ -176,13 +176,13 @@ const JobSupportPage: React.FC = () => {
             Each technology has its own page describing the problems we help with and how sessions run. A few examples:
           </p>
           <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>• Cloud platforms: AWS, Azure and <Link to="/gcp-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">GCP job support</Link> for IAM errors, VPC networking, managed databases and cost questions.</li>
-            <li>• Infrastructure as code: <Link to="/terraform-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Terraform job support</Link> for state problems, module design and plan drift, plus Kubernetes help for failing pods, ingress and Helm releases.</li>
-            <li>• Front end and back end: <Link to="/react-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">React job support</Link> for state management and rendering bugs, along with Java, Python and Node.js services.</li>
-            <li>• Test automation: <Link to="/selenium-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Selenium job support</Link> for flaky locators, wait strategies and page object frameworks in Java or Python.</li>
-            <li>• Data platforms: <Link to="/snowflake-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Snowflake job support</Link> for slow queries, warehouse sizing and data loading, as well as PySpark and Power BI.</li>
-            <li>• Application stacks: <Link to="/dotnet-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">.NET job support</Link> for C#, ASP.NET Core and EF Core, and <Link to="/angular-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Angular job support</Link> for components, RxJS and upgrades.</li>
-            <li>• Enterprise platforms: <Link to="/salesforce-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Salesforce job support</Link> for Apex, LWC and Flows, plus SAP, Workday, ServiceNow and Oracle EPM. For ETL, see <Link to="/informatica-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Informatica job support</Link>.</li>
+            <li>• Cloud platforms: AWS, Azure and <Link to="/gcp-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">GCP job support</Link> for IAM errors, VPC networking, managed databases and cost questions.</li>
+            <li>• Infrastructure as code: <Link to="/terraform-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Terraform job support</Link> for state problems, module design and plan drift, plus Kubernetes help for failing pods, ingress and Helm releases.</li>
+            <li>• Front end and back end: <Link to="/react-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">React job support</Link> for state management and rendering bugs, along with Java, Python and Node.js services.</li>
+            <li>• Test automation: <Link to="/selenium-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Selenium job support</Link> for flaky locators, wait strategies and page object frameworks in Java or Python.</li>
+            <li>• Data platforms: <Link to="/snowflake-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Snowflake job support</Link> for slow queries, warehouse sizing and data loading, as well as PySpark and Power BI.</li>
+            <li>• Application stacks: <Link to="/dotnet-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">.NET job support</Link> for C#, ASP.NET Core and EF Core, and <Link to="/angular-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Angular job support</Link> for components, RxJS and upgrades.</li>
+            <li>• Enterprise platforms: <Link to="/salesforce-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Salesforce job support</Link> for Apex, LWC and Flows, plus SAP, Workday, ServiceNow and Oracle EPM. For ETL, see <Link to="/informatica-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Informatica job support</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             The full list is in the grid below. If your stack is not there, ask anyway. We will tell you honestly whether we have an engineer who can help.

@@ -265,3 +265,17 @@ Checks: `tsc` clean; build prerenders 94 pages; scan of every built page finds n
 - IndexNow: submitted all 93 sitemap URLs, response `202 Accepted`.
 - Organization `sameAs` already listed LinkedIn and YouTube (both confirmed as the CloudOpsDesk profiles). Changed the Facebook entry, and `article:publisher`, from a share link (`/share/18egUGhFcr/`, which redirects with tracking parameters) to the profile URL it resolves to. LinkedIn URL now matches the owner's form with trailing slash.
 - Pending: Google Business Profile URL, to add to `sameAs` once the profile is verified.
+
+## Text contrast (13 Dec 2026)
+
+PageSpeed (mobile, owner's run 13 Dec): Performance 100 on `/`, `/devops-job-support`, `/blog/terraform-state-lock-errors`; Accessibility 97, lost on colour contrast. Search Console (7 days to 11 Dec): clicks 1 → 40, impressions 120 → 2,190, average position 13.8 → 18.3 (more queries, 269).
+
+Done (light mode only; dark-mode colours unchanged):
+- Small blue text (`text-primary-600`, 101 uses: links, "All articles", category labels, hero badge) → `text-primary-700` (#0369a1, 5.9:1 on white).
+- Service, blog-category and Careers tags and taglines: sky/purple/emerald/rose → 700 shade, amber → 800.
+- Grey labels that were too light: TechStack/Expertise headings, Expertise cloud tags, Contact labels, Corporate Training and Certification card text, blog empty state → slate-600. Footer heading and copyright, quote-form footnote: removed opacity / one shade darker. Dark cards (hero, About stats): slate-500 → slate-400.
+- Testimonials role line: `text-primary-500` → `text-primary-700`.
+
+Checks: axe colour-contrast over all 93 sitemap pages (mobile, light): 71 distinct failing elements → only the two kinds below remain. `tsc` clean, build OK, screenshots checked.
+
+Not changed (brand decision pending with owner): white text on the bright sky-blue buttons (2.8:1) and on the green WhatsApp button (2.3:1), and "Desk" in the navbar logo (2.6:1). Passing needs a darker button colour (sky-700 / green-700).

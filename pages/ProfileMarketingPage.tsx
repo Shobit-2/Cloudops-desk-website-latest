@@ -7,7 +7,7 @@ import FAQSection from '../components/FAQSection';
 import testimonials from '../data/jobApplicationTestimonials';
 
 const WHATSAPP = 'https://wa.me/919509100704';
-const linkClass = 'text-primary-600 dark:text-primary-400 underline underline-offset-2';
+const linkClass = 'text-primary-700 dark:text-primary-400 underline underline-offset-2';
 
 const schema = {
   '@context': 'https://schema.org',
@@ -66,7 +66,7 @@ const ProfileMarketingPage: React.FC = () => {
         schema={schema}
       />
       <section className="pt-32 pb-12 px-4 max-w-6xl mx-auto">
-        <p className="text-sm font-bold tracking-wide uppercase text-primary-600 dark:text-primary-400 mb-3">Job Application Service</p>
+        <p className="text-sm font-bold tracking-wide uppercase text-primary-700 dark:text-primary-400 mb-3">Job Application Service</p>
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-6">
           We apply.<br />You interview.
         </h1>
@@ -152,7 +152,7 @@ const ProfileMarketingPage: React.FC = () => {
           <ol className="grid md:grid-cols-5 gap-4">
             {steps.map((s, i) => (
               <li key={s.title} className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm">
-                <div className="w-8 h-8 rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400 font-black flex items-center justify-center mb-3">{i + 1}</div>
+                <div className="w-8 h-8 rounded-full bg-primary-500/10 text-primary-700 dark:text-primary-400 font-black flex items-center justify-center mb-3">{i + 1}</div>
                 <h3 className="font-bold text-slate-900 dark:text-white mb-1">{s.title}</h3>
                 <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{s.text}</p>
               </li>
@@ -170,7 +170,7 @@ const ProfileMarketingPage: React.FC = () => {
               {testimonials.map((t, idx) => (
                 <figure key={idx} className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col">
                   <figcaption className="flex items-start gap-4 mb-5">
-                    <div className="w-12 h-12 rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                    <div className="w-12 h-12 rounded-full bg-primary-500/10 text-primary-700 dark:text-primary-400 flex items-center justify-center flex-shrink-0" aria-hidden="true">
                       <UserRound className="w-6 h-6" />
                     </div>
                     <div className="flex-1 min-w-0">

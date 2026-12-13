@@ -41,22 +41,22 @@ const CertificationGuidancePage: React.FC = () => {
           <div className="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">☁️</div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">AWS</p>
-            <p className="text-xs text-slate-500 mt-1">SA, Developer, SysOps, DevOps Pro</p>
+            <p className="text-xs text-slate-600 dark:text-slate-500 mt-1">SA, Developer, SysOps, DevOps Pro</p>
           </div>
           <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">🔷</div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">Azure</p>
-            <p className="text-xs text-slate-500 mt-1">AZ-104, AZ-400, AZ-305, AZ-900</p>
+            <p className="text-xs text-slate-600 dark:text-slate-500 mt-1">AZ-104, AZ-400, AZ-305, AZ-900</p>
           </div>
           <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">🌐</div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">GCP</p>
-            <p className="text-xs text-slate-500 mt-1">PDE, ACE, PCA, ML Engineer</p>
+            <p className="text-xs text-slate-600 dark:text-slate-500 mt-1">PDE, ACE, PCA, ML Engineer</p>
           </div>
           <div className="bg-purple-50 dark:bg-purple-900/10 border border-purple-200 dark:border-purple-800 rounded-xl p-5 text-center">
             <div className="text-2xl mb-2">⚙️</div>
             <p className="font-bold text-sm text-slate-900 dark:text-white">K8s & Terraform</p>
-            <p className="text-xs text-slate-500 mt-1">CKA, CKAD, CKS, Terraform Assoc</p>
+            <p className="text-xs text-slate-600 dark:text-slate-500 mt-1">CKA, CKAD, CKS, Terraform Assoc</p>
           </div>
         </div>
 
@@ -102,13 +102,13 @@ const CertificationGuidancePage: React.FC = () => {
             Pick the exam that matches the work you do now or the job you want next. These are the certifications we prepare people for most often:
           </p>
           <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-            <li>• Cloud engineer or architect on AWS: <Link to="/aws-solutions-architect-associate-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS Solutions Architect Associate</Link> covers the core services most AWS jobs use.</li>
-            <li>• Experienced DevOps engineer on AWS: <Link to="/aws-devops-engineer-professional-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS DevOps Engineer Professional</Link> goes deeper into CI/CD, automation and incident response. Most people take it after an associate exam.</li>
-            <li>• Azure administrator or support engineer: <Link to="/azure-az-104-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AZ-104 Azure Administrator</Link> covers identity, networking, storage and compute.</li>
-            <li>• DevOps engineer on Azure: <Link to="/azure-az-400-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AZ-400 DevOps Engineer Expert</Link> focuses on pipelines, source control and release strategy. Microsoft retires it on 1 February 2027, so plan around that date. It has a prerequisite associate certification, so check the official Microsoft page.</li>
-            <li>• Platform or Kubernetes engineer: <Link to="/cka-certification-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">CKA certification</Link> is a hands-on exam taken in a live command-line environment.</li>
-            <li>• Anyone writing infrastructure as code: <Link to="/terraform-associate-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">HashiCorp Terraform Associate</Link> covers the core workflow, state and modules.</li>
-            <li>• Google Cloud users: <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Google Associate Cloud Engineer</Link> covers deploying and running workloads on GCP.</li>
+            <li>• Cloud engineer or architect on AWS: <Link to="/aws-solutions-architect-associate-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AWS Solutions Architect Associate</Link> covers the core services most AWS jobs use.</li>
+            <li>• Experienced DevOps engineer on AWS: <Link to="/aws-devops-engineer-professional-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AWS DevOps Engineer Professional</Link> goes deeper into CI/CD, automation and incident response. Most people take it after an associate exam.</li>
+            <li>• Azure administrator or support engineer: <Link to="/azure-az-104-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AZ-104 Azure Administrator</Link> covers identity, networking, storage and compute.</li>
+            <li>• DevOps engineer on Azure: <Link to="/azure-az-400-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AZ-400 DevOps Engineer Expert</Link> focuses on pipelines, source control and release strategy. Microsoft retires it on 1 February 2027, so plan around that date. It has a prerequisite associate certification, so check the official Microsoft page.</li>
+            <li>• Platform or Kubernetes engineer: <Link to="/cka-certification-training" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">CKA certification</Link> is a hands-on exam taken in a live command-line environment.</li>
+            <li>• Anyone writing infrastructure as code: <Link to="/terraform-associate-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">HashiCorp Terraform Associate</Link> covers the core workflow, state and modules.</li>
+            <li>• Google Cloud users: <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Google Associate Cloud Engineer</Link> covers deploying and running workloads on GCP.</li>
           </ul>
         </div>
 

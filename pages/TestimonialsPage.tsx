@@ -121,7 +121,7 @@ const TestimonialsPage: React.FC = () => {
 
       {/* Page Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sm:mb-16 md:mb-20 text-center space-y-4 sm:space-y-6 relative">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
           <Star className="w-3 h-3 fill-current" />
           Client Stories
         </div>
@@ -160,9 +160,9 @@ const TestimonialsPage: React.FC = () => {
                   <div className="text-lg font-black text-slate-900 dark:text-white">
                     {r.name}
                   </div>
-                  <div className="text-primary-500 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
+                  <div className="text-primary-700 dark:text-primary-400 font-bold text-xs uppercase tracking-[0.15em]">{r.role}</div>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
+                    <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-700 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
                     {r.linkedin && (
                       <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
                         <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>

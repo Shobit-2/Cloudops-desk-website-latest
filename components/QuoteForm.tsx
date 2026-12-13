@@ -88,7 +88,7 @@ const QuoteForm: React.FC = () => {
               Send via WhatsApp
             </Button>
 
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 mt-4 opacity-60">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6 mt-4">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
                 <Mail className="w-4 h-4" /> Response within 12 hours
               </div>

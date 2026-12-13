@@ -46,7 +46,7 @@ const AboutPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-12 sm:mb-16 md:mb-24">
         <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 md:gap-16 items-center">
           <div className="space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
               <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
               About Us
             </div>
@@ -76,7 +76,7 @@ const AboutPage: React.FC = () => {
                 {stats.slice(0, 4).map((stat, i) => (
                   <div key={i} className="p-4 bg-white/5 rounded-xl border border-white/5">
                     <div className="text-2xl font-black text-white">{stat.value}</div>
-                    <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
+                    <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -184,7 +184,7 @@ const AboutPage: React.FC = () => {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What CloudOpsDesk Does</h2>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              CloudOpsDesk is an India-based IT career services team. We help working professionals with their day-to-day technical work through <Link to="/job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">on-job support</Link>, and we help job seekers with resumes, LinkedIn profiles, <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> and <Link to="/certification-guidance" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">certification preparation</Link>. We also run individual training and <Link to="/corporate-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">corporate training</Link> for teams moving to new tools.
+              CloudOpsDesk is an India-based IT career services team. We help working professionals with their day-to-day technical work through <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">on-job support</Link>, and we help job seekers with resumes, LinkedIn profiles, <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> and <Link to="/certification-guidance" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">certification preparation</Link>. We also run individual training and <Link to="/corporate-training" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">corporate training</Link> for teams moving to new tools.
             </p>
           </div>
 

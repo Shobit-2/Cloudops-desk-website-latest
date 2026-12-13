@@ -8,7 +8,7 @@ const EthicsNote: React.FC = () => (
     <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
       You do the work and stay in control of your accounts; we guide over screen share and never ask for credentials.
       We don&apos;t take interviews or exams for anyone, and we don&apos;t do proxy work.{' '}
-      <Link to="/ethics" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Read our ethics: what we do and don&apos;t do</Link>.
+      <Link to="/ethics" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Read our ethics: what we do and don&apos;t do</Link>.
     </p>
   </aside>
 );

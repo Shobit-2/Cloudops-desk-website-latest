@@ -53,7 +53,7 @@ const TechStack: React.FC = () => {
   return (
     <div id="techstack" className="py-24 border-y border-slate-200 dark:border-white/5 bg-slate-50/50 dark:bg-slate-900/20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
-        <p className="text-center text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Supported Technology Stack</p>
+        <p className="text-center text-xs font-black uppercase tracking-[0.3em] text-slate-600 dark:text-slate-400 mb-4">Supported Technology Stack</p>
         <p className="text-center text-slate-500 dark:text-slate-500 text-sm font-medium mb-16">Training, support & career services across all major tech domains</p>
 
         <div className="space-y-12">

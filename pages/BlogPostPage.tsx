@@ -59,10 +59,10 @@ const BlogPostPage: React.FC = () => {
         parents={[{ name: 'Blog', path: '/blog' }]}
       />
       <article className="pt-28 sm:pt-32 pb-12 px-4 sm:px-6 max-w-3xl mx-auto">
-        <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-bold text-primary-600 dark:text-primary-400 mb-8">
+        <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-bold text-primary-700 dark:text-primary-400 mb-8">
           <ArrowLeft className="w-4 h-4" /> All articles
         </Link>
-        <p className="text-xs font-black tracking-widest uppercase text-primary-600 dark:text-primary-400 mb-3">{post.category}</p>
+        <p className="text-xs font-black tracking-widest uppercase text-primary-700 dark:text-primary-400 mb-3">{post.category}</p>
         <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-6">{post.title}</h1>
         <div className="flex flex-wrap items-center gap-6 text-sm text-slate-500 mb-10">
           <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /><time dateTime={post.date}>{formatDate(post.date)}</time></span>
@@ -96,7 +96,7 @@ const BlogPostPage: React.FC = () => {
             <ul className="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300">
               {post.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">{s.label}</a>
+                  <a href={s.url} target="_blank" rel="noopener" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">{s.label}</a>
                 </li>
               ))}
             </ul>

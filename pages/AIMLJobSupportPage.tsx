@@ -81,7 +81,7 @@ const AIMLJobSupportPage: React.FC = () => {
             <li>• <strong className="text-slate-900 dark:text-white">Guardrails.</strong> Validating structured output, limiting what tools an agent can call, and handling prompt injection in retrieved documents.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            The platform side of this, such as clusters, CI/CD and infrastructure as code, overlaps with <Link to="/devops-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">DevOps job support</Link> and <Link to="/cloud-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">cloud job support</Link>; we can bring in an engineer from either area for the same session.
+            The platform side of this, such as clusters, CI/CD and infrastructure as code, overlaps with <Link to="/devops-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">DevOps job support</Link> and <Link to="/cloud-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">cloud job support</Link>; we can bring in an engineer from either area for the same session.
           </p>
         </div>
 
@@ -118,7 +118,7 @@ const AIMLJobSupportPage: React.FC = () => {
             <li>6. The engineer suggests next steps, such as adding a reranker, and explains the trade-offs in latency and cost.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Much of this is plain Python and data handling. For help with the surrounding services, see <Link to="/python-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python job support</Link>. If the bottleneck is upstream data pipelines, <Link to="/data-engineer-job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">data engineer job support</Link> is a better fit.
+            Much of this is plain Python and data handling. For help with the surrounding services, see <Link to="/python-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Python job support</Link>. If the bottleneck is upstream data pipelines, <Link to="/data-engineer-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">data engineer job support</Link> is a better fit.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Before the call, write down what good output looks like, collect a handful of failing examples, and note your model, framework and library versions. For training issues, have the config and the last training logs ready. This makes it much faster to tell whether the problem is in the data, the model or the serving code.
@@ -144,7 +144,7 @@ const AIMLJobSupportPage: React.FC = () => {
             <li>• Data scientists who now need to deploy and monitor models, not only build notebooks.</li>
             <li>• Backend developers asked to add LLM features to an existing product.</li>
             <li>• ML engineers moving to a new stack, for example from on-premises GPUs to SageMaker or Vertex AI.</li>
-            <li>• Anyone who wants a structured base alongside support through our <Link to="/ai-ml-training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AI/ML training</Link>.</li>
+            <li>• Anyone who wants a structured base alongside support through our <Link to="/ai-ml-training" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AI/ML training</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
             Your models, data and API keys stay on your side. You run the notebooks and scripts; the engineer reviews and explains over screen share. If you need to show data, use a masked or synthetic sample.

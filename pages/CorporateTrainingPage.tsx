@@ -141,22 +141,22 @@ const CorporateTrainingPage: React.FC = () => {
             <div className="text-center">
               <div className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mx-auto mb-2">1</div>
               <p className="text-sm font-medium text-slate-900 dark:text-white">Assessment</p>
-              <p className="text-xs text-slate-500">We assess your team's current skill level</p>
+              <p className="text-xs text-slate-600 dark:text-slate-500">We assess your team's current skill level</p>
             </div>
             <div className="text-center">
               <div className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mx-auto mb-2">2</div>
               <p className="text-sm font-medium text-slate-900 dark:text-white">Custom Curriculum</p>
-              <p className="text-xs text-slate-500">Task-based modules mapped to your stack</p>
+              <p className="text-xs text-slate-600 dark:text-slate-500">Task-based modules mapped to your stack</p>
             </div>
             <div className="text-center">
               <div className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mx-auto mb-2">3</div>
               <p className="text-sm font-medium text-slate-900 dark:text-white">Hands-On Labs</p>
-              <p className="text-xs text-slate-500">Live labs on real cloud infrastructure</p>
+              <p className="text-xs text-slate-600 dark:text-slate-500">Live labs on real cloud infrastructure</p>
             </div>
             <div className="text-center">
               <div className="bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mx-auto mb-2">4</div>
               <p className="text-sm font-medium text-slate-900 dark:text-white">Capstone Project</p>
-              <p className="text-xs text-slate-500">End-to-end project mimicking production</p>
+              <p className="text-xs text-slate-600 dark:text-slate-500">End-to-end project mimicking production</p>
             </div>
           </div>
         </div>

@@ -116,7 +116,7 @@ const AssignmentSupportPage: React.FC = () => {
             We do not write assignments for candidates to submit as their own. A take-home task exists to show the employer how you work. Submitting someone else's code misrepresents you, and it usually shows in the follow-up round when the interviewer asks you to extend the solution live. We guide, explain and review. You write the code and own every decision.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            This matters after the offer too. If you get the job, you will do this kind of work every day. Our <Link to="/job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">IT job support</Link> can help once you start, and <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> help you prepare for the technical round that follows the assignment.
+            This matters after the offer too. If you get the job, you will do this kind of work every day. Our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">IT job support</Link> can help once you start, and <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> help you prepare for the technical round that follows the assignment.
           </p>
         </div>
 
@@ -137,7 +137,7 @@ const AssignmentSupportPage: React.FC = () => {
             <li>• Code that follows the common style of the language, for example PEP 8 in Python.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            For a DevOps or data brief, expect follow-up questions like those in our <Link to="/blog/docker-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Docker interview questions</Link> and <Link to="/blog/sql-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">SQL interview questions</Link> guides.
+            For a DevOps or data brief, expect follow-up questions like those in our <Link to="/blog/docker-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Docker interview questions</Link> and <Link to="/blog/sql-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">SQL interview questions</Link> guides.
           </p>
         </div>
 
