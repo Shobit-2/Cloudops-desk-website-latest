@@ -743,10 +743,10 @@ const pages: LandingPageData[] = [
     path: '/gcp-associate-cloud-engineer-certification',
     cluster: 'certification',
     navLabel: 'Google Cloud ACE',
-    title: 'Google Cloud Associate Cloud Engineer Preparation',
+    title: 'Google Cloud Associate Cloud Engineer Certification Prep',
     description:
-      "Google Cloud Associate Cloud Engineer preparation: gcloud CLI, IAM, VPC, GKE and Compute Engine labs, practice questions and weak-area review. No dumps.",
-    h1: 'Google Cloud Associate Cloud Engineer Preparation',
+      "GCP Associate Cloud Engineer certification prep: exam format and fees, gcloud commands, IAM, VPC and GKE labs, and practice questions with answers. No dumps.",
+    h1: 'Google Cloud (GCP) Associate Cloud Engineer Certification Preparation',
     intro: [
       "Google Cloud Associate Cloud Engineer preparation needs more command-line practice than most people expect. The exam asks how you would deploy, configure and secure resources, and many answers depend on knowing the right gcloud, gsutil or kubectl command and the right IAM role.",
       "We prepare you with labs in your own Google Cloud project, practice questions mapped to the official exam guide, and regular review of the topics you miss. Sessions run in IST, US and UK hours. We do not use exam dumps.",
@@ -773,9 +773,24 @@ const pages: LandingPageData[] = [
         ],
       },
       {
-        heading: 'Check the official exam page',
+        heading: 'Associate Cloud Engineer exam format, fee and validity',
         paragraphs: [
-          "Google Cloud sets the registration fee, exam length, number of questions and recertification rules, and updates the exam guide from time to time. Please read the current Associate Cloud Engineer page and exam guide on the Google Cloud certification site before booking.",
+          "These are the details on Google Cloud's Associate Cloud Engineer certification page as of December 2026. Google changes them from time to time, so check that page before you book.",
+        ],
+        bullets: [
+          '**Length:** 2 hours.',
+          '**Questions:** 50 to 60, multiple choice and multiple select.',
+          '**Registration fee:** USD 125, plus tax where applicable.',
+          '**Languages:** English, Japanese, Spanish and Portuguese.',
+          '**Delivery:** online-proctored from home, or at a test centre.',
+          '**Prerequisites:** none. Google recommends 6 months or more of hands-on Google Cloud experience.',
+          '**Validity:** 3 years.',
+        ],
+      },
+      {
+        heading: 'Renewing the Associate Cloud Engineer certification',
+        paragraphs: [
+          "From 180 days before your certification expires, you can renew by taking either the full exam again or a shorter renewal exam: 1 hour, 20 multiple choice and multiple select questions, USD 75, in English or Japanese. Passing either one gives you another 3 years. Once you pick a path you stay on it until you pass or the certification expires, so decide before you register.",
         ],
       },
       {
@@ -800,6 +815,40 @@ const pages: LandingPageData[] = [
         ],
       },
       {
+        heading: 'gcloud commands to know for the Associate Cloud Engineer exam',
+        paragraphs: [
+          "Many questions describe a task and offer four commands that look almost the same. Run each of these in your own project until you can read them at a glance:",
+        ],
+        bullets: [
+          '`gcloud config configurations create dev` and `gcloud config set project PROJECT_ID`: switch between projects and accounts without mistakes.',
+          '`gcloud projects add-iam-policy-binding PROJECT_ID --member=user:dev@example.com --role=roles/run.developer`: grant a predefined role at project level.',
+          '`gcloud iam service-accounts add-iam-policy-binding SA_EMAIL --member=user:dev@example.com --role=roles/iam.serviceAccountUser`: let someone act as one service account, not all of them.',
+          '`gcloud compute instances create web-1 --zone=asia-south1-a --machine-type=e2-medium --no-address`: a VM with no external IP.',
+          '`gcloud compute instance-groups managed set-autoscaling`: autoscaling for a managed instance group.',
+          '`gcloud container clusters get-credentials CLUSTER --region=REGION`: point kubectl at a GKE cluster.',
+          '`gcloud run deploy SERVICE --image=IMAGE --region=REGION`: deploy to Cloud Run.',
+          '`gcloud storage cp` and `gcloud storage buckets update --default-storage-class=NEARLINE`: copy objects and change a bucket\'s default class.',
+        ],
+      },
+      {
+        heading: 'Associate Cloud Engineer practice questions with answers',
+        paragraphs: [
+          "Four questions written in the style of the exam, with the reasoning we look for in review sessions. They are our own questions, not copied from any exam.",
+          "**1. A developer must deploy new revisions to an existing Cloud Run service in one project, but must not be able to change IAM. What do you grant?** `roles/run.developer` on the project (or on the service), plus `roles/iam.serviceAccountUser` on the service account the Cloud Run service runs as, because deploying needs permission to act as that account. Not Editor, and not Owner.",
+          "**2. VMs without external IPs must download OS updates from the internet. What is the simplest option?** Cloud NAT on the VPC's Cloud Router for that region. The VMs keep no external IP, and nothing on the internet can start a connection to them.",
+          "**3. Compliance logs must be kept for 7 years and will almost never be read. Which Cloud Storage class keeps the cost lowest?** Archive. It has the lowest storage price and a 365-day minimum storage duration, which does not matter for data kept for years. Coldline (90-day minimum) and Nearline (30-day minimum) cost more per GB stored.",
+          "**4. An app needs a relational database with strong consistency across regions on several continents. Which service?** Spanner. Cloud SQL is regional, Bigtable is wide-column NoSQL, and Firestore is a document database.",
+        ],
+      },
+      {
+        heading: 'Associate Cloud Engineer vs Cloud Digital Leader vs Professional Cloud Architect',
+        bullets: [
+          '**Cloud Digital Leader** is the foundational certification. It tests what Google Cloud products do and why a business would use them, with no hands-on configuration. Good for managers, sales and people new to cloud.',
+          '**Associate Cloud Engineer** is hands-on: deploying, operating and securing resources, often from the command line. It is the usual first certification for engineers.',
+          '**Professional Cloud Architect** tests design decisions across whole systems, including case studies. Most people take it after the Associate exam and some real project work.',
+        ],
+      },
+      {
         heading: 'Common ACE mistakes',
         bullets: [
           'Granting basic roles like Editor when a predefined role fits the requirement.',
@@ -812,7 +861,7 @@ const pages: LandingPageData[] = [
       {
         heading: 'A sample IAM review question',
         paragraphs: [
-          "A typical review question: a developer needs to deploy to Cloud Run in one project but must not change IAM. Which role do you grant, and at which level of the hierarchy? We answer it in your own project, then check what the developer can and cannot do.",
+          "A typical review question: a developer needs to deploy to Cloud Run in one project but must not change IAM. Which role do you grant, and at which level of the hierarchy? The answer is practice question 1 above. In a session we go one step further: grant the roles in your own project, then sign in as the developer and check what they can and cannot do.",
         ],
       },
       {
@@ -844,9 +893,9 @@ const pages: LandingPageData[] = [
           "No. We do not use dumps. Our practice questions and labs build real GCP skills that also help in interviews.",
       },
       {
-        question: 'Where can I find the ACE exam fee and duration?',
+        question: 'How much does the Associate Cloud Engineer exam cost, and how long is it?',
         answer:
-          "On the official Google Cloud certification page for Associate Cloud Engineer. These details can change, so we do not list them here.",
+          "As of December 2026, Google Cloud lists a USD 125 registration fee (plus tax) for a 2-hour exam with 50 to 60 questions. The renewal exam is USD 75 for 1 hour. Check the official certification page before booking, as these can change.",
       },
       {
         question: 'What should I take after Associate Cloud Engineer?',
@@ -855,7 +904,7 @@ const pages: LandingPageData[] = [
       },
     ],
     related: ['/cloud-job-support', '/cka-certification-training', '/terraform-associate-certification', '/mock-interview-preparation', '/certification-guidance'],
-    schema: { type: 'Course', name: 'Google Cloud Associate Cloud Engineer Preparation' },
+    schema: { type: 'Course', name: 'Google Cloud Associate Cloud Engineer Certification Preparation' },
   },
 ];
 
