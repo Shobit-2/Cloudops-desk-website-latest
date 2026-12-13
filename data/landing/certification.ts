@@ -617,7 +617,7 @@ const pages: LandingPageData[] = [
     path: '/terraform-associate-certification',
     cluster: 'certification',
     navLabel: 'Terraform Associate',
-    title: 'Terraform Associate Certification Prep | CloudOpsDesk',
+    title: 'Terraform Associate Certification: Exam Prep with Labs',
     description:
       "Terraform Associate certification preparation for the HashiCorp exam: state, modules, workspaces and HCP Terraform labs, plus practice questions. No dumps.",
     h1: 'Terraform Associate Certification Preparation',

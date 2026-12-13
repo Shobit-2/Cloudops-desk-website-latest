@@ -125,6 +125,9 @@ const InterviewPreparationPage: React.FC = () => {
             <li>• <Link to="/blog/kubernetes-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Kubernetes interview questions</Link> covering pods, services, scheduling and debugging.</li>
             <li>• <Link to="/blog/terraform-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Terraform interview questions</Link> on state, modules and workspaces.</li>
             <li>• <Link to="/blog/sql-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">SQL interview questions</Link> on joins, window functions and query tuning.</li>
+            <li>• <Link to="/blog/azure-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Azure interview questions</Link> on Entra ID, networking, AKS and policy errors.</li>
+            <li>• <Link to="/blog/java-spring-boot-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Spring Boot interview questions</Link> with core Java, JPA and transactions.</li>
+            <li>• <Link to="/blog/selenium-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Selenium interview questions</Link> on locators, waits, frameworks and flaky tests.</li>
             <li>• <Link to="/blog/python-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Python interview questions</Link> for automation, backend and data roles.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">

@@ -135,7 +135,7 @@ const QAJobSupportPage: React.FC = () => {
             <li>• Testers who use Python with pytest, who can also use our <Link to="/python-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Python job support</Link>.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            You run the tests on your own machine and push the changes yourself. We do not need access to your company test environment or credentials. Preparing for a switch to an SDET role? Our <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interview preparation</Link> covers automation and coding rounds.
+            You run the tests on your own machine and push the changes yourself. We do not need access to your company test environment or credentials. Preparing for a switch to an SDET role? Our <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interview preparation</Link> covers automation and coding rounds, and our <Link to="/blog/selenium-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Selenium interview questions</Link> list is a good place to start.
           </p>
         </div>
 

@@ -19,7 +19,7 @@ const CloudJobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="Cloud Job Support: AWS, Azure & GCP Engineer Help"
+        title="Cloud Support for Engineers: AWS, Azure & GCP Job Support"
         description="Cloud job support from working engineers: screen-share help with AWS, Azure and GCP networking, IAM, migrations and costs, in IST, UK and US hours."
         canonical="/cloud-job-support"
         keywords="cloud job support, cloud support, cloud engineer job support, aws cloud job support india, azure job support, gcp job support, cloud infrastructure support, cloud migration help india"
