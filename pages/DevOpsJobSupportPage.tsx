@@ -31,7 +31,7 @@ const DevOpsJobSupportPage: React.FC = () => {
           DevOps Job Support
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Struggling with production issues or complex DevOps tasks at work? Our senior engineers provide real-time support across IST, US and UK shifts to help you deliver quality work confidently.
+          Struggling with production issues or complex DevOps tasks at work? Our senior engineers provide real-time support across IST, US and UK shifts to help you deliver quality work confidently. DevOps is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service, which also covers cloud, development, data and enterprise platforms.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">

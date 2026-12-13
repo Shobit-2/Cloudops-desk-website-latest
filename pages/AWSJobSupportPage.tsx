@@ -31,7 +31,7 @@ const AWSJobSupportPage: React.FC = () => {
           AWS Job Support
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Need help with AWS at your job? Our certified AWS architects provide real-time support for all AWS services — from basic EC2 management to complex multi-account architectures.
+          Need help with AWS at your job? Our certified AWS architects provide real-time support for all AWS services, from basic EC2 management to complex multi-account architectures. AWS is one of the stacks in our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">

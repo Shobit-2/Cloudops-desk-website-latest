@@ -30,7 +30,7 @@ const CloudJobSupportPage: React.FC = () => {
           Cloud Job Support for AWS, Azure and GCP Engineers
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Stuck on a cloud task at work: a private endpoint that won&apos;t resolve, an IAM denial you can&apos;t explain, a migration with a fixed cutover window? Our cloud support sessions pair you with a working cloud engineer over screen share. You stay in your own console; they help you find the cause and fix it.
+          Stuck on a cloud task at work: a private endpoint that won&apos;t resolve, an IAM denial you can&apos;t explain, a migration with a fixed cutover window? Our cloud support sessions pair you with a working cloud engineer over screen share. You stay in your own console; they help you find the cause and fix it. Cloud is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service.
         </p>
 
         <div className="grid md:grid-cols-3 gap-6 mb-10">

@@ -30,7 +30,7 @@ const FullStackJobSupportPage: React.FC = () => {
           Full Stack Developer Job Support India
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Need help with React components, Node.js APIs, Java microservices, or Python backends? Our senior full stack engineers provide real-time support to help you deliver quality code at work.
+          Need help with React components, Node.js APIs, Java microservices, or Python backends? Our senior full stack engineers provide real-time support to help you deliver quality code at work. For other stacks, see our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> page.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">

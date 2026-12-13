@@ -44,6 +44,8 @@ const CloudJobSupportPage = lazy(() => import('./pages/CloudJobSupportPage'));
 const QAJobSupportPage = lazy(() => import('./pages/QAJobSupportPage'));
 const AWSJobSupportPage = lazy(() => import('./pages/AWSJobSupportPage'));
 const InterviewPreparationPage = lazy(() => import('./pages/InterviewPreparationPage'));
+const ProxyJobSupportPage = lazy(() => import('./pages/ProxySupportPage').then((m) => ({ default: m.ProxyJobSupportPage })));
+const ProxySupportPage = lazy(() => import('./pages/ProxySupportPage').then((m) => ({ default: m.ProxySupportPage })));
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -118,6 +120,9 @@ function App() {
             <Route path="/cloud-job-support" element={<CloudJobSupportPage />} />
             <Route path="/qa-job-support" element={<QAJobSupportPage />} />
             <Route path="/interview-preparation" element={<InterviewPreparationPage />} />
+            {/* Explainers: what proxy support is and why we don't offer it */}
+            <Route path="/proxy-job-support" element={<ProxyJobSupportPage />} />
+            <Route path="/proxy-support" element={<ProxySupportPage />} />
             {/* Landing pages from data/landing, otherwise 404 */}
             <Route path="*" element={<LandingPage />} />
           </Routes>

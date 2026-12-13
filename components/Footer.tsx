@@ -12,6 +12,8 @@ const resourceLinks = [
   { label: 'Kubernetes Interview Questions', path: '/blog/kubernetes-interview-questions' },
   { label: 'Data Engineer Interview Questions', path: '/blog/data-engineer-interview-questions' },
   { label: 'What Is IT Job Support?', path: '/blog/what-is-it-job-support' },
+  { label: 'Proxy Job Support Explained', path: '/proxy-job-support' },
+  { label: 'Proxy Support in IT', path: '/proxy-support' },
   { label: 'DevOps Resume Guide', path: '/blog/devops-resume-guide' },
 ];
 

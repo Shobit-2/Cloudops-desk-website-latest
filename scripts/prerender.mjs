@@ -39,6 +39,8 @@ const staticRoutes = [
   ['/privacy-policy', 0.3, 'yearly'],
   ['/terms', 0.3, 'yearly'],
   ['/ethics', 0.5, 'yearly'],
+  ['/proxy-job-support', 0.6, 'monthly'],
+  ['/proxy-support', 0.6, 'monthly'],
   // Prerendered but left out of the sitemap: the page is noindex until it has real content.
   ['/careers', 0.4, 'monthly', { sitemap: false }],
 ];
