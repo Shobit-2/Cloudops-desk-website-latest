@@ -79,7 +79,7 @@ export const ProxyJobSupportPage: React.FC = () => (
       canonical="/proxy-job-support"
       parents={parents}
     />
-    <Shell h1="Proxy Job Support: What It Is?">
+    <Shell h1="Proxy Job Support: What It Is">
       <p className="text-lg text-slate-700 dark:text-slate-200 leading-relaxed mb-4">
         Proxy job support is an arrangement where another person does an employee&apos;s work, often by logging in to the
         employer&apos;s systems, while the employer believes the employee did it. CloudOpsDesk does not offer proxy job support.
