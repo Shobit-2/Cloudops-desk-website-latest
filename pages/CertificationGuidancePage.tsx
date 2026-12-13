@@ -77,7 +77,7 @@ const CertificationGuidancePage: React.FC = () => {
             <ul className="space-y-3 text-slate-600 dark:text-slate-300">
               <li>• AWS SA Professional, Developer Associate, DevOps Pro</li>
               <li>• Azure Administrator, DevOps Engineer, Architect</li>
-              <li>• GCP Professional Data Engineer, Cloud Architect</li>
+              <li>• GCP <Link to="/gcp-associate-cloud-engineer-certification" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Associate Cloud Engineer certification</Link>, Professional Data Engineer, Cloud Architect</li>
               <li>• CKA, CKAD, CKS (Kubernetes)</li>
               <li>• HashiCorp Terraform Associate</li>
               <li>• Databricks, Snowflake SnowPro, Scrum Master, PMP</li>

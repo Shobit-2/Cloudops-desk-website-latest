@@ -323,3 +323,15 @@ Owner approved expanding these two now (Spring Boot held 2 to 4 weeks because it
 Checks: `tsc`, build; 40 numbered H3s each, in order; cross-references to earlier questions point at the right answers; no horizontal overflow at 360 px; no console or hydration errors at 360 and 1280 px.
 
 Pending: technical review by a working QA engineer and an Azure engineer before or soon after publishing (90-day plan rule). After deploy: request recrawl for both posts.
+
+## GCP Associate Cloud Engineer page (13 Dec 2026)
+
+Search Console (28 days): 21 "associate cloud engineer" searches, 146 impressions, weighted position 30; the page itself 173 impressions at 28.1, 0 clicks.
+
+- Title "Google Cloud Associate Cloud Engineer Certification Prep" (adds "Certification", which most of the 21 searches use); H1 adds "(GCP)" and "Certification"; description names exam format, fees, commands and practice questions.
+- Replaced "Check the official exam page" with the exam facts from Google Cloud's certification page (verified 13 Dec 2026): 2 hours, 50 to 60 questions, USD 125, 4 languages, online or test centre, no prerequisites, 6+ months recommended, valid 3 years. Dated "as of December 2026" with advice to re-check.
+- New sections: renewal (1-hour, 20-question, USD 75 renewal exam from 180 days before expiry); 8 gcloud commands; 4 original practice questions with reasoning (Cloud Run deploy roles, Cloud NAT, Archive storage class, Spanner); ACE vs Cloud Digital Leader vs Professional Cloud Architect. FAQ on fee and length now answers with the dated facts.
+- `/certification-guidance` links to the page with "Associate Cloud Engineer certification".
+- Not verified: exam guide section weightings (Google's PDF could not be fetched), so none are stated.
+
+Checks: `tsc`, build, metadata in range, no overflow at 360 px, no console errors, axe contrast 0 failures on all 93 pages.
