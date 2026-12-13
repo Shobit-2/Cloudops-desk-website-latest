@@ -76,7 +76,7 @@ const InterviewSupportPage: React.FC = () => {
           href={WHATSAPP}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-6 py-3 mb-12 bg-[#128C4A] hover:bg-[#0f7a40] text-white rounded-xl font-bold transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 mb-12 bg-green-700 hover:bg-green-800 text-white rounded-xl font-bold transition-colors"
         >
           Book a warm-up on WhatsApp
         </a>

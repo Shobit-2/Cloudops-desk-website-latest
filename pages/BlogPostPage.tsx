@@ -107,7 +107,7 @@ const BlogPostPage: React.FC = () => {
           <p className="text-lg font-bold text-slate-900 dark:text-white mb-4">Need an expert on your side?</p>
           <Link
             to={post.related.path}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl font-bold hover:bg-primary-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-xl font-bold hover:bg-primary-800 transition-colors"
           >
             {post.related.label} <ArrowRight className="w-4 h-4" />
           </Link>

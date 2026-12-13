@@ -83,7 +83,7 @@ const QuoteForm: React.FC = () => {
               />
             </div>
 
-            <Button type="submit" variant="primary" className="w-full justify-center !py-4 sm:!py-6 text-base sm:text-xl font-black group shadow-xl shadow-primary-500/20 !bg-green-500 hover:!bg-green-600 !shadow-green-500/20">
+            <Button type="submit" variant="primary" className="w-full justify-center !py-4 sm:!py-6 text-base sm:text-xl font-black group shadow-xl shadow-primary-500/20 !bg-green-700 hover:!bg-green-800 !shadow-green-700/20">
               <MessageCircle className="w-6 h-6 mr-3 group-hover:scale-110 transition-transform" />
               Send via WhatsApp
             </Button>

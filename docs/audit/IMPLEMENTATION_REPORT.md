@@ -299,3 +299,14 @@ Done:
 Checks: `tsc` clean; build OK; no title/description out of range on any page; 7 affected pages load without errors and show the new titles and links.
 
 Next (recommended, not done): expand the three posts beyond the top-ranking results (scenario rounds, fresher vs experienced sections, more code), measure in Search Console after 2 to 4 weeks.
+
+## Button contrast (13 Dec 2026)
+
+Owner asked for the best option. Darkened white-text buttons so every page passes WCAG AA contrast:
+- Shared primary button (`components/ui/Button.tsx`, used by "Get Started", "Start My Journey", "Book Free Consultation" and others): sky-500 → sky-700 (#0369a1), hover sky-800.
+- Other blue buttons (cookie Accept, 404 "Go Home", blog-post CTA, landing-page WhatsApp CTA, profile marketing CTA, testimonials CTA gradient): primary-500 → primary-700, hover 800.
+- Green text buttons (quote-form submit, assignment support, interview support WhatsApp link, job-support step numbers): green-500 / #128C4A → green-700, hover green-800.
+- Navbar logo "Desk": primary-700 in light mode, unchanged in dark mode.
+- Unchanged: the floating WhatsApp icon button (icon only, keeps WhatsApp green), headline accent colours, all dark-mode text colours.
+
+Checks: axe colour-contrast over all 93 pages: 0 failures (was 43 distinct elements after the text fixes). Lighthouse accessibility (mobile, local build): 100 on `/`, `/devops-job-support`, `/blog/terraform-state-lock-errors`, `/contact`. `tsc` clean, build OK, screenshot checked.

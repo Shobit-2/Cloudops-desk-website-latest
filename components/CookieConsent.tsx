@@ -37,7 +37,7 @@ const CookieConsent: React.FC = () => {
       </p>
       <div className="flex gap-2">
         <button onClick={() => choose('granted')}
-          className="flex-1 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition-colors">
+          className="flex-1 px-3 py-1.5 rounded-lg bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold transition-colors">
           Accept
         </button>
         <button onClick={() => choose('denied')}

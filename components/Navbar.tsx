@@ -123,7 +123,7 @@ const Navbar: React.FC = () => {
             <img src="/favicon.svg" alt="" width={44} height={44} className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl shadow-sm" />
           </div>
           <span className="text-lg sm:text-2xl font-black tracking-tighter text-slate-900 dark:text-white truncate">
-            CloudOps<span className="text-primary-500 font-medium">Desk</span>
+            CloudOps<span className="text-primary-700 dark:text-primary-500 font-medium">Desk</span>
           </span>
         </Link>
 

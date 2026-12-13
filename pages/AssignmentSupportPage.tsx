@@ -70,7 +70,7 @@ const AssignmentSupportPage: React.FC = () => {
             href="https://wa.me/919509100704?text=Hi%2C%20I%20have%20an%20urgent%20assignment%20and%20need%20guidance"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+            className="inline-block bg-green-700 hover:bg-green-800 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
           >
             🆘 Get Urgent Assignment Help — WhatsApp Now
           </a>

@@ -77,7 +77,7 @@ const LandingPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-3 mb-12">
           <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hi CloudOpsDesk, I'm interested in ${page.navLabel}.`)}`} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl font-bold hover:bg-primary-600 transition-colors">
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-xl font-bold hover:bg-primary-800 transition-colors">
             Talk to an expert on WhatsApp <ArrowRight className="w-4 h-4" />
           </a>
           <a href="#quote" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary-500 transition-colors">
