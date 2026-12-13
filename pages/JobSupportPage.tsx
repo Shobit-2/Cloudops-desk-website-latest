@@ -64,19 +64,19 @@ const JobSupportPage: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <span className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
                 <p className="text-slate-700 dark:text-slate-300">Share your task or issue via screen share</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
                 <p className="text-slate-700 dark:text-slate-300">Senior engineer analyzes and guides you in real-time</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
                 <p className="text-slate-700 dark:text-slate-300">Get hands-on support to complete the task</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
                 <p className="text-slate-700 dark:text-slate-300">Learn while delivering quality work at your job</p>
               </div>
             </div>

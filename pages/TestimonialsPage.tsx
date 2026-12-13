@@ -189,7 +189,7 @@ const TestimonialsPage: React.FC = () => {
             Talk to us about where you are stuck. Your success story could be next.
           </p>
           <a href="/contact">
-            <button className="px-6 sm:px-10 py-3 sm:py-5 bg-gradient-to-r from-primary-500 to-sky-500 hover:from-primary-400 hover:to-sky-400 text-white rounded-full font-black text-base sm:text-lg shadow-xl shadow-primary-500/25 hover:shadow-2xl hover:shadow-primary-500/30 transition-all duration-300 hover:-translate-y-0.5 mt-4">
+            <button className="px-6 sm:px-10 py-3 sm:py-5 bg-gradient-to-r from-primary-700 to-sky-700 hover:from-primary-800 hover:to-sky-800 text-white rounded-full font-black text-base sm:text-lg shadow-xl shadow-primary-500/25 hover:shadow-2xl hover:shadow-primary-500/30 transition-all duration-300 hover:-translate-y-0.5 mt-4">
               Start Your Journey Today
             </button>
           </a>
