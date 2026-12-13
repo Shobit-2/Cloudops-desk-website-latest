@@ -1902,15 +1902,15 @@ const visible = useMemo(
   {
     slug: 'selenium-interview-questions',
     title: 'Selenium Interview Questions and Answers (2026)',
-    seoTitle: 'Selenium Interview Questions: 25 Answered with Java (2026)',
+    seoTitle: 'Selenium Interview Questions: 40 Answered with Java (2026)',
     description:
-      '25 Selenium interview questions with answers and Java code: locators, waits, Page Object Model, Grid, flaky tests and why a test fails only in CI.',
+      '40 Selenium interview questions with answers and Java code, for freshers and experienced testers: locators, waits, frameworks, Grid, flaky tests and scenarios.',
     category: 'Interview Prep',
     date: '2026-10-11',
-    readTime: '9 min read',
+    readTime: '12 min read',
     tags: ['Selenium', 'Interview', 'QA Automation'],
     image: '/blog/selenium-interview-questions.jpg',
-    updated: '2026-12-08',
+    updated: '2026-12-13',
     sources: [
       { label: 'Selenium docs: Waiting strategies', url: 'https://www.selenium.dev/documentation/webdriver/waits/' },
       { label: 'Selenium docs: Working with cookies', url: 'https://www.selenium.dev/documentation/webdriver/interactions/cookies/' },
@@ -1924,7 +1924,8 @@ const visible = useMemo(
           These Selenium interview questions cover what QA automation and SDET interviews ask in 2026. Expect questions on
           locators and waits, a discussion of your framework design, and at least one "this test passes locally but fails in
           CI" scenario. Examples use Java with TestNG, a common stack in enterprise QA teams, but the ideas apply to
-          Python and C# too.
+          Python and C# too. Questions 1 to 25 follow the topics of a typical round; 26 to 40 are split into
+          questions for freshers, questions for experienced engineers, and a scenario round.
         </P>
 
         <H2>Selenium basics</H2>
@@ -2128,6 +2129,181 @@ File shot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);`}</Code
           domain first, add the cookie, then navigate to the target page; otherwise you get{' '}
           <C>InvalidCookieDomainException</C>. This makes suites faster and far less flaky, and it shows the interviewer you
           think about the test pyramid rather than automating everything through the browser.
+        </P>
+
+        <H2>Questions for freshers (0 to 2 years)</H2>
+        <H3>26. How do you start a browser and open a page in Selenium with Java?</H3>
+        <P>
+          Create a driver with options, open the URL, and always quit in teardown. With Selenium 4.6 or later you do not need
+          to download chromedriver yourself; Selenium Manager handles it.
+        </P>
+        <Code>{`ChromeOptions options = new ChromeOptions();
+options.addArguments("--window-size=1920,1080");
+WebDriver driver = new ChromeDriver(options);
+try {
+    driver.get("https://example.com/login");
+    System.out.println(driver.getTitle());
+} finally {
+    driver.quit();
+}`}</Code>
+        <H3>27. Which locator types does Selenium support?</H3>
+        <P>
+          Eight <C>By</C> strategies: <C>id</C>, <C>name</C>, <C>className</C>, <C>tagName</C>, <C>linkText</C>,{' '}
+          <C>partialLinkText</C>, <C>cssSelector</C> and <C>xpath</C>, plus the relative locators from question 7. Freshers
+          are often asked to name them, then to say which they would use first. Give the order from question 5, not just the
+          list.
+        </P>
+        <H3>28. getText() vs getAttribute() vs getDomProperty()?</H3>
+        <P>
+          <C>getText()</C> returns the visible text of an element. <C>getDomAttribute()</C> returns the attribute as written in
+          the HTML, and <C>getDomProperty()</C> returns the live JavaScript property. <C>getAttribute()</C> still exists and
+          returns the property if there is one, otherwise the attribute, which is why it can surprise you. For a text box the
+          typed value is the <C>value</C> property:
+        </P>
+        <Code>{`WebElement email = driver.findElement(By.id("email"));
+email.sendKeys("qa@example.com");
+email.getDomProperty("value");   // "qa@example.com" (what the user typed)
+email.getDomAttribute("value");  // the value in the HTML source, often null`}</Code>
+        <H3>29. How do you take a screenshot?</H3>
+        <P>
+          Cast the driver to <C>TakesScreenshot</C> for the full viewport. Selenium 4 can also capture a single element, which
+          is useful when a report should show only the broken widget.
+        </P>
+        <Code>{`File page = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+File chart = driver.findElement(By.id("sales-chart")).getScreenshotAs(OutputType.FILE);
+Files.copy(page.toPath(), Path.of("target/screens/checkout.png"),
+           StandardCopyOption.REPLACE_EXISTING);`}</Code>
+        <H3>30. How do you check if an element is displayed, enabled or selected?</H3>
+        <P>
+          <C>isDisplayed()</C>, <C>isEnabled()</C> and <C>isSelected()</C>. Use <C>isSelected()</C> for checkboxes and radio
+          buttons before clicking, so the test does not untick something that was already ticked. To check that an element is
+          absent, use <C>findElements(...).isEmpty()</C> instead of catching an exception from <C>findElement</C>.
+        </P>
+
+        <H2>Questions for experienced engineers (3+ years)</H2>
+        <H3>31. How do you make the driver safe for parallel runs?</H3>
+        <P>
+          Give each thread its own driver with a <C>ThreadLocal</C>. A shared static driver is the most common reason parallel
+          TestNG runs fail in random ways.
+        </P>
+        <Code>{`public final class DriverFactory {
+    private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
+
+    public static void start(String browser) {
+        WebDriver d = browser.equals("firefox")
+            ? new FirefoxDriver()
+            : new ChromeDriver(new ChromeOptions().addArguments("--headless=new"));
+        DRIVER.set(d);
+    }
+
+    public static WebDriver get() { return DRIVER.get(); }
+
+    public static void stop() {
+        WebDriver d = DRIVER.get();
+        if (d != null) { d.quit(); DRIVER.remove(); }
+    }
+}`}</Code>
+        <P>
+          Call <C>start()</C> in <C>@BeforeMethod</C> and <C>stop()</C> in <C>@AfterMethod(alwaysRun = true)</C>. The{' '}
+          <C>remove()</C> call matters: thread pools reuse threads, and a stale driver can leak into the next test.
+        </P>
+        <H3>32. How do you handle environments, credentials and test data?</H3>
+        <P>
+          Keep the base URL and browser in a config file or environment variables so the same suite runs against QA, staging
+          and a local build. Read passwords and API keys from the CI system's secret store, never from the repository. Create
+          test data through the API at the start of each test and clean it up after, so tests do not depend on each other or on
+          a shared account someone else just locked.
+        </P>
+        <H3>33. How do you attach a screenshot to the report when a test fails?</H3>
+        <P>A TestNG listener does it once for every test, instead of a try/catch in each one:</P>
+        <Code>{`public class FailureListener implements ITestListener {
+    @Override
+    public void onTestFailure(ITestResult result) {
+        WebDriver driver = DriverFactory.get();
+        if (driver == null) return;
+        byte[] png = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+        Allure.addAttachment(result.getName() + " screenshot",
+                             new ByteArrayInputStream(png));
+    }
+}`}</Code>
+        <P>
+          Register it in <C>testng.xml</C> under <C>&lt;listeners&gt;</C> or with <C>@Listeners</C>. Adding the page source
+          and browser console log next to the screenshot makes CI failures much faster to diagnose.
+        </P>
+        <H3>34. What do Selenium 4's DevTools and BiDi features give you?</H3>
+        <P>
+          Access to browser internals that plain WebDriver never had: reading console errors, watching or mocking network
+          requests, and setting geolocation or network conditions. The Chrome DevTools Protocol (CDP) route works only in
+          Chromium browsers and is tied to the browser version. WebDriver BiDi is the newer cross-browser standard that
+          Selenium is moving to. A good answer gives one practical use, such as failing a test when the page logs a JavaScript
+          error, and admits that you keep this code small because it changes with browser releases.
+        </P>
+        <H3>35. How do you decide what to automate at the UI level?</H3>
+        <P>
+          Automate stable, high-value user journeys through the UI (login, search, checkout) and push the rest down to API and
+          unit tests, which are faster and less flaky. Skip features that change every sprint, one-off checks, and visual
+          judgements a person does better. Interviewers want to hear the test pyramid applied to a real product, with numbers
+          if you have them: how many UI tests, how long the suite takes, how often it fails for reasons other than bugs.
+        </P>
+
+        <H2>Scenario round</H2>
+        <P>
+          Senior and SDET interviews usually end with open problems. There is no single right answer; the interviewer wants
+          to see you find the cause before you reach for a workaround.
+        </P>
+        <H3>36. The Pay button throws ElementClickInterceptedException, but only in CI. What do you do?</H3>
+        <P>
+          Read the exception message: it names the element that received the click instead, often a loading spinner, a cookie
+          banner or a sticky header. CI runs are faster or use a smaller window, so the overlay is still there. Wait for the
+          overlay to disappear, or close the banner in setup. Avoid jumping to a JavaScript click: it bypasses the overlay a
+          real user would also hit, so the test can pass while the page is broken.
+        </P>
+        <Code>{`wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".spinner")));
+wait.until(ExpectedConditions.elementToBeClickable(By.id("pay-now"))).click();`}</Code>
+        <H3>37. A grid loads more rows as you scroll. How do you check that one row exists?</H3>
+        <P>
+          First ask whether the UI is the right place: the API that feeds the grid can confirm the record exists in one call.
+          If the test must use the UI, use the grid's search or filter box. Only scroll as a last resort, and put a limit on it:
+        </P>
+        <Code>{`By row = By.xpath("//tr[td[normalize-space()='INV-1042']]");
+for (int i = 0; i < 20 && driver.findElements(row).isEmpty(); i++) {
+    ((JavascriptExecutor) driver)
+        .executeScript("window.scrollTo(0, document.body.scrollHeight)");
+    wait.until(d -> d.findElements(By.cssSelector("tr.loading")).isEmpty());
+}
+Assert.assertFalse(driver.findElements(row).isEmpty(), "INV-1042 not found");`}</Code>
+        <H3>38. The login page has a CAPTCHA. How do you automate it?</H3>
+        <P>
+          You do not. A CAPTCHA exists to stop automation, and tools that solve it make tests slow and fragile. Ask the team for
+          a test environment where the CAPTCHA is disabled, or configured with the provider's test keys (Google publishes
+          reCAPTCHA test keys that always pass), or log in through the API and inject the session as in question 25. Saying
+          this clearly is a better answer than a clever workaround.
+        </P>
+        <H3>39. A test downloads a report. How do you verify the file?</H3>
+        <P>
+          Set a download folder through browser preferences, trigger the download, wait until the file exists and has stopped
+          growing, then check its name, size and contents (parse the CSV or open the PDF text). On Selenium Grid the file lands
+          on the node, not on your machine. Start the node with <C>--enable-managed-downloads</C>, call{' '}
+          <C>options.setEnableDownloads(true)</C> (it sets the <C>se:downloadsEnabled</C> capability), then fetch the file with{' '}
+          <C>((HasDownloads) driver).downloadFile(name, targetDir)</C>. Grid lists files as soon as they appear, so still wait
+          for the download to finish.
+        </P>
+        <Code>{`Map<String, Object> prefs = Map.of(
+    "download.default_directory", downloadDir.toString(),
+    "download.prompt_for_download", false);
+ChromeOptions options = new ChromeOptions().setExperimentalOption("prefs", prefs);`}</Code>
+        <H3>40. The regression suite takes three hours. How do you bring it under thirty minutes?</H3>
+        <OL>
+          <li>Measure first: find the slowest tests and the time spent on logins and data setup.</li>
+          <li>Move setup to API calls and reuse sessions (question 25). This alone often halves the run.</li>
+          <li>Run in parallel with a thread-safe driver (question 31) on Selenium Grid or a cloud grid.</li>
+          <li>Delete or push down UI tests that repeat what API or unit tests already cover.</li>
+          <li>Split the suite: a short smoke set on every merge, the full regression nightly.</li>
+          <li>Replace every <C>Thread.sleep</C> with an explicit wait.</li>
+        </OL>
+        <P>
+          Give real numbers from your own project if you can. "We went from 3 hours to 25 minutes by running 8 threads on Grid
+          and creating data through the API" is far stronger than a list.
         </P>
 
         <H2>How to prepare for a Selenium interview</H2>

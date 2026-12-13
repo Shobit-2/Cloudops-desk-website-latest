@@ -754,13 +754,13 @@ module "cdn_cert" {
   {
     slug: 'azure-interview-questions',
     title: 'Azure Interview Questions and Answers for 2026',
-    seoTitle: 'Azure Interview Questions: 25 Answered (2026 Edition)',
+    seoTitle: 'Azure Interview Questions: 40 Answered (2026 Edition)',
     description:
-      '25 Azure interview questions with answers: Entra ID, RBAC, managed identities, private endpoints, AKS, storage, plus region-outage and policy-error scenarios.',
+      '40 Azure interview questions with answers for freshers and experienced engineers: Azure AD (Entra ID), RBAC, networking, AKS, Bicep, cost and outage scenarios.',
     category: 'Interview Prep',
     date: '2026-11-24',
-    updated: '2026-12-08',
-    readTime: '10 min read',
+    updated: '2026-12-13',
+    readTime: '13 min read',
     tags: ['Azure', 'Interview', 'Cloud'],
     image: '/blog/azure-interview-questions.jpg',
     related: { label: 'Explore Azure training', path: '/azure-training' },
@@ -777,7 +777,8 @@ module "cdn_cert" {
           Azure interview questions for cloud engineer, administrator and DevOps roles focus on identity, governance and
           networking far more than candidates expect. Many companies run Azure because of Microsoft 365 and Entra ID, so how
           access is controlled matters as much as which compute service you pick. Here are the questions that come up most,
-          grouped by topic.
+          grouped by topic, followed by Azure AD (Entra ID) questions, separate sets for freshers and experienced
+          engineers, and a scenario round.
         </P>
 
         <H2>Identity and access</H2>
@@ -963,6 +964,163 @@ az role assignment create \\
           region is typical), and fix the template. If the resource genuinely needs an exception, request a policy exemption
           for that scope instead of removing the assignment.
         </P>
+        <H2>Azure AD (Entra ID) interview questions</H2>
+        <P>
+          Many job descriptions still say "Azure AD". The product is now Microsoft Entra ID, and interviewers accept either
+          name. These questions come up in administrator, cloud security and IAM interviews.
+        </P>
+        <H3>26. What is Conditional Access?</H3>
+        <P>
+          Policies that decide how a sign-in is handled based on signals: who the user is, the app, the device's compliance
+          state, the location and the sign-in risk. The result can be allow, block, require MFA, require a compliant or
+          hybrid-joined device, or limit the session. It needs Entra ID P1 or higher. A good answer mentions testing new
+          policies in report-only mode and keeping two emergency "break-glass" accounts excluded, so a bad policy cannot lock
+          everyone out.
+        </P>
+        <H3>27. What is Privileged Identity Management (PIM)?</H3>
+        <P>
+          PIM gives just-in-time admin access. Instead of being a permanent Global Administrator or Owner, a user is made{' '}
+          <em>eligible</em> and activates the role for a few hours when needed, with MFA, a justification and optional
+          approval. Every activation is logged, and access reviews remove eligibility nobody uses. It needs Entra ID P2 or
+          Entra ID Governance. Interviewers like hearing that you have zero standing Global Administrators except break-glass
+          accounts.
+        </P>
+        <H3>28. App registration vs enterprise application?</H3>
+        <P>
+          An app registration is the application's global definition in its home tenant: client ID, redirect URIs, secrets or
+          certificates, and the API permissions it asks for. An enterprise application is the service principal, the local
+          instance of that app in a tenant, where you assign users, grant consent and set up single sign-on. A multi-tenant
+          app has one registration and one service principal in every tenant that uses it.
+        </P>
+        <H3>29. How does single sign-on work with Entra ID?</H3>
+        <P>
+          The app trusts Entra ID as its identity provider. For modern apps that is OpenID Connect: the app redirects the user
+          to Entra ID, the user signs in once (with Conditional Access applied), and Entra ID returns an ID token and access
+          token. Older enterprise apps use SAML, where Entra ID sends a signed assertion. Either way the app never sees the
+          password, and disabling the user in Entra ID ends access to every connected app.
+        </P>
+        <H3>30. B2B guests vs Entra External ID?</H3>
+        <P>
+          B2B collaboration invites partners into your workforce tenant as guest users, who sign in with their own work or
+          personal accounts and get access you control. Entra External ID for customers is a separate tenant type for
+          customer-facing apps with sign-up, branding and social logins. It is Microsoft's successor to Azure AD B2C, which
+          is no longer sold to new customers.
+        </P>
+
+        <H2>Questions for freshers (0 to 2 years)</H2>
+        <H3>31. What are regions, availability zones and region pairs?</H3>
+        <P>
+          A region is a set of datacenters in one geography, such as Central India. Availability zones are physically
+          separate datacenters inside one region, each with its own power, cooling and network. Spreading VMs across zones
+          protects against a datacenter failure. Many regions are paired with another region in the same geography for
+          disaster recovery and staggered platform updates, but some newer regions have no pair, so check before you rely on
+          pairing (see question 18).
+        </P>
+        <H3>32. IaaS vs PaaS vs SaaS, with Azure examples?</H3>
+        <UL>
+          <li>IaaS: you manage the operating system and everything above it. Azure Virtual Machines.</li>
+          <li>PaaS: Azure runs the platform and you deploy code or data. App Service, Azure SQL Database, Functions.</li>
+          <li>SaaS: a finished application you use. Microsoft 365.</li>
+        </UL>
+        <P>
+          Follow up with the trade-off: PaaS removes patching work but limits what you can change, which is why lift-and-shift
+          migrations often start on VMs and move to PaaS later.
+        </P>
+        <H3>33. What is a resource group? Can a resource belong to two?</H3>
+        <P>
+          A resource group is a container for resources that share a lifecycle: deploy them together, give access together,
+          delete them together. A resource belongs to exactly one resource group, though you can move it to another. The
+          group has a location, but that only sets where its metadata is stored; the resources inside can be in other regions.
+        </P>
+        <H3>34. How do you create a VM from the Azure CLI?</H3>
+        <Code>{`az group create --name rg-demo --location centralindia
+
+az vm create \\
+  --resource-group rg-demo \\
+  --name vm-web-01 \\
+  --image Ubuntu2204 \\
+  --size Standard_B2s \\
+  --admin-username azureuser \\
+  --generate-ssh-keys \\
+  --public-ip-address ""`}</Code>
+        <P>
+          The empty <C>--public-ip-address</C> keeps the VM private, which is the answer interviewers hope for. Reach it
+          through Bastion (question 12), and delete the whole resource group when you finish practising so it stops costing
+          money.
+        </P>
+
+        <H2>Questions for experienced engineers (3+ years)</H2>
+        <H3>35. How do you structure Bicep for several environments?</H3>
+        <P>
+          One main template built from small modules, and one parameter file per environment. Run <C>what-if</C> in the
+          pipeline before every deployment so reviewers see exactly what will change.
+        </P>
+        <Code>{`// main.bicep
+param location string = resourceGroup().location
+param env string
+
+module storage 'modules/storage.bicep' = {
+  name: 'storage-\${env}'
+  params: {
+    location: location
+    env: env
+  }
+}
+
+// prod.bicepparam
+using './main.bicep'
+param env = 'prod'
+
+# pipeline step
+az deployment group what-if --resource-group rg-app-prod --parameters prod.bicepparam`}</Code>
+        <H3>36. What is an Azure landing zone?</H3>
+        <P>
+          A ready-made environment that new workloads move into, with identity, networking, policy and monitoring already in
+          place. Microsoft's Cloud Adoption Framework design uses a management group hierarchy: a platform branch
+          (identity, management, connectivity subscriptions with the hub network) and a landing zones branch (corp and online),
+          with policies assigned at management group level. New applications get their own subscription from a standard
+          process, often called subscription vending, so every team starts with the same guardrails.
+        </P>
+        <H3>37. How do you secure an AKS cluster?</H3>
+        <UL>
+          <li>Entra ID integration with Azure RBAC for Kubernetes, and local accounts disabled.</li>
+          <li>Workload identity for pods instead of secrets in the cluster (see question 14).</li>
+          <li>A private cluster or authorised IP ranges for the API server.</li>
+          <li>Network policies so pods can only reach what they need.</li>
+          <li>Pull images from Azure Container Registry with the kubelet's managed identity, and scan them.</li>
+          <li>Automatic node image and Kubernetes upgrades on a planned schedule, plus Microsoft Defender for Containers.</li>
+        </UL>
+
+        <H2>Scenario round</H2>
+        <H3>38. A VM cannot reach a storage account through its private endpoint. Where do you look first?</H3>
+        <P>
+          DNS, almost every time. Resolve the storage name from the VM. If it returns a public IP, the private DNS zone{' '}
+          <C>privatelink.blob.core.windows.net</C> is missing, has no record for the account, or is not linked to the VM's
+          virtual network. With custom DNS servers, they must forward Azure zones to <C>168.63.129.16</C>. Only after DNS is
+          right do you check NSGs and the storage firewall.
+        </P>
+        <Code>{`nslookup mystorage.blob.core.windows.net
+# good: mystorage.privatelink.blob.core.windows.net -> 10.20.1.5
+# bad:  a public IP, so traffic never uses the private endpoint`}</Code>
+        <H3>39. The monthly bill jumped 40%. How do you investigate?</H3>
+        <OL>
+          <li>Open Cost analysis, group by service, then by resource, and compare with last month.</li>
+          <li>Check the usual causes: Log Analytics ingestion after someone turned on verbose logs, data transfer out, VMs or disks left running after a test, and a SKU changed to premium.</li>
+          <li>Use tags to find the owning team and ask what changed.</li>
+          <li>Prevent a repeat: budgets with alerts, cost anomaly alerts, and a policy that requires an owner tag.</li>
+        </OL>
+        <H3>40. An App Service returns 503 right after a deployment. What do you do?</H3>
+        <P>
+          Restore service first: if you deployed to a staging slot and swapped, swap back. Then find the cause in the log
+          stream and deployment logs; a wrong startup command, a missing app setting or a failed dependency at startup are
+          common. Check that the health check path still returns 200. Next time, deploy to a slot, let it warm up, and swap
+          only when it is healthy.
+        </P>
+        <Code>{`AppServiceHTTPLogs
+| where TimeGenerated > ago(1h)
+| summarize requests = count(), errors = countif(ScStatus >= 500) by bin(TimeGenerated, 5m)
+| order by TimeGenerated asc`}</Code>
+
         <H2>How to prepare for an Azure interview</H2>
         <UL>
           <li>Deploy a hub-and-spoke lab with a private endpoint and fix the DNS yourself at least once.</li>

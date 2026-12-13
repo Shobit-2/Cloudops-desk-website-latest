@@ -310,3 +310,16 @@ Owner asked for the best option. Darkened white-text buttons so every page passe
 - Unchanged: the floating WhatsApp icon button (icon only, keeps WhatsApp green), headline accent colours, all dark-mode text colours.
 
 Checks: axe colour-contrast over all 93 pages: 0 failures (was 43 distinct elements after the text fixes). Lighthouse accessibility (mobile, local build): 100 on `/`, `/devops-job-support`, `/blog/terraform-state-lock-errors`, `/contact`. `tsc` clean, build OK, screenshot checked.
+
+## Selenium and Azure interview posts expanded to 40 questions (13 Dec 2026)
+
+Owner approved expanding these two now (Spring Boot held 2 to 4 weeks because it already gets clicks). Rule: add, don't rewrite.
+
+- `/blog/selenium-interview-questions`: questions 1 to 25 unchanged. Added "Questions for freshers" (26 to 30), "Questions for experienced engineers" (31 to 35: ThreadLocal driver factory, environments and secrets, TestNG failure listener with Allure, DevTools/BiDi, what to automate), "Scenario round" (36 to 40: click intercepted in CI, infinite-scroll grid, CAPTCHA, file downloads incl. Grid managed downloads, cutting a 3-hour suite). 12 code blocks in total.
+- `/blog/azure-interview-questions`: questions 1 to 25 unchanged. Added "Azure AD (Entra ID) interview questions" (26 to 30: Conditional Access, PIM, app registration vs enterprise app, SSO, B2B vs External ID; targets "azure active directory interview questions", pos 36.8), "Questions for freshers" (31 to 34), "Questions for experienced engineers" (35 to 37: Bicep per environment, landing zones, AKS security), "Scenario round" (38 to 40: private endpoint DNS, cost spike, 503 after deploy with KQL).
+- Titles now say 40; descriptions, read time (12 and 13 min) and `updated` / `dateModified` (13 Dec) updated. H1s and URLs unchanged. One sentence added to each intro describing the new sections.
+- Fact checks against selenium.dev: `getAttribute` is not deprecated in current Selenium Java (deprecated in 4.27, reverted in 4.33); Grid managed downloads use `se:downloadsEnabled` / `setEnableDownloads(true)` and `HasDownloads`.
+
+Checks: `tsc`, build; 40 numbered H3s each, in order; cross-references to earlier questions point at the right answers; no horizontal overflow at 360 px; no console or hydration errors at 360 and 1280 px.
+
+Pending: technical review by a working QA engineer and an Azure engineer before or soon after publishing (90-day plan rule). After deploy: request recrawl for both posts.
