@@ -16,10 +16,10 @@ const CareerServices: React.FC = () => {
       slug: 'profile-marketing',
       icon: <FileText className="w-9 h-9" />,
       badge: 'Most Requested',
-      badgeColor: 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400',
+      badgeColor: 'bg-amber-500/10 border-amber-500/20 text-amber-800 dark:text-amber-400',
       iconBg: 'bg-sky-500/10',
       iconColor: 'text-sky-500',
-      accentColor: 'text-sky-500',
+      accentColor: 'text-sky-700 dark:text-sky-500',
       title: 'Resume & Job Applications',
       tagline: 'Get noticed before you even apply.',
       description: 'An ATS-friendly resume, a LinkedIn profile recruiters can find, and a team that applies to 15–20 matching jobs a day for you, so you can focus on interviews.',
@@ -36,10 +36,10 @@ const CareerServices: React.FC = () => {
       slug: 'job-support',
       icon: <Shield className="w-9 h-9" />,
       badge: 'High Impact',
-      badgeColor: 'bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400',
+      badgeColor: 'bg-purple-500/10 border-purple-500/20 text-purple-700 dark:text-purple-400',
       iconBg: 'bg-purple-500/10',
       iconColor: 'text-purple-500',
-      accentColor: 'text-purple-500',
+      accentColor: 'text-purple-700 dark:text-purple-500',
       title: 'On-Job Support',
       tagline: 'Your expert, always on standby.',
       description: 'Stuck on a production issue or a task in a new stack? A working engineer joins you on a screen-share, explains the fix and helps you deliver it with confidence.',
@@ -56,10 +56,10 @@ const CareerServices: React.FC = () => {
       slug: 'corporate-training',
       icon: <BookOpen className="w-9 h-9" />,
       badge: 'Career Switch',
-      badgeColor: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
+      badgeColor: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400',
       iconBg: 'bg-emerald-500/10',
       iconColor: 'text-emerald-500',
-      accentColor: 'text-emerald-500',
+      accentColor: 'text-emerald-700 dark:text-emerald-500',
       title: 'Training & Career Switch',
       tagline: 'Upskill. Switch. Grow.',
       description: 'Structured training programs for professionals looking to switch careers or get promoted. We cover all major tech domains with hands-on mentorship from working industry experts.',
@@ -76,10 +76,10 @@ const CareerServices: React.FC = () => {
       slug: 'interview-support',
       icon: <Target className="w-9 h-9" />,
       badge: 'Interview Ready',
-      badgeColor: 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400',
+      badgeColor: 'bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-400',
       iconBg: 'bg-rose-500/10',
       iconColor: 'text-rose-500',
-      accentColor: 'text-rose-500',
+      accentColor: 'text-rose-700 dark:text-rose-500',
       title: 'Interview Preparation',
       tagline: 'Walk in confident and prepared.',
       description: 'Mock interviews with engineers who run real hiring rounds, honest feedback after every session, and a plan to fix your weak spots before the real thing.',
@@ -100,7 +100,7 @@ const CareerServices: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6">
         <div className="mb-12 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
             B2C Career Services
           </div>

@@ -53,7 +53,7 @@ const Careers: React.FC = () => {
                 <div className="p-3 bg-sky-500/10 rounded-lg text-sky-500">
                   {job.icon}
                 </div>
-                <span className="px-3 py-1 bg-sky-500/10 text-sky-500 text-xs font-bold rounded-full uppercase tracking-wider">
+                <span className="px-3 py-1 bg-sky-500/10 text-sky-700 dark:text-sky-500 text-xs font-bold rounded-full uppercase tracking-wider">
                   {job.type}
                 </span>
               </div>

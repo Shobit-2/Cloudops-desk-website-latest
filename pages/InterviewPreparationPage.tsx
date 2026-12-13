@@ -121,14 +121,14 @@ const InterviewPreparationPage: React.FC = () => {
             Our blog has question lists you can use for self-study between sessions:
           </p>
           <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>• <Link to="/blog/aws-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">AWS interview questions</Link> on IAM, VPC design and high availability.</li>
-            <li>• <Link to="/blog/kubernetes-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Kubernetes interview questions</Link> covering pods, services, scheduling and debugging.</li>
-            <li>• <Link to="/blog/terraform-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Terraform interview questions</Link> on state, modules and workspaces.</li>
-            <li>• <Link to="/blog/sql-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">SQL interview questions</Link> on joins, window functions and query tuning.</li>
-            <li>• <Link to="/blog/python-interview-questions" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">Python interview questions</Link> for automation, backend and data roles.</li>
+            <li>• <Link to="/blog/aws-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AWS interview questions</Link> on IAM, VPC design and high availability.</li>
+            <li>• <Link to="/blog/kubernetes-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Kubernetes interview questions</Link> covering pods, services, scheduling and debugging.</li>
+            <li>• <Link to="/blog/terraform-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Terraform interview questions</Link> on state, modules and workspaces.</li>
+            <li>• <Link to="/blog/sql-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">SQL interview questions</Link> on joins, window functions and query tuning.</li>
+            <li>• <Link to="/blog/python-interview-questions" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Python interview questions</Link> for automation, backend and data roles.</li>
           </ul>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Reading answers is not enough on its own. Say them out loud, then test yourself in a <Link to="/mock-interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">mock interview</Link> where someone asks follow-up questions.
+            Reading answers is not enough on its own. Say them out loud, then test yourself in a <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interview</Link> where someone asks follow-up questions.
           </p>
         </div>
 

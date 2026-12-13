@@ -12,7 +12,7 @@ const services = [
     icon: <FileText className="w-10 h-10" />,
     iconBg: 'bg-sky-500/10',
     iconColor: 'text-sky-500',
-    accentColor: 'text-sky-500',
+    accentColor: 'text-sky-700 dark:text-sky-500',
     title: 'Resume & Job Applications',
     tagline: 'Get noticed before you even apply.',
     description:
@@ -33,7 +33,7 @@ const services = [
     icon: <ShieldCheck className="w-10 h-10" />,
     iconBg: 'bg-purple-500/10',
     iconColor: 'text-purple-500',
-    accentColor: 'text-purple-500',
+    accentColor: 'text-purple-700 dark:text-purple-500',
     title: 'Job Support',
     tagline: 'Your expert, always on standby.',
     description:
@@ -54,7 +54,7 @@ const services = [
     icon: <Target className="w-10 h-10" />,
     iconBg: 'bg-rose-500/10',
     iconColor: 'text-rose-500',
-    accentColor: 'text-rose-500',
+    accentColor: 'text-rose-700 dark:text-rose-500',
     title: 'Interview Preparation',
     tagline: 'Walk in confident and prepared.',
     description:
@@ -75,7 +75,7 @@ const services = [
     icon: <BookOpen className="w-10 h-10" />,
     iconBg: 'bg-emerald-500/10',
     iconColor: 'text-emerald-500',
-    accentColor: 'text-emerald-500',
+    accentColor: 'text-emerald-700 dark:text-emerald-500',
     title: 'Training & Career Switch',
     tagline: 'Upskill. Switch. Grow.',
     description:
@@ -122,7 +122,7 @@ const ServicesPage: React.FC = () => {
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">
       {/* Page Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sm:mb-16 md:mb-20 text-center space-y-4 sm:space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
           <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
           Our Services
         </div>

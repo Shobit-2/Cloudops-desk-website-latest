@@ -10,11 +10,11 @@ import { blogPosts, formatDate } from '../data/blogPosts';
 const thumbOf = (image: string) => image.replace(/^\/blog\/(.+)\.jpg$/, '/blog/thumbs/$1.webp');
 
 const categoryColors: Record<string, string> = {
-  'Career Guide': 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-  'Interview Prep': 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-  Technical: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  Tutorial: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  'AI & DevOps': 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+  'Career Guide': 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20',
+  'Interview Prep': 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
+  Technical: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+  Tutorial: 'bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20',
+  'AI & DevOps': 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20',
 };
 
 const BlogPage: React.FC = () => {
@@ -31,7 +31,7 @@ const BlogPage: React.FC = () => {
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">
       {/* Page Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sm:mb-16 md:mb-20 text-center space-y-4 sm:space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
           <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
           Blog
         </div>
@@ -55,7 +55,7 @@ const BlogPage: React.FC = () => {
                     <span className={`px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${categoryColors[featuredPost.category]}`}>
                       {featuredPost.category}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black tracking-widest uppercase">
+                    <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-black tracking-widest uppercase">
                       Featured
                     </span>
                   </div>
@@ -75,7 +75,7 @@ const BlogPage: React.FC = () => {
                       {featuredPost.readTime}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-primary-500 font-bold group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-primary-700 dark:text-primary-500 font-bold group-hover:gap-3 transition-all">
                     Read Article <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -151,7 +151,7 @@ const BlogPage: React.FC = () => {
 
         {/* Coming Soon Note */}
         <div className="mt-16 text-center">
-          <p className="text-slate-400 dark:text-slate-500 font-medium text-lg">
+          <p className="text-slate-600 dark:text-slate-500 font-medium text-lg">
             New articles every month on DevOps, cloud, data and IT careers.
           </p>
         </div>

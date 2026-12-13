@@ -24,8 +24,8 @@ const Footer: React.FC = () => {
           <div className="space-y-6 sm:space-y-8">
             <p className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-black text-slate-900 dark:text-white tracking-tighter leading-[0.9]">
               Ready for <br />
-              <span className="text-primary-500">your next</span> <br />
-              <span className="text-slate-400 dark:text-slate-600">career move?</span>
+              <span className="text-primary-600 dark:text-primary-500">your next</span> <br />
+              <span className="text-slate-500 dark:text-slate-600">career move?</span>
             </p>
             <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 font-medium max-w-md">
               Stuck on a task at work, preparing for interviews or rewriting your resume? Talk to a working engineer today.
@@ -133,7 +133,7 @@ const Footer: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-8 md:mt-0 opacity-70">
+          <div className="mt-8 md:mt-0">
             &copy; {new Date().getFullYear()} CloudOpsDesk
           </div>
         </div>

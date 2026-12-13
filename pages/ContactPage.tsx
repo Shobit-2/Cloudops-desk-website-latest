@@ -20,7 +20,7 @@ const ContactPage: React.FC = () => {
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">
       {/* Page Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sm:mb-16 md:mb-20 text-center space-y-4 sm:space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
           <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
           Get In Touch
         </div>
@@ -42,7 +42,7 @@ const ContactPage: React.FC = () => {
                 <Mail className="w-7 h-7" />
               </div>
               <div>
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Email Us</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-1">Email Us</div>
                 <div className="font-bold text-slate-900 dark:text-white">cloudopsdesk@gmail.com</div>
               </div>
             </GlassCard>
@@ -53,7 +53,7 @@ const ContactPage: React.FC = () => {
                 <MessageCircle className="w-7 h-7" />
               </div>
               <div>
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">WhatsApp</div>
+                <div className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-1">WhatsApp</div>
                 <div className="font-bold text-slate-900 dark:text-white">+91 95091 00704</div>
               </div>
             </GlassCard>
@@ -63,7 +63,7 @@ const ContactPage: React.FC = () => {
               <MapPin className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Location</div>
+              <div className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-1">Location</div>
               <div className="font-bold text-slate-900 dark:text-white">Remote — Worldwide</div>
             </div>
           </GlassCard>
@@ -115,7 +115,7 @@ const ContactPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Not Sure Where to Start?</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Browse <Link to="/job-support" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">IT job support</Link> by technology, read about <Link to="/interview-preparation" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">interview preparation</Link>, or see our <Link to="/training" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">training programmes</Link>. The <Link to="/blog" className="text-primary-600 dark:text-primary-400 underline underline-offset-2">CloudOpsDesk blog</Link> has troubleshooting guides and interview question lists you can use right away.
+            Browse <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">IT job support</Link> by technology, read about <Link to="/interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">interview preparation</Link>, or see our <Link to="/training" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">training programmes</Link>. The <Link to="/blog" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">CloudOpsDesk blog</Link> has troubleshooting guides and interview question lists you can use right away.
           </p>
         </div>
 

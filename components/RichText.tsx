@@ -13,7 +13,7 @@ const RichText: React.FC<{ text: string }> = ({ text }) => {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) {
       out.push(
-        <Link key={m.index} to={m[2]} className="text-primary-600 dark:text-primary-400 font-semibold underline underline-offset-2">
+        <Link key={m.index} to={m[2]} className="text-primary-700 dark:text-primary-400 font-semibold underline underline-offset-2">
           {m[1]}
         </Link>,
       );

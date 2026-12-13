@@ -24,10 +24,10 @@ export const C: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[0.9em]">{children}</code>
 );
 export const A: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
-  <Link to={to} className="text-primary-600 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</Link>
+  <Link to={to} className="text-primary-700 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</Link>
 );
 
 /** Inline link to an external primary source (official docs, RFCs, release notes). */
 export const X: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
-  <a href={href} target="_blank" rel="noopener" className="text-primary-600 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</a>
+  <a href={href} target="_blank" rel="noopener" className="text-primary-700 dark:text-primary-400 font-semibold underline underline-offset-2">{children}</a>
 );

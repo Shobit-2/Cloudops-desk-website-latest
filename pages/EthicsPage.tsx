@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import FAQSection from '../components/FAQSection';
 
-const link = 'text-primary-600 dark:text-primary-400 underline underline-offset-2';
+const link = 'text-primary-700 dark:text-primary-400 underline underline-offset-2';
 
 const doList: React.ReactNode[] = [
   <>Help you understand and finish <strong>your own</strong> work. You share your screen and do the typing; an engineer explains, suggests and reviews.</>,

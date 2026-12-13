@@ -23,7 +23,7 @@ const Hero: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-10 z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-600 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
             Job Support · Training · Interview Prep
           </div>
@@ -68,7 +68,7 @@ const Hero: React.FC = () => {
                 <div className="w-3 h-3 rounded-full bg-rose-500/80" />
                 <div className="w-3 h-3 rounded-full bg-amber-500/80" />
                 <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <div className="ml-4 text-xs font-mono text-slate-500 tracking-widest uppercase">career-roadmap.tsx</div>
+                <div className="ml-4 text-xs font-mono text-slate-400 tracking-widest uppercase">career-roadmap.tsx</div>
               </div>
 
               {[
@@ -81,7 +81,7 @@ const Hero: React.FC = () => {
                   <div className={`p-2 ${item.bg} rounded-lg ${item.color}`}>{item.icon}</div>
                   <div>
                     <div className="text-sm font-bold text-white">{item.label}</div>
-                    <div className="text-xs text-slate-500">{item.sub}</div>
+                    <div className="text-xs text-slate-400">{item.sub}</div>
                   </div>
                   <div className="ml-auto">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -90,18 +90,18 @@ const Hero: React.FC = () => {
               ))}
 
               <div className="pt-2 border-t border-white/5">
-                <div className="text-xs text-slate-500 font-mono">+ Cloud · DevOps · Data · AI · Java · Python · SAP · Workday...</div>
+                <div className="text-xs text-slate-400 font-mono">+ Cloud · DevOps · Data · AI · Java · Python · SAP · Workday...</div>
               </div>
             </div>
 
             {/* Floating badge */}
             <div className="absolute -right-4 sm:-right-8 -top-6 bg-slate-900/90 backdrop-blur-xl p-3 sm:p-4 rounded-2xl border border-white/10 shadow-2xl animate-float hidden sm:block">
               <div className="text-xs font-black text-white uppercase tracking-widest">All Tech</div>
-              <div className="text-xs text-slate-500">50+ Stacks Covered</div>
+              <div className="text-xs text-slate-400">50+ Stacks Covered</div>
             </div>
             <div className="absolute -left-4 sm:-left-10 -bottom-4 bg-slate-900/90 backdrop-blur-xl p-3 sm:p-4 rounded-2xl border border-white/10 shadow-2xl animate-float hidden sm:block" style={{ animationDelay: '1.5s' }}>
               <div className="text-xs font-black text-emerald-400 uppercase tracking-widest">B2C Focus</div>
-              <div className="text-xs text-slate-500">Individual Support</div>
+              <div className="text-xs text-slate-400">Individual Support</div>
             </div>
           </div>
         </div>
