@@ -279,3 +279,23 @@ Done (light mode only; dark-mode colours unchanged):
 Checks: axe colour-contrast over all 93 sitemap pages (mobile, light): 71 distinct failing elements → only the two kinds below remain. `tsc` clean, build OK, screenshots checked.
 
 Not changed (brand decision pending with owner): white text on the bright sky-blue buttons (2.8:1) and on the green WhatsApp button (2.3:1), and "Desk" in the navbar logo (2.6:1). Passing needs a darker button colour (sky-700 / green-700).
+
+## Striking-distance searches: titles, descriptions, internal links (13 Dec 2026)
+
+Search Console (28 days, owner's export): selenium interview questions pos 7.4 / 39 impr / 0 clicks; spring boot interview questions 8.1 / 19 / 0; azure interview questions 10.0 / 28 / 0; terraform associate certification 10.8 / 24 / 1; cloud support 13.5 / 20 / 0.
+
+Done:
+- Titles lead with the search phrase and state the real question count (each post has exactly 25):
+  - `/blog/selenium-interview-questions`: "Selenium Interview Questions: 25 Answered with Java (2026)"
+  - `/blog/java-spring-boot-interview-questions`: "Java Spring Boot Interview Questions: 25 Answered (2026)" (keeps the "java spring boot interview questions" phrase, already the site's top query by clicks)
+  - `/blog/azure-interview-questions`: "Azure Interview Questions: 25 Answered (2026 Edition)"
+  - `/terraform-associate-certification`: "Terraform Associate Certification: Exam Prep with Labs"
+  - `/cloud-job-support`: "Cloud Support for Engineers: AWS, Azure & GCP Job Support"
+  - H1s unchanged.
+- Descriptions for the three posts start with "25 …" and name topics and scenarios actually covered.
+- Internal links with the search phrase as anchor text: `/interview-preparation` now lists Azure, Spring Boot and Selenium interview questions; `/qa-job-support` links "Selenium interview questions". Inbound: Selenium 3 → 5 pages, Spring Boot 4 → 5, Azure 7 → 8.
+- No FAQPage schema added: Google limits FAQ rich results to government and health sites since 2023.
+
+Checks: `tsc` clean; build OK; no title/description out of range on any page; 7 affected pages load without errors and show the new titles and links.
+
+Next (recommended, not done): expand the three posts beyond the top-ranking results (scenario rounds, fresher vs experienced sections, more code), measure in Search Console after 2 to 4 weeks.

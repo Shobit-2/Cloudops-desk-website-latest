@@ -1902,9 +1902,9 @@ const visible = useMemo(
   {
     slug: 'selenium-interview-questions',
     title: 'Selenium Interview Questions and Answers (2026)',
-    seoTitle: 'Selenium Interview Questions and Answers 2026',
+    seoTitle: 'Selenium Interview Questions: 25 Answered with Java (2026)',
     description:
-      'Selenium interview questions and answers for QA automation roles: locators, waits, frameworks, Page Object Model, Grid, flaky tests and CI, with Java examples.',
+      '25 Selenium interview questions with answers and Java code: locators, waits, Page Object Model, Grid, flaky tests and why a test fails only in CI.',
     category: 'Interview Prep',
     date: '2026-10-11',
     readTime: '9 min read',

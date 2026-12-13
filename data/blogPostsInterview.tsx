@@ -754,8 +754,9 @@ module "cdn_cert" {
   {
     slug: 'azure-interview-questions',
     title: 'Azure Interview Questions and Answers for 2026',
+    seoTitle: 'Azure Interview Questions: 25 Answered (2026 Edition)',
     description:
-      'Azure interview questions with clear answers: Entra ID, RBAC, managed identities, Policy, VNets, private endpoints, App Service vs AKS, storage, KQL and DevOps.',
+      '25 Azure interview questions with answers: Entra ID, RBAC, managed identities, private endpoints, AKS, storage, plus region-outage and policy-error scenarios.',
     category: 'Interview Prep',
     date: '2026-11-24',
     updated: '2026-12-08',
@@ -1222,8 +1223,9 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
   {
     slug: 'java-spring-boot-interview-questions',
     title: 'Java and Spring Boot Interview Questions and Answers (2026)',
+    seoTitle: 'Java Spring Boot Interview Questions: 25 Answered (2026)',
     description:
-      'Java and Spring Boot interview questions with answers: collections, streams, concurrency, Java 21/25, GC, dependency injection, JPA, transactions and REST.',
+      '25 Java and Spring Boot interview questions with answers: HashMap, streams, concurrency, auto-configuration, @Transactional, JPA N+1 and microservices.',
     category: 'Interview Prep',
     date: '2026-11-12',
     updated: '2026-12-10',
