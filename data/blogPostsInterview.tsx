@@ -1126,7 +1126,7 @@ az deployment group what-if --resource-group rg-app-prod --parameters prod.bicep
           <li>Deploy a hub-and-spoke lab with a private endpoint and fix the DNS yourself at least once.</li>
           <li>Practise scoping a role assignment and a policy assignment from the CLI, and explaining why you chose that scope.</li>
           <li>Learn enough KQL to filter, summarise and chart. It shows up in admin and SRE rounds.</li>
-          <li>If you are targeting a certificate, see our guidance for <A to="/azure-az-104-certification">AZ-104 (Administrator)</A> and <A to="/azure-az-400-certification">AZ-400 (DevOps Engineer, retiring on 1 February 2027)</A>, and check the official Microsoft exam page for the current skills outline.</li>
+          <li>If you are targeting a certificate, see our guidance for <A to="/azure-az-104-certification">AZ-104 (Administrator)</A> and <A to="/azure-az-400-certification">AZ-400 (retiring on 1 February 2027) and its successor AZ-401</A>, and check the official Microsoft exam page for the current skills outline.</li>
         </UL>
         <P>
           Our <A to="/azure-training">Azure training</A> uses labs built around these scenarios. If you already work on Azure

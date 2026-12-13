@@ -487,23 +487,61 @@ const pages: LandingPageData[] = [
   {
     path: '/azure-az-400-certification',
     cluster: 'certification',
-    navLabel: 'Azure AZ-400 DevOps',
-    title: 'AZ-400 Training | Azure DevOps Engineer Expert Prep',
+    navLabel: 'Azure DevOps (AZ-400 / AZ-401)',
+    title: 'Azure DevOps Training & AZ-400 / AZ-401 Certification Prep',
     description:
-      "AZ-400 prep before the exam retires on 1 Feb 2027: Azure Pipelines YAML, GitHub Actions, security and monitoring labs, and advice on what comes next.",
-    h1: 'AZ-400 Training for the Azure DevOps Engineer Expert Certification',
+      "Azure DevOps training with live labs, plus AZ-400 prep before it retires on 1 Feb 2027 and AZ-401 (Agentic DevOps Engineer Expert) prep after. No dumps.",
+    h1: 'Azure DevOps Training and Certification: AZ-400 and AZ-401',
     intro: [
-      "**Important:** Microsoft retires the AZ-400 exam and the DevOps Engineer Expert certification on **1 February 2027**, and has announced a new Agentic DevOps Engineer Expert certification to follow it. If you can sit AZ-400 before that date, we help you prepare now. If not, talk to us first: the pipeline, GitHub and security skills below carry over, and we will plan your prep around the new certification's official skills outline once Microsoft publishes it. Check the DevOps Engineer Expert certification page on Microsoft Learn for the latest details.",
-      "Our AZ-400 training prepares you for the exam behind the Microsoft Certified: DevOps Engineer Expert credential. The exam covers both Azure DevOps and GitHub, so you practise YAML pipelines, branching strategies, release gates, package feeds and security scanning on real projects.",
+      "**Important:** Microsoft retires the AZ-400 exam and the DevOps Engineer Expert certification on **1 February 2027**. Its successor is **Exam AZ-401: Designing and Implementing Microsoft Agentic DevOps Solutions**, which leads to the **Microsoft Certified: Agentic DevOps Engineer Expert** certification and is in beta as of December 2026. If you can sit AZ-400 before February, we help you prepare now. If not, we prepare you for AZ-401. The pipeline, GitHub and security skills on this page apply to both.",
+      "Our Azure DevOps training works with or without an exam. For certification it prepares you for AZ-400 or AZ-401. The exam covers both Azure DevOps and GitHub, so you practise YAML pipelines, branching strategies, release gates, package feeds and security scanning on real projects.",
       "Sessions are one-to-one or small group, in IST, US or UK hours. We do not use exam dumps. You will build and break pipelines until the concepts behind each question make sense.",
     ],
-    highlights: ['Exam retires 1 Feb 2027', 'Azure DevOps & GitHub', 'YAML pipeline labs', 'No exam dumps', 'IST, US & UK shifts'],
+    highlights: ['AZ-400 until 1 Feb 2027, then AZ-401', 'Azure DevOps & GitHub', 'YAML pipeline labs', 'No exam dumps', 'IST, US & UK shifts'],
     sections: [
       {
         heading: 'Who AZ-400 is for',
         paragraphs: [
           "AZ-400 is for engineers who design and run CI/CD, source control and delivery processes on Microsoft platforms. It fits DevOps engineers, build and release engineers, developers who own their pipelines, and Azure admins moving into DevOps.",
           "To earn the DevOps Engineer Expert certification, Microsoft requires that you also hold either the Azure Administrator Associate (AZ-104) or the Azure Developer Associate (AZ-204). Check the official certification page for the current prerequisite rules. The credential helps for Azure DevOps engineer, release engineer and platform roles in organisations that use Microsoft tooling.",
+        ],
+      },
+      {
+        heading: 'AZ-400 or AZ-401: which exam should you take?',
+        paragraphs: [
+          "Both are expert-level DevOps exams from Microsoft, and as of December 2026 they share the same five skill areas. The difference is timing and focus: AZ-401 adds agentic AI tooling to the DevOps process. Details below are from the two exam pages on Microsoft Learn, checked on 13 December 2026.",
+        ],
+        bullets: [
+          '**AZ-400** (Designing and Implementing Microsoft DevOps Solutions): leads to DevOps Engineer Expert. The exam, the certification and its renewal assessments retire on **1 February 2027**. Pass before then for it to count. The certification also requires AZ-104 or AZ-204.',
+          '**AZ-401** (Designing and Implementing Microsoft Agentic DevOps Solutions): leads to Agentic DevOps Engineer Expert. In beta, English only, passing score 700. Microsoft\'s certification page lists AZ-401 as the only required exam.',
+          '**Our advice:** if your exam date is before February 2027 and you already know Azure DevOps, take AZ-400. Otherwise prepare for AZ-401. Beta exams can change before final release, so read the AZ-401 study guide again before you book.',
+        ],
+      },
+      {
+        heading: 'AZ-401 skills measured',
+        paragraphs: [
+          "From the AZ-401 study guide on Microsoft Learn (updated 30 November 2026):",
+        ],
+        bullets: [
+          '**Design and implement processes and communications:** 15 to 20%',
+          '**Design and implement a source control strategy:** 10 to 15%',
+          '**Design and implement build and release pipelines:** 35 to 40%',
+          '**Design and implement a security and compliance plan:** 15 to 20%',
+          '**Implement an instrumentation strategy:** 15 to 20%',
+        ],
+      },
+      {
+        heading: 'Azure DevOps training without an exam',
+        paragraphs: [
+          "Many people want Azure DevOps skills for a new role, not a certificate. The same labs work as a training course: you set up the tools a delivery team uses every day, in your own Azure DevOps organisation and GitHub account.",
+        ],
+        bullets: [
+          '**Azure Boards and GitHub Projects:** work items, sprints and linking commits to tickets.',
+          '**Azure Repos and GitHub:** branching, pull request policies and protected branches.',
+          '**Azure Pipelines:** multi-stage YAML, templates, environments with approvals, and self-hosted agents.',
+          '**Azure Artifacts:** package feeds for NuGet, npm or Maven.',
+          '**GitHub Actions:** workflows that deploy to Azure with OIDC instead of stored secrets.',
+          '**Security:** service connections with workload identity, Key Vault variable groups, and secret and dependency scanning.',
         ],
       },
       {
@@ -522,7 +560,7 @@ const pages: LandingPageData[] = [
       {
         heading: 'Volatile exam details',
         paragraphs: [
-          "Fee, exam length, question count, passing score and skill weightings are set by Microsoft and are updated regularly. Read the official AZ-400 study guide on Microsoft Learn for the latest version before you start and again before you book.",
+          "Fee, exam length, question count, passing score and skill weightings are set by Microsoft and are updated regularly, and AZ-401 is still in beta. Read the official AZ-400 or AZ-401 study guide on Microsoft Learn before you start and again before you book.",
         ],
       },
       {
@@ -573,7 +611,17 @@ const pages: LandingPageData[] = [
       {
         question: 'Is AZ-400 being retired?',
         answer:
-          "Yes. Microsoft retires the AZ-400 exam, the DevOps Engineer Expert certification and its renewal assessments on 1 February 2027, and has announced a new Agentic DevOps Engineer Expert certification. Pass AZ-400 before that date for it to count. For the successor's exam and prerequisites, check Microsoft Learn, as details are still being published.",
+          "Yes. Microsoft retires the AZ-400 exam, the DevOps Engineer Expert certification and its renewal assessments on 1 February 2027. Pass AZ-400 before that date for it to count. The successor is AZ-401, which leads to the Agentic DevOps Engineer Expert certification and is in beta as of December 2026.",
+      },
+      {
+        question: 'What is AZ-401?',
+        answer:
+          "Exam AZ-401: Designing and Implementing Microsoft Agentic DevOps Solutions. Passing it earns Microsoft Certified: Agentic DevOps Engineer Expert. As of December 2026 it is in beta, offered in English, with a passing score of 700, and it covers the same five skill areas as AZ-400 with weightings listed in its study guide.",
+      },
+      {
+        question: 'Do you offer Azure DevOps training without the exam?',
+        answer:
+          "Yes. The labs on this page work as a standalone Azure DevOps course: Boards, Repos, YAML pipelines, Artifacts, GitHub Actions and pipeline security, in your own Azure DevOps organisation.",
       },
       {
         question: 'What is the prerequisite for Azure DevOps Engineer Expert?',
@@ -607,7 +655,7 @@ const pages: LandingPageData[] = [
       },
     ],
     related: ['/azure-az-104-certification', '/devops-training', '/azure-job-support', '/devops-mock-interview', '/certification-guidance'],
-    schema: { type: 'Course', name: 'AZ-400 Azure DevOps Engineer Expert Preparation' },
+    schema: { type: 'Course', name: 'Azure DevOps Training and AZ-400 / AZ-401 Certification Preparation' },
   },
 
   // ---------------------------------------------------------------------------
