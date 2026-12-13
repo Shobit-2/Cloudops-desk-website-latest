@@ -335,3 +335,15 @@ Search Console (28 days): 21 "associate cloud engineer" searches, 146 impression
 - Not verified: exam guide section weightings (Google's PDF could not be fetched), so none are stated.
 
 Checks: `tsc`, build, metadata in range, no overflow at 360 px, no console errors, axe contrast 0 failures on all 93 pages.
+## Azure DevOps pages consolidated: AZ-400 and AZ-401 (13 Dec 2026)
+
+Search Console (28 days): 33 "Azure DevOps / AZ-400 training" searches, 145 impressions, weighted position 47, split between `/azure-training` (112 impressions, pos 48) and `/azure-az-400-certification` (60, pos 40). The two pages competed.
+
+- `/azure-az-400-certification` (URL kept, it ranks better) is now the one page for Azure DevOps training and certification: title "Azure DevOps Training & AZ-400 / AZ-401 Certification Prep", H1 "Azure DevOps Training and Certification: AZ-400 and AZ-401".
+- Facts from Microsoft Learn, checked 13 Dec 2026: AZ-400, DevOps Engineer Expert and its renewals retire 1 Feb 2027; successor Exam AZ-401 "Designing and Implementing Microsoft Agentic DevOps Solutions" leads to "Microsoft Certified: Agentic DevOps Engineer Expert", in beta, English, passing score 700, AZ-401 the only required exam; AZ-401 skills and weightings from its study guide (updated 30 Nov 2026).
+- New sections: "AZ-400 or AZ-401: which exam should you take?", "AZ-401 skills measured", "Azure DevOps training without an exam"; two new FAQs. Existing AZ-400 sections kept.
+- `/azure-training` now targets general Azure training: title "Azure Training Online with Live Labs", H1 without "Azure DevOps", AZ-104 pathway; links to the DevOps page with "Azure DevOps training".
+- Anchors updated: footer label "Azure DevOps (AZ-400 / AZ-401)", Azure job support and Azure interview post link text.
+- Not stated (not verified): AZ-401 release date, what happens to existing DevOps Engineer Expert holders after retirement.
+
+Checks: `tsc`, build, metadata in range, 4 Azure pages without errors or overflow at 360 and 1280 px, axe 0 contrast failures.

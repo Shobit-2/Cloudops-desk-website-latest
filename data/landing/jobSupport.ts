@@ -810,7 +810,7 @@ const pages: LandingPageData[] = [
       {
         heading: 'Training and certification',
         paragraphs: [
-          'If you want structured learning alongside support, see our [Azure training](/azure-training). For exam preparation, look at [AZ-104 certification guidance](/azure-az-104-certification) or [AZ-400 for Azure DevOps](/azure-az-400-certification). Before a job switch, review these [Azure interview questions](/blog/azure-interview-questions). For AKS-specific issues, see [Kubernetes job support](/kubernetes-job-support).',
+          'If you want structured learning alongside support, see our [Azure training](/azure-training). For exam preparation, look at [AZ-104 certification guidance](/azure-az-104-certification) or [Azure DevOps training for AZ-400 and AZ-401](/azure-az-400-certification). Before a job switch, review these [Azure interview questions](/blog/azure-interview-questions). For AKS-specific issues, see [Kubernetes job support](/kubernetes-job-support).',
         ],
       },
     ],

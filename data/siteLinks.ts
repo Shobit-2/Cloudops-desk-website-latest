@@ -66,7 +66,7 @@ export const siteLinkGroups: SiteLinkGroup[] = [
       { label: 'AWS DevOps Engineer Professional', path: '/aws-devops-engineer-professional-certification' },
       { label: 'CKA Kubernetes Certification', path: '/cka-certification-training' },
       { label: 'Azure AZ-104', path: '/azure-az-104-certification' },
-      { label: 'Azure AZ-400 DevOps', path: '/azure-az-400-certification' },
+      { label: 'Azure DevOps (AZ-400 / AZ-401)', path: '/azure-az-400-certification' },
       { label: 'Terraform Associate', path: '/terraform-associate-certification' },
       { label: 'Google Cloud ACE', path: '/gcp-associate-cloud-engineer-certification' },
     ],

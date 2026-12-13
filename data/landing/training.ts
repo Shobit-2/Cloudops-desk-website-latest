@@ -358,15 +358,15 @@ const pages: LandingPageData[] = [
     path: '/azure-training',
     cluster: 'training',
     navLabel: 'Azure Training',
-    title: 'Azure Training Online + Azure DevOps | CloudOpsDesk',
+    title: 'Azure Training Online with Live Labs | CloudOpsDesk',
     description:
-      'Azure training online with live labs: Entra ID, VNets, VMs, App Service, AKS, Bicep, monitoring and Azure DevOps pipelines. Prep for AZ-104 and AZ-400 too.',
-    h1: 'Azure Training Online, Including Azure DevOps Pipelines',
+      'Azure training online with live labs: Entra ID, RBAC, VNets, private endpoints, VMs, App Service, AKS, Bicep and monitoring, plus an AZ-104 pathway.',
+    h1: 'Azure Training Online with Live Labs',
     intro: [
-      'Our Azure training online covers both sides of the job: running infrastructure on Microsoft Azure and shipping code to it with Azure DevOps. You learn live from an engineer who works with Azure subscriptions daily.',
+      'Our Azure training online covers running infrastructure on Microsoft Azure, with an introduction to deploying to it through pipelines. You learn live from an engineer who works with Azure subscriptions daily. For a full course on pipelines, Boards and release processes, see our [Azure DevOps training](/azure-az-400-certification).',
       'Many Indian IT teams serve enterprise clients that standardise on Microsoft. This course is built around the tasks those teams actually get: setting up RBAC, networking for private apps, AKS clusters and YAML pipelines.',
     ],
-    highlights: ['Azure + Azure DevOps in one course', 'Labs in your own subscription', 'Bicep and Terraform', 'AZ-104 / AZ-400 pathway'],
+    highlights: ['Labs in your own subscription', 'Identity, networking and AKS', 'Bicep and Terraform', 'AZ-104 pathway'],
     sections: [
       {
         heading: 'Who this course suits',
@@ -431,7 +431,7 @@ const pages: LandingPageData[] = [
       {
         heading: 'After the course',
         paragraphs: [
-          'For certification, continue with [AZ-104 Azure Administrator prep](/azure-az-104-certification) or [AZ-400 Azure DevOps Engineer prep](/azure-az-400-certification) (AZ-400 retires on 1 February 2027). Review our [Azure interview questions](/blog/azure-interview-questions) before a technical round. If you start an Azure role and hit tricky tasks, [Azure job support](/azure-job-support) pairs you with an engineer.',
+          'For certification, continue with [AZ-104 Azure Administrator prep](/azure-az-104-certification). For pipelines and the DevOps exams (AZ-400 until 1 February 2027, then AZ-401), see our [Azure DevOps training](/azure-az-400-certification). Review our [Azure interview questions](/blog/azure-interview-questions) before a technical round. If you start an Azure role and hit tricky tasks, [Azure job support](/azure-job-support) pairs you with an engineer.',
         ],
       },
     ],
@@ -444,7 +444,7 @@ const pages: LandingPageData[] = [
       {
         question: 'Is the course aligned to AZ-104 or AZ-400?',
         answer:
-          'The infrastructure modules cover much of the AZ-104 skill set, and the DevOps module overlaps with AZ-400, which Microsoft retires on 1 February 2027. Exam objectives change, so check the official Microsoft study guide and add our focused cert prep if you plan to sit an exam.',
+          'The infrastructure modules cover much of the AZ-104 skill set. The pipeline module is an introduction; for AZ-400 (retiring 1 February 2027) or its successor AZ-401, use our Azure DevOps training page. Exam objectives change, so check the official Microsoft study guide and add our focused cert prep if you plan to sit an exam.',
       },
       {
         question: 'I know AWS. Will this be repetitive?',
