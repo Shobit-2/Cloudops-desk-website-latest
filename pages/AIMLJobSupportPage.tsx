@@ -30,7 +30,7 @@ const AIMLJobSupportPage: React.FC = () => {
           AI/ML Job Support: MLOps, LLMs and RAG
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Model training that runs out of GPU memory, a RAG chatbot that gives wrong answers, an MLOps pipeline nobody on the team has built before? Our AI/ML job support pairs you with a working ML engineer over screen share. You run the code; they help you find the cause and fix it.
+          Model training that runs out of GPU memory, a RAG chatbot that gives wrong answers, an MLOps pipeline nobody on the team has built before? Our AI/ML job support pairs you with a working ML engineer over screen share. You run the code; they help you find the cause and fix it. AI/ML is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">

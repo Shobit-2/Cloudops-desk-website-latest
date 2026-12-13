@@ -8,7 +8,7 @@ export const siteLinkGroups: SiteLinkGroup[] = [
     heading: 'Job Support',
     hub: '/job-support',
     links: [
-      { label: 'IT Job Support', path: '/job-support' },
+      { label: 'Online Job Support', path: '/job-support' },
       { label: 'DevOps Job Support', path: '/devops-job-support' },
       { label: 'AWS Job Support', path: '/aws-job-support' },
       { label: 'Azure Job Support', path: '/azure-job-support' },

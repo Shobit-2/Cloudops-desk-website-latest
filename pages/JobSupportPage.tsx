@@ -1,222 +1,336 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import EthicsNote from '../components/EthicsNote';
 import FAQSection from '../components/FAQSection';
-import ClusterLinks from '../components/ClusterLinks';
+import { siteLinkGroups } from '../data/siteLinks';
+
+const BASE_URL = 'https://cloudopsdesk.in';
+const WHATSAPP = 'https://wa.me/919509100704';
+const link = 'text-primary-700 dark:text-primary-400 underline underline-offset-2';
+const card = 'bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-8';
+const h2 = 'text-2xl font-black text-slate-900 dark:text-white mb-4';
+const para = 'text-slate-600 dark:text-slate-300 leading-relaxed mb-4 last:mb-0';
+const list = 'list-disc pl-5 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed mb-4';
 
 const schema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  "name": "IT Job Support",
-  "provider": {
-    "@type": "Organization",
-    "name": "CloudOpsDesk",
-    "url": "https://cloudopsdesk.in"
-  },
-  "serviceType": "IT Job Support",
-  "description": "Real-time IT job support for DevOps, Full Stack, Data Engineering, AI/ML, Cloud and QA professionals. Get expert help with daily work tasks, troubleshooting and project delivery.",
-  "audience": {
-    "@type": "Audience",
-    "audienceType": "IT professionals, freshers, working professionals"
-  }
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Online Job Support',
+  serviceType: 'Online IT job support',
+  description:
+    'Online job support for IT professionals. An experienced engineer guides you over screen share while you do the work on your own project, across DevOps, cloud, development, data, QA and enterprise platforms.',
+  url: `${BASE_URL}/job-support`,
+  provider: { '@type': 'Organization', name: 'CloudOpsDesk', url: BASE_URL },
+  areaServed: ['IN', 'GB', 'US', 'AU'],
+  audience: { '@type': 'Audience', audienceType: 'IT professionals, freshers and contract engineers' },
+  availableChannel: { '@type': 'ServiceChannel', serviceUrl: WHATSAPP },
 };
+
+// Technology pages grouped for reading. Labels come from data/siteLinks so the link text is always
+// the page's exact name, and any job-support page not listed here still appears under "More".
+const techGroups: { heading: string; paths: string[] }[] = [
+  { heading: 'Cloud and DevOps', paths: ['/devops-job-support', '/aws-job-support', '/azure-job-support', '/gcp-job-support', '/cloud-job-support', '/kubernetes-job-support', '/terraform-job-support', '/linux-job-support'] },
+  { heading: 'Software development', paths: ['/java-job-support', '/python-job-support', '/dotnet-job-support', '/nodejs-job-support', '/golang-job-support', '/react-job-support', '/angular-job-support', '/full-stack-job-support'] },
+  { heading: 'Data and AI', paths: ['/data-engineer-job-support', '/azure-data-engineer-job-support', '/pyspark-job-support', '/snowflake-job-support', '/informatica-job-support', '/power-bi-job-support', '/ai-ml-job-support'] },
+  { heading: 'Testing', paths: ['/qa-job-support', '/selenium-job-support'] },
+  { heading: 'Enterprise platforms', paths: ['/sap-job-support', '/salesforce-job-support', '/servicenow-job-support', '/workday-job-support', '/oracle-epm-job-support'] },
+];
+const jobSupportLinks = siteLinkGroups.find((g) => g.heading === 'Job Support')!.links.filter((l) => l.path !== '/job-support');
+const labelFor = (path: string) => jobSupportLinks.find((l) => l.path === path)?.label ?? path;
+const grouped = new Set(techGroups.flatMap((g) => g.paths));
+const ungrouped = jobSupportLinks.filter((l) => !grouped.has(l.path)).map((l) => l.path);
+const allTechGroups = ungrouped.length ? [...techGroups, { heading: 'More', paths: ungrouped }] : techGroups;
+
+const timeZones = [
+  { region: 'India (IST)', hours: '09:00 to 17:00, same time', note: 'Day, evening and weekend slots' },
+  { region: 'United Kingdom (GMT / BST)', hours: '14:30 to 22:30 in winter, 13:30 to 21:30 in summer', note: 'UK morning falls in the Indian afternoon' },
+  { region: 'US East (ET)', hours: '19:30 to 03:30 in winter, 18:30 to 02:30 in summer', note: 'Most sessions in your morning or around standup' },
+  { region: 'US West (PT)', hours: '22:30 to 06:30 in winter, 21:30 to 05:30 in summer', note: 'Book a fixed slot in advance' },
+  { region: 'Australia East (AEST / AEDT)', hours: '03:30 to 11:30 in summer, 04:30 to 12:30 in winter', note: 'Your afternoon overlaps the Indian morning' },
+];
+
+const comparison: { row: string; support: string; training: string; freelancing: string }[] = [
+  { row: 'What it is', support: 'An engineer guides you on tasks from your own job', training: 'A course that teaches a tool or skill from the start', freelancing: 'You hire someone to deliver a piece of work' },
+  { row: 'Who does the work', support: 'You do. The engineer explains and reviews', training: 'You, on practice projects', freelancing: 'The freelancer' },
+  { row: 'What you work on', support: 'Your real tickets, code and environment', training: 'Labs and sample projects', freelancing: 'A defined deliverable in a contract' },
+  { row: 'Best when', support: 'You have a job and need to deliver while you learn', training: 'You are preparing for a role or a switch', freelancing: 'Your company openly buys outside help for a task' },
+  { row: 'Typical length', support: 'A few sessions up to several months', training: 'A fixed syllabus over weeks', freelancing: 'Until the deliverable is done' },
+  { row: 'What you end with', support: 'Delivered work and skills you can repeat alone', training: 'Fundamentals and a portfolio', freelancing: 'Work you did not do yourself' },
+];
+
+const testimonials = [
+  { name: 'Arjun', role: 'DevOps Engineer', quote: "I recently moved into a DevOps role where most of the work involved AWS, Kubernetes and Terraform. I was comfortable with the basics but struggled when it came to handling actual project tasks. The sessions helped me understand what was happening instead of just following commands. I've become much more comfortable handling deployments and troubleshooting issues on my own." },
+  { name: 'Karthik', role: 'Azure Cloud Engineer', quote: "My new project involved Azure services that I hadn't worked with extensively before. I needed someone who could help me understand the architecture and work through some of the implementation challenges. The guidance was useful, especially when dealing with Terraform configurations and networking. It saved me a lot of time going back and forth through documentation." },
+  { name: 'Marcus', role: 'Kubernetes / DevOps Engineer', quote: "Had a few issues with our Kubernetes deployment that I couldn't figure out despite spending hours debugging. We connected over a screen-sharing session and went through the logs, configurations and deployment setup step by step. What I appreciated most was the explanation behind the fix. I learned quite a bit during the session." },
+];
+
+const CTA: React.FC<{ message: string }> = ({ message }) => (
+  <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+    <a href={`${WHATSAPP}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
+      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-xl font-bold hover:bg-primary-800 transition-colors">
+      Talk to an engineer on WhatsApp <ArrowRight className="w-4 h-4" />
+    </a>
+    <a href="#quote" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary-500 transition-colors">
+      Request a free consultation
+    </a>
+  </div>
+);
 
 const JobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="Job Support for IT Professionals | CloudOpsDesk"
-        description="Online IT job support from India for DevOps, cloud, .NET, Java, Salesforce, data and SAP work. Engineers guide you on real tasks in IST, US and UK shifts."
+        title="Online Job Support for IT Professionals | CloudOpsDesk"
+        description="Online job support for IT professionals. A senior engineer guides you on your real tasks over screen share, in India, UK, US and Australia time zones."
         canonical="/job-support"
-        keywords="it job support, real time it job support, devops job support, full stack job support, data engineer job support, ai engineer job support, online job assistance"
+        keywords="online job support, job support, it job support, online it job support, real time job support, devops job support, cloud job support"
         schema={schema}
       />
-      <section className="pt-32 pb-20 px-4 max-w-6xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-          IT Job Support — Real-Time Help for All Tech Domains
+      <section className="pt-28 sm:pt-32 pb-12 px-4 max-w-5xl mx-auto">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-6">
+          Online Job Support for IT Professionals
         </h1>
-        <p className="text-lg text-slate-600 dark:text-slate-300 mb-4 max-w-3xl">
-          Struggling with daily work tasks at your new job? CloudOpsDesk provides real-time IT job support from senior engineers across all major technology domains.
+        <p className="text-lg text-slate-700 dark:text-slate-200 leading-relaxed mb-4 max-w-3xl">
+          Online job support is a service where an experienced engineer helps you with tasks from your own IT job over a live
+          screen-share session. You share your screen and do the typing, and the engineer explains the problem, suggests the
+          next step and reviews your work. It suits working professionals who must deliver on a real project while they learn
+          an unfamiliar tool or stack.
         </p>
-        <div className="flex flex-wrap gap-3 mb-10">
-          <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">All Major Tech Stacks</span>
-          <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">IST, US & UK Shifts</span>
-          <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full text-sm font-medium">All Domains Covered</span>
+        <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6 max-w-3xl">
+          CloudOpsDesk engineers work in India and cover {jobSupportLinks.length} technologies, from DevOps and cloud to Java, data engineering,
+          SAP and Salesforce. Sessions run in Indian, UK, US and Australian working hours.
+        </p>
+        <div className="flex flex-wrap gap-2 mb-8">
+          {['You stay in your own systems', 'No passwords or VPN access shared', `${jobSupportLinks.length} technologies`, 'India, UK, US and Australia hours'].map((t) => (
+            <span key={t} className="bg-sky-100 dark:bg-sky-900/30 text-sky-800 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">{t}</span>
+          ))}
+        </div>
+        <div className="mb-12">
+          <CTA message="Hi CloudOpsDesk, I'm interested in online job support." />
         </div>
 
-        {/* Problem Section */}
-        <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-2xl p-8 mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Are You Struggling With...</h2>
-          <ul className="space-y-3 text-slate-700 dark:text-slate-300">
-            <li>• Production issues you can't solve alone and deadlines looming?</li>
-            <li>• New job with unfamiliar tech stack and no one to help?</li>
-            <li>• Complex infrastructure tasks assigned to you with no documentation?</li>
-            <li>• Fear of job loss due to inability to deliver on daily tasks?</li>
-            <li>• Working in a team where you feel left behind technically?</li>
+        <div className={card}>
+          <h2 className={h2}>How an Online Job Support Session Works</h2>
+          <p className={para}>
+            Every session follows one rule: you type, the engineer guides. You stay logged in to your own laptop and accounts,
+            so your employer&apos;s systems never leave your control. A typical first session goes like this:
+          </p>
+          <ol className="list-decimal pl-5 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            <li>You message us on WhatsApp with your role, your tech stack, your shift and the task that worries you most.</li>
+            <li>We match you with an engineer who works with that stack and agree a time inside your working hours.</li>
+            <li>You join a video call and share your screen. You walk the engineer through the ticket, the error or the part of the codebase you are stuck on.</li>
+            <li>The engineer reads along, asks questions and explains what the output means. Together you find the cause and plan the fix in small steps.</li>
+            <li>You make the change yourself: you run the commands, write the code and open the pull request. The engineer reviews it with you before you push.</li>
+            <li>Before the call ends, the engineer explains why the problem happened and how to spot it next time, and you agree what you will finish before the next session.</li>
+          </ol>
+          <p className={para}>
+            Between sessions you can send short questions, error messages or a draft pull request. Before the first call it helps
+            to collect the exact error text, the step that failed, what changed recently and a rough picture of your setup. Remove
+            tokens, customer data and internal hostnames from anything you share.
+          </p>
+        </div>
+
+        <div className={card}>
+          <h2 className={h2}>What We Do</h2>
+          <p className={para}>Most requests come from a specific piece of work that is due soon. These are the things engineers help with most often:</p>
+          <ul className={list}>
+            <li>Debugging errors that block a release, such as a failing pipeline, a pod that will not start or a query that times out.</li>
+            <li>Understanding an unfamiliar codebase or architecture in your first weeks on a project.</li>
+            <li>Breaking a large ticket into steps and estimating it before sprint planning.</li>
+            <li>Reviewing your code, Terraform plans or configuration before you raise a pull request.</li>
+            <li>Working through a production incident with you and writing up the root cause afterwards.</li>
+            <li>Preparing for a design review, a demo or a handover where you need to explain your work.</li>
+            <li>Planning a migration or an upgrade, such as a Kubernetes version bump or a move to a new cloud service.</li>
           </ul>
-        </div>
-
-        {/* Solution Section */}
-        <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-2xl p-8 mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Here's How CloudOpsDesk Helps You</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
-                <p className="text-slate-700 dark:text-slate-300">Share your task or issue via screen share</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
-                <p className="text-slate-700 dark:text-slate-300">Senior engineer analyzes and guides you in real-time</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
-                <p className="text-slate-700 dark:text-slate-300">Get hands-on support to complete the task</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="bg-green-700 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
-                <p className="text-slate-700 dark:text-slate-300">Learn while delivering quality work at your job</p>
-              </div>
-            </div>
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm">
-              <h3 className="font-bold text-slate-900 dark:text-white mb-3">Domains We Support</h3>
-              <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-                <li>⚙️ <Link to="/devops-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">DevOps</Link> — AWS, Kubernetes, Terraform, Docker, Jenkins</li>
-                <li>💻 <Link to="/full-stack-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Full Stack</Link> — React, Node.js, Java, Python, Angular</li>
-                <li>📊 <Link to="/data-engineer-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Data Engineering</Link> — Spark, Snowflake, dbt, Airflow, SQL</li>
-                <li>🤖 <Link to="/ai-ml-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">AI/ML</Link> — TensorFlow, LangChain, MLOps, Python</li>
-                <li>☁️ <Link to="/cloud-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Cloud</Link> — AWS, Azure, GCP Multi-Cloud</li>
-                <li>🔍 <Link to="/qa-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">QA</Link> — Selenium, Playwright, API Testing, Performance</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Features */}
-        <div className="grid md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">✅</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Experienced Engineers</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Engineers who use these tools on real projects</p>
-          </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">⏰</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Flexible Timing</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Sessions across IST, US & UK shifts, with weekend and urgent slots on request</p>
-          </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">💰</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Affordable Pricing</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Flexible monthly plans tailored to your needs</p>
-          </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">🖥️</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Screen Share Support</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Real-time screen sharing for live guidance</p>
-          </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">📚</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Learn While Working</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Upskill yourself while delivering at your job</p>
-          </div>
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm text-center">
-            <div className="text-3xl mb-3">🔒</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">100% Confidential</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">NDA signed, your details stay private</p>
-          </div>
-        </div>
-
-        {/* Why Job Support Matters */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Why IT Job Support Helps</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            The IT industry moves fast — new tools, frameworks, and cloud services emerge constantly. Professionals joining new roles or switching technology stacks often face a steep learning curve with tight deadlines and high expectations. Without proper mentorship, many struggle to keep up, risking their performance reviews and job security.
-          </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            IT job support from CloudOpsDesk solves this by providing you with an experienced engineer who guides you through your daily tasks in real-time. Unlike generic tutorials or courses, our support is contextualized to your actual work environment, tools, and challenges. You deliver quality work while building genuine expertise that stays with you long-term.
+          <h3 className="font-bold text-slate-900 dark:text-white mb-2 mt-6">What we don&apos;t do</h3>
+          <p className={para}>
+            We don&apos;t log in to your employer&apos;s systems, ask for credentials, join meetings as you or do your work in
+            your name. That kind of arrangement is called proxy job support. Read{' '}
+            <Link to="/proxy-job-support" className={link}>what proxy job support is and why we don&apos;t offer it</Link>, and
+            the full list of lines we hold on our <Link to="/ethics" className={link}>ethics page</Link>.
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">How to Choose the Right Job Support Plan</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Job support is not one fixed package. The right setup depends on how often you get stuck and how much is riding on the next few weeks. This is how most people decide:
+        <div className={card}>
+          <h2 className={h2}>Technologies Covered</h2>
+          <p className={para}>
+            Each technology has its own page with the problems we help with and an example session. If your stack is not listed,
+            ask anyway. We will tell you honestly whether we have an engineer who can help.
           </p>
-          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>• Ad hoc sessions suit you if you are mostly fine on your own and only need help when a specific task blocks you, such as a failing deployment or a query that times out.</li>
-            <li>• A regular daily or weekly slot works better if you have just joined a new team, the stack is unfamiliar, or your sprint is full of tickets you cannot yet estimate.</li>
-            <li>• A monthly plan makes sense for longer stretches, such as the first months of a new role or a migration project where questions come up every day.</li>
+          <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
+            {allTechGroups.map((g) => (
+              <div key={g.heading}>
+                <h3 className="font-bold text-slate-900 dark:text-white mb-2">{g.heading}</h3>
+                <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-300">
+                  {g.paths.map((p) => (
+                    <li key={p}><Link to={p} className={link}>{labelFor(p)}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={card}>
+          <h2 className={h2}>Time Zones Covered: India, UK, US and Australia</h2>
+          <p className={para}>
+            Our engineers are based in India, so we plan sessions around the overlap with your working day. The table shows a
+            9:00 to 17:00 working day in each region converted to Indian Standard Time.
+          </p>
+          <div className="overflow-x-auto -mx-2 px-2 mb-4">
+            <table className="w-full min-w-[520px] text-sm text-left text-slate-600 dark:text-slate-300 border-collapse">
+              <caption className="sr-only">A 9:00 to 17:00 local working day in each region, shown in IST</caption>
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                  <th scope="col" className="py-2 pr-4 font-bold">Your region</th>
+                  <th scope="col" className="py-2 pr-4 font-bold">Your 9:00 to 17:00 in IST</th>
+                  <th scope="col" className="py-2 font-bold">How we usually schedule</th>
+                </tr>
+              </thead>
+              <tbody>
+                {timeZones.map((t) => (
+                  <tr key={t.region} className="border-b border-slate-100 dark:border-slate-700/60 align-top">
+                    <th scope="row" className="py-2 pr-4 font-semibold text-slate-900 dark:text-white">{t.region}</th>
+                    <td className="py-2 pr-4">{t.hours}</td>
+                    <td className="py-2">{t.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={para}>
+            Tell us your shift when you first contact us. We confirm which slots an engineer can cover before you start, and for
+            production issues we tell you honestly how soon someone can join.
+          </p>
+        </div>
+
+        <div className={card}>
+          <h2 className={h2}>Who Online Job Support Is For</h2>
+          <ul className={list}>
+            <li><strong className="text-slate-900 dark:text-white">New joiners</strong> in their first months or on probation, who need to deliver before they know the codebase.</li>
+            <li><strong className="text-slate-900 dark:text-white">Engineers switching stacks</strong>, for example a developer moving into DevOps or a Java engineer joining a Python team.</li>
+            <li><strong className="text-slate-900 dark:text-white">Freshers in their first IT job</strong> who have learned the theory but not yet worked on a production system.</li>
+            <li><strong className="text-slate-900 dark:text-white">Contract and remote engineers</strong> working for clients in the US, UK or Australia, often with few colleagues in the same time zone.</li>
+            <li><strong className="text-slate-900 dark:text-white">Experienced engineers</strong> who want a second opinion on a design, a migration plan or an incident.</li>
           </ul>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            If you are unsure, start small. Tell us your role, your stack and what is due this week, and we will suggest a plan. Pricing depends on the technology and the hours you need, so contact us for current rates.
+          <p className={para}>
+            You don&apos;t need to be senior. You do need access to your own environment and the willingness to type the
+            commands yourself. That is how the skills stay with you after the support ends.
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">What the First Week of IT Job Support Looks Like</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            People often ask what happens after the first WhatsApp message. A typical first week goes like this:
+        <div className={card}>
+          <h2 className={h2}>Job Support vs Training vs Freelancing</h2>
+          <p className={para}>
+            People often compare these three. They solve different problems, and the main difference is who does the work.
           </p>
-          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>1. Day one: you share your role, tech stack, shift timings and the ticket that worries you most. We match you with an engineer who works with that stack.</li>
-            <li>2. First session: you walk the engineer through your project setup on a screen share. Together you break the urgent task into small steps and agree what you will finish before the next call.</li>
-            <li>3. Mid-week: you work on the task yourself and come back with specific questions, error messages or a draft pull request to review.</li>
-            <li>4. End of the week: you look back at what you delivered, note the concepts that still feel shaky, and plan the next sessions around upcoming sprint work.</li>
+          <div className="overflow-x-auto -mx-2 px-2 mb-4">
+            <table className="w-full min-w-[600px] text-sm text-left text-slate-600 dark:text-slate-300 border-collapse">
+              <caption className="sr-only">Comparison of online job support, training and freelancing</caption>
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                  <th scope="col" className="py-2 pr-4 font-bold"><span className="sr-only">Aspect</span></th>
+                  <th scope="col" className="py-2 pr-4 font-bold">Online job support</th>
+                  <th scope="col" className="py-2 pr-4 font-bold">Training</th>
+                  <th scope="col" className="py-2 font-bold">Freelancing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map((c) => (
+                  <tr key={c.row} className="border-b border-slate-100 dark:border-slate-700/60 align-top">
+                    <th scope="row" className="py-2 pr-4 font-semibold text-slate-900 dark:text-white">{c.row}</th>
+                    <td className="py-2 pr-4">{c.support}</td>
+                    <td className="py-2 pr-4">{c.training}</td>
+                    <td className="py-2">{c.freelancing}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={para}>
+            If you are still preparing for a role, start with <Link to="/training" className={link}>IT training</Link>. If your
+            company needs a task delivered by someone else, that is a decision for your employer to make openly with a contractor.
+            Job support is for the work that is yours to do.
+          </p>
+        </div>
+
+        <div className={card}>
+          <h2 className={h2}>Choosing a Plan</h2>
+          <ul className={list}>
+            <li><strong className="text-slate-900 dark:text-white">Ad hoc sessions</strong> suit you if you are mostly fine on your own and only need help when a specific task blocks you.</li>
+            <li><strong className="text-slate-900 dark:text-white">A regular daily or weekly slot</strong> works better if you have just joined a team or the sprint is full of tickets you cannot yet estimate.</li>
+            <li><strong className="text-slate-900 dark:text-white">A monthly plan</strong> fits longer stretches, such as the first months of a new role or a migration project.</li>
           </ul>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            You type the commands and write the code. You stay logged in to your own systems and never share passwords. For more background, read our explainer on <Link to="/blog/what-is-it-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">what IT job support is and is not</Link>.
+          <p className={para}>
+            Pricing depends on the technology and the hours you need, quoted in INR, USD or GBP. The first consultation is
+            free. For more background, read <Link to="/blog/what-is-it-job-support" className={link}>what IT job support is and is not</Link>.
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Technologies We Cover</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Each technology has its own page describing the problems we help with and how sessions run. A few examples:
+        <section aria-labelledby="js-testimonials" className="mb-8">
+          <h2 id="js-testimonials" className={h2}>What Clients Say About Our Job Support</h2>
+          <div className="grid md:grid-cols-3 gap-4">
+            {testimonials.map((t) => (
+              <figure key={t.name} className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
+                <blockquote className="text-slate-600 dark:text-slate-300 leading-relaxed italic flex-1">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-4">
+                  <span className="font-bold text-slate-900 dark:text-white">{t.name}</span>
+                  <span className="block text-sm text-slate-600 dark:text-slate-400">{t.role}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-3">
+            Names changed at the clients&apos; request. Read more on our <Link to="/testimonials" className={link}>testimonials page</Link>.
           </p>
-          <ul className="space-y-3 text-slate-600 dark:text-slate-300 mb-4">
-            <li>• Cloud platforms: AWS, Azure and <Link to="/gcp-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">GCP job support</Link> for IAM errors, VPC networking, managed databases and cost questions.</li>
-            <li>• Infrastructure as code: <Link to="/terraform-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Terraform job support</Link> for state problems, module design and plan drift, plus Kubernetes help for failing pods, ingress and Helm releases.</li>
-            <li>• Front end and back end: <Link to="/react-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">React job support</Link> for state management and rendering bugs, along with Java, Python and Node.js services.</li>
-            <li>• Test automation: <Link to="/selenium-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Selenium job support</Link> for flaky locators, wait strategies and page object frameworks in Java or Python.</li>
-            <li>• Data platforms: <Link to="/snowflake-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Snowflake job support</Link> for slow queries, warehouse sizing and data loading, as well as PySpark and Power BI.</li>
-            <li>• Application stacks: <Link to="/dotnet-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">.NET job support</Link> for C#, ASP.NET Core and EF Core, and <Link to="/angular-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Angular job support</Link> for components, RxJS and upgrades.</li>
-            <li>• Enterprise platforms: <Link to="/salesforce-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Salesforce job support</Link> for Apex, LWC and Flows, plus SAP, Workday, ServiceNow and Oracle EPM. For ETL, see <Link to="/informatica-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">Informatica job support</Link>.</li>
-          </ul>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            The full list is in the grid below. If your stack is not there, ask anyway. We will tell you honestly whether we have an engineer who can help.
-          </p>
-        </div>
-
-        <ClusterLinks group="Job Support" heading="Job Support by Technology" exclude="/job-support" />
+        </section>
 
         <FAQSection faqs={[
-          { question: 'What is IT job support?', answer: 'IT job support is a service where a senior engineer assists you with your daily work tasks in real-time. Through screen sharing and 1-on-1 sessions, you get expert guidance on coding, infrastructure, troubleshooting, and project delivery — helping you perform well at your job while learning on the go.' },
-          { question: 'Who needs IT job support?', answer: 'IT job support is ideal for freshers starting their first IT job, experienced professionals switching to a new technology or domain, employees on probation wanting to make a strong impression, and anyone facing challenging tasks beyond their current skill level. People at every experience level use it, from freshers to senior engineers.' },
-          { question: 'How does real-time job support work?', answer: 'You connect with a senior engineer via screen share when you need help. Share your task, issue, or challenge, and the expert guides you through the solution step by step. You learn the approach and best practices while delivering quality work on time. Sessions can be scheduled or on-demand.' },
-          { question: 'Is IT job support confidential?', answer: 'Yes. We sign NDAs and do not share your personal or company information. You keep control of your own systems, never share passwords, and should remove sensitive data from anything you show us.' },
-          { question: 'How much does IT job support cost?', answer: 'We offer flexible pricing plans — hourly, weekly, and monthly packages to suit different needs and budgets, quoted in INR, USD or GBP. Contact us via WhatsApp for current pricing. We also offer a free initial consultation to understand your needs and recommend the right plan.' },
-          { question: 'Which IT domains do you provide job support for?', answer: 'We cover all major IT domains including DevOps, Full Stack Development (React, Node.js, Java, Python), Data Engineering (Spark, Snowflake, Airflow), AI/ML (TensorFlow, LangChain, MLOps), Cloud (AWS, Azure, GCP), and QA Automation (Selenium, Cypress, Playwright). We also cover SAP, Workday, ServiceNow and Oracle EPM.' },
-          { question: "Do I need to share my company laptop or login details?", answer: "No. You share your screen and run every command yourself. We never ask for passwords, keys or VPN access. Remove tokens, customer data and internal hostnames from logs before you share them." },
-          { question: "Can one plan cover more than one technology?", answer: "Yes. Tell us your full stack at the start. Many tasks cross tools, such as a Terraform change that breaks a Kubernetes deployment, and we plan sessions with that in mind." },
+          { question: 'Do I need to share my company laptop or login details?', answer: 'No. You share your screen and run every command yourself. We never ask for passwords, keys or VPN access. Remove tokens, customer data and internal hostnames from logs before you share them.' },
+          { question: 'Is online job support confidential?', answer: 'Yes. We sign an NDA on request and do not share your personal or company information. You keep control of your own systems and should mask sensitive data in anything you show us.' },
+          { question: 'How quickly can I get help?', answer: 'For planned work we usually book a session within a day or two. For production issues, message us on WhatsApp with the error and your time zone and we will tell you honestly how soon an engineer can join.' },
+          { question: 'Can one plan cover more than one technology?', answer: 'Yes. Tell us your full stack at the start. Many tasks cross tools, such as a Terraform change that breaks a Kubernetes deployment, and we plan sessions with that in mind.' },
+          { question: 'How much does online job support cost?', answer: 'It depends on the technology and the hours you need. We offer ad hoc, weekly and monthly plans, quoted in INR, USD or GBP. Contact us on WhatsApp for current rates; the first consultation is free.' },
         ]} />
 
-        {/* More Services */}
+        <div className="bg-primary-700 rounded-2xl p-6 sm:p-8 mb-10 text-white">
+          <h2 className="text-2xl font-black mb-3">Get Online Job Support for Your Next Task</h2>
+          <p className="leading-relaxed mb-6 text-white/90">
+            Send us your role, your stack, your shift and what is due this week. We will match you with an engineer and suggest
+            a plan, usually the same day.
+          </p>
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+            <a href={`${WHATSAPP}?text=${encodeURIComponent("Hi CloudOpsDesk, I need online job support. My stack is: ")}`} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-primary-800 rounded-xl font-bold hover:bg-slate-100 transition-colors">
+              Message us on WhatsApp <ArrowRight className="w-4 h-4" />
+            </a>
+            <a href="#quote" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold border border-white/60 text-white hover:bg-white/10 transition-colors">
+              Fill in the consultation form
+            </a>
+          </div>
+        </div>
+
         <div className="mb-10">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">More Career Services</h2>
+          <h2 className={h2}>More Career Services</h2>
           <div className="flex flex-wrap gap-3">
-            <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume & LinkedIn</Link>
-            <Link to="/mock-interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Mock Interview Prep</Link>
-            <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Preparation</Link>
-            <Link to="/certification-guidance" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Certification Guidance</Link>
-            <Link to="/corporate-training" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Corporate Training</Link>
+            {[
+              ['/resume-linkedin-optimization', 'Resume & LinkedIn'],
+              ['/mock-interview-preparation', 'Mock Interview Prep'],
+              ['/interview-preparation', 'Interview Preparation'],
+              ['/certification-guidance', 'Certification Guidance'],
+              ['/corporate-training', 'Corporate Training'],
+            ].map(([to, label]) => (
+              <Link key={to} to={to} className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">{label}</Link>
+            ))}
           </div>
         </div>
 
         <EthicsNote />
-        <QuoteForm />
       </section>
+      <QuoteForm />
     </>
   );
 };

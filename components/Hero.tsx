@@ -35,7 +35,9 @@ const Hero: React.FC = () => {
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed font-medium">
-            From resume building to on-job support — we're your end-to-end career partner across all tech stacks. DevOps, Cloud, Data, AI, and beyond.
+            From resume building to{' '}
+            <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link>{' '}
+            on your real project, we help IT professionals across DevOps, Cloud, Data, AI and beyond.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-5">

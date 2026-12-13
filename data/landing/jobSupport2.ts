@@ -484,7 +484,7 @@ const pages: LandingPageData[] = [
           'A course follows a fixed syllabus. Job support starts from your own ticket and codebase, so you learn exactly what your current work needs.',
       },
     ],
-    related: ['/full-stack-job-support', '/nodejs-job-support', '/qa-job-support', '/blog/react-interview-questions', '/job-support'],
+    related: ['/full-stack-job-support', '/nodejs-job-support', '/qa-job-support', '/blog/react-interview-questions'],
     schema: { type: 'Service', name: 'React Job Support' },
   },
   // ---------------------------------------------------------------- Node.js
@@ -736,7 +736,7 @@ const pages: LandingPageData[] = [
           'Send a short description of your Go task or error on WhatsApp. We confirm an engineer and a slot. Contact us for current pricing and schedules.',
       },
     ],
-    related: ['/kubernetes-job-support', '/devops-job-support', '/java-job-support', '/system-design-mock-interview', '/job-support'],
+    related: ['/kubernetes-job-support', '/devops-job-support', '/java-job-support', '/system-design-mock-interview'],
     schema: { type: 'Service', name: 'Golang Job Support' },
   },
   // ---------------------------------------------------------------- Selenium
@@ -988,7 +988,7 @@ const pages: LandingPageData[] = [
           'Message us on WhatsApp with your report problem. We confirm a developer and a time. Contact us for current pricing and schedules.',
       },
     ],
-    related: ['/data-engineer-job-support', '/snowflake-job-support', '/ai-ml-job-support', '/blog/sql-interview-questions', '/job-support'],
+    related: ['/data-engineer-job-support', '/snowflake-job-support', '/ai-ml-job-support', '/blog/sql-interview-questions'],
     schema: { type: 'Service', name: 'Power BI Job Support' },
   },
   // ---------------------------------------------------------------- Snowflake

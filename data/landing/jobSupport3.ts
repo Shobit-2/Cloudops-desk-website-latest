@@ -116,7 +116,7 @@ const pages: LandingPageData[] = [
           'Send the details of your task on WhatsApp. We confirm an engineer and a time slot. Pricing depends on the hours you need, quoted in INR, USD or GBP.',
       },
     ],
-    related: ['/job-support', '/azure-job-support', '/full-stack-job-support', '/angular-job-support', '/java-job-support'],
+    related: ['/azure-job-support', '/full-stack-job-support', '/angular-job-support', '/java-job-support'],
     schema: { type: 'Service', name: '.NET Job Support' },
   },
 
@@ -234,7 +234,7 @@ const pages: LandingPageData[] = [
           'Send the details of your task on WhatsApp. We confirm an engineer and a time slot. Pricing depends on the hours you need, quoted in INR, USD or GBP.',
       },
     ],
-    related: ['/job-support', '/servicenow-job-support', '/workday-job-support', '/java-job-support', '/full-stack-job-support'],
+    related: ['/servicenow-job-support', '/workday-job-support', '/java-job-support', '/full-stack-job-support'],
     schema: { type: 'Service', name: 'Salesforce Job Support' },
   },
 
@@ -352,7 +352,7 @@ const pages: LandingPageData[] = [
           'Send the details of your task on WhatsApp. We confirm an engineer and a time slot. Pricing depends on the hours you need, quoted in INR, USD or GBP.',
       },
     ],
-    related: ['/job-support', '/react-job-support', '/full-stack-job-support', '/dotnet-job-support', '/nodejs-job-support'],
+    related: ['/react-job-support', '/full-stack-job-support', '/dotnet-job-support', '/nodejs-job-support'],
     schema: { type: 'Service', name: 'Angular Job Support' },
   },
 
@@ -469,7 +469,7 @@ const pages: LandingPageData[] = [
           'Send the details of your task on WhatsApp. We confirm an engineer and a time slot. Pricing depends on the hours you need, quoted in INR, USD or GBP.',
       },
     ],
-    related: ['/job-support', '/data-engineer-job-support', '/snowflake-job-support', '/power-bi-job-support', '/pyspark-job-support'],
+    related: ['/data-engineer-job-support', '/snowflake-job-support', '/power-bi-job-support', '/pyspark-job-support'],
     schema: { type: 'Service', name: 'Informatica Job Support' },
   },
 ];

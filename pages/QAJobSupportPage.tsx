@@ -29,7 +29,7 @@ const QAJobSupportPage: React.FC = () => {
           QA / Automation Tester Job Support India
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Struggling with test automation framework setup, Selenium scripts, or CI/CD test integration? Our senior QA engineers provide real-time support for all testing challenges.
+          Struggling with test automation framework setup, Selenium scripts, or CI/CD test integration? Our senior QA engineers provide real-time support for all testing challenges. Testing is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">IT job support</Link> service.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">

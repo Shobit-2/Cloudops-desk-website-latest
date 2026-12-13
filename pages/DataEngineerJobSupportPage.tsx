@@ -30,7 +30,7 @@ const DataEngineerJobSupportPage: React.FC = () => {
           Data Engineer Job Support India
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Need help with Spark jobs, ETL pipelines, Snowflake queries, or Airflow DAGs? Our senior data engineers provide real-time support to help you deliver complex data projects confidently.
+          Need help with Spark jobs, ETL pipelines, Snowflake queries, or Airflow DAGs? Our senior data engineers provide real-time support to help you deliver complex data projects confidently. Data engineering is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">IT job support</Link> service.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">

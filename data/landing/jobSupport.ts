@@ -125,7 +125,7 @@ const pages: LandingPageData[] = [
           'We can help with ABAP RESTful Application Programming Model concepts and CDS views. For specific BTP services, share the details first so we can confirm the right consultant is available.',
       },
     ],
-    related: ['/job-support', '/oracle-epm-job-support', '/workday-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/oracle-epm-job-support', '/workday-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'SAP Job Support' },
   },
 
@@ -245,7 +245,7 @@ const pages: LandingPageData[] = [
           'Send your Workday area and task on WhatsApp. We will confirm availability and share current pricing and schedule options.',
       },
     ],
-    related: ['/job-support', '/servicenow-job-support', '/sap-job-support', '/interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/servicenow-job-support', '/sap-job-support', '/interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'Workday Job Support' },
   },
 
@@ -367,7 +367,7 @@ const pages: LandingPageData[] = [
           'It depends on the topic and your preferred time. Message us on WhatsApp with your issue and shift, and we will confirm availability and current pricing.',
       },
     ],
-    related: ['/job-support', '/workday-job-support', '/java-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/workday-job-support', '/java-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'ServiceNow Job Support' },
   },
 
@@ -485,7 +485,7 @@ const pages: LandingPageData[] = [
           'No. You keep control of the screen and can hide or use test figures. We focus on the setup, rules and logs.',
       },
     ],
-    related: ['/job-support', '/sap-job-support', '/workday-job-support', '/resume-linkedin-optimization', '/blog/what-is-it-job-support'],
+    related: ['/sap-job-support', '/workday-job-support', '/resume-linkedin-optimization', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'Oracle EPM Job Support' },
   },
 
@@ -608,7 +608,7 @@ const pages: LandingPageData[] = [
           'Send your stack trace or task summary on WhatsApp with your preferred time. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/job-support', '/python-job-support', '/full-stack-job-support', '/java-mock-interview', '/blog/java-spring-boot-interview-questions'],
+    related: ['/python-job-support', '/full-stack-job-support', '/java-mock-interview', '/blog/java-spring-boot-interview-questions'],
     schema: { type: 'Service', name: 'Java Job Support' },
   },
 
@@ -727,7 +727,7 @@ const pages: LandingPageData[] = [
           'Message us on WhatsApp with your task, traceback and preferred time. We will confirm a developer and share current pricing.',
       },
     ],
-    related: ['/job-support', '/java-job-support', '/data-engineer-job-support', '/ai-ml-job-support', '/qa-job-support'],
+    related: ['/java-job-support', '/data-engineer-job-support', '/ai-ml-job-support', '/qa-job-support'],
     schema: { type: 'Service', name: 'Python Job Support' },
   },
 
@@ -846,7 +846,7 @@ const pages: LandingPageData[] = [
           'Send your issue and preferred time on WhatsApp. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/job-support', '/kubernetes-job-support', '/devops-job-support', '/azure-training', '/azure-az-104-certification', '/blog/azure-interview-questions'],
+    related: ['/kubernetes-job-support', '/devops-job-support', '/azure-training', '/azure-az-104-certification', '/blog/azure-interview-questions'],
     schema: { type: 'Service', name: 'Azure Job Support' },
   },
 
@@ -979,7 +979,7 @@ const pages: LandingPageData[] = [
           'Message us on WhatsApp with your platform, the issue and your preferred time. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/job-support', '/azure-job-support', '/devops-job-support', '/kubernetes-training', '/cka-certification-training', '/blog/kubernetes-production-troubleshooting'],
+    related: ['/azure-job-support', '/devops-job-support', '/kubernetes-training', '/cka-certification-training', '/blog/kubernetes-production-troubleshooting'],
     schema: { type: 'Service', name: 'Kubernetes Job Support' },
   },
 ];

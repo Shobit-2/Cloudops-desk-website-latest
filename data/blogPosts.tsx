@@ -434,7 +434,7 @@ kubectl exec -it dnsutils -- nslookup my-svc.my-namespace`}</Code>
           Write down what you checked as you go. When you escalate or hand over, that list is the fastest way for someone
           else to help. If you are stuck on a production cluster at work, our engineers provide{' '}
           <A to="/kubernetes-job-support">Kubernetes job support</A> for EKS, AKS and GKE, and{' '}
-          <A to="/devops-job-support">DevOps job support</A> for the CI/CD pipelines that deploy to them. To build these skills from the
+          <A to="/devops-job-support">DevOps job support</A> for the CI/CD pipelines that deploy to them. Both are part of our <A to="/job-support">online job support</A>. To build these skills from the
           ground up, see our <A to="/kubernetes-training">Kubernetes training</A> and{' '}
           <A to="/cka-certification-training">CKA certification training</A>. The same scenarios also come up in our{' '}
           <A to="/blog/kubernetes-interview-questions">Kubernetes interview questions</A>.
@@ -644,7 +644,8 @@ terraform state push -force restored.tfstate`}</Code>
         <P>
           Stuck on a Terraform problem at work? Our <A to="/terraform-job-support">Terraform job support</A> engineers work
           through state issues, module refactors and pipeline failures with you over screen share. If the lock problem is
-          really an S3 or IAM permission issue, <A to="/aws-job-support">AWS job support</A> covers that side.
+          really an S3 or IAM permission issue, <A to="/aws-job-support">AWS job support</A> covers that side. For
+          everything else we cover, see <A to="/job-support">online job support</A>.
         </P>
       </>
     ),
@@ -822,7 +823,7 @@ if (rc != 0) {
 
         <P>
           Need hands-on help with a failing Jenkins pipeline at work? Our engineers provide{' '}
-          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. To learn CI/CD from
+          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our <A to="/job-support">IT job support</A> service. To learn CI/CD from
           the ground up, see our <A to="/devops-training">DevOps training</A>.
         </P>
       </>

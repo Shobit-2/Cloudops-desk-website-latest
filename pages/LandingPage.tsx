@@ -22,28 +22,35 @@ const LandingPage: React.FC = () => {
   if (!page) return <NotFoundPage />;
 
   const hub = siteLinkGroups.find((g) => g.links.some((l) => l.path === page.path));
+  // Technology job-support pages link to the hub once in their text. Pages whose copy already
+  // links to it keep that link; the rest get one sentence under the intro.
+  const linksToHubInText =
+    page.cluster === 'job-support'
+      ? [...page.intro, ...page.sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.bullets ?? []), ...(s.steps ?? [])])]
+        .some((t) => t.includes('](/job-support)'))
+      : undefined;
   const schema =
     page.schema.type === 'Course'
       ? {
-          '@context': 'https://schema.org',
-          '@type': 'Course',
-          name: page.schema.name,
-          description: page.description,
-          url: `${BASE_URL}${page.path}`,
-          provider: { '@type': 'Organization', name: 'CloudOpsDesk', sameAs: BASE_URL },
-          inLanguage: 'en',
-        }
+        '@context': 'https://schema.org',
+        '@type': 'Course',
+        name: page.schema.name,
+        description: page.description,
+        url: `${BASE_URL}${page.path}`,
+        provider: { '@type': 'Organization', name: 'CloudOpsDesk', sameAs: BASE_URL },
+        inLanguage: 'en',
+      }
       : {
-          '@context': 'https://schema.org',
-          '@type': 'Service',
-          name: page.schema.name,
-          serviceType: page.schema.name,
-          description: page.description,
-          url: `${BASE_URL}${page.path}`,
-          provider: { '@type': 'Organization', name: 'CloudOpsDesk', url: BASE_URL },
-          areaServed: ['IN', 'US', 'GB', 'CA', 'AU'],
-          availableChannel: { '@type': 'ServiceChannel', serviceUrl: WHATSAPP },
-        };
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: page.schema.name,
+        serviceType: page.schema.name,
+        description: page.description,
+        url: `${BASE_URL}${page.path}`,
+        provider: { '@type': 'Organization', name: 'CloudOpsDesk', url: BASE_URL },
+        areaServed: ['IN', 'US', 'GB', 'CA', 'AU'],
+        availableChannel: { '@type': 'ServiceChannel', serviceUrl: WHATSAPP },
+      };
 
   return (
     <>
@@ -68,6 +75,13 @@ const LandingPage: React.FC = () => {
             <RichText text={t} />
           </p>
         ))}
+        {linksToHubInText === false && (
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4 max-w-3xl">
+            {page.navLabel} is part of our{' '}
+            <Link to="/job-support" className="text-primary-700 dark:text-primary-400 font-semibold underline underline-offset-2">online job support</Link>{' '}
+            service, which covers cloud, DevOps, development, data, testing and enterprise platforms.
+          </p>
+        )}
         <div className="flex flex-wrap gap-2 my-6">
           {page.highlights.map((h) => (
             <span key={h} className="inline-flex items-center gap-1.5 bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">
