@@ -257,3 +257,11 @@ Done (tested on a local production build; headers need a deploy to verify):
 - Mixed-case URLs (`/DevOps-Job-Support`) used to show the 404 page. A small inline script in `index.html` now sends any URL with capitals to its lowercase form, keeping query and hash. Vercel config cannot lowercase paths, so this is client-side; the first response is still a 404.
 
 Checks: `tsc` clean; build prerenders 94 pages; scan of every built page finds no title or description out of range (other than the noindexed 404) and no heading skips; browser test of the 7 changed pages shows no console or hydration errors; `/DevOps-Job-Support` and `/Blog/AWS-Interview-Questions?x=1#faq` land on the right lowercase page.
+
+## Live checks for PRs #24 and #25, IndexNow, Organization links (11 Dec 2026)
+
+- Live: IndexNow key file serves (200); blog posts serve WebP covers via `<picture>`; all five new security headers present on `/`.
+- Live consent test: no choice or declined → 0 tracker requests, no cookies; Accept → gtag, fbevents and a GA collect hit; stored accept → trackers load on next visit.
+- IndexNow: submitted all 93 sitemap URLs, response `202 Accepted`.
+- Organization `sameAs` already listed LinkedIn and YouTube (both confirmed as the CloudOpsDesk profiles). Changed the Facebook entry, and `article:publisher`, from a share link (`/share/18egUGhFcr/`, which redirects with tracking parameters) to the profile URL it resolves to. LinkedIn URL now matches the owner's form with trailing slash.
+- Pending: Google Business Profile URL, to add to `sameAs` once the profile is verified.

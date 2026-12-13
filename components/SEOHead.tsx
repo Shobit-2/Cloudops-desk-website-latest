@@ -67,7 +67,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       {image.startsWith(BASE_URL) && <meta property="og:image:height" content="630" />}
       <meta property="og:image:alt" content={title} />
       <meta property="og:locale" content="en_IN" />
-      <meta property="article:publisher" content="https://www.facebook.com/share/18egUGhFcr/" />
+      <meta property="article:publisher" content="https://www.facebook.com/people/Cloudopsdesk/61584070590351/" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
