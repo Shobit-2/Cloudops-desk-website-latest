@@ -83,7 +83,7 @@ const JobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="Online Job Support for IT Professionals | CloudOpsDesk"
+        title="Online Job Support: Real-Time Help for IT Professionals"
         description="Online job support for IT professionals. A senior engineer guides you on your real tasks over screen share, in India, UK, US and Australia time zones."
         canonical="/job-support"
         keywords="online job support, job support, it job support, online it job support, real time job support, devops job support, cloud job support"

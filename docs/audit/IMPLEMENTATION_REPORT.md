@@ -359,3 +359,14 @@ Fixes:
 - Navbar: category "On Job Support" → "Job Support"; menu item "IT Job Support" → "Online Job Support" (matches the page's H1 and the target search).
 
 Checks: `tsc`, build, metadata in range, no console/hydration errors or overflow at 360 and 1280 px on the two pages, `/ethics` and `/`, links checked, axe 0 contrast failures on all 95 sitemap pages.
+
+### Proxy pages rewritten to match search intent (14 Dec 2026)
+
+People who search "proxy job support" or "proxy support" usually want someone to get their work, interview or exam done. The pages now answer that need first (help with the task, safely) and explain proxy risks after, instead of opening with "we don't offer it". They still state plainly that nobody logs in or works in the client's name.
+
+- `/proxy-job-support`: title "Proxy Job Support? Real-Time Help Without Sharing Your Login"; H1 "Proxy Job Support? Get Real-Time Help on Your Project, Safely"; new intro, at-a-glance chips, WhatsApp CTA above the fold. Section order: how to get your work done without a proxy → behind on work right now → what proxy job support involves → why it backfires → what happens if your employer finds out → how to spot a proxy provider → FAQ.
+- `/proxy-support`: title "Proxy Support for IT Jobs and Interviews: Safer Options"; H1 "Proxy Support for IT Jobs and Interviews: Get Real Help Instead"; offer table moved first ("Get the Result Without the Proxy Risk"), then the explainer, risks, proxy servers, FAQ.
+- `/job-support`: title "Online Job Support: Real-Time Help for IT Professionals" (H1 unchanged).
+- Every claim used (IST/UK/US/AU hours, ad hoc/weekly/monthly plans, engineers across stacks, mock interviews with engineers who run hiring rounds) already appears on the site's own service pages.
+
+Checks: `tsc`, build, metadata in range, no errors/overflow at 360 and 1280 px, heading order, links, WhatsApp prefill, axe 0 contrast failures on 95 pages, mobile screenshot.
