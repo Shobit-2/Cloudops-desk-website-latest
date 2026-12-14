@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import QuoteForm from '../components/QuoteForm';
 import EthicsNote from '../components/EthicsNote';
+import FAQSection from '../components/FAQSection';
 
 // Two explainer pages for people searching "proxy job support" and "proxy support".
 // They explain what proxy work is, why CloudOpsDesk does not offer it, and point to the guided
@@ -63,7 +64,8 @@ const Shell: React.FC<{ h1: string; children: React.ReactNode }> = ({ h1, childr
         <Link to="/job-support" className="hover:text-primary-500">Online Job Support</Link> /{' '}
         <span className="text-slate-700 dark:text-slate-300">{h1.split(':')[0]}</span>
       </nav>
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-6">{h1}</h1>
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-3">{h1}</h1>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Written and reviewed by the CloudOpsDesk engineering team. Last reviewed December 2026.</p>
       {children}
       <EthicsNote />
     </section>
@@ -176,6 +178,14 @@ export const ProxyJobSupportPage: React.FC = () => (
         </p>
       </div>
 
+      <FAQSection faqs={[
+        { question: 'Is proxy job support legal?', answer: "Laws differ by country, but proxy job support almost always breaks your employment contract and your employer's security policy, because someone else uses your access and does work you are paid to do. Sharing credentials can also fall under computer misuse and data protection rules. Even where no law is broken, it is a common reason for dismissal." },
+        { question: 'Can my employer find out about proxy job support?', answer: 'Often, yes. Security tools flag logins from new locations or devices, two sessions at the same time, unusual MFA prompts and remote desktop software. Colleagues also notice when someone cannot explain code or decisions made under their name.' },
+        { question: 'Is online job support the same as proxy job support?', answer: 'No. In online job support you share your screen and do the work yourself while an engineer guides you. You never share your password, VPN or laptop access, and nobody works in your name. Proxy job support is the opposite: someone else does the work as you.' },
+        { question: 'I am already using a proxy provider. What should I do?', answer: 'Change your passwords, sign out other sessions, remove any remote access tools you installed for the provider, and stop sharing work systems. Then get guided help on your current tasks so you can handle them yourself. If you are unsure about your obligations, read your employment contract and IT policy, or ask someone qualified.' },
+        { question: 'Do you offer proxy job support?', answer: 'No. We offer online job support over screen share, interview preparation and training. Our ethics page lists every line we hold.' },
+      ]} />
+
       <Cta heading="Get Help That Keeps Your Job Safe" text="Tell us your stack and the task that is due. We will match you with an engineer who guides you while you do the work." />
     </Shell>
   </>
@@ -270,6 +280,14 @@ export const ProxySupportPage: React.FC = () => (
           <Link to="/kubernetes-job-support" className={link}>Kubernetes job support</Link>.
         </p>
       </div>
+
+      <FAQSection faqs={[
+        { question: 'What does proxy support mean in IT?', answer: 'In the IT job market it means someone stands in for you: attends your interview, does your job under your login, or sits your certification exam. In networking it means help with proxy servers, which is ordinary engineering work.' },
+        { question: 'Is a proxy interview illegal?', answer: 'Having someone else interview in your name misrepresents who the employer is hiring. Laws differ by country and some cases have been treated as fraud. At minimum, employers withdraw offers or end employment when they find out, and the reason can come up in later background checks.' },
+        { question: 'How do employers detect proxy interviews?', answer: 'Identity checks on camera, comparing the interview recording with the person who joins, follow-up questions on your own projects, a second technical round after joining, and background verification. Many companies now ask candidates to keep their camera on and share their whole screen.' },
+        { question: 'Can you help me with a proxy server?', answer: 'Yes. Forward proxies such as Squid, reverse proxies such as NGINX or HAProxy, corporate proxy settings for package managers and Kubernetes ingress are covered by our Linux, DevOps and Kubernetes job support.' },
+        { question: 'Do you offer any kind of proxy support?', answer: 'No proxy interviews, proxy job support, proxy exams or proxy assignments. We help you prepare and guide you while you do the work yourself.' },
+      ]} />
 
       <Cta heading="Get Honest Help With Your IT Job" text="Tell us your stack, your shift and what you need to deliver. An engineer will guide you while you do the work." />
     </Shell>

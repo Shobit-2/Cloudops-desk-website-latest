@@ -16,10 +16,10 @@ const serviceCategories = [
     ],
   },
   {
-    label: 'On Job Support',
+    label: 'Job Support',
     path: '/job-support',
     subItems: [
-      { label: 'IT Job Support', path: '/job-support' },
+      { label: 'Online Job Support', path: '/job-support' },
       { label: 'DevOps Job Support', path: '/devops-job-support' },
       { label: 'AWS / Azure Job Support', path: '/cloud-job-support' },
       { label: 'Java / Python Job Support', path: '/full-stack-job-support' },

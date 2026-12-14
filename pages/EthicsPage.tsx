@@ -17,7 +17,7 @@ const doList: React.ReactNode[] = [
 
 const dontList: React.ReactNode[] = [
   <>Take interviews for anyone, join an interview call, or feed answers while an interview or assessment is in progress.</>,
-  <>Do &quot;proxy&quot; job support, where someone else does your job in your name.</>,
+  <>Do <Link to="/proxy-job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">&quot;proxy&quot; job support</Link>, where someone else does your job in your name.</>,
   <>Take certification exams for anyone or use exam dumps.</>,
   <>Write assignments for you to submit as your own.</>,
   <>Invent experience, employers or results on a resume.</>,
@@ -36,7 +36,7 @@ const EthicsPage: React.FC = () => (
         Our Ethics: What We Do and Don&apos;t Do
       </h1>
       <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-10">
-        Job support and interview help is a market where some providers sell proxy interviews or do the work in the client&apos;s
+        Job support and interview help is a market where some providers sell <Link to="/proxy-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">proxy interviews</Link> or do the work in the client&apos;s
         name. We don&apos;t. This page sets out the lines we hold, so you know exactly what to expect before you contact us.
       </p>
 
