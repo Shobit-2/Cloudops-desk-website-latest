@@ -380,7 +380,7 @@ const pages: LandingPageData[] = [
           '**Data warehousing:** slowly changing dimensions (Type 1 and Type 2), incremental loads, surrogate keys and audit columns.',
           '**Performance:** pushdown optimization, partitioning, lookup and joiner cache sizing, sorted input and bottleneck analysis from session logs.',
           '**Parameters and scheduling:** parameter files, mapping variables, pmcmd, and scheduling with Control-M, Autosys or the built-in scheduler.',
-          '**Sources and targets:** Oracle, SQL Server, Teradata, flat files, Snowflake, Redshift, Azure Synapse and Salesforce connectors.',
+          '**Sources and targets:** Oracle, SQL Server, Teradata, flat files, Snowflake, Redshift, Azure Synapse and Salesforce connectors (for work inside Salesforce itself, see [Salesforce job support](/salesforce-job-support)).',
         ],
       },
       {

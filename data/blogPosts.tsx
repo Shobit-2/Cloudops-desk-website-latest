@@ -271,6 +271,7 @@ const corePosts: BlogPost[] = [
           <li><A to="/data-engineer-job-support">Data engineering</A>: Spark performance, Airflow DAGs, Snowflake and dbt models.</li>
           <li><A to="/full-stack-job-support">Full stack</A>: React, Node.js, <A to="/java-job-support">Java Spring Boot</A> and <A to="/python-job-support">Python</A> APIs.</li>
           <li><A to="/qa-job-support">QA automation</A>: Selenium, Playwright, Cypress and API test frameworks.</li>
+          <li><A to="/salesforce-job-support">Salesforce</A>: Apex, Lightning Web Components, Flows and integrations.</li>
           <li><A to="/ai-ml-job-support">AI/ML</A>: model deployment, MLOps pipelines, LLM and RAG applications.</li>
         </UL>
 

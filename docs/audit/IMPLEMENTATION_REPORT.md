@@ -370,3 +370,21 @@ People who search "proxy job support" or "proxy support" usually want someone to
 - Every claim used (IST/UK/US/AU hours, ad hoc/weekly/monthly plans, engineers across stacks, mock interviews with engineers who run hiring rounds) already appears on the site's own service pages.
 
 Checks: `tsc`, build, metadata in range, no errors/overflow at 360 and 1280 px, heading order, links, WhatsApp prefill, axe 0 contrast failures on 95 pages, mobile screenshot.
+
+### Internal links to pages Google has found but not indexed (19 Dec 2026)
+
+Search Console lists 4 pages as discovered but not indexed: Data Engineer, Full Stack and Salesforce job support, and Assignment support. Count of in-body links from other pages (nav and footer excluded), measured on the built site:
+
+| Page | Before | After |
+|---|---|---|
+| /data-engineer-job-support | 15 | 15 (unchanged; already as well linked as indexed pages) |
+| /full-stack-job-support | 14 | 14 (unchanged) |
+| /salesforce-job-support | 1 | 6 |
+| /assignment-support | 4 | 9 |
+
+- Salesforce: added to the related links on SAP, Workday and ServiceNow job support; a contextual link in Informatica job support (Salesforce connectors); a Salesforce line in the "Typical areas of support" list on /blog/what-is-it-job-support.
+- Assignment support: added to the related links on the Java, DevOps, Data Engineer and System Design mock interview pages (hiring rounds often include a take-home task); "take-home assignments" on /ethics now links to it.
+- Not changed: Data Engineer and Full Stack. All 4 pages are a similar length to indexed pages (about 1,700 to 1,800 words), so for those two the cause is probably crawl timing, not links. Recommendation: request indexing for them in Search Console.
+- The "/&" URL in Search Console does not appear in any built page; it most likely comes from an external link. No change needed.
+
+Checks: `tsc`, build (96 pages), new links present in prerendered HTML, no console errors, overflow, heading skips or broken links at 360 and 1280 px on the 10 edited pages.

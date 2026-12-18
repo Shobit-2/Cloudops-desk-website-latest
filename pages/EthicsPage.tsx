@@ -11,7 +11,7 @@ const doList: React.ReactNode[] = [
   <>Prepare you <strong>before</strong> interviews: <Link to="/mock-interview-preparation" className={link}>mock interviews</Link>, <Link to="/interview-preparation" className={link}>interview preparation</Link> and <Link to="/interview-support" className={link}>interview-day warm-ups and debriefs</Link>.</>,
   <>Write resumes and LinkedIn profiles from your real experience, with figures you can defend in an interview.</>,
   <>Coach certification study from the official exam guide, with hands-on labs.</>,
-  <>Guide and review take-home assignments so the work you submit is yours and you can explain every line.</>,
+  <>Guide and review <Link to="/assignment-support" className={link}>take-home assignments</Link> so the work you submit is yours and you can explain every line.</>,
   <>Keep what you share confidential.</>,
 ];
 
