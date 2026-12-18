@@ -116,7 +116,7 @@ const AssignmentSupportPage: React.FC = () => {
             We do not write assignments for candidates to submit as their own. A take-home task exists to show the employer how you work. Submitting someone else's code misrepresents you, and it usually shows in the follow-up round when the interviewer asks you to extend the solution live. We guide, explain and review. You write the code and own every decision.
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            This matters after the offer too. If you get the job, you will do this kind of work every day. Our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">IT job support</Link> can help once you start, and <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> help you prepare for the technical round that follows the assignment.
+            This matters after the offer too. If you get the job, you will do this kind of work every day. Our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> can help once you start, and <Link to="/mock-interview-preparation" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">mock interviews</Link> help you prepare for the technical round that follows the assignment.
           </p>
         </div>
 
@@ -155,7 +155,7 @@ const AssignmentSupportPage: React.FC = () => {
         <div className="mb-10">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Explore More Services</h2>
           <div className="flex flex-wrap gap-3">
-            <Link to="/job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">IT Job Support</Link>
+            <Link to="/job-support" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Online Job Support</Link>
             <Link to="/mock-interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Mock Interview Prep</Link>
             <Link to="/resume-linkedin-optimization" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Resume & LinkedIn</Link>
             <Link to="/interview-preparation" className="px-4 py-2 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-500 transition-colors">Interview Prep</Link>

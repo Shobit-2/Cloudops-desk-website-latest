@@ -125,7 +125,7 @@ const pages: LandingPageData[] = [
           'We can help with ABAP RESTful Application Programming Model concepts and CDS views. For specific BTP services, share the details first so we can confirm the right consultant is available.',
       },
     ],
-    related: ['/oracle-epm-job-support', '/workday-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/oracle-epm-job-support', '/workday-job-support', '/salesforce-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'SAP Job Support' },
   },
 
@@ -245,7 +245,7 @@ const pages: LandingPageData[] = [
           'Send your Workday area and task on WhatsApp. We will confirm availability and share current pricing and schedule options.',
       },
     ],
-    related: ['/servicenow-job-support', '/sap-job-support', '/interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/servicenow-job-support', '/sap-job-support', '/salesforce-job-support', '/interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'Workday Job Support' },
   },
 
@@ -367,7 +367,7 @@ const pages: LandingPageData[] = [
           'It depends on the topic and your preferred time. Message us on WhatsApp with your issue and shift, and we will confirm availability and current pricing.',
       },
     ],
-    related: ['/workday-job-support', '/java-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
+    related: ['/workday-job-support', '/salesforce-job-support', '/java-job-support', '/mock-interview-preparation', '/blog/what-is-it-job-support'],
     schema: { type: 'Service', name: 'ServiceNow Job Support' },
   },
 

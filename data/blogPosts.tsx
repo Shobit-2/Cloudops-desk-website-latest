@@ -271,6 +271,7 @@ const corePosts: BlogPost[] = [
           <li><A to="/data-engineer-job-support">Data engineering</A>: Spark performance, Airflow DAGs, Snowflake and dbt models.</li>
           <li><A to="/full-stack-job-support">Full stack</A>: React, Node.js, <A to="/java-job-support">Java Spring Boot</A> and <A to="/python-job-support">Python</A> APIs.</li>
           <li><A to="/qa-job-support">QA automation</A>: Selenium, Playwright, Cypress and API test frameworks.</li>
+          <li><A to="/salesforce-job-support">Salesforce</A>: Apex, Lightning Web Components, Flows and integrations.</li>
           <li><A to="/ai-ml-job-support">AI/ML</A>: model deployment, MLOps pipelines, LLM and RAG applications.</li>
         </UL>
 
@@ -823,7 +824,7 @@ if (rc != 0) {
 
         <P>
           Need hands-on help with a failing Jenkins pipeline at work? Our engineers provide{' '}
-          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our <A to="/job-support">IT job support</A> service. To learn CI/CD from
+          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our <A to="/job-support">online job support</A> service. To learn CI/CD from
           the ground up, see our <A to="/devops-training">DevOps training</A>.
         </P>
       </>

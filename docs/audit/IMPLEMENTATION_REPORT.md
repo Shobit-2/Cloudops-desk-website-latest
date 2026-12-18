@@ -370,3 +370,33 @@ People who search "proxy job support" or "proxy support" usually want someone to
 - Every claim used (IST/UK/US/AU hours, ad hoc/weekly/monthly plans, engineers across stacks, mock interviews with engineers who run hiring rounds) already appears on the site's own service pages.
 
 Checks: `tsc`, build, metadata in range, no errors/overflow at 360 and 1280 px, heading order, links, WhatsApp prefill, axe 0 contrast failures on 95 pages, mobile screenshot.
+
+### Internal links to pages Google has found but not indexed (19 Dec 2026)
+
+Search Console lists 4 pages as discovered but not indexed: Data Engineer, Full Stack and Salesforce job support, and Assignment support. Count of in-body links from other pages (nav and footer excluded), measured on the built site:
+
+| Page | Before | After |
+|---|---|---|
+| /data-engineer-job-support | 15 | 15 (unchanged; already as well linked as indexed pages) |
+| /full-stack-job-support | 14 | 14 (unchanged) |
+| /salesforce-job-support | 1 | 6 |
+| /assignment-support | 4 | 9 |
+
+- Salesforce: added to the related links on SAP, Workday and ServiceNow job support; a contextual link in Informatica job support (Salesforce connectors); a Salesforce line in the "Typical areas of support" list on /blog/what-is-it-job-support.
+- Assignment support: added to the related links on the Java, DevOps, Data Engineer and System Design mock interview pages (hiring rounds often include a take-home task); "take-home assignments" on /ethics now links to it.
+- Not changed: Data Engineer and Full Stack. All 4 pages are a similar length to indexed pages (about 1,700 to 1,800 words), so for those two the cause is probably crawl timing, not links. Recommendation: request indexing for them in Search Console.
+- The "/&" URL in Search Console does not appear in any built page; it most likely comes from an external link. No change needed.
+
+Checks: `tsc`, build (96 pages), new links present in prerendered HTML, no console errors, overflow, heading skips or broken links at 360 and 1280 px on the 10 edited pages.
+
+### Internal links to /job-support with the anchor "online job support" (19 Dec 2026)
+
+"online job support" is not in the top 50 on Google India (owner's ranking check, 19 Dec). The strongest on-site signal is consistent internal anchor text. Measured on the built site (body links only, nav and footer excluded), pages linking to /job-support with the text "online job support": 56 before, 87 of 94 after (the rest are the legal pages, careers, testimonials, the blog index, /interview-support and /job-application).
+
+- Every blog post: the end-of-post box now has one sentence linking to online job support.
+- Training, certification, interview and resume landing pages: /job-support is added to "Related services" (template, `pages/LandingPage.tsx`).
+- Service pages (mock interview, interview preparation, resume and LinkedIn, corporate training, about, certification guidance, assignment support, data engineer, QA, contact) plus 1 blog post and 1 training page: anchor "IT Job Support" changed to "Online Job Support". The "What is IT job support" post keeps "IT job support", because that phrase is its topic.
+- /services: each service card now links to its own page (it previously linked to none). "On-Job Support" became "online job support", and "works behind the scenes" became "works alongside you", in line with the ethics page.
+- /ethics: "finish your own work" now links to online job support.
+
+Checks: `tsc`, build, anchor count above, no errors, overflow, heading skips or broken links at 360 and 1280 px on 13 edited pages, screenshots of the blog box and a /services card.
