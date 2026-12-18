@@ -6,7 +6,7 @@ import FAQSection from '../components/FAQSection';
 const link = 'text-primary-700 dark:text-primary-400 underline underline-offset-2';
 
 const doList: React.ReactNode[] = [
-  <>Help you understand and finish <strong>your own</strong> work. You share your screen and do the typing; an engineer explains, suggests and reviews.</>,
+  <>Help you understand and finish <strong>your own</strong> work through <Link to="/job-support" className={link}>online job support</Link>. You share your screen and do the typing; an engineer explains, suggests and reviews.</>,
   <>Keep you in control of your employer&apos;s systems. We never ask for passwords, access keys or VPN access, and we don&apos;t log in on your behalf.</>,
   <>Prepare you <strong>before</strong> interviews: <Link to="/mock-interview-preparation" className={link}>mock interviews</Link>, <Link to="/interview-preparation" className={link}>interview preparation</Link> and <Link to="/interview-support" className={link}>interview-day warm-ups and debriefs</Link>.</>,
   <>Write resumes and LinkedIn profiles from your real experience, with figures you can defend in an interview.</>,

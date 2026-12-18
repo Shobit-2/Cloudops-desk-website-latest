@@ -104,7 +104,12 @@ const BlogPostPage: React.FC = () => {
         ) : null}
 
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-primary-500/10 border border-primary-500/20">
-          <p className="text-lg font-bold text-slate-900 dark:text-white mb-4">Need an expert on your side?</p>
+          <p className="text-lg font-bold text-slate-900 dark:text-white mb-2">Need an expert on your side?</p>
+          <p className="text-slate-700 dark:text-slate-300 mb-4">
+            Stuck on something like this at work? Our{' '}
+            <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link>{' '}
+            pairs you with an experienced engineer on your live task, over screen share, while you stay in control.
+          </p>
           <Link
             to={post.related.path}
             className="inline-flex items-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-xl font-bold hover:bg-primary-800 transition-colors"

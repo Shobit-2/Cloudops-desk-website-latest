@@ -824,7 +824,7 @@ if (rc != 0) {
 
         <P>
           Need hands-on help with a failing Jenkins pipeline at work? Our engineers provide{' '}
-          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our <A to="/job-support">IT job support</A> service. To learn CI/CD from
+          <A to="/devops-job-support">DevOps job support</A> for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our <A to="/job-support">online job support</A> service. To learn CI/CD from
           the ground up, see our <A to="/devops-training">DevOps training</A>.
         </P>
       </>

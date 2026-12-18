@@ -9,6 +9,7 @@ import FAQSection from '../components/FAQSection';
 const services = [
   {
     id: 'profile-marketing',
+    more: { to: '/resume-linkedin-optimization', label: 'resume and LinkedIn optimization' },
     icon: <FileText className="w-10 h-10" />,
     iconBg: 'bg-sky-500/10',
     iconColor: 'text-sky-500',
@@ -30,6 +31,7 @@ const services = [
   },
   {
     id: 'job-support',
+    more: { to: '/job-support', label: 'online job support' },
     icon: <ShieldCheck className="w-10 h-10" />,
     iconBg: 'bg-purple-500/10',
     iconColor: 'text-purple-500',
@@ -39,7 +41,7 @@ const services = [
     description:
       'Struggling with a production issue at work? A senior engineer joins you on a screen-share to work through the blocker, explain the fix and help you deliver on time, so you build real confidence in a complex environment.',
     longDescription:
-      'Starting a new role can be overwhelming, especially in fast-paced tech environments. Our On-Job Support service pairs you with an experienced engineer who works behind the scenes — helping you understand codebases, debug production issues, write clean code, and deliver on your tasks. Think of it as having a senior mentor on speed dial.',
+      'Starting a new role can be overwhelming, especially in fast-paced tech environments. Our online job support service pairs you with an experienced engineer who works alongside you, helping you understand codebases, debug production issues, write clean code, and deliver on your tasks. Think of it as having a senior mentor on speed dial.',
     features: [
       { icon: <Headphones className="w-5 h-5" />, text: 'Real-Time Task Support', desc: 'Round-the-clock availability for urgent production issues and daily task guidance.' },
       { icon: <Shield className="w-5 h-5" />, text: 'Production Issue Resolution', desc: 'Expert help debugging and resolving critical production incidents under tight SLAs.' },
@@ -51,6 +53,7 @@ const services = [
   },
   {
     id: 'interview-support',
+    more: { to: '/interview-preparation', label: 'interview preparation' },
     icon: <Target className="w-10 h-10" />,
     iconBg: 'bg-rose-500/10',
     iconColor: 'text-rose-500',
@@ -72,6 +75,7 @@ const services = [
   },
   {
     id: 'corporate-training',
+    more: { to: '/training', label: 'training programs' },
     icon: <BookOpen className="w-10 h-10" />,
     iconBg: 'bg-emerald-500/10',
     iconColor: 'text-emerald-500',
@@ -164,6 +168,11 @@ const ServicesPage: React.FC = () => {
                 <Button variant="primary" className="!px-6 sm:!px-8 !py-3 sm:!py-4 text-base sm:text-lg font-black shadow-xl shadow-primary-500/20" onClick={scrollToQuote}>
                   Get Started
                 </Button>
+                <p>
+                  <Link to={service.more.to} className="font-bold text-primary-700 dark:text-primary-400 underline underline-offset-2">
+                    Learn more about {service.more.label}
+                  </Link>
+                </p>
               </div>
 
               {/* Right: Features */}
@@ -190,7 +199,7 @@ const ServicesPage: React.FC = () => {
       {/* FAQ Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-10 sm:mt-16 md:mt-20">
         <FAQSection faqs={[
-          { question: 'How do I choose the right service for me?', answer: 'It depends on where you are in your career journey. If you are already working and need task help, choose IT Job Support. If you are job searching, start with Resume & LinkedIn Optimization. For interview prep, combine Mock Interviews with Interview Preparation. Not sure? Book a free 15-minute consultation and we will recommend the best path.' },
+          { question: 'How do I choose the right service for me?', answer: 'It depends on where you are in your career journey. If you are already working and need task help, choose Online Job Support. If you are job searching, start with Resume & LinkedIn Optimization. For interview prep, combine Mock Interviews with Interview Preparation. Not sure? Book a free 15-minute consultation and we will recommend the best path.' },
           { question: 'Can I use multiple services together?', answer: 'Yes, and many clients do. Common combinations are Job Support + Resume Optimization for working professionals, and Resume + Mock Interviews + Interview Preparation for job seekers. Ask us on WhatsApp about combined plans.' },
           { question: 'How quickly can I get started?', answer: 'Most people have their first session within 1-2 working days. After a brief consultation via WhatsApp, we match you with the right expert and schedule your first session. For urgent work issues, message us on WhatsApp and we will tell you how quickly an engineer can join.' },
           { question: 'Do you offer refunds if I am not satisfied?', answer: 'If the first session is not a good fit, tell us and we will assign a different expert. Refund and cancellation terms for your plan are agreed in writing before you pay, so you know exactly where you stand.' },

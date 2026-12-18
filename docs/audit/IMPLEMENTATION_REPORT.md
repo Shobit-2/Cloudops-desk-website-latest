@@ -388,3 +388,15 @@ Search Console lists 4 pages as discovered but not indexed: Data Engineer, Full 
 - The "/&" URL in Search Console does not appear in any built page; it most likely comes from an external link. No change needed.
 
 Checks: `tsc`, build (96 pages), new links present in prerendered HTML, no console errors, overflow, heading skips or broken links at 360 and 1280 px on the 10 edited pages.
+
+### Internal links to /job-support with the anchor "online job support" (19 Dec 2026)
+
+"online job support" is not in the top 50 on Google India (owner's ranking check, 19 Dec). The strongest on-site signal is consistent internal anchor text. Measured on the built site (body links only, nav and footer excluded), pages linking to /job-support with the text "online job support": 56 before, 87 of 94 after (the rest are the legal pages, careers, testimonials, the blog index, /interview-support and /job-application).
+
+- Every blog post: the end-of-post box now has one sentence linking to online job support.
+- Training, certification, interview and resume landing pages: /job-support is added to "Related services" (template, `pages/LandingPage.tsx`).
+- Service pages (mock interview, interview preparation, resume and LinkedIn, corporate training, about, certification guidance, assignment support, data engineer, QA, contact) plus 1 blog post and 1 training page: anchor "IT Job Support" changed to "Online Job Support". The "What is IT job support" post keeps "IT job support", because that phrase is its topic.
+- /services: each service card now links to its own page (it previously linked to none). "On-Job Support" became "online job support", and "works behind the scenes" became "works alongside you", in line with the ethics page.
+- /ethics: "finish your own work" now links to online job support.
+
+Checks: `tsc`, build, anchor count above, no errors, overflow, heading skips or broken links at 360 and 1280 px on 13 edited pages, screenshots of the blog box and a /services card.

@@ -65,7 +65,7 @@ const pages: LandingPageData[] = [
           'We review your project and help you describe it clearly on your resume.',
           'You practise with [mock interviews](/mock-interview-preparation) that match the role you are targeting.',
           'We help refresh your resume and LinkedIn profile around the skills you just learned.',
-          'Once you join a company, you can choose [IT job support](/job-support): an engineer pairs with you on your real tasks while you stay in control of your system and code.',
+          'Once you join a company, you can choose [online job support](/job-support): an engineer pairs with you on your real tasks while you stay in control of your system and code.',
         ],
       },
       {
