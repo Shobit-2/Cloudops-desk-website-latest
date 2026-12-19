@@ -2,7 +2,10 @@
   "framework": "vite",
   "cleanUrls": true,
   "functions": { "api/router.js": { "maxDuration": 60 } },
-  "crons": [{ "path": "/api/cron/sync", "schedule": "30 2 * * *" }],
+  "crons": [
+    { "path": "/api/cron/sync", "schedule": "30 2 * * *" },
+    { "path": "/api/cron/audit", "schedule": "30 3 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/router?__path=:path*" },
     { "source": "/((?!api/|assets/|favicon|robots).*)", "destination": "/index.html" }

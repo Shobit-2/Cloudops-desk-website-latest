@@ -1,13 +1,16 @@
-// Daily sync, called by Vercel Cron (see vercel.json). Vercel sends "Authorization: Bearer $CRON_SECRET".
+// Daily cron jobs, called by Vercel Cron (see vercel.json), which sends "Authorization: Bearer $CRON_SECRET".
+// /api/cron/sync runs the data sources; /api/cron/audit (lib/routes/cron/audit.js) runs the crawler and PageSpeed.
 import crypto from 'node:crypto';
-import { runAll } from '../../sync.js';
+import { GROUPS, runAll } from '../../sync.js';
 import { fail, json, safe } from '../../http.js';
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 
-export const GET = safe(async (request) => {
+export const cronHandler = (group) => safe(async (request) => {
   const secret = process.env.CRON_SECRET;
   const given = request.headers.get('authorization') || '';
   if (!secret || !crypto.timingSafeEqual(sha(given), sha(`Bearer ${secret}`))) return fail(401, 'Unauthorized');
-  return json({ results: await runAll('cron') });
+  return json({ results: await runAll('cron', 50_000, GROUPS[group]) });
 });
+
+export const GET = cronHandler('data');

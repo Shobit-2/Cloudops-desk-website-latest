@@ -94,4 +94,28 @@ CREATE TABLE IF NOT EXISTS ai_cache (
   hash text PRIMARY KEY, task text NOT NULL, provider text NOT NULL, model text NOT NULL, content text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL
 );
+-- Technical audit (own crawler) and PageSpeed
+CREATE TABLE IF NOT EXISTS crawl_runs (
+  id bigserial PRIMARY KEY, started_at timestamptz NOT NULL DEFAULT now(), finished_at timestamptz,
+  trigger text NOT NULL, scope text NOT NULL DEFAULT 'full', pages integer, links_checked integer, status text NOT NULL DEFAULT 'running', detail text
+);
+CREATE TABLE IF NOT EXISTS crawl_pages (
+  url text PRIMARY KEY, run_id bigint NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(),
+  status integer, redirect_to text, ms integer, bytes integer, title text, description text, canonical text, robots text,
+  x_robots text, h1_count integer, h1 text, words integer, internal_links integer, external_links integer, inlinks integer,
+  images integer, images_no_alt integer, images_no_size integer, schema_types text[], schema_errors integer,
+  og_image boolean, lang text, viewport boolean, in_sitemap boolean NOT NULL DEFAULT true, error text
+);
+CREATE TABLE IF NOT EXISTS audit_issues (
+  key text PRIMARY KEY, rule text NOT NULL, severity text NOT NULL, url text NOT NULL, detail text,
+  first_seen timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(),
+  status text NOT NULL DEFAULT 'open', resolved_at timestamptz, ignored_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS audit_issues_url ON audit_issues (url);
+CREATE TABLE IF NOT EXISTS psi_results (
+  id bigserial PRIMARY KEY, url text NOT NULL, strategy text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(),
+  score integer, lcp_ms integer, cls numeric(6,3), tbt_ms integer, fcp_ms integer, si_ms integer,
+  field_lcp_ms integer, field_inp_ms integer, field_cls numeric(6,3), field_category text, error text
+);
+CREATE INDEX IF NOT EXISTS psi_results_url ON psi_results (url, checked_at DESC);
 `;

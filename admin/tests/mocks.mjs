@@ -10,7 +10,46 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { permissionDenied: false, ai: {}, aiCalls: [] };
+export const mockState = { permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0 };
+
+// A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
+const S = 'https://cloudopsdesk.in';
+const good = ({ title, canonical, links = [], body = '', robots = 'index, follow', imgs = '' }) => `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+<meta name="description" content="${'Real-time IT job support for DevOps, cloud and Salesforce professionals, with experts who help you deliver. '.slice(0, 120)}">
+<meta name="robots" content="${robots}"><link rel="canonical" href="${canonical}"><meta property="og:image" content="${S}/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebPage"}]}</script></head>
+<body><h1>${title}</h1>${imgs}${links.map((l) => `<a href="${l}">link</a>`).join(' ')}<p>${'word '.repeat(400)}</p>${body}</body></html>`;
+export const SITE_PAGES = {
+  [`${S}/`]: { body: good({ title: 'CloudOpsDesk: Real-Time IT Job Support Home', canonical: `${S}/`, links: ['/job-support', '/careers', '/old-page', '/missing', '/extra', '/job-support#faq', 'mailto:x@y.z', 'https://www.linkedin.com/company/x'], imgs: '<img src="/img/a.png" alt="A" width="10" height="10"><img src="/img/broken.png" alt="B" width="1" height="1">' }) },
+  [`${S}/job-support`]: { body: '<html><head><title>Online Job Support</title><meta name="description" content="Help"></head><body><h1>Online job support</h1><h2>DevOps</h2><p>We help with DevOps tasks.</p><a href="/">home</a><script>x()</script></body></html>' },
+  [`${S}/salesforce-job-support`]: { body: good({ title: 'CloudOpsDesk: Real-Time IT Job Support Home', canonical: `${S}/job-support`, links: ['/'], imgs: '<img src="/img/a.png">' }) },
+  [`${S}/careers`]: { body: good({ title: 'Careers at CloudOpsDesk, DevOps and Cloud Jobs', canonical: `${S}/careers`, robots: 'noindex, follow' }) },
+  [`${S}/extra`]: { body: good({ title: 'An extra page that is linked but not in sitemap', canonical: `${S}/extra` }) },
+  [`${S}/old-page`]: { status: 301, location: '/job-support' },
+  [`${S}/img/a.png`]: { body: 'png', type: 'image/png' },
+  [`${S}/robots.txt`]: { body: 'User-agent: *\nAllow: /\nDisallow: /api/\n\nUser-agent: GPTBot\nDisallow: /careers\n\nUser-agent: Googlebot\nDisallow: /salesforce', type: 'text/plain' },
+};
+function siteMock(url) {
+  if (!url.startsWith(`${S}/`) || url.endsWith('/sitemap.xml')) return null;
+  const p = SITE_PAGES[url.replace(/#.*$/, '')];
+  if (!p) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/html' } });
+  if (p.status >= 300 && p.status < 400) return new Response(null, { status: p.status, headers: { location: p.location } });
+  return new Response(p.body, { status: p.status || 200, headers: { 'content-type': p.type || 'text/html; charset=utf-8' } });
+}
+
+function psiMock(url) {
+  if (!url.includes('pagespeedonline')) return null;
+  mockState.psiCalls++;
+  if (mockState.psi === 'badkey') return Response.json({ error: { message: 'API key not valid. Please pass a valid API key.' } }, { status: 400 });
+  const page = new URL(url).searchParams.get('url');
+  return Response.json({
+    lighthouseResult: { categories: { performance: { score: page.endsWith('/') ? 0.93 : 0.71 } }, audits: {
+      'largest-contentful-paint': { numericValue: 2100.4 }, 'cumulative-layout-shift': { numericValue: 0.02 }, 'total-blocking-time': { numericValue: 120 },
+      'first-contentful-paint': { numericValue: 900 }, 'speed-index': { numericValue: 1800 } } },
+    loadingExperience: page.endsWith('/') ? { origin_fallback: false, overall_category: 'FAST', metrics: { LARGEST_CONTENTFUL_PAINT_MS: { percentile: 1900 }, INTERACTION_TO_NEXT_PAINT_MS: { percentile: 150 }, INTERACTION_TO_NEXT_PAINT: { percentile: 150 }, CUMULATIVE_LAYOUT_SHIFT_SCORE: { percentile: 3 } } } : { origin_fallback: true, metrics: {} },
+  });
+}
 
 // AI providers. mockState.ai[provider] = 'ok' | '429' | '500' | 'auth'.
 const AI_HOSTS = { 'api.groq.com': 'groq', 'generativelanguage.googleapis.com': 'gemini', 'openrouter.ai': 'openrouter', 'api.openai.com': 'openai', 'ollama.test': 'ollama' };
@@ -49,7 +88,10 @@ globalThis.fetch = async (url, opt = {}) => {
   url = String(url);
   const ai = aiMock(url, opt);
   if (ai) return ai;
-  if (url === 'https://cloudopsdesk.in/job-support') return new Response('<html><head><title>Online Job Support</title><meta name="description" content="Help"></head><body><h1>Online job support</h1><h2>DevOps</h2><p>We help with DevOps tasks.</p><script>x()</script></body></html>', { headers: { 'content-type': 'text/html' } });
+  const psi = psiMock(url);
+  if (psi) return psi;
+  const site = siteMock(url);
+  if (site) return site;
   if (url.includes('oauth2.googleapis.com')) return Response.json({ access_token: 't', expires_in: 3600 });
   if (url.includes('searchAnalytics')) {
     if (mockState.permissionDenied) return Response.json({ error: { message: 'User does not have sufficient permission' } }, { status: 403 });

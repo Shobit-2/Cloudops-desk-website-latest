@@ -534,3 +534,40 @@ The first deploy of `cloudopsdesk-admin` failed with "No more than 12 Serverless
   - A build of a copy of `admin/` alone, without the rest of the repo, works.
   - Browser test through the router: login, every page, re-check, sign-out.
 - **Not verified until Vercel deploys it:** Vercel's own rewrite. The router accepts both the rewritten form (`?__path=`) and the original path, so either way works.
+
+### SEO Command Center, Phase 3: technical audit and indexing manager (19 Dec 2026)
+
+- **Own crawler** (`admin/lib/sources/crawl.js`):
+  - Fetches every sitemap page without following redirects, so status codes are real.
+  - Parses the prerendered HTML.
+  - Checks internal links and images; external links are not crawled.
+  - Reads robots.txt, applying only the `*` and Googlebot groups.
+- **31 rules** in three severities, each with a fix:
+  - **Error:** status errors, redirects in the sitemap, noindex, robots.txt blocks, missing viewport or title, broken links and images, invalid JSON-LD.
+  - **Warning:** canonical problems, long or duplicate titles, missing or duplicate descriptions, missing H1, missing alt text, orphan pages.
+  - **Notice:** short titles and descriptions, multiple H1s, thin content, missing image sizes, links through redirects, missing structured data or og:image, missing lang, slow responses, linked pages missing from the sitemap. A linked page that is deliberately noindex is not reported.
+- **Issue lifecycle:**
+  - Issues stay open until a later crawl no longer finds them, then resolve on their own. They reopen if they come back.
+  - "Ignore" is kept across crawls.
+  - A single-page re-check updates only that page's issues. Site-wide rules (duplicates, orphans, not in sitemap, robots) need a full crawl.
+- **PageSpeed Insights** (`PAGESPEED_API_KEY`):
+  - Mobile Lighthouse score, LCP, CLS, TBT, FCP and Speed Index.
+  - Real-user (CrUX) data only when Google has page-level data; origin-level fallback data is not shown as page data.
+  - A few pages per run: the homepage first, then pages never tested, then the oldest.
+  - Without a key, Google returns 429 (checked live on 19 Dec).
+- **Second daily cron job:** `/api/cron/audit` at 03:30 UTC, with the same `CRON_SECRET` check. The data sync stays at 02:30 UTC.
+- **Indexing manager:** every sitemap URL now shows the crawler's HTTP status, noindex and on-page canonical next to Google's view, plus a "Page-side blockers" count and a link to the Page indexing report.
+- **Overview:** shows audit errors and warnings under "What needs attention", and a "Pages without errors" tile.
+- **Real result on the live site (19 Dec):**
+  - 95 sitemap pages crawled in 7.6 s, plus 58 links and images checked: **0 issues**.
+  - Titles are 31–60 characters and descriptions 131–160. Every page has one H1, a self canonical, structured data and at least 2 internal links pointing to it. All 280 images have alt text. Average response time is 267 ms.
+  - The first run flagged `/careers` as missing from the sitemap. It is deliberately noindex, so the rule was changed and the issue resolved itself on the next crawl.
+- **Tests:** 28 API tests (6 new). They run against a fake site with deliberate faults:
+  - every rule fires where it should and not on correct pages;
+  - resolve, ignore and reopen;
+  - single-page re-check scope;
+  - URL validation;
+  - PageSpeed with no key, a valid key and a bad key, and page-level versus origin field data;
+  - the cron secret.
+
+  A browser test covered the audit, indexing and overview pages at 1440 px and 390 px.

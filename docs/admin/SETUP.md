@@ -24,6 +24,15 @@ In **cloudopsdesk-admin** → Settings → Environment Variables, Production, al
 
 Optional: `ADMIN_USER` (default `admin`).
 
+### PageSpeed Insights (optional, free)
+
+`PAGESPEED_API_KEY`: without it Google answers every PageSpeed request with 429.
+1. Google Cloud Console → project **cloudopsdesk-dashboard** → APIs & Services → Library → enable **PageSpeed Insights API**.
+2. APIs & Services → Credentials → Create credentials → API key. Edit it: API restrictions → Restrict key → **PageSpeed Insights API** only.
+3. Add it to `.env` and to the cloudopsdesk-admin Vercel project (Production, Sensitive), then redeploy.
+
+The free quota (25,000 requests a day) is far more than needed; the daily run tests a few pages.
+
 ### AI providers (optional)
 
 The dashboard works fully without AI. To turn on the AI assistant, add any of these (Production, Sensitive):
@@ -52,7 +61,7 @@ Redeploy the project (Deployments → latest → ⋯ → Redeploy). Then:
 2. Go to **Integrations** → **Sync all now**. The first Search Console sync backfills up to 16 months.
 3. Each source shows **Connected**, **Permission missing** (service account not yet added in Search Console or Analytics), or the exact error.
 
-After that, the data syncs automatically every day at about 02:30 UTC (Vercel Cron, Hobby plan: once a day).
+After that, two cron jobs run daily: data sources at 02:30 UTC and the technical audit (crawler + PageSpeed) at 03:30 UTC (Vercel Hobby allows once a day per job).
 
 ## How the API is deployed
 

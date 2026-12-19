@@ -3,7 +3,7 @@ import { num, pct, pos, path } from '../lib.js';
 import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
 
 // "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
-function attention({ search, traffic, indexing, integrations }) {
+function attention({ search, traffic, indexing, integrations, audit }) {
   const items = [];
   const link = (href, label) => <a href={href}>{label} →</a>;
   if (integrations) {
@@ -11,6 +11,11 @@ function attention({ search, traffic, indexing, integrations }) {
       if (!s.configured) items.push({ level: 'warn', title: `${s.name} is not connected`, detail: s.needs, action: link('#/integrations', 'Integrations') });
       else if (s.lastRun?.status === 'error') items.push({ level: 'bad', title: `${s.name}: last sync failed`, detail: s.lastRun.detail, action: link('#/integrations', 'Integrations') });
     }
+  }
+  if (audit?.lastRun) {
+    const { error: e, warning: w } = audit.summary.open;
+    if (e) items.push({ level: 'bad', title: `${e} technical error${e > 1 ? 's' : ''} found by the site crawler`, detail: 'Broken links, error pages, noindex or redirects in the sitemap, and similar.', action: link('#/audit', 'Technical audit') });
+    if (w) items.push({ level: 'warn', title: `${w} technical warning${w > 1 ? 's' : ''}`, detail: 'Titles, descriptions, canonicals, headings, alt text and orphan pages.', action: link('#/audit', 'Technical audit') });
   }
   if (indexing?.urls?.length) {
     const notIndexed = indexing.urls.filter((u) => u.verdict && u.verdict !== 'PASS');
@@ -40,11 +45,12 @@ export default function Overview({ days }) {
   const traffic = useData(`/api/data/traffic?days=${days}`);
   const indexing = useData('/api/data/indexing');
   const integrations = useData('/api/integrations');
+  const audit = useData('/api/data/audit');
 
   const s = search.data, t = traffic.data, ix = indexing.data;
   const indexed = ix?.urls?.filter((u) => u.verdict === 'PASS').length;
   const checked = ix?.urls?.filter((u) => u.verdict).length;
-  const items = attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data });
+  const items = attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data });
 
   return (
     <>
@@ -56,6 +62,7 @@ export default function Overview({ days }) {
         <Kpi label="Sessions" value={t && !t.empty ? num(t.current.sessions) : '–'} cur={t?.current?.sessions} prev={t?.previous?.sessions} source={<Source name="Analytics" />} tip="Visits to the site from all sources (consented visitors only)." />
         <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={<Source name="Analytics" />} tip="First-time visitors (consented visitors only)." />
         <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={<Source name="Analytics" />} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
+        <Kpi label="Pages without errors" value={audit.data?.summary?.pages ? `${audit.data.summary.healthy} / ${audit.data.summary.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error in the technical audit." />
         <Kpi label="Indexed pages" value={checked ? `${indexed} / ${ix.urls.length}` : '–'} source={<Source name="URL Inspection" />} tip="Sitemap pages Google reports as indexed, from the latest check of each URL." />
       </div>
 

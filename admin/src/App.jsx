@@ -9,12 +9,14 @@ import Integrations from './pages/Integrations.jsx';
 import Assistant from './pages/Assistant.jsx';
 import AiSettings from './pages/AiSettings.jsx';
 import AiUsage from './pages/AiUsage.jsx';
+import Audit from './pages/Audit.jsx';
 
 const NAV = [
   { group: 'Monitor', items: [
     { id: 'overview', label: 'Overview', title: 'SEO Command Center' },
     { id: 'search', label: 'Search performance', title: 'Google Search performance', period: true },
     { id: 'indexing', label: 'Indexing', title: 'Indexing manager' },
+    { id: 'audit', label: 'Technical audit', title: 'Technical audit' },
     { id: 'traffic', label: 'Traffic & leads', title: 'Traffic and leads', period: true },
     { id: 'devto', label: 'dev.to', title: 'dev.to articles' },
   ] },
@@ -23,7 +25,6 @@ const NAV = [
     { id: 'ai-usage', label: 'AI usage', title: 'AI usage and limits' },
   ] },
   { group: 'Coming next', items: [
-    { id: 'audit', label: 'Technical audit', soon: 'phase 3' },
     { id: 'keywords', label: 'Keywords', soon: 'phase 5' },
     { id: 'content', label: 'Content', soon: 'phase 4' },
     { id: 'tasks', label: 'Tasks', soon: 'phase 4' },
@@ -93,7 +94,7 @@ export default function App() {
   const current = ALL.find((i) => i.id === route.page);
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
   const showPeriod = ['overview', 'search', 'traffic'].includes(route.page);
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage }[route.page];
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit }[route.page];
 
   return (
     <div className="app">
