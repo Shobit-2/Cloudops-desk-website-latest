@@ -1,0 +1,183 @@
+import { useMemo, useRef, useState } from 'react';
+import { change, download, num, pct, shortDay, toCsv } from '../lib.js';
+
+export const Tip = ({ text }) => <span className="tip" tabIndex={0} data-tip={text} aria-label={text}>?</span>;
+
+export const Source = ({ name, kind = 'actual' }) => (
+  <span className="src"><b>{name}</b> · {kind === 'actual' ? 'actual data' : kind === 'estimate' ? 'third-party estimate' : 'unavailable'}</span>
+);
+
+export function Delta({ cur, prev, invert = false, format = 'pct' }) {
+  if (format === 'abs') {
+    if (cur == null || prev == null) return <span className="delta flat">–</span>;
+    const d = cur - prev;
+    const good = invert ? d < 0 : d > 0;
+    return <span className={`delta ${Math.abs(d) < 0.05 ? 'flat' : good ? 'up' : 'down'}`}>{d > 0 ? '+' : ''}{d.toFixed(1)}</span>;
+  }
+  const c = change(cur, prev);
+  if (c == null) return <span className="delta flat">{cur && !prev ? 'new' : '–'}</span>;
+  const good = invert ? c < 0 : c > 0;
+  return <span className={`delta ${Math.abs(c) < 0.005 ? 'flat' : good ? 'up' : 'down'}`}>{c > 0 ? '▲' : c < 0 ? '▼' : ''} {Math.abs(c * 100).toFixed(0)}%</span>;
+}
+
+export function Kpi({ label, value, cur, prev, invert, tip, source, deltaFormat }) {
+  return (
+    <div className="panel kpi">
+      <div className="label">{label}{tip && <Tip text={tip} />}</div>
+      <div className="value">{value}</div>
+      <div className="foot">
+        {prev !== undefined ? <span><Delta cur={cur} prev={prev} invert={invert} format={deltaFormat} /> vs previous</span> : <span />}
+        {source}
+      </div>
+    </div>
+  );
+}
+
+export const Panel = ({ title, actions, children, pad = true }) => (
+  <section className="panel">
+    {title && <div className="panel-h"><h2>{title}</h2>{actions}</div>}
+    {pad ? <div className="panel-b">{children}</div> : children}
+  </section>
+);
+
+export const Loading = ({ rows = 3 }) => (
+  <div className="panel-b" aria-busy="true">
+    {Array.from({ length: rows }, (_, i) => <div key={i} className="skel" style={{ height: 14, margin: '10px 0', width: `${90 - i * 12}%` }} />)}
+  </div>
+);
+
+export function ErrorState({ error, onRetry }) {
+  const perm = error?.status === 403 || /permission|403/.test(error?.message || '');
+  return (
+    <div className={`state ${perm ? 'perm' : 'error'}`} role="alert">
+      <h3>{perm ? 'Permission missing' : 'Could not load this data'}</h3>
+      <p style={{ margin: '0 0 8px' }}>{error?.message}</p>
+      {onRetry && <button className="btn small" onClick={onRetry}>Try again</button>}
+    </div>
+  );
+}
+
+export const Empty = ({ title, children }) => (
+  <div className="state"><h3>{title}</h3><div>{children}</div></div>
+);
+
+// Sortable, searchable, paginated table with CSV export of the filtered rows.
+export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pageSize = 50, empty = 'No rows.' }) {
+  const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' });
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const list = needle ? rows.filter((r) => searchKeys.some((k) => String(r[k] ?? '').toLowerCase().includes(needle))) : rows.slice();
+    const col = columns.find((c) => c.key === sort.key);
+    const val = col?.sortValue || ((r) => r[sort.key]);
+    return list.sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1; // unavailable values always sink to the bottom
+      if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (sort.dir === 'asc' ? 1 : -1);
+    });
+  }, [rows, q, sort, columns, searchKeys]);
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const view = filtered.slice(page * pageSize, page * pageSize + pageSize);
+  const toggle = (c) => {
+    if (c.sortable === false) return;
+    setSort((s) => ({ key: c.key, dir: s.key === c.key ? (s.dir === 'asc' ? 'desc' : 'asc') : c.num ? 'desc' : 'asc' }));
+  };
+  return (
+    <>
+      <div className="table-tools">
+        {searchKeys.length > 0 && <input className="input" placeholder="Search…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} aria-label="Search table" />}
+        <span className="count">{num(filtered.length)} rows</span>
+        {csvName && <button className="btn small" onClick={() => download(`${csvName}.csv`, toCsv(columns.filter((c) => !c.noCsv), filtered))}>Export CSV</button>}
+      </div>
+      <div className="tw">
+        <table>
+          <thead><tr>{columns.map((c) => (
+            <th key={c.key + c.label} className={`${c.num ? 'num' : ''} ${c.sortable === false ? '' : 'sortable'}`} onClick={() => toggle(c)}
+              aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              {c.label}{c.tip && <> <Tip text={c.tip} /></>}{sort.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+            </th>))}</tr></thead>
+          <tbody>
+            {view.length === 0 && <tr><td colSpan={columns.length} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>{empty}</td></tr>}
+            {view.map((r, i) => <tr key={r.id ?? r.key ?? r.url ?? i}>{columns.map((c) => (
+              <td key={c.key + c.label} className={`${c.num ? 'num' : ''} ${c.wrap ? 'wrap' : ''}`}>{c.render ? c.render(r) : r[c.key] ?? '–'}</td>))}</tr>)}
+          </tbody>
+        </table>
+      </div>
+      {pages > 1 && (
+        <div className="pager">
+          <button className="btn small" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+          Page {page + 1} of {pages}
+          <button className="btn small" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+// Line chart for daily series. Each series has its own scale (e.g. clicks vs impressions).
+export function LineChart({ data, series, height = 220 }) {
+  const ref = useRef(null);
+  const [hover, setHover] = useState(null);
+  if (!data.length) return <Empty title="No data for this period" />;
+  const W = 800, H = height, P = { l: 8, r: 8, t: 12, b: 24 };
+  const x = (i) => P.l + (data.length === 1 ? (W - P.l - P.r) / 2 : (i / (data.length - 1)) * (W - P.l - P.r));
+  const scales = series.map((s) => { const max = Math.max(1, ...data.map((d) => d[s.key] ?? 0)); return (v) => H - P.b - ((v ?? 0) / max) * (H - P.t - P.b); });
+  const ticks = data.length > 1 ? [0, Math.floor((data.length - 1) / 2), data.length - 1] : [0];
+  const onMove = (e) => {
+    const box = ref.current.getBoundingClientRect();
+    const rel = ((e.clientX - box.left) / box.width) * W;
+    const i = Math.max(0, Math.min(data.length - 1, Math.round(((rel - P.l) / (W - P.l - P.r)) * (data.length - 1))));
+    setHover({ i, left: (x(i) / W) * box.width, top: (Math.min(...series.map((s, k) => scales[k](data[i][s.key]))) / H) * box.height });
+  };
+  return (
+    <div className="chart">
+      <div className="legend" style={{ marginBottom: 8 }}>{series.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.label}</span>)}</div>
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} onMouseMove={onMove} onMouseLeave={() => setHover(null)} role="img" aria-label={series.map((s) => s.label).join(' and ') + ' over time'}>
+        {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} x1={P.l} x2={W - P.r} y1={P.t + (1 - f) * (H - P.t - P.b)} y2={P.t + (1 - f) * (H - P.t - P.b)} stroke="#f0f1f3" />)}
+        <line x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} stroke="#e5e7eb" />
+        {series.map((s, k) => {
+          const pts = data.map((d, i) => `${x(i)},${scales[k](d[s.key])}`).join(' ');
+          return <g key={s.key}>
+            {k === 0 && <polygon points={`${x(0)},${H - P.b} ${pts} ${x(data.length - 1)},${H - P.b}`} fill={s.color} opacity="0.08" />}
+            <polyline points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </g>;
+        })}
+        {ticks.map((i) => <text key={i} x={x(i)} y={H - 6} fontSize="11" fill="#94a3b8" textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>{shortDay(data[i].date)}</text>)}
+        {hover && <line x1={x(hover.i)} x2={x(hover.i)} y1={P.t} y2={H - P.b} stroke="#cbd5e1" strokeDasharray="3 3" />}
+        {hover && series.map((s, k) => <circle key={s.key} cx={x(hover.i)} cy={scales[k](data[hover.i][s.key])} r="4" fill="#fff" stroke={s.color} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+      </svg>
+      {hover && (
+        <div className="hover" style={{ left: hover.left, top: hover.top }}>
+          <div style={{ color: '#94a3b8', marginBottom: 2 }}>{shortDay(data[hover.i].date)}</div>
+          {series.map((s) => <div key={s.key}><span style={{ color: s.color }}>●</span> {s.label}: {s.format ? s.format(data[hover.i][s.key]) : num(data[hover.i][s.key])}</div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BarList({ items, value, label, format = num }) {
+  const max = Math.max(1, ...items.map(value));
+  return (
+    <div className="barlist">
+      {items.map((it, i) => (
+        <div className="row" key={i}>
+          <span title={label(it)} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label(it)}</span>
+          <div className="bar"><div style={{ width: `${(value(it) / max) * 100}%` }} /></div>
+          <span style={{ textAlign: 'right' }}>{format(value(it))}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const VerdictPill = ({ verdict, error }) => {
+  if (error) return <span className="pill neutral" title={error}>check failed</span>;
+  if (!verdict) return <span className="pill neutral">not checked</span>;
+  return verdict === 'PASS' ? <span className="pill good">Indexed</span> : <span className="pill bad">Not indexed</span>;
+};
+
+export { pct };

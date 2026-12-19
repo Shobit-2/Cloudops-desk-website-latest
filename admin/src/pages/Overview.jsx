@@ -1,0 +1,102 @@
+import { useData } from '../useData.js';
+import { num, pct, pos, path } from '../lib.js';
+import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
+
+// "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
+function attention({ search, traffic, indexing, integrations }) {
+  const items = [];
+  const link = (href, label) => <a href={href}>{label} →</a>;
+  if (integrations) {
+    for (const s of integrations.sources) {
+      if (!s.configured) items.push({ level: 'warn', title: `${s.name} is not connected`, detail: s.needs, action: link('#/integrations', 'Integrations') });
+      else if (s.lastRun?.status === 'error') items.push({ level: 'bad', title: `${s.name}: last sync failed`, detail: s.lastRun.detail, action: link('#/integrations', 'Integrations') });
+    }
+  }
+  if (indexing?.urls?.length) {
+    const notIndexed = indexing.urls.filter((u) => u.verdict && u.verdict !== 'PASS');
+    if (notIndexed.length) items.push({ level: 'bad', title: `${notIndexed.length} page${notIndexed.length > 1 ? 's are' : ' is'} not indexed by Google`, detail: notIndexed.slice(0, 3).map((u) => path(u.url)).join(', ') + (notIndexed.length > 3 ? ' …' : ''), action: link('#/indexing', 'Indexing') });
+    const canon = indexing.urls.filter((u) => u.google_canonical && u.google_canonical.replace(/\/$/, '') !== u.url.replace(/\/$/, ''));
+    if (canon.length) items.push({ level: 'warn', title: `${canon.length} page${canon.length > 1 ? 's have' : ' has'} a different canonical chosen by Google`, detail: canon.slice(0, 3).map((u) => path(u.url)).join(', '), action: link('#/indexing', 'Indexing') });
+  }
+  if (search && !search.empty) {
+    const losing = search.pages.filter((p) => p.prev_impressions >= 30 && (p.impressions ?? 0) < p.prev_impressions * 0.7);
+    if (losing.length) items.push({ level: 'warn', title: `${losing.length} page${losing.length > 1 ? 's' : ''} lost 30%+ of Google impressions`, detail: `Compared with the previous period (pages with 30+ impressions before). ${losing.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
+    const opp = search.queries.filter((q) => q.position >= 5 && q.position <= 20 && q.impressions >= 20);
+    if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/search?tab=queries', 'Searches') });
+    const lowCtr = search.pages.filter((p) => p.impressions >= 100 && p.ctr != null && p.ctr < 0.01);
+    if (lowCtr.length) items.push({ level: 'brand', title: `${lowCtr.length} page${lowCtr.length > 1 ? 's get' : ' gets'} 100+ impressions but under 1% clicks`, detail: `Title and description may not match the search. ${lowCtr.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
+  }
+  if (traffic && !traffic.empty && traffic.current.sessions > 0 && traffic.current.leads === 0) {
+    items.push({ level: 'warn', title: 'No tracked leads in this period', detail: 'Visitors came, but no WhatsApp, email, phone or quote-form click was recorded (consented visitors only).', action: link('#/traffic', 'Traffic') });
+  }
+  return items;
+}
+
+const LEVEL = { bad: 'bad', warn: 'warn', brand: 'brand' };
+const LEVEL_LABEL = { bad: 'Fix', warn: 'Check', brand: 'Opportunity' };
+
+export default function Overview({ days }) {
+  const search = useData(`/api/data/search?days=${days}`);
+  const traffic = useData(`/api/data/traffic?days=${days}`);
+  const indexing = useData('/api/data/indexing');
+  const integrations = useData('/api/integrations');
+
+  const s = search.data, t = traffic.data, ix = indexing.data;
+  const indexed = ix?.urls?.filter((u) => u.verdict === 'PASS').length;
+  const checked = ix?.urls?.filter((u) => u.verdict).length;
+  const items = attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data });
+
+  return (
+    <>
+      <div className="grid kpis">
+        <Kpi label="Clicks from Google" value={s && !s.empty ? num(s.current.clicks) : '–'} cur={s?.current?.clicks} prev={s?.previous?.clicks} source={<Source name="Search Console" />} tip="Times someone clicked through to the site from Google Search." />
+        <Kpi label="Impressions" value={s && !s.empty ? num(s.current.impressions) : '–'} cur={s?.current?.impressions} prev={s?.previous?.impressions} source={<Source name="Search Console" />} tip="Times the site appeared in Google results." />
+        <Kpi label="Click rate (CTR)" value={s && !s.empty ? pct(s.current.ctr) : '–'} cur={s?.current?.ctr} prev={s?.previous?.ctr} source={<Source name="Search Console" />} tip="Clicks ÷ impressions." />
+        <Kpi label="Average position" value={s && !s.empty ? pos(s.current.position) : '–'} cur={s?.current?.position} prev={s?.previous?.position} invert deltaFormat="abs" source={<Source name="Search Console" />} tip="Average ranking position, weighted by impressions. Lower is better." />
+        <Kpi label="Sessions" value={t && !t.empty ? num(t.current.sessions) : '–'} cur={t?.current?.sessions} prev={t?.previous?.sessions} source={<Source name="Analytics" />} tip="Visits to the site from all sources (consented visitors only)." />
+        <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={<Source name="Analytics" />} tip="First-time visitors (consented visitors only)." />
+        <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={<Source name="Analytics" />} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
+        <Kpi label="Indexed pages" value={checked ? `${indexed} / ${ix.urls.length}` : '–'} source={<Source name="URL Inspection" />} tip="Sitemap pages Google reports as indexed, from the latest check of each URL." />
+      </div>
+
+      <h3 className="section-title">What needs attention</h3>
+      <section className="panel">
+        {integrations.loading || search.loading || indexing.loading ? <Loading /> : items.length === 0 ? (
+          <Empty title="Nothing flagged">No issues found in the data synced so far.</Empty>
+        ) : (
+          <ul className="attn">
+            {items.map((it, i) => (
+              <li key={i}>
+                <span className={`pill ${LEVEL[it.level]}`}>{LEVEL_LABEL[it.level]}</span>
+                <div className="t"><b>{it.title}</b><span className="note">{it.detail}</span></div>
+                {it.action}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="grid two" style={{ marginTop: 16 }}>
+        <Panel title="Google Search: clicks and impressions">
+          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : search.loading ? <Loading /> : s.empty ? <Empty title="No Search Console data yet">Runs after the first sync. See Integrations.</Empty> : (
+            <LineChart data={s.series} series={[{ key: 'impressions', label: 'Impressions', color: '#0ea5e9' }, { key: 'clicks', label: 'Clicks', color: '#0f172a' }]} />
+          )}
+        </Panel>
+        <Panel title="Website: daily visitors and leads">
+          {traffic.error ? <ErrorState error={traffic.error} onRetry={traffic.reload} /> : traffic.loading ? <Loading /> : t.empty ? <Empty title="No Analytics data yet">Runs after the first sync. See Integrations.</Empty> : (
+            <LineChart data={t.series} series={[{ key: 'users', label: 'Visitors', color: '#0ea5e9' }, { key: 'leads', label: 'Leads', color: '#15803d' }]} />
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid two" style={{ marginTop: 16 }}>
+        <Panel title="Top pages in Google (by impressions)">
+          {s && !s.empty ? <BarList items={s.pages.filter((p) => p.impressions).slice(0, 8)} value={(p) => p.impressions} label={(p) => path(p.key)} /> : search.loading ? <Loading /> : <Empty title="No data yet" />}
+        </Panel>
+        <Panel title="Visits by platform">
+          {t && !t.empty ? <BarList items={t.platforms.slice(0, 8)} value={(p) => p.sessions} label={(p) => p.platform} /> : traffic.loading ? <Loading /> : <Empty title="No data yet" />}
+        </Panel>
+      </div>
+    </>
+  );
+}
