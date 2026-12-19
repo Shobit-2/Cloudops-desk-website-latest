@@ -440,3 +440,36 @@ Removed `Disallow: /admin` from robots.txt. Listing the path told anyone reading
 ### Dashboard: hide YouTube and Facebook until connected (19 Dec 2026)
 
 The owner decided to connect YouTube and Facebook later. Their panels on `/admin` are now hidden while their keys are not set, so the dashboard shows no setup instructions for them; they appear under "Not connected" as "Planned for later". The code stays, so adding the keys in Vercel later turns the panels on with no code change. Tested in a browser with mocked data: no errors, no YouTube/Facebook setup text visible.
+
+### SEO Command Center, Phase 1: foundation (19 Dec 2026)
+
+A new dashboard app in `admin/`, to run as its own Vercel project on admin.cloudopsdesk.in (owner decision). The public website and the current `/admin` are unchanged. Roadmap: `docs/admin/ROADMAP.md`. Deployment steps: `docs/admin/SETUP.md`.
+
+- **Login:** a sign-in page instead of the browser's Basic-auth box. The session cookie is HttpOnly, Secure and SameSite=Strict and lasts 12 hours, and only a hash of the session id is stored. There is a sign-out. Every change needs a CSRF token and a same-origin request. Logins are limited to 5 failures per IP and 20 overall per 15 minutes.
+- **History:** daily syncs into Postgres (Neon free tier).
+  - Search Console: up to 16 months back on the first run.
+  - Analytics: 12 months back.
+  - Index status per URL, with history.
+  - dev.to: daily snapshots.
+  - Every sync is logged, with permission errors marked separately.
+- **Fixes over the old dashboard:**
+  - Search totals now come from site-level rows. They used to be the sum of page rows.
+  - Realtime visitors are counted once. They used to be summed per page, which double-counted.
+  - The index status cache now lives in the database instead of in memory.
+- **Pages:**
+  - Overview: metric tiles with change against the previous period and the data source, plus a "What needs attention" list built only from stored data.
+  - Search performance: chart, pages and searches with changes.
+  - Indexing manager: Google's reasons, single-URL re-check, link to Search Console.
+  - Traffic and leads: live visitors, platforms, pages with leads.
+  - dev.to.
+  - Integrations: status, last sync, last error, "Sync now", and planned or unavailable sources.
+  - All tables are sortable and searchable, with CSV export. Exported cells that start with a formula character are made safe.
+- **Missing data shows as "–" or "unavailable", never as 0.**
+- **Security headers:** strict CSP (no inline scripts), DENY framing, HSTS, and noindex on every response. robots.txt disallows everything. All API keys stay server-side.
+- **Tests:** 10 API tests run against real Postgres with mocked Google and dev.to. They cover auth, CSRF, cron secret, idempotent re-sync, totals, realtime, indexing and permission errors.
+- **Browser test** of the built app, with mocked data:
+  - login, wrong password, every page, re-check, sign-out (data returns 401 afterwards);
+  - no horizontal overflow at 1440 px or 390 px.
+- **Bug found during testing and fixed:** the Analytics sync failed with "duplicate key" when a day was synced twice. It now upserts, and a test covers it.
+
+Not done yet: the owner deploys it (SETUP.md); the Search Console and Analytics data depends on the service account being added (pending owner retry). The redirect from `cloudopsdesk.in/admin` to the new app will come in a separate PR after the new app is live.

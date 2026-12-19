@@ -1,0 +1,74 @@
+// CloudOpsDesk admin schema. Idempotent: applied on first use in each function instance.
+// Embedded as a JS string so Vercel bundles it with the functions.
+export const SCHEMA = `
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id_hash     text PRIMARY KEY,           -- sha256 of the cookie value; the raw id is never stored
+  csrf        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id          bigserial PRIMARY KEY,
+  ip          text NOT NULL,
+  ok          boolean NOT NULL,
+  at          timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_attempts_ip_at ON login_attempts (ip, at);
+
+CREATE TABLE IF NOT EXISTS sync_runs (
+  id          bigserial PRIMARY KEY,
+  source      text NOT NULL,              -- gsc | ga | inspection | devto
+  trigger     text NOT NULL,              -- cron | manual
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',  -- running | ok | error | skipped
+  rows        integer,
+  detail      text                        -- error message or note (never secrets)
+);
+CREATE INDEX IF NOT EXISTS sync_runs_source_started ON sync_runs (source, started_at DESC);
+
+-- Google Search Console (actual data). One row per day; site totals come from a query with no page/query dimension.
+CREATE TABLE IF NOT EXISTS gsc_site_daily (
+  date date PRIMARY KEY, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  synced_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS gsc_page_daily (
+  date date NOT NULL, page text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  PRIMARY KEY (date, page)
+);
+CREATE TABLE IF NOT EXISTS gsc_query_daily (
+  date date NOT NULL, query text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  PRIMARY KEY (date, query)
+);
+
+-- Google Analytics 4 (actual data, consented visitors only).
+CREATE TABLE IF NOT EXISTS ga_daily (
+  date date PRIMARY KEY, users integer NOT NULL, new_users integer NOT NULL, sessions integer NOT NULL, engaged_sessions integer NOT NULL,
+  page_views integer NOT NULL, leads integer NOT NULL, synced_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS ga_source_daily (
+  date date NOT NULL, source text NOT NULL, medium text NOT NULL, sessions integer NOT NULL, users integer NOT NULL, engaged_sessions integer NOT NULL, leads integer NOT NULL,
+  PRIMARY KEY (date, source, medium)
+);
+CREATE TABLE IF NOT EXISTS ga_page_daily (
+  date date NOT NULL, page text NOT NULL, views integer NOT NULL, users integer NOT NULL, leads integer NOT NULL,
+  PRIMARY KEY (date, page)
+);
+
+-- URL Inspection results (Google's own answer). Append-only history; latest row per URL is the current status.
+CREATE TABLE IF NOT EXISTS url_inspections (
+  id bigserial PRIMARY KEY, url text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(),
+  verdict text, coverage text, indexing_state text, robots_state text, page_fetch text,
+  last_crawl timestamptz, google_canonical text, user_canonical text, in_sitemap boolean, error text
+);
+CREATE INDEX IF NOT EXISTS url_inspections_url_checked ON url_inspections (url, checked_at DESC);
+
+-- dev.to article stats, one snapshot per day.
+CREATE TABLE IF NOT EXISTS devto_daily (
+  date date NOT NULL, article_id bigint NOT NULL, title text NOT NULL, url text NOT NULL, published boolean NOT NULL,
+  published_at timestamptz, views integer, reactions integer NOT NULL, comments integer NOT NULL,
+  PRIMARY KEY (date, article_id)
+);
+`;
