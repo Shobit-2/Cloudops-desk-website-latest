@@ -10,6 +10,8 @@ import * as authLogin from '../lib/routes/auth/login.js';
 import * as authLogout from '../lib/routes/auth/logout.js';
 import * as authMe from '../lib/routes/auth/me.js';
 import * as cronSync from '../lib/routes/cron/sync.js';
+import * as cronAudit from '../lib/routes/cron/audit.js';
+import * as dataAudit from '../lib/routes/data/audit.js';
 import * as dataDevto from '../lib/routes/data/devto.js';
 import * as dataIndexing from '../lib/routes/data/indexing.js';
 import * as dataSearch from '../lib/routes/data/search.js';
@@ -21,8 +23,8 @@ import { SECURITY_HEADERS } from '../lib/http.js';
 export const ROUTES = {
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
-  'cron/sync': cronSync,
-  'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/search': dataSearch, 'data/traffic': dataTraffic,
+  'cron/sync': cronSync, 'cron/audit': cronAudit,
+  'data/audit': dataAudit, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/search': dataSearch, 'data/traffic': dataTraffic,
   integrations, sync,
 };
 

@@ -1,6 +1,6 @@
-// Manual "Sync now" from the Integrations page: POST /api/sync?source=gsc|ga|inspection|devto|all
+// Manual "Sync now": POST /api/sync?source=gsc|ga|inspection|devto|crawl|pagespeed|all|audit
 import { requireSession } from '../auth.js';
-import { runAll, runSource, SOURCES } from '../sync.js';
+import { GROUPS, runAll, runSource, SOURCES } from '../sync.js';
 import { fail, json, safe } from '../http.js';
 
 export const POST = safe(async (request) => {
@@ -8,6 +8,7 @@ export const POST = safe(async (request) => {
   if (s instanceof Response) return s;
   const source = new URL(request.url).searchParams.get('source');
   if (source === 'all') return json({ results: await runAll('manual') });
+  if (source === 'audit') return json({ results: await runAll('manual', 50_000, GROUPS.audit) });
   if (!SOURCES[source]) return fail(400, 'Unknown source');
   return json({ results: [await runSource(source, 'manual', Date.now() + 50_000)] });
 });

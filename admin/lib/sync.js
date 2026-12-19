@@ -4,13 +4,20 @@ import { syncGsc, gscConfigured } from './sources/gsc.js';
 import { syncGa, gaConfigured } from './sources/ga.js';
 import { syncInspection, inspectionConfigured } from './sources/inspection.js';
 import { syncDevto, devtoConfigured } from './sources/devto.js';
+import { syncCrawl } from './sources/crawl.js';
+import { syncPagespeed, pagespeedConfigured } from './sources/pagespeed.js';
 
 export const SOURCES = {
   gsc: { name: 'Google Search Console', run: syncGsc, configured: gscConfigured },
   ga: { name: 'Google Analytics 4', run: syncGa, configured: gaConfigured },
   inspection: { name: 'URL Inspection (index status)', run: syncInspection, configured: inspectionConfigured },
   devto: { name: 'dev.to', run: syncDevto, configured: devtoConfigured },
+  crawl: { name: 'Site crawler (technical audit)', run: syncCrawl, configured: () => true },
+  pagespeed: { name: 'PageSpeed Insights', run: syncPagespeed, configured: pagespeedConfigured },
 };
+
+// Two daily cron jobs share the 60 s function limit: data sources, then the audit an hour later.
+export const GROUPS = { data: ['gsc', 'ga', 'devto', 'inspection'], audit: ['crawl', 'pagespeed'] };
 
 export async function runSource(key, trigger, deadline) {
   const src = SOURCES[key];
@@ -23,7 +30,7 @@ export async function runSource(key, trigger, deadline) {
   }
   const [{ id }] = await sql`INSERT INTO sync_runs (source, trigger) VALUES (${key}, ${trigger}) RETURNING id`;
   try {
-    const r = await src.run({ deadline });
+    const r = await src.run({ deadline, trigger });
     await sql`UPDATE sync_runs SET status = 'ok', finished_at = now(), rows = ${r.rows}, detail = ${r.detail || null} WHERE id = ${id}`;
     return { source: key, status: 'ok', ...r };
   } catch (e) {
@@ -34,10 +41,10 @@ export async function runSource(key, trigger, deadline) {
 }
 
 // Cron: every source in turn, within the function's time budget. Inspection goes last because it can use the remaining time.
-export async function runAll(trigger, budgetMs = 50_000) {
+export async function runAll(trigger, budgetMs = 50_000, keys = GROUPS.data) {
   const deadline = Date.now() + budgetMs;
   const out = [];
-  for (const key of ['gsc', 'ga', 'devto', 'inspection']) {
+  for (const key of keys) {
     if (Date.now() > deadline - 5000) { out.push({ source: key, status: 'deferred' }); continue; }
     out.push(await runSource(key, trigger, deadline));
   }

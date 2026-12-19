@@ -20,6 +20,16 @@ const INFO = {
     freshness: 'Daily, least recently checked URLs first (quota 2,000/day). Single URLs can be re-checked on demand.',
     gives: "Google's index status, coverage reason, last crawl and chosen canonical for each sitemap URL.",
   },
+  crawl: {
+    needs: 'Nothing: it reads the public site like a search engine.',
+    freshness: 'Daily (about 03:30 UTC), plus "Run audit now" and single-page re-checks.',
+    gives: 'Status codes, redirects, titles, descriptions, canonicals, noindex, headings, images, structured data, broken links and orphan pages for every sitemap URL (actual, own crawler).',
+  },
+  pagespeed: {
+    needs: 'Env: PAGESPEED_API_KEY (free key from Google Cloud with the PageSpeed Insights API enabled). Without a key Google answers 429.',
+    freshness: 'Daily, a few pages per run (each test takes 10-30 s): never-tested pages first, then the oldest.',
+    gives: 'Mobile Lighthouse score, LCP, CLS, TBT (lab), plus real-user Core Web Vitals when Google has enough data for the page.',
+  },
   devto: {
     needs: 'Env: DEVTO_API_KEY.',
     freshness: 'Daily snapshot.',
@@ -28,7 +38,6 @@ const INFO = {
 };
 
 const PLANNED = [
-  { key: 'pagespeed', name: 'PageSpeed Insights', status: 'planned', gives: 'Lab Core Web Vitals per page (free API key).', phase: 3 },
   { key: 'bing', name: 'Bing Webmaster Tools', status: 'planned', gives: 'Bing search keywords and inbound links Bing knows about (free API key; partial backlink data).', phase: 6 },
   { key: 'keywords', name: 'Keyword research provider', status: 'needs approval', gives: 'Search volume and difficulty (estimates, paid). Costs to be documented before connecting.', phase: 6 },
   { key: 'backlinks', name: 'Backlink provider', status: 'needs approval', gives: 'Full backlink index (paid). Costs to be documented before connecting.', phase: 6 },
