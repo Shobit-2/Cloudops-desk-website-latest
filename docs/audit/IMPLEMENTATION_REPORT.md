@@ -856,3 +856,17 @@ Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), th
   - invented "250%" flagged;
   - turning a recommendation into a task, and a duplicate refused.
 - **Browser check:** generate, evidence, "Add as task" then visible in Tasks, 390 px, using the mocked provider. No real AI calls were made in testing.
+
+### SEO Command Center: code testing after Phase 7 (19 Dec 2026)
+
+- **Code checks on the merged branch:**
+  - `npm test` 69/69;
+  - `npm audit`: 0 vulnerabilities;
+  - ESLint (temporary config, not committed): no undefined variables, unused code, unreachable code, missing keys or hook-rule problems, including hook dependencies;
+  - every route checked for its guard: session (plus CSRF on writes), cron secret, or OAuth state.
+- **Live Phase 7 check:** one recommendations run on the free route.
+  - Groq `openai/gpt-oss-120b` answered in 3.1 s from 65 stored figures.
+  - All 8 recommendations cited valid figures; none were dropped.
+  - The evidence shown was the stored facts.
+  - The run is cached for 24 hours.
+- **Fixed:** the number checker read "position 30," as "30,". A comma now counts only as a thousands separator. Test added.
