@@ -18,13 +18,21 @@ export async function trafficMore(days) {
   const sql = db();
   const [w, { status, checkedAt }] = await Promise.all([window('ga_dim_daily', days), gaDimStatus()]);
   if (!w) return { empty: true, status, checkedAt };
-  const [cur, prev, ai, funnelData] = await Promise.all([
+  const [cur, prev, ai, funnelData, holes] = await Promise.all([
     sum(sql, w.start, w.end),
     w.comparable ? sum(sql, w.prevStart, w.prevEnd) : [],
     sql`SELECT source, medium, sum(sessions)::int AS sessions, sum(engaged_sessions)::int AS engaged, sum(leads)::int AS leads
       FROM ga_source_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2`,
     funnel(days),
+    // Days with Analytics sessions but no row for a session breakdown: a hole left by a failed breakdown sync (audit
+    // DA-06). Such a breakdown is shown as incomplete, not as fully available.
+    sql`SELECT d.dim, count(*)::int AS days, min(g.date)::text AS first, max(g.date)::text AS last
+      FROM ga_daily g CROSS JOIN unnest(${Object.keys(GA_DIMS).filter((k) => GA_DIMS[k].sessions)}::text[]) AS d(dim)
+      WHERE g.date BETWEEN ${w.start} AND ${w.end} AND g.sessions > 0
+        AND NOT EXISTS (SELECT 1 FROM ga_dim_daily x WHERE x.dim = d.dim AND x.date = g.date)
+      GROUP BY 1`,
   ]);
+  const hole = new Map(holes.map((h) => [h.dim, h]));
   const p = new Map(prev.map((r) => [`${r.dim}\u0000${r.value}`, r]));
   const dims = {};
   for (const [dim, spec] of Object.entries(GA_DIMS)) {
@@ -40,7 +48,9 @@ export async function trafficMore(days) {
       };
     }).sort((a, b) => (b.sessions ?? 0) - (a.sessions ?? 0) || b.leads - a.leads);
     // available: true/false from the latest sync; null if no sync has tried this breakdown yet.
-    dims[dim] = { available: st ? st.ok : null, missing: Boolean(st?.missing), error: st && !st.ok ? st.error : null, rows };
+    const h = hole.get(dim);
+    dims[dim] = { available: st ? st.ok : null, missing: Boolean(st?.missing), error: st && !st.ok ? st.error : null, rows,
+      complete: !h, missingDays: h ? { days: h.days, first: h.first, last: h.last } : null };
   }
   return {
     window: w, checkedAt, dims, funnel: funnelData,

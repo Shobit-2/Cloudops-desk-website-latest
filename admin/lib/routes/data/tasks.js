@@ -5,6 +5,7 @@ import { requireSession } from '../../auth.js';
 import { db } from '../../db.js';
 import { PRIORITIES, TASK_STATUSES, syncTasks, taskList } from '../../content.js';
 import { fail, json, readJson, safe } from '../../http.js';
+import { isRealDate } from '../../dates.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // Validates the editable fields; returns { error } or the clean subset that was sent.
@@ -26,7 +27,8 @@ export function cleanTask(t, { creating = false } = {}) {
   if ('status' in t) { if (!TASK_STATUSES.includes(t.status)) return { error: 'Unknown status.' }; out.status = t.status; }
   if ('priority' in t) { if (!PRIORITIES.includes(t.priority)) return { error: 'Unknown priority.' }; out.priority = t.priority; }
   if ('due_date' in t) {
-    if (t.due_date != null && t.due_date !== '' && (typeof t.due_date !== 'string' || !DATE.test(t.due_date) || Number.isNaN(Date.parse(t.due_date)))) return { error: 'Due date must be YYYY-MM-DD.' };
+    if (t.due_date != null && t.due_date !== '' && (typeof t.due_date !== 'string' || !DATE.test(t.due_date))) return { error: 'Due date must be YYYY-MM-DD.' };
+    if (t.due_date && !isRealDate(t.due_date)) return { error: `Due date ${t.due_date} does not exist in the calendar.` };
     out.due_date = t.due_date || null;
   }
   if (creating && 'origin_key' in t && t.origin_key != null) {

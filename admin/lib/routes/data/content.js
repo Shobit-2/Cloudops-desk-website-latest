@@ -4,6 +4,7 @@ import { requireSession } from '../../auth.js';
 import { db } from '../../db.js';
 import { CONTENT_STATUSES, calendar, contentIdeas, contentInventory } from '../../content.js';
 import { fail, json, readJson, safe } from '../../http.js';
+import { isRealDate } from '../../dates.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function cleanItem(t, { creating = false } = {}) {
@@ -26,7 +27,8 @@ export function cleanItem(t, { creating = false } = {}) {
   }
   if ('status' in t) { if (!CONTENT_STATUSES.includes(t.status)) return { error: 'Unknown status.' }; out.status = t.status; }
   if ('planned_date' in t) {
-    if (t.planned_date && (typeof t.planned_date !== 'string' || !DATE.test(t.planned_date) || Number.isNaN(Date.parse(t.planned_date)))) return { error: 'Date must be YYYY-MM-DD.' };
+    if (t.planned_date && (typeof t.planned_date !== 'string' || !DATE.test(t.planned_date))) return { error: 'Date must be YYYY-MM-DD.' };
+    if (t.planned_date && !isRealDate(t.planned_date)) return { error: `Date ${t.planned_date} does not exist in the calendar.` };
     out.planned_date = t.planned_date || null;
   }
   if (creating && t.origin_key != null) {

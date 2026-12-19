@@ -7,6 +7,7 @@
 //   further failures down; they never block the right password (audit COD-001: no one can lock the owner out).
 // - Changing ADMIN_PASSWORD ends every session.
 import crypto from 'node:crypto';
+import net from 'node:net';
 import { db, ensureSchema } from './db.js';
 import { clientIp, cookie, fail } from './http.js';
 
@@ -22,7 +23,15 @@ const safeEqual = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
 const pwTag = () => hex(`pw-tag:${process.env.ADMIN_PASSWORD}`).slice(0, 16);
 
 // Rate-limit key: IPv4 as is, IPv6 by its /64 network (one client usually controls a whole /64).
+// An IPv4-mapped IPv6 address (::ffff:1.2.3.4 or ::ffff:102:304) is that IPv4 client, bucketed alone (audit SEC-02).
 export function ipBucket(ip) {
+  ip = String(ip || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  const mapped = /^(?:0{0,4}:){0,4}:?(?:0{0,4}:)?ffff:(?:(\d{1,3}(?:\.\d{1,3}){3})|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/.exec(ip);
+  if (mapped && net.isIPv6(ip)) {
+    if (mapped[1]) return mapped[1];
+    const a = parseInt(mapped[2], 16), b = parseInt(mapped[3], 16);
+    return [a >> 8, a & 255, b >> 8, b & 255].join('.');
+  }
   if (!ip.includes(':')) return ip;
   const [head, tail = ''] = ip.toLowerCase().split('::');
   const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];

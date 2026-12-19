@@ -106,6 +106,7 @@ export default function App() {
   const [route, setRoute] = useState(parseHash);
   const [days, setDays] = useState(() => Number(localStorage.getItem('cod-days')) || 28);
   const [menu, setMenu] = useState(false);
+  const [logoutErr, setLogoutErr] = useState(null);
 
   // Only a 401 means "signed out"; a server or network failure is shown as such, not as the login form (audit COD-039).
   const check = useCallback(() => api('/api/auth/me').then(
@@ -141,7 +142,14 @@ export default function App() {
   if (!auth.signedIn) return <Login onDone={check} setup={auth.setup} />;
 
   const current = ALL.find((i) => i.id === route.page);
-  const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
+  // Signed out only once the server confirms (or the session is already gone: 401). On any other failure the session
+  // may still be valid, so the user stays signed in and sees why (audit SEC-04).
+  const logout = async () => {
+    setLogoutErr(null);
+    try { await api('/api/auth/logout', { method: 'POST' }); }
+    catch (e) { if (e.status !== 401) { setLogoutErr(`Sign-out failed: ${e.message || 'request failed'}. You are still signed in; try again.`); return; } }
+    setCsrf(null); setAuth({ checked: true, signedIn: false });
+  };
   const showPeriod = !!current?.period; // every page that reads `days` sets period: true in NAV
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
   const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors }[route.page];
@@ -172,7 +180,8 @@ export default function App() {
             </div>
           )}
           {showPeriod && days === 1 && !HOURLY_PAGES.includes(route.page) && <span className="note" role="note">24 h is on Search and Traffic; this page shows 7 days.</span>}
-          <button className="btn small" onClick={logout}>Sign out</button>
+          {logoutErr && <span className="note err" role="alert">{logoutErr}</span>}
+          <button className="btn small" onClick={logout}>{logoutErr ? 'Retry sign out' : 'Sign out'}</button>
         </header>
         <main className="content" ref={mainRef} tabIndex={-1}>
           <PageBoundary key={route.page}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
