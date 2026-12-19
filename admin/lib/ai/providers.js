@@ -72,7 +72,7 @@ export async function fetchModels(provider, key) {
   return list
     .filter((m) => m.active !== false)
     .filter((m) => provider !== 'openai' || /^(gpt-|o\d|chatgpt-)/.test(m.id))
-    .filter((m) => !/whisper|tts|embed|guard|moderation|transcribe|image|realtime|audio/i.test(m.id))
+    .filter((m) => !/whisper|tts|orpheus|playai|embed|guard|moderation|transcribe|image|realtime|audio/i.test(m.id))
     .map((m) => ({ id: m.id, name: null, context: m.context_window ?? null, free: null, priceIn: null, priceOut: null }));
 }
 
