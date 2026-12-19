@@ -84,7 +84,10 @@ export default function Integrations() {
               <dt>Gives</dt><dd>{s.gives}</dd>
               <dt>Last successful sync</dt><dd>{s.lastOk ? `${dateTime(s.lastOk)} (${ago(s.lastOk)})` : 'never'}</dd>
               <dt>Last run</dt><dd>{s.lastRun ? `${s.lastRun.status} · ${s.lastRun.trigger} · ${dateTime(s.lastRun.started_at)}${s.lastRun.rows != null ? ` · ${num(s.lastRun.rows)} rows` : ''}${s.lastRun.status === 'ok' && s.lastRun.detail ? ` · ${s.lastRun.detail}` : ''}` : '–'}</dd>
-              <dt>Last error</dt><dd style={{ color: s.lastError ? 'var(--bad)' : undefined }}>{s.lastError ? `${dateTime(s.lastError.finished_at)}: ${s.lastError.detail}` : 'none'}</dd>
+              <dt>Last error</dt>{(() => {
+                const stale = s.lastError && s.lastOk && new Date(s.lastOk) > new Date(s.lastError.finished_at);
+                return <dd style={{ color: s.lastError && !stale ? 'var(--bad)' : undefined }} className={stale ? 'note' : undefined}>{s.lastError ? `${stale ? 'Resolved (a later sync succeeded). ' : ''}${dateTime(s.lastError.finished_at)}: ${s.lastError.detail}` : 'none'}</dd>;
+              })()}
               <dt>Freshness</dt><dd>{s.freshness}</dd>
               <dt>Needs</dt><dd>{s.needs}</dd>
             </dl>

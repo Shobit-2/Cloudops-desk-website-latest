@@ -104,3 +104,21 @@ test('missing scopes are refused and the token revoked; disconnect revokes and f
   assert.equal((await call('integrations')).body.google.mode, 'service_account');
   delete process.env.GOOGLE_OAUTH_CLIENT_ID; delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
 });
+
+test('a token cached before connecting is not reused after another instance connects', async () => {
+  process.env.GOOGLE_OAUTH_CLIENT_ID = 'cid.apps.googleusercontent.com'; process.env.GOOGLE_OAUTH_CLIENT_SECRET = 'csecret';
+  const { resetGoogleToken } = await import('../lib/google.js');
+  resetGoogleToken();
+  mockState.oauth.calls = [];
+  await call('sync?source=gsc', 'POST'); // service account token now cached
+  assert.ok(!mockState.oauth.calls.some((c) => c.grant === 'refresh_token'));
+  // Simulate the connect finishing in a different function instance: no resetGoogleToken() here.
+  const state = new URL((await call('google/connect', 'POST')).body.url).searchParams.get('state');
+  const { finishAuth } = await import('../lib/googleOauth.js');
+  await finishAuth(new Request(`${ORIGIN}/api/google/callback`), { state, code: 'good-code' });
+  mockState.oauth.calls = [];
+  await call('sync?source=gsc', 'POST');
+  assert.ok(mockState.oauth.calls.some((c) => c.grant === 'refresh_token'), 'switched to the user token without waiting for expiry');
+  await call('google/disconnect', 'POST');
+  delete process.env.GOOGLE_OAUTH_CLIENT_ID; delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+});
