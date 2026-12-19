@@ -13,6 +13,7 @@ export const GET = safe(async (request) => {
   if (s instanceof Response) return s;
   await ensureSchema();
   const states = Object.fromEntries((await db()`SELECT * FROM ai_provider_state`).map((r) => [r.provider, r]));
+  const cooling = await db()`SELECT provider, model, cooldown_until FROM ai_model_cooldowns WHERE cooldown_until > now() ORDER BY model`;
   const providers = await Promise.all(Object.entries(PROVIDERS).map(async ([key, p]) => {
     const [ready, models] = await Promise.all([providerReady(key), cachedModels(key)]);
     const st = states[key] || {};
@@ -23,6 +24,7 @@ export const GET = safe(async (request) => {
       models: models ? models.models.map((m) => ({ ...m, paid: isPaid(key, m.id, m) })) : null, modelsFetchedAt: models?.fetched_at || null,
       limits: st.limits || null, limitsAt: st.limits_at || null,
       cooldownUntil: st.cooldown_until && new Date(st.cooldown_until) > new Date() ? st.cooldown_until : null,
+      modelCooldowns: cooling.filter((c) => c.provider === key).map((c) => ({ model: c.model, until: c.cooldown_until })),
       lastTest: st.last_test_at ? { at: st.last_test_at, ok: st.last_test_ok, detail: st.last_test_detail } : null,
     };
   }));

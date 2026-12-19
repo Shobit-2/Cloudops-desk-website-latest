@@ -15,12 +15,14 @@ export const GET = safe(async (request) => {
           count(*) FILTER (WHERE status = 'error')::int AS errors, count(*) FILTER (WHERE status = 'skipped')::int AS skipped,
           sum(prompt_tokens)::int AS prompt_tokens, sum(completion_tokens)::int AS completion_tokens,
           sum(cost_usd)::float AS cost_usd, count(*) FILTER (WHERE status = 'ok' AND cost_usd IS NULL)::int AS cost_unknown,
+          count(*) FILTER (WHERE cost_estimated)::int AS cost_estimated, coalesce(sum(cost_usd) FILTER (WHERE cost_estimated), 0)::float AS estimated_usd,
+          count(*) FILTER (WHERE status = 'reserved')::int AS in_progress,
           bool_or(paid) AS paid, round(avg(latency_ms) FILTER (WHERE status = 'ok'))::int AS avg_latency_ms
         FROM ai_requests WHERE at > ${since} GROUP BY 1, 2 ORDER BY 3 DESC`,
     sql`SELECT task, count(*) FILTER (WHERE status = 'ok')::int AS ok, count(*)::int AS attempts FROM ai_requests WHERE at > ${since} GROUP BY 1 ORDER BY 2 DESC`,
     sql`SELECT at::date::text AS date, provider, count(*) FILTER (WHERE status = 'ok')::int AS ok, (sum(prompt_tokens) + sum(completion_tokens))::int AS tokens
         FROM ai_requests WHERE at > ${since} GROUP BY 1, 2 ORDER BY 1`,
-    sql`SELECT at, task, provider, model, status, http_status, detail FROM ai_requests WHERE at > ${since} AND status <> 'ok' ORDER BY at DESC LIMIT 25`,
+    sql`SELECT at, task, provider, model, status, http_status, detail, cost_usd::float AS cost_usd, cost_estimated FROM ai_requests WHERE at > ${since} AND status <> 'ok' ORDER BY at DESC LIMIT 25`,
     sql`SELECT count(*)::int AS entries FROM ai_cache WHERE expires_at > now()`,
   ]);
   return json({ days, byProvider, byTask, daily, errors, cacheEntries: cache[0].entries });

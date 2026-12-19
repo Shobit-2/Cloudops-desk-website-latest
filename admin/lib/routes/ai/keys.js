@@ -22,5 +22,6 @@ export const POST = safe(async (request) => {
   }
   // A new key gets a fresh start: clear any cooldown and the old test result.
   await db()`DELETE FROM ai_provider_state WHERE provider = ${provider}`;
+  await db()`DELETE FROM ai_model_cooldowns WHERE provider = ${provider}`;
   return json({ ok: true });
 });

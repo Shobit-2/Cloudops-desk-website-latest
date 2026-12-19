@@ -142,6 +142,15 @@ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pw_tag text;
 -- The Google consent flow is tied to the browser that started it (a SameSite=Lax cookie), see googleOauth.js.
 ALTER TABLE google_oauth_states ADD COLUMN IF NOT EXISTS binding text;
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS content_inlinks integer; -- links from other pages' main content (menus and footer excluded)
+-- AI spending (final audit AI-01, AI-02): a paid call reserves its maximum estimated cost before it is sent (status
+-- 'reserved') and is settled to the real cost afterwards. When the real cost is unknown (no usage data, failure,
+-- timeout), the estimate stays and cost_estimated is true.
+ALTER TABLE ai_requests ADD COLUMN IF NOT EXISTS cost_estimated boolean NOT NULL DEFAULT false;
+-- AI rate-limit cooldowns per provider and model (final audit AI-06). ai_provider_state.cooldown_until is kept for
+-- account-wide limits only.
+CREATE TABLE IF NOT EXISTS ai_model_cooldowns (
+  provider text NOT NULL, model text NOT NULL, cooldown_until timestamptz NOT NULL, PRIMARY KEY (provider, model)
+);
 
 -- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
 CREATE TABLE IF NOT EXISTS tasks (
