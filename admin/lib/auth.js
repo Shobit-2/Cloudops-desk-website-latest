@@ -26,6 +26,19 @@ export async function login(request, { username, password }) {
   if (!authConfigured()) return { status: 503, error: 'Login is not configured: set ADMIN_PASSWORD (at least 12 characters).' };
   await ensureSchema();
   const sql = db();
+  const check = await checkPassword(request, username, password);
+  if (check) return check;
+  const id = crypto.randomBytes(32).toString('base64url');
+  const csrf = crypto.randomBytes(24).toString('base64url');
+  await sql`INSERT INTO sessions (id_hash, csrf, expires_at) VALUES (${hex(id)}, ${csrf}, now() + make_interval(hours => ${SESSION_HOURS}))`;
+  await sql`DELETE FROM sessions WHERE expires_at < now()`;
+  return { status: 200, csrf, setCookie: sessionCookie(id, SESSION_HOURS * 3600) };
+}
+
+// Shared by login and by sensitive actions (saving API keys): rate-limited, constant-time.
+// Returns null when the credentials are right, otherwise { status, error }.
+async function checkPassword(request, username, password) {
+  const sql = db();
   const ip = clientIp(request);
   const [{ ipFails, allFails }] = await sql`
     SELECT count(*) FILTER (WHERE ip = ${ip})::int AS "ipFails", count(*)::int AS "allFails"
@@ -43,11 +56,13 @@ export async function login(request, { username, password }) {
     await new Promise((r) => setTimeout(r, 600));
     return { status: 401, error: 'Wrong user name or password.' };
   }
-  const id = crypto.randomBytes(32).toString('base64url');
-  const csrf = crypto.randomBytes(24).toString('base64url');
-  await sql`INSERT INTO sessions (id_hash, csrf, expires_at) VALUES (${hex(id)}, ${csrf}, now() + make_interval(hours => ${SESSION_HOURS}))`;
-  await sql`DELETE FROM sessions WHERE expires_at < now()`;
-  return { status: 200, csrf, setCookie: sessionCookie(id, SESSION_HOURS * 3600) };
+  return null;
+}
+
+export async function confirmPassword(request, password) {
+  await ensureSchema();
+  const r = await checkPassword(request, process.env.ADMIN_USER || 'admin', password);
+  return r && r.status === 401 ? { status: 403, error: 'Wrong password.' } : r;
 }
 
 export async function logout(request) {

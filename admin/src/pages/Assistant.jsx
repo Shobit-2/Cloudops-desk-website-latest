@@ -1,0 +1,172 @@
+import { useEffect, useState } from 'react';
+import { api, dateTime, num, pos } from '../lib.js';
+import { useData } from '../useData.js';
+import { Empty, Loading, Panel, Table } from '../components/ui.jsx';
+
+const TABS = [['recommendations', 'Recommendations'], ['keywords', 'Keyword groups'], ['content', 'Page analysis'], ['chatbot', 'Ask']];
+const PRIORITY = { high: 'bad', medium: 'warn', low: 'neutral' };
+
+function Meta({ r, onRefresh, busy }) {
+  if (!r) return null;
+  return (
+    <div className="ai-meta">
+      <span>Answered by <b>{r.provider}</b> · {r.model}{r.cached ? ` · saved answer from ${dateTime(r.createdAt)}` : ''}</span>
+      {r.attempts?.some((a) => a.status !== 'ok') && <span className="note">Fallback used: {r.attempts.filter((a) => a.status !== 'ok').map((a) => `${a.provider} ${a.status}`).join(', ')}</span>}
+      {onRefresh && <button className="btn small" disabled={busy} onClick={onRefresh}>{busy ? 'Working…' : 'Ask again'}</button>}
+    </div>
+  );
+}
+
+function Failure({ error }) {
+  if (!error) return null;
+  const attempts = error.body?.attempts;
+  return (
+    <div className={`state ${error.status === 503 ? 'perm' : 'error'}`} role="alert">
+      <h3>{error.status === 503 ? 'No AI answer' : 'Request failed'}</h3>
+      <p style={{ margin: 0 }}>{error.message}</p>
+      {attempts?.length > 0 && <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>{attempts.map((a, i) => <li key={i}>{a.provider} · {a.model}: {a.status}{a.detail ? ` (${a.detail})` : ''}</li>)}</ul>}
+      <p style={{ margin: '8px 0 0' }}><a href="#/ai-settings">AI providers →</a></p>
+    </div>
+  );
+}
+
+function useTask(task) {
+  const [state, setState] = useState({ busy: false, result: null, error: null });
+  const run = async (extra = {}, force = false) => {
+    setState((s) => ({ ...s, busy: true, error: null }));
+    try { setState({ busy: false, error: null, result: await api('/api/ai/run', { method: 'POST', body: { task, force, ...extra } }) }); }
+    catch (error) { setState((s) => ({ ...s, busy: false, error })); }
+  };
+  return { ...state, run };
+}
+
+function Recommendations() {
+  const t = useTask('recommendations');
+  const r = t.result;
+  return (
+    <Panel title="SEO recommendations from your data" actions={!r && <button className="btn primary small" disabled={t.busy} onClick={() => t.run()}>{t.busy ? 'Working…' : 'Generate'}</button>}>
+      {!r && !t.busy && !t.error && <p className="note" style={{ margin: 0 }}>Uses the stored Search Console, index status and Analytics figures for the last 28 days. Saved for 24 hours, so repeat views cost nothing.</p>}
+      {t.busy && !r && <Loading />}
+      <Failure error={t.error} />
+      {r && <>
+        <Meta r={r} busy={t.busy} onRefresh={() => t.run({}, true)} />
+        {r.recommendations ? (
+          <ul className="attn">{r.recommendations.map((x, i) => (
+            <li key={i}><span className={`pill ${PRIORITY[x.priority] || 'neutral'}`}>{x.priority || '–'}</span>
+              <div className="t"><b>{x.title}</b>
+                <div className="note"><b>Evidence:</b> {x.evidence}</div>
+                <div className="note"><b>Action:</b> {x.action}</div>
+                {x.expected_benefit && <div className="note"><b>Why:</b> {x.expected_benefit}</div>}
+              </div></li>))}
+          </ul>
+        ) : <pre className="ai-text">{r.raw}</pre>}
+      </>}
+    </Panel>
+  );
+}
+
+function Keywords() {
+  const t = useTask('keywords');
+  const r = t.result;
+  return (
+    <Panel pad={!r?.groups} title="Search topics (real Search Console searches, last 90 days)" actions={!r && <button className="btn primary small" disabled={t.busy} onClick={() => t.run()}>{t.busy ? 'Working…' : 'Group searches'}</button>}>
+      {!r && !t.busy && !t.error && <p className="note" style={{ margin: 0 }}>The AI only groups searches that already brought impressions. Impressions and clicks are counted from Search Console, not from the AI. No search volumes are estimated.</p>}
+      {t.busy && !r && <Loading />}
+      <Failure error={t.error} />
+      {r?.empty && <Empty title="No Search Console data yet" />}
+      {r && !r.empty && <>
+        <div className="panel-b" style={{ paddingBottom: 0 }}><Meta r={r} busy={t.busy} onRefresh={() => t.run({}, true)} /></div>
+        {r.groups ? <Table rows={r.groups.map((g, i) => ({ ...g, key: i }))} csvName="keyword-groups" searchKeys={['topic', 'target_page']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
+          { key: 'topic', label: 'Topic', wrap: true, render: (g) => <><b>{g.topic}</b>{g.intent && <> <span className="pill neutral">{g.intent}</span></>}{g.note && <div className="note">{g.note}</div>}</> },
+          { key: 'queries', label: 'Searches', wrap: true, sortValue: (g) => g.queries.length, render: (g) => g.queries.map((q) => `${q.query} (${num(q.impressions)}, pos ${pos(q.position)})`).join(', '), csv: (g) => g.queries.map((q) => q.query).join('; ') },
+          { key: 'impressions', label: 'Impressions', num: true, render: (g) => num(g.impressions), tip: 'Sum from Search Console for the searches in this group.' },
+          { key: 'clicks', label: 'Clicks', num: true, render: (g) => num(g.clicks) },
+          { key: 'target_page', label: 'Page to rank', wrap: true },
+        ]} /> : <pre className="ai-text panel-b">{r.raw}</pre>}
+      </>}
+    </Panel>
+  );
+}
+
+function Content() {
+  const pages = useData('/api/data/indexing');
+  const [url, setUrl] = useState('');
+  const t = useTask('content');
+  const r = t.result;
+  const a = r?.analysis;
+  const urls = (pages.data?.urls || []).map((u) => u.url).sort();
+  return (
+    <Panel title="Analyse one page" actions={<>
+      {urls.length ? (
+        <select className="input" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Page"><option value="">Choose a page…</option>{urls.map((u) => <option key={u} value={u}>{new URL(u).pathname}</option>)}</select>
+      ) : <input className="input" placeholder="https://cloudopsdesk.in/…" value={url} onChange={(e) => setUrl(e.target.value.trim())} aria-label="Page URL" />}
+      <button className="btn primary small" disabled={!url || t.busy} onClick={() => t.run({ url })}>{t.busy ? 'Working…' : 'Analyse'}</button>
+    </>}>
+      {!r && !t.busy && !t.error && <p className="note" style={{ margin: 0 }}>Reads the live page (sitemap pages only) and its Search Console figures, then suggests a title, meta description and fixes. Nothing is changed on the site.</p>}
+      {t.busy && <Loading />}
+      <Failure error={t.error} />
+      {r && !t.busy && <>
+        <Meta r={r} busy={t.busy} onRefresh={() => t.run({ url: r.url }, true)} />
+        <dl className="facts">
+          <dt>Current title</dt><dd>{r.page.title || '–'} <span className="note">({r.page.title.length} chars)</span></dd>
+          {a?.title_suggestion && <><dt>Suggested title</dt><dd>{a.title_suggestion} <span className="note">({a.title_suggestion.length} chars)</span></dd></>}
+          <dt>Current description</dt><dd>{r.page.description || '–'} <span className="note">({r.page.description.length} chars)</span></dd>
+          {a?.meta_description_suggestion && <><dt>Suggested description</dt><dd>{a.meta_description_suggestion} <span className="note">({a.meta_description_suggestion.length} chars)</span></dd></>}
+          <dt>H1</dt><dd>{r.page.h1.join(' / ') || '–'}</dd>
+          <dt>Words</dt><dd>{num(r.page.words)}</dd>
+          <dt>Google, 28 days</dt><dd>{r.stats ? `${num(r.stats.impressions)} impressions · ${num(r.stats.clicks)} clicks · position ${pos(r.stats.position)}` : 'no Search Console data for this page'}</dd>
+          {a?.summary && <><dt>Summary</dt><dd>{a.summary}</dd></>}
+        </dl>
+        {a?.issues?.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Issues</h4><ul className="attn">{a.issues.map((x, i) => <li key={i}><div className="t"><b>{x.issue}</b><div className="note"><b>Evidence:</b> {x.evidence}</div><div className="note"><b>Fix:</b> {x.fix}</div></div></li>)}</ul></>}
+        {a?.missing_topics?.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Topics a visitor may expect</h4><ul>{a.missing_topics.map((m, i) => <li key={i}>{m}</li>)}</ul></>}
+        {!a && <pre className="ai-text">{r.raw}</pre>}
+      </>}
+    </Panel>
+  );
+}
+
+function Chat() {
+  const [msgs, setMsgs] = useState([]);
+  const [q, setQ] = useState('');
+  const [state, setState] = useState({ busy: false, error: null, last: null });
+  const send = async (e) => {
+    e.preventDefault();
+    if (!q.trim()) return;
+    const next = [...msgs, { role: 'user', content: q.trim() }];
+    setMsgs(next); setQ(''); setState({ busy: true, error: null, last: null });
+    try {
+      const r = await api('/api/ai/run', { method: 'POST', body: { task: 'chatbot', messages: next } });
+      setMsgs([...next, { role: 'assistant', content: r.answer }]); setState({ busy: false, error: null, last: r });
+    } catch (error) { setState({ busy: false, error, last: null }); }
+  };
+  return (
+    <Panel title="Ask about your SEO data" actions={msgs.length > 0 && <button className="btn small" onClick={() => { setMsgs([]); setState({ busy: false, error: null, last: null }); }}>New chat</button>}>
+      <p className="note" style={{ marginTop: 0 }}>Answers use the site's stored figures. Don't paste client names, contacts or other private details: free AI tiers may keep prompts.</p>
+      <div className="chat">
+        {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.content}</div>)}
+        {state.busy && <div className="bubble assistant"><span className="skel" style={{ display: 'inline-block', width: 120, height: 12 }} /></div>}
+      </div>
+      <Failure error={state.error} />
+      {state.last && <Meta r={state.last} />}
+      <form className="chat-form" onSubmit={send}>
+        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} maxLength={2000} placeholder="e.g. Which pages lost the most impressions this month?" aria-label="Question" />
+        <button className="btn primary" disabled={state.busy || !q.trim()}>Send</button>
+      </form>
+    </Panel>
+  );
+}
+
+export default function Assistant({ tab }) {
+  const [cur, setCur] = useState(TABS.some(([k]) => k === tab) ? tab : 'recommendations');
+  useEffect(() => { if (TABS.some(([k]) => k === tab)) setCur(tab); }, [tab]);
+  const Body = { recommendations: Recommendations, keywords: Keywords, content: Content, chatbot: Chat }[cur];
+  return (
+    <>
+      <div className="ai-banner">AI suggestions are generated from your stored data and can be wrong. Check them before changing the site. Nothing is published automatically.</div>
+      <div className="seg" role="tablist" style={{ marginBottom: 16 }}>
+        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={cur === k} className={cur === k ? 'on' : ''} onClick={() => setCur(k)}>{label}</button>)}
+      </div>
+      <Body />
+    </>
+  );
+}

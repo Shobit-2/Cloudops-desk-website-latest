@@ -24,6 +24,23 @@ In **cloudopsdesk-admin** → Settings → Environment Variables, Production, al
 
 Optional: `ADMIN_USER` (default `admin`).
 
+### AI providers (optional)
+
+The dashboard works fully without AI. To turn on the AI assistant, add any of these (Production, Sensitive):
+
+| Name | Value |
+|---|---|
+| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | The free-tier keys created on 19 Dec 2026 |
+| `OPENAI_API_KEY` | Optional. Paid: never used unless spending is allowed (below) |
+| `AI_DEFAULT_PROVIDER` / `AI_FALLBACK_PROVIDER` | `groq` / `gemini` (order of the default route) |
+| `AI_ALLOW_PAID_FALLBACK` | `false`. Set `true` only to allow **any** paid model (OpenAI, priced OpenRouter models) |
+| `AI_MONTHLY_BUDGET_USD` | e.g. `10`. Paid calls stop when the month's estimated spend reaches it |
+| `AI_KEYS_SECRET` | Optional, 32+ random characters. Lets you add or replace keys from the dashboard (stored encrypted) |
+| `AI_PAID_PROVIDERS` | Optional. Comma list, e.g. `gemini`, if you later turn on billing for Groq or Gemini |
+| `OLLAMA_BASE_URL` | Optional, local development only (e.g. `http://localhost:11434`) |
+
+The spending variables are read from Vercel only, so nobody can change them from the dashboard. After deploying, open **AI providers** and click **Test connection** on each provider. That lists the models each key can really use and checks one tiny free request (paid providers are only listed, never charged).
+
 ## 4. Domain (Claude in Chrome)
 
 > In the Vercel project "cloudopsdesk-admin" → Settings → Domains, add `admin.cloudopsdesk.in`. Show me the DNS record Vercel asks for. If the cloudopsdesk.in domain's DNS is managed by Vercel, it is added automatically; otherwise tell me which provider manages the DNS and the exact CNAME record to add, and wait for me.
@@ -46,6 +63,8 @@ After that, the data syncs automatically every day at about 02:30 UTC (Vercel Cr
 - Keys live only in Vercel env vars; the browser never receives them.
 
 ## Local development
+
+Local and Vercel use the same variable names. Put them in the repo-root `.env` (template: `.env.example`); `npm run dev:api` reads it, then `admin/.env.local` for local-only overrides.
 
 ```bash
 cd admin && npm install

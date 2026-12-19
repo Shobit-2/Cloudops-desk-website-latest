@@ -71,4 +71,27 @@ CREATE TABLE IF NOT EXISTS devto_daily (
   published_at timestamptz, views integer, reactions integer NOT NULL, comments integer NOT NULL,
   PRIMARY KEY (date, article_id)
 );
+-- AI gateway
+CREATE TABLE IF NOT EXISTS ai_settings (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS ai_keys (
+  provider text PRIMARY KEY, ciphertext text NOT NULL, iv text NOT NULL, tag text NOT NULL, last4 text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS ai_models (
+  provider text PRIMARY KEY, models jsonb NOT NULL, fetched_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS ai_provider_state (
+  provider text PRIMARY KEY, cooldown_until timestamptz, limits jsonb, limits_at timestamptz,
+  last_test_at timestamptz, last_test_ok boolean, last_test_detail text
+);
+CREATE TABLE IF NOT EXISTS ai_requests (
+  id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), task text NOT NULL, provider text NOT NULL, model text NOT NULL,
+  status text NOT NULL, http_status integer, prompt_tokens integer, completion_tokens integer,
+  cost_usd numeric(12,6), paid boolean NOT NULL DEFAULT false, latency_ms integer, detail text
+);
+CREATE INDEX IF NOT EXISTS ai_requests_at ON ai_requests (at);
+CREATE TABLE IF NOT EXISTS ai_cache (
+  hash text PRIMARY KEY, task text NOT NULL, provider text NOT NULL, model text NOT NULL, content text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL
+);
 `;

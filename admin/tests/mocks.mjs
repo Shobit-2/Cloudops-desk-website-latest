@@ -10,11 +10,46 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { permissionDenied: false };
+export const mockState = { permissionDenied: false, ai: {}, aiCalls: [] };
+
+// AI providers. mockState.ai[provider] = 'ok' | '429' | '500' | 'auth'.
+const AI_HOSTS = { 'api.groq.com': 'groq', 'generativelanguage.googleapis.com': 'gemini', 'openrouter.ai': 'openrouter', 'api.openai.com': 'openai', 'ollama.test': 'ollama' };
+function aiMock(url, opt) {
+  const u = new URL(url);
+  const provider = AI_HOSTS[u.hostname];
+  if (!provider) return null;
+  const auth = new Headers(opt.headers || {}).get('authorization') || new Headers(opt.headers || {}).get('x-goog-api-key');
+  const mode = mockState.ai[provider] || 'ok';
+  if (mode === 'auth') return Response.json({ error: { message: 'Invalid API Key' } }, { status: 401 });
+  if (u.pathname.endsWith('/models') && !opt.method) {
+    if (provider === 'gemini') return Response.json({ models: [{ name: 'models/gemini-3.5-flash-lite', displayName: 'Flash Lite', inputTokenLimit: 1000000, supportedGenerationMethods: ['generateContent'] }, { name: 'models/text-embedding-9', supportedGenerationMethods: ['embedContent'] }] });
+    if (provider === 'openrouter') return Response.json({ data: [{ id: 'openrouter/free', name: 'Free router', context_length: 200000, pricing: { prompt: '0', completion: '0' } }, { id: 'anthropic/paid-model', context_length: 200000, pricing: { prompt: '0.000003', completion: '0.000015' } }] });
+    if (provider === 'openai') return Response.json({ data: [{ id: 'gpt-test-mini' }, { id: 'whisper-1' }] });
+    return Response.json({ data: [{ id: 'openai/gpt-oss-120b', active: true, context_window: 131072 }, { id: 'whisper-large-v3', active: true }] });
+  }
+  if (u.pathname.endsWith('/key')) return Response.json({ data: { label: 'k', usage: 0, limit: 1, limit_remaining: 1, is_free_tier: true } });
+  if (u.pathname.endsWith('/chat/completions')) {
+    const body = JSON.parse(opt.body);
+    mockState.aiCalls.push({ provider, model: body.model, auth, messages: body.messages });
+    if (mode === '429') return Response.json({ error: { message: 'Rate limit reached for requests' } }, { status: 429, headers: { 'retry-after': '30', 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '0' } });
+    if (mode === '500') return Response.json({ error: { message: 'upstream error' } }, { status: 500 });
+    const last = body.messages[body.messages.length - 1].content;
+    let content = `Answer from ${provider}.`;
+    if (/recommendations/.test(last)) content = '```json\n{"recommendations":[{"title":"Fix /salesforce-job-support indexing","priority":"high","evidence":"Not indexed","action":"Request indexing","expected_benefit":"Page can appear in Google"}]}\n```';
+    if (/Group these searches/.test(last)) content = '{"groups":[{"topic":"DevOps support","intent":"commercial","queries":["devops job support","invented query"],"target_page":"/job-support","note":"n"}]}';
+    if (/Review this page/.test(last)) content = '{"summary":"ok","title_suggestion":"T","meta_description_suggestion":"M","issues":[],"missing_topics":[]}';
+    const headers = provider === 'groq' ? { 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '99', 'x-ratelimit-remaining-tokens': '7900' } : {};
+    return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 1000, completion_tokens: 200, ...(provider === 'openrouter' ? { cost: 0 } : {}) } }, { headers });
+  }
+  return Response.json({ error: { message: 'not mocked' } }, { status: 404 });
+}
 export function installMocks() {
 const real = globalThis.fetch;
 globalThis.fetch = async (url, opt = {}) => {
   url = String(url);
+  const ai = aiMock(url, opt);
+  if (ai) return ai;
+  if (url === 'https://cloudopsdesk.in/job-support') return new Response('<html><head><title>Online Job Support</title><meta name="description" content="Help"></head><body><h1>Online job support</h1><h2>DevOps</h2><p>We help with DevOps tasks.</p><script>x()</script></body></html>', { headers: { 'content-type': 'text/html' } });
   if (url.includes('oauth2.googleapis.com')) return Response.json({ access_token: 't', expires_in: 3600 });
   if (url.includes('searchAnalytics')) {
     if (mockState.permissionDenied) return Response.json({ error: { message: 'User does not have sufficient permission' } }, { status: 403 });

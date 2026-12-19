@@ -85,9 +85,10 @@ Each phase ends with a PR, tests against real data, and an entry in `docs/audit/
 1. **Separate Vercel project on admin.cloudopsdesk.in**, built from the `admin/` folder of this repo. The public website gets no login. The old `/admin` will redirect once the new app is live.
 2. **Database: Neon Postgres free tier** via the Vercel Marketplace.
 3. **Vercel plan: Hobby.** Cron runs once a day (about 02:30 UTC). Note: Vercel's Hobby plan is meant for non-commercial use; moving to Pro later allows more frequent syncs.
-4. Still open: an Anthropic API key for Phase 7; any paid SEO data provider for Phase 6 (after a cost document).
+4. AI (Phase 7, moved forward): free tiers of Groq, Google Gemini and OpenRouter (keys created 19 Dec 2026), OpenAI optional and paid-gated. Still open: any paid SEO data provider for Phase 6 (after a cost document).
 
 Phase 1 status: built, see [SETUP.md](SETUP.md) for deployment.
+AI gateway (Phase 7 foundation): built on top of Phase 1.
 
 ## 6. Rules carried through every phase
 

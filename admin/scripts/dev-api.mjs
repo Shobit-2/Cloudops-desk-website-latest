@@ -1,6 +1,6 @@
 // Local API server for development: maps /api/<path> to api/<path>.js and calls its GET/POST export,
 // the same way Vercel does. Use with `npm run dev` (Vite proxies /api here).
-// Needs .env.local with DATABASE_URL, ADMIN_PASSWORD and any source keys.
+// Reads the repo-root .env (same variable names as Vercel), then admin/.env.local for local overrides.
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
