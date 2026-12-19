@@ -67,10 +67,15 @@ const ALL = NAV.flatMap((g) => g.items);
 const PERIODS = [7, 28, 90, 180, 365];
 const HOURLY_PAGES = ['search', 'traffic']; // pages that offer "24 h" (fetched live by the hour)
 
+// nav counts real navigations (hashchange). Pages keep their own filters in the address with replaceState, which
+// fires no hashchange, so a change only arrives here when the address changed from outside: a pasted or bookmarked
+// link, the sidebar link to the page you are on, Back or Forward. The page is then remounted so it reads the new
+// address instead of keeping its old filters (audit UI-01).
+let navCount = 0;
 function parseHash() {
   const [p, q] = (window.location.hash.replace(/^#\/?/, '') || 'overview').split('?');
   const page = ALL.find((i) => i.id === p && !i.soon) ? p : 'overview';
-  return { page, params: new URLSearchParams(q || '') };
+  return { page, params: new URLSearchParams(q || ''), nav: navCount++ };
 }
 
 function Login({ onDone, setup }) {
@@ -175,7 +180,7 @@ export default function App() {
           <button className="btn small" onClick={logout}>Sign out</button>
         </header>
         <main className="content" ref={mainRef} tabIndex={-1}>
-          <PageBoundary key={route.page}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
+          <PageBoundary key={`${route.page}:${route.nav}`}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
         </main>
       </div>
     </div>
