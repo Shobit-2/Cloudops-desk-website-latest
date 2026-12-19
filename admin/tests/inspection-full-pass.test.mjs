@@ -21,7 +21,7 @@ before(async () => {
 });
 beforeEach(async () => {
   await sql`TRUNCATE url_inspections, sync_runs`;
-  Object.assign(mockState, { sitemap: sitemap(paths(95)), inspection429: 0, inspectionDelayMs: 20, inspectionCalls: [], inspectionQuota: false });
+  Object.assign(mockState, { sitemap: sitemap(paths(95)), inspection429: 0, inspectionDelayMs: 20, inspectionCalls: [], inspectionLog: [], inspectionQuota: false });
 });
 after(async () => { Object.assign(mockState, { sitemap: null, inspection429: 0, inspectionDelayMs: 0 }); await sql.end(); });
 
@@ -89,4 +89,23 @@ test('429: one retry after a back-off, then recorded as a failed check with the 
   const u = (await indexing()).urls.find((x) => x.url === `${S}/p7`);
   assert.equal(u.verdict, null); assert.match(u.error, /429/, 'shown as a failed check');
   assert.equal(await stored(), 95 - failing.length);
+});
+
+test('slow Google answers: 20 calls in flight, at most 8 starts per second, no call started that cannot finish', async () => {
+  mockState.inspectionDelayMs = 3000; // ~8 s live; still long enough that pacing (125 ms) lets 20 be in flight
+  const t = Date.now();
+  const r = await runSource('inspection', 'manual', Date.now() + 20_000);
+  const log = mockState.inspectionLog;
+  let peak = 0;
+  for (const [s] of log) peak = Math.max(peak, log.filter(([a, b]) => a <= s && b > s).length);
+  assert.equal(peak, 20, 'calls in flight');
+  // Paced at one start per 125 ms: 8 per second (timer jitter can fit a 9th into one window), far under 600/minute.
+  for (const [s] of log) assert.ok(log.filter(([a]) => a >= s && a < s + 1000).length <= 9, 'starts per second');
+  const starts = log.map(([a]) => a).sort((a, b) => a - b);
+  assert.ok((starts.length - 1) / ((starts.at(-1) - starts[0]) / 1000) <= 8.2, 'average start rate');
+  // Every started call finished in time (none cut off and wasted); the rest is left for the next run.
+  assert.equal(mockState.inspectionCalls.length, r.rows, r.detail);
+  assert.equal((await sql`SELECT count(*)::int AS n FROM url_inspections WHERE error IS NOT NULL`)[0].n, 0);
+  assert.ok(Date.now() - t < 19_000);
+  assert.match(r.detail, /left for the next run|checked 95 of 95/);
 });
