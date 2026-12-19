@@ -1,4 +1,5 @@
 // Stored AI settings: task routes (ordered provider/model lists), prices for paid models, cached model lists.
+import { has } from '../http.js';
 import { db, ensureSchema } from '../db.js';
 import { PROVIDERS, TASKS } from './providers.js';
 
@@ -30,13 +31,13 @@ export async function getRoutes() {
 const MODEL_RE = /^[A-Za-z0-9._:/@+-]{1,200}$/;
 export function validRoute(route) {
   return Array.isArray(route) && route.length >= 1 && route.length <= 5
-    && route.every((s) => s && PROVIDERS[s.provider] && typeof s.model === 'string' && MODEL_RE.test(s.model));
+    && route.every((s) => s && has(PROVIDERS, s.provider) && typeof s.model === 'string' && MODEL_RE.test(s.model));
 }
 
 export async function setRoutes(routes) {
   const clean = {};
   for (const [task, route] of Object.entries(routes || {})) {
-    if (!TASKS[task]) throw new Error(`Unknown task ${task}`);
+    if (!has(TASKS, task)) throw new Error(`Unknown task ${task}`);
     if (!validRoute(route)) throw new Error(`Invalid route for ${task}: 1 to 5 steps, each a known provider and a model ID.`);
     clean[task] = route.map(({ provider, model }) => ({ provider, model }));
   }
@@ -46,7 +47,7 @@ export async function setRoutes(routes) {
 // Prices for paid models without a price API (USD per 1M tokens): { "openai:gpt-x": { in, out } }
 export const getPrices = async () => (await getSetting('prices')) || {};
 export async function setPrice(provider, model, priceIn, priceOut) {
-  if (!PROVIDERS[provider] || !MODEL_RE.test(model)) throw new Error('Invalid provider or model.');
+  if (!has(PROVIDERS, provider) || !MODEL_RE.test(model)) throw new Error('Invalid provider or model.');
   const prices = await getPrices();
   const key = `${provider}:${model}`;
   if (priceIn == null && priceOut == null) delete prices[key];

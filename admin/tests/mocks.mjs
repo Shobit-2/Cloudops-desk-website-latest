@@ -10,7 +10,7 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0 };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -140,7 +140,8 @@ globalThis.fetch = async (url, opt = {}) => {
       ...(o <= 12 ? [r(o, ['aws job support'], 0, 6, 14)] : []),
       ...(o > 30 ? [r(o, ['gcp job support'], 0, 1, 30)] : []),
     ] : () => [];
-    return Response.json({ rows: days.flatMap((o) => [...keys.map((k, i) => ({ keys: [day(o), k], clicks: 1, impressions: 60 + i * 10, ctr: 0.015, position: 10 + i })), ...extra(o)]) });
+    const all = days.flatMap((o) => [...keys.map((k, i) => ({ keys: [day(o), k], clicks: 1, impressions: 60 + i * 10, ctr: 0.015, position: 10 + i })), ...extra(o)]);
+    return Response.json({ rows: all.filter((x) => x.keys[1] !== mockState.gscDropQuery) });
   }
   if (url.includes('runRealtimeReport')) {
     const b = JSON.parse(opt.body);
@@ -163,7 +164,7 @@ globalThis.fetch = async (url, opt = {}) => {
       return Response.json({ rows: hrows, rowCount: hrows.length, metadata: { timeZone: 'Asia/Kolkata' } });
     }
     let rows = [];
-    for (let o = 0; o < 30; o++) {
+    for (let o = b.dateRanges?.[0]?.endDate === 'yesterday' ? 1 : 0; o < 30; o++) {
       if (dims.length === 1) rows.push({ dimensionValues: [{ value: gaDay(o) }], metricValues: lead ? mv(1) : mv(10, 4, 12, 8, 30) });
       else if (dims[1] === 'sessionSource') for (const [s, m] of [['google', 'organic'], ['linkedin.com', 'referral'], ['(direct)', '(none)']]) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: s }, { value: m }], metricValues: lead ? mv(s === 'google' ? 1 : 0) : mv(4, 3, 2) });
       else for (const p of ['/', '/job-support']) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: p }], metricValues: lead ? mv(p === '/' ? 1 : 0) : mv(15, 5) });
@@ -172,6 +173,7 @@ globalThis.fetch = async (url, opt = {}) => {
   }
   if (url.endsWith('/sitemap.xml')) return new Response('<urlset><url><loc>https://cloudopsdesk.in/</loc></url><url><loc>https://cloudopsdesk.in/job-support</loc></url><url><loc>https://cloudopsdesk.in/salesforce-job-support</loc></url></urlset>');
   if (url.includes('urlInspection')) {
+    if (mockState.inspectionQuota) return Response.json({ error: { message: 'Quota exceeded' } }, { status: 429 });
     const { inspectionUrl } = JSON.parse(opt.body); const ok = !inspectionUrl.includes('salesforce');
     return Response.json({ inspectionResult: { indexStatusResult: { verdict: ok ? 'PASS' : 'NEUTRAL', coverageState: ok ? 'Submitted and indexed' : 'Discovered - currently not indexed', lastCrawlTime: ok ? '2026-12-17T10:00:00Z' : undefined, googleCanonical: ok ? inspectionUrl : undefined } } });
   }

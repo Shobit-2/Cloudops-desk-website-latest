@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useData } from '../useData.js';
 import { countryName, deviceName, num, pct, pos, path, shortDay } from '../lib.js';
-import { BarList, Delta, ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table } from '../components/ui.jsx';
+import { BarList, Delta, ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
 
 const metricCols = (keyLabel, keyRender, keySearchUrl) => [
   { key: 'key', label: keyLabel, wrap: true, render: keyRender, csv: (r) => r.key },
@@ -43,10 +43,13 @@ function Filters({ value, onChange, countries, devices }) {
 export default function Search({ days, tab: initialTab }) {
   const [f, setF] = useState(EMPTY);
   const qs = new URLSearchParams({ days, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }).toString();
-  const { data, loading, error, reload } = useData(`/api/data/search?${qs}`);
+  const { data, loading, error, refreshError, reload } = useData(`/api/data/search?${qs}`);
   const [tab, setTab] = useState(initialTab === 'queries' ? 'queries' : 'pages');
   const [metric, setMetric] = useState('both');
-  if (error) return <ErrorState error={error} onRetry={reload} />;
+  const lists = useRef({ countries: [], devices: [] });
+  if (data?.countries) lists.current = { countries: data.countries, devices: data.devices };
+  // A failed filtered request keeps the filters on screen, so the filter can be changed or cleared (audit COD-033).
+  if (error) return <>{Object.values(f).some(Boolean) && <Filters value={f} onChange={setF} {...lists.current} />}<ErrorState error={error} onRetry={reload} /></>;
   if (loading && !data) return <section className="panel"><Loading rows={6} label="Search Console data" live={days === 1} /></section>;
   if (data.live24Error) return <ErrorState error={{ message: `Last 24 hours: ${data.live24Error}`, status: data.kind === 'permission' ? 403 : 500 }} onRetry={reload} />;
   if (data.empty) return <section className="panel"><Empty title="No Search Console data yet">Data appears after the first successful sync. Check <a href="#/integrations">Integrations</a>.</Empty></section>;
@@ -59,7 +62,7 @@ export default function Search({ days, tab: initialTab }) {
     : data.mode === 'text' ? [f.page && `page contains "${f.page}"`, f.query && `search contains "${f.query}"`].filter(Boolean).join(', ') : null;
   return (
     <>
-      {loading && <div className="loading-bar" style={{ marginBottom: 8 }} aria-hidden="true"><i /></div>}
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       {data.hourly ? (
         <p className="note" style={{ marginBottom: 12 }}>
           Last 24 hours by the hour: {shortDay(w.start)} – {shortDay(w.end)} (your time), compared with the 24 hours before. Read live from Google, not stored. Hourly figures are provisional and the most recent hours are usually incomplete{data.firstIncompleteHour ? ` (from ${shortDay(data.firstIncompleteHour)})` : ''}; Google reports search data with a delay of a few hours. Country, device, page and search filters are available for 7 days and longer.
@@ -67,7 +70,7 @@ export default function Search({ days, tab: initialTab }) {
       ) : (<>
       <Filters value={f} onChange={setF} countries={data.countries} devices={data.devices} />
       <p className="note" style={{ marginBottom: 12 }}>
-        {filterLabel && <><b>Filtered: {filterLabel}.</b> </>}{c.days != null && c.days < days && <><b>Google has data for {c.days} of these {days} days{p.days ? '' : ', and none for the period before, so there is no comparison yet'}.</b> </>}{shortDay(w.start)} – {shortDay(w.end)} compared with {shortDay(w.prevStart)} – {shortDay(w.prevEnd)}. Google data lags 2–3 days and the latest days are provisional. Very rare searches are hidden by Google for privacy, so search totals are lower than page totals.
+        {filterLabel && <><b>Filtered: {filterLabel}.</b> </>}{c.days != null && c.days < days && <><b>Google has data for {c.days} of these {days} days.</b> </>}{shortDay(w.start)} – {shortDay(w.end)}{w.comparable ? <> compared with {shortDay(w.prevStart)} – {shortDay(w.prevEnd)}</> : <>; <b>no comparison yet</b>: stored data starts {shortDay(w.first)}, so the previous {days} days are not fully covered</>}. Complete days only: Google's data ends 2–3 days ago. Very rare searches are hidden by Google for privacy, so search totals are lower than page totals.
       </p>
       </>)}
       <div className="grid kpis">

@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, dateTime, num, pos } from '../lib.js';
 import { useData } from '../useData.js';
 import { Empty, Loading, Panel, Table } from '../components/ui.jsx';
+
+// AI output is untrusted JSON: a field may come back as an object or array where text is expected.
+// Render it as text instead of letting React throw and blank the page (audit COD-031).
+const txt = (v) => (v == null ? '' : typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v));
 
 const TABS = [['recommendations', 'Recommendations'], ['keywords', 'Keyword groups'], ['content', 'Page analysis'], ['chatbot', 'Ask']];
 const PRIORITY = { high: 'bad', medium: 'warn', low: 'neutral' };
@@ -50,13 +54,13 @@ function Recommendations() {
       <Failure error={t.error} />
       {r && <>
         <Meta r={r} busy={t.busy} onRefresh={() => t.run({}, true)} />
-        {r.recommendations ? (
+        {Array.isArray(r.recommendations) ? (
           <ul className="attn">{r.recommendations.map((x, i) => (
-            <li key={i}><span className={`pill ${PRIORITY[x.priority] || 'neutral'}`}>{x.priority || '–'}</span>
-              <div className="t"><b>{x.title}</b>
-                <div className="note"><b>Evidence:</b> {x.evidence}</div>
-                <div className="note"><b>Action:</b> {x.action}</div>
-                {x.expected_benefit && <div className="note"><b>Why:</b> {x.expected_benefit}</div>}
+            <li key={i}><span className={`pill ${PRIORITY[txt(x.priority)] || 'neutral'}`}>{txt(x.priority) || '–'}</span>
+              <div className="t"><b>{txt(x.title)}</b>
+                <div className="note"><b>Evidence:</b> {txt(x.evidence)}</div>
+                <div className="note"><b>Action:</b> {txt(x.action)}</div>
+                {x.expected_benefit && <div className="note"><b>Why:</b> {txt(x.expected_benefit)}</div>}
               </div></li>))}
           </ul>
         ) : <pre className="ai-text">{r.raw}</pre>}
@@ -76,12 +80,12 @@ function Keywords() {
       {r?.empty && <Empty title="No Search Console data yet" />}
       {r && !r.empty && <>
         <div className="panel-b" style={{ paddingBottom: 0 }}><Meta r={r} busy={t.busy} onRefresh={() => t.run({}, true)} /></div>
-        {r.groups ? <Table rows={r.groups.map((g, i) => ({ ...g, key: i }))} csvName="keyword-groups" searchKeys={['topic', 'target_page']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
-          { key: 'topic', label: 'Topic', wrap: true, render: (g) => <><b>{g.topic}</b>{g.intent && <> <span className="pill neutral">{g.intent}</span></>}{g.note && <div className="note">{g.note}</div>}</> },
+        {Array.isArray(r.groups) ? <Table rows={r.groups.map((g, i) => ({ ...g, key: i }))} csvName="keyword-groups" searchKeys={['topic', 'target_page']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
+          { key: 'topic', label: 'Topic', wrap: true, render: (g) => <><b>{txt(g.topic)}</b>{g.intent && <> <span className="pill neutral">{txt(g.intent)}</span></>}{g.note && <div className="note">{txt(g.note)}</div>}</> },
           { key: 'queries', label: 'Searches', wrap: true, sortValue: (g) => g.queries.length, render: (g) => g.queries.map((q) => `${q.query} (${num(q.impressions)}, pos ${pos(q.position)})`).join(', '), csv: (g) => g.queries.map((q) => q.query).join('; ') },
           { key: 'impressions', label: 'Impressions', num: true, render: (g) => num(g.impressions), tip: 'Sum from Search Console for the searches in this group.' },
           { key: 'clicks', label: 'Clicks', num: true, render: (g) => num(g.clicks) },
-          { key: 'target_page', label: 'Page to rank', wrap: true },
+          { key: 'target_page', label: 'Page to rank', wrap: true, render: (g) => txt(g.target_page) || '–' },
         ]} /> : <pre className="ai-text panel-b">{r.raw}</pre>}
       </>}
     </Panel>
@@ -109,16 +113,16 @@ function Content() {
         <Meta r={r} busy={t.busy} onRefresh={() => t.run({ url: r.url }, true)} />
         <dl className="facts">
           <dt>Current title</dt><dd>{r.page.title || '–'} <span className="note">({r.page.title.length} chars)</span></dd>
-          {a?.title_suggestion && <><dt>Suggested title</dt><dd>{a.title_suggestion} <span className="note">({a.title_suggestion.length} chars)</span></dd></>}
+          {a?.title_suggestion && <><dt>Suggested title</dt><dd>{txt(a.title_suggestion)} <span className="note">({txt(a.title_suggestion).length} chars)</span></dd></>}
           <dt>Current description</dt><dd>{r.page.description || '–'} <span className="note">({r.page.description.length} chars)</span></dd>
-          {a?.meta_description_suggestion && <><dt>Suggested description</dt><dd>{a.meta_description_suggestion} <span className="note">({a.meta_description_suggestion.length} chars)</span></dd></>}
+          {a?.meta_description_suggestion && <><dt>Suggested description</dt><dd>{txt(a.meta_description_suggestion)} <span className="note">({txt(a.meta_description_suggestion).length} chars)</span></dd></>}
           <dt>H1</dt><dd>{r.page.h1.join(' / ') || '–'}</dd>
           <dt>Words</dt><dd>{num(r.page.words)}</dd>
           <dt>Google, 28 days</dt><dd>{r.stats ? `${num(r.stats.impressions)} impressions · ${num(r.stats.clicks)} clicks · position ${pos(r.stats.position)}` : 'no Search Console data for this page'}</dd>
-          {a?.summary && <><dt>Summary</dt><dd>{a.summary}</dd></>}
+          {a?.summary && <><dt>Summary</dt><dd>{txt(a.summary)}</dd></>}
         </dl>
-        {a?.issues?.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Issues</h4><ul className="attn">{a.issues.map((x, i) => <li key={i}><div className="t"><b>{x.issue}</b><div className="note"><b>Evidence:</b> {x.evidence}</div><div className="note"><b>Fix:</b> {x.fix}</div></div></li>)}</ul></>}
-        {a?.missing_topics?.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Topics a visitor may expect</h4><ul>{a.missing_topics.map((m, i) => <li key={i}>{m}</li>)}</ul></>}
+        {Array.isArray(a?.issues) && a.issues.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Issues</h4><ul className="attn">{a.issues.map((x, i) => <li key={i}><div className="t"><b>{txt(x.issue)}</b><div className="note"><b>Evidence:</b> {txt(x.evidence)}</div><div className="note"><b>Fix:</b> {txt(x.fix)}</div></div></li>)}</ul></>}
+        {Array.isArray(a?.missing_topics) && a.missing_topics.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Topics a visitor may expect</h4><ul>{a.missing_topics.map((m, i) => <li key={i}>{txt(m)}</li>)}</ul></>}
         {!a && <pre className="ai-text">{r.raw}</pre>}
       </>}
     </Panel>
@@ -129,18 +133,27 @@ function Chat() {
   const [msgs, setMsgs] = useState([]);
   const [q, setQ] = useState('');
   const [state, setState] = useState({ busy: false, error: null, last: null });
+  const reqId = useRef(0); // "New chat" during a request must not bring the old answer back (audit COD-036)
   const send = async (e) => {
     e.preventDefault();
     if (!q.trim()) return;
-    const next = [...msgs, { role: 'user', content: q.trim() }];
+    const asked = q.trim();
+    const next = [...msgs, { role: 'user', content: asked }];
+    const id = ++reqId.current;
     setMsgs(next); setQ(''); setState({ busy: true, error: null, last: null });
     try {
       const r = await api('/api/ai/run', { method: 'POST', body: { task: 'chatbot', messages: next } });
-      setMsgs([...next, { role: 'assistant', content: r.answer }]); setState({ busy: false, error: null, last: r });
-    } catch (error) { setState({ busy: false, error, last: null }); }
+      if (id !== reqId.current) return;
+      setMsgs([...next, { role: 'assistant', content: txt(r.answer) }]); setState({ busy: false, error: null, last: r });
+    } catch (error) {
+      if (id !== reqId.current) return;
+      // Take the unanswered question back out (two user turns in a row are rejected by some providers) and refill the box.
+      setMsgs(msgs); setQ(asked); setState({ busy: false, error, last: null });
+    }
   };
+  const reset = () => { reqId.current++; setMsgs([]); setState({ busy: false, error: null, last: null }); };
   return (
-    <Panel title="Ask about your SEO data" actions={msgs.length > 0 && <button className="btn small" onClick={() => { setMsgs([]); setState({ busy: false, error: null, last: null }); }}>New chat</button>}>
+    <Panel title="Ask about your SEO data" actions={msgs.length > 0 && <button className="btn small" onClick={reset}>New chat</button>}>
       <p className="note" style={{ marginTop: 0 }}>Answers use the site's stored figures. Don't paste client names, contacts or other private details: free AI tiers may keep prompts.</p>
       <div className="chat">
         {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.content}</div>)}
@@ -159,14 +172,17 @@ function Chat() {
 export default function Assistant({ tab }) {
   const [cur, setCur] = useState(TABS.some(([k]) => k === tab) ? tab : 'recommendations');
   useEffect(() => { if (TABS.some(([k]) => k === tab)) setCur(tab); }, [tab]);
-  const Body = { recommendations: Recommendations, keywords: Keywords, content: Content, chatbot: Chat }[cur];
+  const BODIES = { recommendations: Recommendations, keywords: Keywords, content: Content, chatbot: Chat };
+  // Every tab stays mounted (only hidden), so switching tabs keeps results and the chat; no paid call is repeated.
+  const [opened, setOpened] = useState(() => new Set([cur]));
+  useEffect(() => { setOpened((o) => (o.has(cur) ? o : new Set([...o, cur]))); }, [cur]);
   return (
     <>
       <div className="ai-banner">AI suggestions are generated from your stored data and can be wrong. Check them before changing the site. Nothing is published automatically.</div>
       <div className="seg" role="tablist" style={{ marginBottom: 16 }}>
         {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={cur === k} className={cur === k ? 'on' : ''} onClick={() => setCur(k)}>{label}</button>)}
       </div>
-      <Body />
+      {Object.entries(BODIES).filter(([k]) => opened.has(k)).map(([k, Body]) => <div key={k} role="tabpanel" hidden={cur !== k}><Body /></div>)}
     </>
   );
 }

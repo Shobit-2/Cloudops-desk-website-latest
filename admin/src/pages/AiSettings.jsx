@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useData } from '../useData.js';
 import { api, ago, dateTime } from '../lib.js';
-import { ErrorState, Loading, Panel } from '../components/ui.jsx';
+import { ErrorState, Loading, Panel, Refreshing } from '../components/ui.jsx';
 
 const usd = (v) => (v == null ? '–' : `$${Number(v).toFixed(v < 1 ? 4 : 2)}`);
 
@@ -79,13 +79,15 @@ function Provider({ p, encryption, reload }) {
 
 function Routes({ data, reload }) {
   const [routes, setRoutes] = useState(data.routes);
+  const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState(null);
-  useEffect(() => setRoutes(data.routes), [data.routes]);
+  // Reloads (after a key test or a price change) must not throw away unsaved route edits (audit COD-035).
+  useEffect(() => { if (!dirty) setRoutes(data.routes); }, [data.routes, dirty]);
   const byKey = Object.fromEntries(data.providers.map((p) => [p.key, p]));
-  const update = (task, fn) => setRoutes((r) => ({ ...r, [task]: fn(r[task].map((s) => ({ ...s }))) }));
+  const update = (task, fn) => { setDirty(true); setRoutes((r) => ({ ...r, [task]: fn(r[task].map((s) => ({ ...s }))) })); };
   const save = async () => {
     setMsg(null);
-    try { await api('/api/ai/settings', { method: 'POST', body: { routes } }); setMsg('Saved.'); reload(); }
+    try { await api('/api/ai/settings', { method: 'POST', body: { routes } }); setDirty(false); setMsg('Saved.'); reload(); }
     catch (e) { setMsg(e.message); }
   };
   const stepInfo = (s) => {
@@ -142,7 +144,11 @@ function Prices({ data, reload }) {
   const save = async (s) => {
     const k = `${s.provider}:${s.model}`;
     const v = { ...data.prices[k], ...vals[k] };
-    try { await api('/api/ai/settings', { method: 'POST', body: { price: { provider: s.provider, model: s.model, in: Number(v.in), out: Number(v.out) } } }); setMsg(`Saved price for ${s.model}.`); reload(); }
+    const pin = Number(v.in), pout = Number(v.out);
+    if (v.in === '' || v.out === '' || v.in == null || v.out == null || !Number.isFinite(pin) || !Number.isFinite(pout) || pin < 0 || pout < 0) {
+      setMsg('Enter both prices (0 or more).'); return;
+    }
+    try { await api('/api/ai/settings', { method: 'POST', body: { price: { provider: s.provider, model: s.model, in: pin, out: pout } } }); setMsg(`Saved price for ${s.model}.`); reload(); }
     catch (e) { setMsg(e.message); }
   };
   return (
@@ -165,12 +171,13 @@ function Prices({ data, reload }) {
 }
 
 export default function AiSettings() {
-  const { data, loading, error, reload } = useData('/api/ai/settings');
+  const { data, loading, error, refreshError, reload } = useData('/api/ai/settings');
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading && !data) return <section className="panel"><Loading rows={8} label="AI provider settings" /></section>;
   const sp = data.spending;
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <div className="grid kpis">
         <div className="panel kpi"><div className="label">Connected providers</div><div className="value">{data.providers.filter((p) => p.connected).length} / {data.providers.length}</div><div className="foot">AI is optional: every other page works without it.</div></div>
         <div className="panel kpi"><div className="label">Paid models allowed</div><div className="value">{sp.allowPaid && sp.budgetUsd ? 'Yes' : 'No'}</div><div className="foot">Set in Vercel: AI_ALLOW_PAID_FALLBACK, AI_MONTHLY_BUDGET_USD</div></div>

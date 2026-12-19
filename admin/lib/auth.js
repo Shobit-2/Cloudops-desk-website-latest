@@ -2,7 +2,10 @@
 // - Session id: 32 random bytes in an HttpOnly, Secure, SameSite=Strict cookie; only its SHA-256 is stored.
 // - CSRF: every state-changing request must send the session's token in the X-CSRF-Token header
 //   and come from the same origin.
-// - Brute force: at most 5 failed logins per IP and 20 overall per 15 minutes.
+// - Brute force: at most 5 failed logins per IP (IPv6 per /64) per 15 minutes. Each attempt is recorded before the
+//   password is compared, so parallel requests cannot slip past the limit. Failures from everywhere together only slow
+//   further failures down; they never block the right password (audit COD-001: no one can lock the owner out).
+// - Changing ADMIN_PASSWORD ends every session.
 import crypto from 'node:crypto';
 import { db, ensureSchema } from './db.js';
 import { clientIp, cookie, fail } from './http.js';
@@ -11,11 +14,21 @@ const COOKIE = '__Host-cod_admin';
 const SESSION_HOURS = 12;
 const WINDOW_MIN = 15;
 const MAX_PER_IP = 5;
-const MAX_GLOBAL = 20;
+const SLOW_GLOBAL = 20; // after this many failures site-wide in the window, each failure waits longer
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const hex = (s) => sha(s).toString('hex');
 const safeEqual = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
+const pwTag = () => hex(`pw-tag:${process.env.ADMIN_PASSWORD}`).slice(0, 16);
+
+// Rate-limit key: IPv4 as is, IPv6 by its /64 network (one client usually controls a whole /64).
+export function ipBucket(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.toLowerCase().split('::');
+  const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
+  const full = ip.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
+  return `${full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
 
 export const authConfigured = () => Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 12);
 
@@ -30,7 +43,7 @@ export async function login(request, { username, password }) {
   if (check) return check;
   const id = crypto.randomBytes(32).toString('base64url');
   const csrf = crypto.randomBytes(24).toString('base64url');
-  await sql`INSERT INTO sessions (id_hash, csrf, expires_at) VALUES (${hex(id)}, ${csrf}, now() + make_interval(hours => ${SESSION_HOURS}))`;
+  await sql`INSERT INTO sessions (id_hash, csrf, expires_at, pw_tag) VALUES (${hex(id)}, ${csrf}, now() + make_interval(hours => ${SESSION_HOURS}), ${pwTag()})`;
   await sql`DELETE FROM sessions WHERE expires_at < now()`;
   return { status: 200, csrf, setCookie: sessionCookie(id, SESSION_HOURS * 3600) };
 }
@@ -39,21 +52,24 @@ export async function login(request, { username, password }) {
 // Returns null when the credentials are right, otherwise { status, error }.
 async function checkPassword(request, username, password) {
   const sql = db();
-  const ip = clientIp(request);
+  const ip = ipBucket(clientIp(request));
+  // Record first, then count (this attempt included): concurrent requests all see each other.
+  const [{ id }] = await sql`INSERT INTO login_attempts (ip, ok) VALUES (${ip}, false) RETURNING id`;
   const [{ ipFails, allFails }] = await sql`
     SELECT count(*) FILTER (WHERE ip = ${ip})::int AS "ipFails", count(*)::int AS "allFails"
     FROM login_attempts WHERE ok = false AND at > now() - make_interval(mins => ${WINDOW_MIN})`;
-  if (ipFails >= MAX_PER_IP || allFails >= MAX_GLOBAL) {
-    return { status: 429, error: `Too many failed attempts. Try again in ${WINDOW_MIN} minutes.` };
+  if (ipFails > MAX_PER_IP) {
+    await sql`DELETE FROM login_attempts WHERE id = ${id}`; // a blocked attempt doesn't extend the block
+    return { status: 429, error: `Too many failed attempts from this network. Try again in ${WINDOW_MIN} minutes.` };
   }
   // Evaluate both comparisons so timing does not reveal which one failed.
   const okUser = safeEqual(username || '', process.env.ADMIN_USER || 'admin');
   const okPass = safeEqual(password || '', process.env.ADMIN_PASSWORD);
   const ok = okUser && okPass;
-  await sql`INSERT INTO login_attempts (ip, ok) VALUES (${ip}, ${ok})`;
+  if (ok) await sql`UPDATE login_attempts SET ok = true WHERE id = ${id}`;
   await sql`DELETE FROM login_attempts WHERE at < now() - interval '7 days'`;
   if (!ok) {
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, allFails > SLOW_GLOBAL ? 3000 : 600));
     return { status: 401, error: 'Wrong user name or password.' };
   }
   return null;
@@ -78,7 +94,7 @@ export async function currentSession(request) {
   const id = cookie(request, COOKIE);
   if (!id || !authConfigured()) return null;
   await ensureSchema();
-  const [row] = await db()`SELECT csrf, expires_at FROM sessions WHERE id_hash = ${hex(id)} AND expires_at > now()`;
+  const [row] = await db()`SELECT csrf, expires_at FROM sessions WHERE id_hash = ${hex(id)} AND expires_at > now() AND pw_tag = ${pwTag()}`;
   return row || null;
 }
 

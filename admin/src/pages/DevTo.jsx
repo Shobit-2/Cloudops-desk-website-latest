@@ -1,16 +1,17 @@
 import { useData } from '../useData.js';
 import { date, num } from '../lib.js';
-import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table } from '../components/ui.jsx';
+import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
 
 export default function DevTo() {
-  const { data, loading, error, reload } = useData('/api/data/devto');
+  const { data, loading, error, refreshError, reload } = useData('/api/data/devto');
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={4} label="dev.to articles" /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={4} label="dev.to articles" /></section>;
   if (data.empty) return <section className="panel"><Empty title="No dev.to data yet">Runs after the first sync. Check <a href="#/integrations">Integrations</a>.</Empty></section>;
   const published = data.articles.filter((a) => a.published);
   const sum = (k) => (published.some((a) => a[k] != null) ? published.reduce((t, a) => t + (a[k] ?? 0), 0) : null);
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <div className="grid kpis">
         <Kpi label="Published articles" value={num(published.length)} source={<Source name="dev.to" />} />
         <Kpi label="Total views" value={num(sum('views'))} source={<Source name="dev.to" />} tip="dev.to page views, as reported to the author." />

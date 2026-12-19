@@ -1,7 +1,7 @@
 // POST { provider, key, password } saves a key (encrypted); { provider, remove: true, password } deletes it.
 // Needs the admin password again, so a stolen session cookie alone cannot replace keys.
 import { confirmPassword, requireSession } from '../../auth.js';
-import { fail, json, readJson, safe } from '../../http.js';
+import { fail, has, json, readJson, safe } from '../../http.js';
 import { PROVIDERS } from '../../ai/providers.js';
 import { encryptionAvailable, removeKey, saveKey } from '../../ai/keys.js';
 import { db } from '../../db.js';
@@ -10,7 +10,7 @@ export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });
   if (s instanceof Response) return s;
   const { provider, key, remove, password } = await readJson(request);
-  if (!PROVIDERS[provider]) return fail(400, 'Unknown provider.');
+  if (!has(PROVIDERS, provider)) return fail(400, 'Unknown provider.');
   const bad = await confirmPassword(request, password);
   if (bad) return fail(bad.status, bad.error);
   if (remove) {

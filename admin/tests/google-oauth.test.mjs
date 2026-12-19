@@ -10,12 +10,15 @@ const call = async (path, method = 'GET', body, headers = {}) => {
   const { GET, POST } = await import('../api/router.js');
   const h = new Headers({ origin: ORIGIN, 'x-forwarded-for': '192.0.2.55', ...(cookie ? { cookie } : {}), ...(csrf ? { 'x-csrf-token': csrf } : {}), ...headers });
   const r = await (method === 'GET' ? GET : POST)(new Request(`${ORIGIN}/api/${path}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined }));
+  const set = r.headers.get('set-cookie') || '';
+  if (set.startsWith('__Host-cod_oauth=')) oauthCookie = set.split(';')[0];
   return { status: r.status, location: r.headers.get('location'), body: await r.json().catch(() => null) };
 };
+let oauthCookie = null; // the binding cookie from the last "connect", sent back by the same browser
 // Google's redirect back: a cross-site navigation, so no session cookie and no origin header.
-const callback = async (qs) => {
+const callback = async (qs, { sameBrowser = true } = {}) => {
   const { GET } = await import('../api/router.js');
-  const r = await GET(new Request(`${ORIGIN}/api/google/callback?${qs}`));
+  const r = await GET(new Request(`${ORIGIN}/api/google/callback?${qs}`, { headers: sameBrowser && oauthCookie ? { cookie: oauthCookie } : {} }));
   return r.headers.get('location');
 };
 
@@ -64,6 +67,9 @@ test('callback: bad or reused state is rejected; good one stores an encrypted to
   const state = new URL((await call('google/connect', 'POST')).body.url).searchParams.get('state');
   assert.equal(await callback(`state=${state}&code=bad-code`), '/#/integrations?google=error');
   assert.equal(await callback(`state=${state}&code=good-code`), '/#/integrations?google=expired', 'state is single-use even after a failure');
+  // A consent link finished in another browser (no binding cookie) is refused (audit COD-004).
+  const leaked = new URL((await call('google/connect', 'POST')).body.url).searchParams.get('state');
+  assert.equal(await callback(`state=${leaked}&code=good-code`, { sameBrowser: false }), '/#/integrations?google=other_browser');
   const url2 = new URL((await call('google/connect', 'POST')).body.url);
   mockState.oauth.calls = [];
   assert.equal(await callback(`state=${url2.searchParams.get('state')}&code=good-code`), '/#/integrations?google=connected');
@@ -115,7 +121,7 @@ test('a token cached before connecting is not reused after another instance conn
   // Simulate the connect finishing in a different function instance: no resetGoogleToken() here.
   const state = new URL((await call('google/connect', 'POST')).body.url).searchParams.get('state');
   const { finishAuth } = await import('../lib/googleOauth.js');
-  await finishAuth(new Request(`${ORIGIN}/api/google/callback`), { state, code: 'good-code' });
+  await finishAuth(new Request(`${ORIGIN}/api/google/callback`, { headers: { cookie: oauthCookie } }), { state, code: 'good-code' });
   mockState.oauth.calls = [];
   await call('sync?source=gsc', 'POST');
   assert.ok(mockState.oauth.calls.some((c) => c.grant === 'refresh_token'), 'switched to the user token without waiting for expiry');

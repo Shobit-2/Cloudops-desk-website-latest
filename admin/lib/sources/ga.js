@@ -37,7 +37,9 @@ export async function syncGa() {
   const sql = db();
   const [{ max }] = await sql`SELECT max(date)::text AS max FROM ga_daily`;
   const startDate = max ? addDays(max, -3) : addDays(today(), -365);
-  const dateRanges = [{ startDate, endDate: 'today' }];
+  // Up to yesterday in the property's time zone: today is incomplete and would look like a drop (audit COD-010).
+  // The DELETE below also removes a partial "today" row stored by earlier versions. The 24 h view covers today.
+  const dateRanges = [{ startDate, endDate: 'yesterday' }];
   const dims = (...n) => n.map((name) => ({ name }));
   const mets = (...n) => n.map((name) => ({ name }));
 
@@ -77,5 +79,5 @@ export async function syncGa() {
     }
   });
   const dailyRowsKept = dailyRows.filter(inRange);
-  return { rows: dailyRowsKept.length + srcRows.filter(inRange).length + pageRows.filter(inRange).length, detail: `${startDate} to today` };
+  return { rows: dailyRowsKept.length + srcRows.filter(inRange).length + pageRows.filter(inRange).length, detail: `${startDate} to yesterday` };
 }

@@ -1,6 +1,6 @@
 :root {
   --bg: #f6f7f9; --panel: #fff; --line: #e5e7eb; --line-2: #f0f1f3;
-  --text: #0f172a; --muted: #64748b; --faint: #94a3b8;
+  --text: #0f172a; --muted: #64748b; --faint: #64748b; /* 4.7:1 on white (WCAG AA) */
   --brand: #0369a1; --brand-2: #0ea5e9; --brand-soft: #e0f2fe;
   --good: #15803d; --good-soft: #dcfce7; --bad: #b91c1c; --bad-soft: #fee2e2; --warn: #b45309; --warn-soft: #fef3c7;
   --side: #0b1220; --side-text: #cbd5e1; --side-active: #1e293b;
@@ -86,7 +86,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px 12px; border-bottom: 1px solid var(--line-2); text-align: left; white-space: nowrap; }
 th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: #fafbfc; position: sticky; top: 0; }
-th.sortable { cursor: pointer; user-select: none; }
+th.sortable { user-select: none; }
+.th-sort { all: unset; cursor: pointer; font: inherit; color: inherit; }
+.th-sort:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; border-radius: 3px; }
+/* Header tips open downwards: the table's scroll box would cut off a tip opening upwards. */
+thead .tip:hover::after, thead .tip:focus::after { bottom: auto; top: 140%; }
 th.sortable:hover { color: var(--text); }
 td.num, th.num { text-align: right; }
 td.wrap { white-space: normal; word-break: break-word; min-width: 220px; }
@@ -158,8 +162,9 @@ tbody tr:hover { background: #fafbfc; }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
-  .side { position: fixed; inset: 0 auto 0 0; width: 250px; transform: translateX(-100%); transition: transform .2s; z-index: 30; }
-  .side.open { transform: none; }
+  /* Hidden (not just moved off screen) while closed, so keyboard focus can't land on invisible links. */
+  .side { position: fixed; inset: 0 auto 0 0; width: 250px; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; z-index: 30; }
+  .side.open { transform: none; visibility: visible; }
   .menu-btn { display: inline-flex; }
   .top { padding: 12px 16px; flex-wrap: wrap; }
   .content { padding: 16px; }
@@ -188,3 +193,8 @@ tbody tr:hover { background: #fafbfc; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes lbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
 @media (prefers-reduced-motion: reduce) { .spinner, .loading-bar i, .skel { animation: none; } }
+.note.warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; }
+.boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); text-align: center; }
+.content:focus { outline: none; }
+.backdrop { display: none; }
+@media (max-width: 900px) { .backdrop { display: block; position: fixed; inset: 0; background: rgba(15, 23, 42, .35); z-index: 25; } }

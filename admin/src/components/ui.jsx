@@ -14,8 +14,10 @@ export function Delta({ cur, prev, invert = false, format = 'pct' }) {
     const good = invert ? d < 0 : d > 0;
     return <span className={`delta ${Math.abs(d) < 0.05 ? 'flat' : good ? 'up' : 'down'}`}>{d > 0 ? '+' : ''}{d.toFixed(1)}</span>;
   }
+  // prev null = nothing to compare with (no data for the previous period); prev 0 = it really was zero.
+  if (prev == null) return <span className="delta flat" title="No data for the previous period">–</span>;
   const c = change(cur, prev);
-  if (c == null) return <span className="delta flat">{cur && !prev ? 'new' : '–'}</span>;
+  if (c == null) return <span className="delta flat">{cur && prev === 0 ? 'new' : '–'}</span>;
   const good = invert ? c < 0 : c > 0;
   return <span className={`delta ${Math.abs(c) < 0.005 ? 'flat' : good ? 'up' : 'down'}`}>{c > 0 ? '▲' : c < 0 ? '▼' : ''} {Math.abs(c * 100).toFixed(0)}%</span>;
 }
@@ -26,7 +28,8 @@ export function Kpi({ label, value, cur, prev, invert, tip, source, deltaFormat 
       <div className="label">{label}{tip && <Tip text={tip} />}</div>
       <div className="value">{value}</div>
       <div className="foot">
-        {prev !== undefined ? <span><Delta cur={cur} prev={prev} invert={invert} format={deltaFormat} /> vs previous</span> : <span />}
+        {prev === undefined ? <span /> : prev === null ? <span className="muted">no earlier data to compare</span>
+          : <span><Delta cur={cur} prev={prev} invert={invert} format={deltaFormat} /> vs previous</span>}
         {source}
       </div>
     </div>
@@ -79,6 +82,15 @@ export const Empty = ({ title, children }) => (
   <div className="state"><h3>{title}</h3><div>{children}</div></div>
 );
 
+// Shown above a page's content while it reloads, or when a reload failed and older data is still on screen.
+export function Refreshing({ loading, error, onRetry }) {
+  if (error) return (
+    <div className="note warn" role="status">Could not refresh: {error.message || 'request failed'}. Showing the data loaded earlier.
+      {onRetry && <> <button className="btn small" onClick={onRetry}>Try again</button></>}</div>
+  );
+  return loading ? <div className="loading-bar" style={{ marginBottom: 8 }} role="progressbar" aria-label="Refreshing"><i /></div> : null;
+}
+
 // Sortable, searchable, paginated table with CSV export of the filtered rows.
 export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pageSize = 50, empty = 'No rows.' }) {
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' });
@@ -97,8 +109,11 @@ export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pa
       return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (sort.dir === 'asc' ? 1 : -1);
     });
   }, [rows, q, sort, columns, searchKeys]);
+  // New rows (period, filter, reload) start at page 1; the page is also clamped so it can never point past the end.
+  useEffect(() => setPage(0), [rows]);
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const view = filtered.slice(page * pageSize, page * pageSize + pageSize);
+  const cur = Math.min(page, pages - 1);
+  const view = filtered.slice(cur * pageSize, cur * pageSize + pageSize);
   const toggle = (c) => {
     if (c.sortable === false) return;
     setSort((s) => ({ key: c.key, dir: s.key === c.key ? (s.dir === 'asc' ? 'desc' : 'asc') : c.num ? 'desc' : 'asc' }));
@@ -113,9 +128,11 @@ export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pa
       <div className="tw">
         <table>
           <thead><tr>{columns.map((c) => (
-            <th key={c.key + c.label} className={`${c.num ? 'num' : ''} ${c.sortable === false ? '' : 'sortable'}`} onClick={() => toggle(c)}
-              aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-              {c.label}{c.tip && <> <Tip text={c.tip} /></>}{sort.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+            <th key={c.key + c.label} className={`${c.num ? 'num' : ''} ${c.sortable === false ? '' : 'sortable'}`}
+              aria-sort={c.sortable === false ? undefined : sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              {c.sortable === false ? c.label
+                : <button type="button" className="th-sort" onClick={() => toggle(c)}>{c.label}{sort.key === c.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}</button>}
+              {c.tip && <> <Tip text={c.tip} /></>}
             </th>))}</tr></thead>
           <tbody>
             {view.length === 0 && <tr><td colSpan={columns.length} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>{empty}</td></tr>}
@@ -126,9 +143,9 @@ export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pa
       </div>
       {pages > 1 && (
         <div className="pager">
-          <button className="btn small" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-          Page {page + 1} of {pages}
-          <button className="btn small" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next</button>
+          <button className="btn small" disabled={cur === 0} onClick={() => setPage(cur - 1)}>Previous</button>
+          Page {cur + 1} of {pages}
+          <button className="btn small" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Next</button>
         </div>
       )}
     </>
@@ -142,35 +159,45 @@ export function LineChart({ data, series, height = 220 }) {
   if (!data.length) return <Empty title="No data for this period" />;
   const W = 800, H = height, P = { l: 8, r: 8, t: 12, b: 24 };
   const x = (i) => P.l + (data.length === 1 ? (W - P.l - P.r) / 2 : (i / (data.length - 1)) * (W - P.l - P.r));
-  const scales = series.map((s) => { const max = Math.max(1, ...data.map((d) => d[s.key] ?? 0)); return (v) => H - P.b - ((v ?? 0) / max) * (H - P.t - P.b); });
+  const val = (d, key) => (Number.isFinite(d[key]) ? d[key] : null); // null = no data: the line breaks there
+  const maxes = series.map((s) => Math.max(0, ...data.map((d) => val(d, s.key) ?? 0)));
+  const scales = maxes.map((max) => (v) => H - P.b - ((v ?? 0) / Math.max(1, max)) * (H - P.t - P.b));
   const ticks = data.length > 1 ? [0, Math.floor((data.length - 1) / 2), data.length - 1] : [0];
   const onMove = (e) => {
     const box = ref.current.getBoundingClientRect();
     const rel = ((e.clientX - box.left) / box.width) * W;
     const i = Math.max(0, Math.min(data.length - 1, Math.round(((rel - P.l) / (W - P.l - P.r)) * (data.length - 1))));
-    setHover({ i, left: (x(i) / W) * box.width, top: (Math.min(...series.map((s, k) => scales[k](data[i][s.key]))) / H) * box.height });
+    setHover({ i, left: (x(i) / W) * box.width, top: (Math.min(...series.map((s, k) => scales[k](val(data[i], s.key)))) / H) * box.height });
   };
   return (
     <div className="chart">
-      <div className="legend" style={{ marginBottom: 8 }}>{series.map((s) => <span key={s.key}><i style={{ background: s.color }} />{s.label}</span>)}</div>
+      <div className="legend" style={{ marginBottom: 8 }}>{series.map((s, k) => <span key={s.key}><i style={{ background: s.color }} />{s.label} <small className="muted">(top of chart: {s.format ? s.format(maxes[k]) : num(maxes[k])})</small></span>)}</div>
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} onMouseMove={onMove} onMouseLeave={() => setHover(null)} role="img" aria-label={series.map((s) => s.label).join(' and ') + ' over time'}>
         {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} x1={P.l} x2={W - P.r} y1={P.t + (1 - f) * (H - P.t - P.b)} y2={P.t + (1 - f) * (H - P.t - P.b)} stroke="#f0f1f3" />)}
         <line x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} stroke="#e5e7eb" />
         {series.map((s, k) => {
-          const pts = data.map((d, i) => `${x(i)},${scales[k](d[s.key])}`).join(' ');
+          // Consecutive known points form one segment; a day without data breaks the line.
+          const segs = [];
+          data.forEach((d, i) => { const v = val(d, s.key); if (v == null) segs.push(null); else { if (!segs.length || !segs[segs.length - 1]) segs.push([]); segs[segs.length - 1].push(i); } });
           return <g key={s.key}>
-            {k === 0 && <polygon points={`${x(0)},${H - P.b} ${pts} ${x(data.length - 1)},${H - P.b}`} fill={s.color} opacity="0.08" />}
-            <polyline points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            {segs.filter(Boolean).map((idx) => {
+              const pts = idx.map((i) => `${x(i)},${scales[k](val(data[i], s.key))}`).join(' ');
+              return <g key={idx[0]}>
+                {k === 0 && idx.length > 1 && <polygon points={`${x(idx[0])},${H - P.b} ${pts} ${x(idx[idx.length - 1])},${H - P.b}`} fill={s.color} opacity="0.08" />}
+                {idx.length > 1 ? <polyline points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  : <circle cx={x(idx[0])} cy={scales[k](val(data[idx[0]], s.key))} r="2.5" fill={s.color} />}
+              </g>;
+            })}
           </g>;
         })}
-        {ticks.map((i) => <text key={i} x={x(i)} y={H - 6} fontSize="11" fill="#94a3b8" textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>{shortDay(data[i].date)}</text>)}
+        {ticks.map((i) => <text key={i} x={x(i)} y={H - 6} fontSize="11" fill="#64748b" textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>{shortDay(data[i].date)}</text>)}
         {hover && <line x1={x(hover.i)} x2={x(hover.i)} y1={P.t} y2={H - P.b} stroke="#cbd5e1" strokeDasharray="3 3" />}
-        {hover && series.map((s, k) => <circle key={s.key} cx={x(hover.i)} cy={scales[k](data[hover.i][s.key])} r="4" fill="#fff" stroke={s.color} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+        {hover && series.map((s, k) => val(data[hover.i], s.key) != null && <circle key={s.key} cx={x(hover.i)} cy={scales[k](val(data[hover.i], s.key))} r="4" fill="#fff" stroke={s.color} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
       </svg>
       {hover && (
         <div className="hover" style={{ left: hover.left, top: hover.top }}>
-          <div style={{ color: '#94a3b8', marginBottom: 2 }}>{shortDay(data[hover.i].date)}</div>
-          {series.map((s) => <div key={s.key}><span style={{ color: s.color }}>●</span> {s.label}: {s.format ? s.format(data[hover.i][s.key]) : num(data[hover.i][s.key])}</div>)}
+          <div style={{ color: '#cbd5e1', marginBottom: 2 }}>{shortDay(data[hover.i].date)}</div>
+          {series.map((s) => <div key={s.key}><span style={{ color: s.color }}>●</span> {s.label}: {val(data[hover.i], s.key) == null ? 'no data' : s.format ? s.format(data[hover.i][s.key]) : num(data[hover.i][s.key])}</div>)}
         </div>
       )}
     </div>

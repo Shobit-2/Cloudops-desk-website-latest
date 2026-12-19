@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { db, ensureSchema } from './db.js';
 import { seal, open, secretboxAvailable } from './secretbox.js';
+import { cookie } from './http.js';
 
 export const OAUTH_SCOPES = [
   'openid', 'email',
@@ -17,20 +18,29 @@ export const oauthAvailable = () => Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID &
 export const redirectUri = (request) => `${new URL(request.url).origin}/api/google/callback`;
 const sha = (v) => crypto.createHash('sha256').update(v).digest('hex');
 
+// The consent flow is bound to the browser that started it (audit COD-004): a random value goes into a short-lived
+// cookie and its hash into the state row. A leaked consent link opened in another browser can't connect an account.
+// SameSite=Lax (not Strict) because Google's redirect back is a cross-site top-level navigation.
+export const BIND_COOKIE = '__Host-cod_oauth';
+const bindCookie = (value, maxAge) => `${BIND_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+export const clearBindCookie = () => bindCookie('', 0);
+
+// Returns { url, setCookie }.
 export async function startAuth(request) {
   await ensureSchema();
   const state = crypto.randomBytes(32).toString('base64url');
   const verifier = crypto.randomBytes(48).toString('base64url');
+  const binding = crypto.randomBytes(24).toString('base64url');
   const sql = db();
   await sql`DELETE FROM google_oauth_states WHERE created_at < now() - make_interval(mins => ${STATE_TTL_MIN})`;
-  await sql`INSERT INTO google_oauth_states (state_hash, verifier) VALUES (${sha(state)}, ${verifier})`;
+  await sql`INSERT INTO google_oauth_states (state_hash, verifier, binding) VALUES (${sha(state)}, ${verifier}, ${sha(binding)})`;
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   u.search = new URLSearchParams({
     client_id: process.env.GOOGLE_OAUTH_CLIENT_ID, redirect_uri: redirectUri(request), response_type: 'code',
     scope: OAUTH_SCOPES.join(' '), access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false',
     state, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
   }).toString();
-  return u.toString();
+  return { url: u.toString(), setCookie: bindCookie(binding, STATE_TTL_MIN * 60) };
 }
 
 // Returns { email } or throws Error with a short code in .code.
@@ -40,8 +50,10 @@ export async function finishAuth(request, { state, code }) {
   const fail = (c) => Object.assign(new Error(c), { code: c });
   if (!state || !code || state.length > 200 || code.length > 2000) throw fail('invalid');
   const [row] = await sql`DELETE FROM google_oauth_states WHERE state_hash = ${sha(state)}
-    AND created_at > now() - make_interval(mins => ${STATE_TTL_MIN}) RETURNING verifier`;
+    AND created_at > now() - make_interval(mins => ${STATE_TTL_MIN}) RETURNING verifier, binding`;
   if (!row) throw fail('expired');
+  const bound = cookie(request, BIND_COOKIE);
+  if (!bound || !row.binding || sha(bound) !== row.binding) throw fail('other_browser');
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: row.verifier, redirect_uri: redirectUri(request),

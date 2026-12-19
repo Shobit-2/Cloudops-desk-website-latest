@@ -35,7 +35,7 @@ export async function runPsi(url, strategy = 'mobile', timeoutMs = 45_000) {
 export async function syncPagespeed({ deadline = Date.now() + 50_000, urls: only } = {}) {
   const sql = db();
   const urls = only || (await sitemapUrls());
-  const last = new Map((await sql`SELECT DISTINCT ON (url) url, checked_at FROM psi_results WHERE strategy = 'mobile' ORDER BY url, checked_at DESC`).map((r) => [r.url, r.checked_at.getTime()]));
+  const last = new Map((await sql`SELECT DISTINCT ON (url) url, checked_at FROM psi_results WHERE strategy = 'mobile' AND error IS NULL ORDER BY url, checked_at DESC`).map((r) => [r.url, r.checked_at.getTime()]));
   const home = `${SITE}/`;
   const queue = [...urls].sort((a, b) => (last.get(a) || (a === home || a === SITE ? -1 : 0)) - (last.get(b) || (b === home || b === SITE ? -1 : 0)));
   let done = 0, failed = 0, fatal = null;
@@ -47,7 +47,7 @@ export async function syncPagespeed({ deadline = Date.now() + 50_000, urls: only
         await sql`INSERT INTO psi_results ${sql({ url, strategy: 'mobile', ...r })}`;
         done++;
       } catch (e) {
-        if (e.kind === 'permission' || e.kind === 'rate_limit') { fatal = e; return; }
+        if (e.kind === 'permission' || e.kind === 'rate_limit') { fatal = e; queue.unshift(url); return; }
         failed++;
         await sql`INSERT INTO psi_results (url, strategy, error) VALUES (${url}, 'mobile', ${e.name === 'TimeoutError' ? 'timed out' : e.message})`;
       }

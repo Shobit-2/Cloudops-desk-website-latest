@@ -6,7 +6,8 @@ export class HttpError extends Error {
   constructor(status, message, body) { super(message); this.status = status; this.body = body; }
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, opts = {}, retried = false) {
+  const { method = 'GET', body } = opts;
   const r = await fetch(path, {
     method,
     credentials: 'same-origin',
@@ -16,6 +17,11 @@ export async function api(path, { method = 'GET', body } = {}) {
   });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/api/auth/login') window.dispatchEvent(new Event('admin:signed-out'));
+  // Signing in from another tab replaces the session (and its CSRF token): fetch the current token and retry once.
+  if (r.status === 403 && /CSRF/.test(j.error || '') && !retried && method !== 'GET') {
+    const me = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.json()).catch(() => ({}));
+    if (me.csrf && me.csrf !== csrf) { csrf = me.csrf; return api(path, opts, true); }
+  }
   if (!r.ok) throw new HttpError(r.status, j.error || `HTTP ${r.status}`, j);
   return j;
 }
@@ -47,11 +53,13 @@ export const change = (cur, prev) => (cur == null || prev == null || prev === 0 
 export function toCsv(columns, rows) {
   const esc = (v) => {
     const s = v == null ? '' : String(v);
-    // Prefix cells that start with formula characters so spreadsheets don't execute them.
-    const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    // Prefix text that starts with formula characters so spreadsheets don't execute it. Plain numbers such as -0.25
+    // are left alone so they stay numbers (audit COD-038).
+    const safe = typeof v !== 'number' && !/^-?\d+(\.\d+)?$/.test(s) && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
-  return [columns.map((c) => esc(c.label)).join(','), ...rows.map((r) => columns.map((c) => esc(c.csv ? c.csv(r) : r[c.key])).join(','))].join('\n');
+  // Leading BOM so Excel reads the file as UTF-8 (non-English searches stay readable).
+  return '\uFEFF' + [columns.map((c) => esc(c.label)).join(','), ...rows.map((r) => columns.map((c) => esc(c.csv ? c.csv(r) : r[c.key])).join(','))].join('\n');
 }
 
 export function download(name, text) {

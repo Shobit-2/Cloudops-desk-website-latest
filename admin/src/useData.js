@@ -1,20 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './lib.js';
 
 // Loads an API path and re-loads when it changes. Keeps loading, error and data separate so
 // "no data yet", "permission missing" and "failed" can each be shown differently.
+// - Only the latest request may update the state: a slow earlier response can't overwrite a newer one (audit COD-032).
+// - Data stays on screen while it reloads; `loading` with `data` set means "refreshing".
+// - A failed reload of the same path keeps the data and reports `refreshError` instead of replacing the page (COD-033).
 export function useData(path) {
-  const [state, setState] = useState({ loading: true, data: null, error: null });
+  const [state, setState] = useState({ loading: true, data: null, error: null, refreshError: null, path: null });
+  const seq = useRef(0);
   const load = useCallback(() => {
-    if (!path) return undefined;
-    let live = true;
+    if (!path) return;
+    const id = ++seq.current;
     setState((s) => ({ ...s, loading: true, error: null }));
     api(path).then(
-      (data) => live && setState({ loading: false, data, error: null }),
-      (error) => live && setState({ loading: false, data: null, error }),
+      (data) => id === seq.current && setState({ loading: false, data, error: null, refreshError: null, path }),
+      (error) => id === seq.current && setState((s) => (s.data && s.path === path
+        ? { ...s, loading: false, refreshError: error }
+        : { loading: false, data: null, error, refreshError: null, path })),
     );
-    return () => { live = false; };
   }, [path]);
-  useEffect(() => load(), [load]);
-  return { ...state, reload: load };
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => () => { seq.current++; }, []); // ignore responses after unmount
+  return { loading: state.loading, data: state.data, error: state.error, refreshError: state.refreshError, reload: load };
 }

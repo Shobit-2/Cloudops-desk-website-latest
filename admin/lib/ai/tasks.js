@@ -75,12 +75,14 @@ export async function keywords({ force }) {
   const byKey = new Map(qs.map((q) => [q.key.toLowerCase(), q]));
   const groups = Array.isArray(j?.groups) ? j.groups.map((g) => {
     // Keep only searches that really exist in the data and recompute totals from it.
-    const real = [...new Set((g.queries || []).map((q) => String(q).toLowerCase()))].map((q) => byKey.get(q)).filter(Boolean);
+    const asked = Array.isArray(g?.queries) ? g.queries : [];
+    const real = [...new Set(asked.map((q) => String(q).toLowerCase()))].map((q) => byKey.get(q)).filter(Boolean);
     const imp = real.reduce((a, q) => a + q.impressions, 0);
-    return { topic: String(g.topic || ''), intent: g.intent || null, target_page: g.target_page || null, note: g.note || null,
+    const str = (v) => (v == null || v === '' ? null : typeof v === 'string' ? v : JSON.stringify(v));
+    return { topic: str(g.topic) || '', intent: str(g.intent), target_page: str(g.target_page), note: str(g.note),
       queries: real.map((q) => ({ query: q.key, impressions: q.impressions, clicks: q.clicks, position: q.position })),
       impressions: imp, clicks: real.reduce((a, q) => a + (q.clicks || 0), 0),
-      dropped: (g.queries || []).length - real.length };
+      dropped: asked.length - real.length };
   }).filter((g) => g.queries.length).sort((a, b) => b.impressions - a.impressions) : null;
   return { ...meta(r), groups, raw: groups ? null : r.content, period: s.window };
 }
@@ -102,8 +104,10 @@ function extract(html) {
 export async function content({ url, force }) {
   const urls = await sitemapUrls();
   if (typeof url !== 'string' || !urls.includes(url)) throw Object.assign(new Error('Pick a page from the sitemap.'), { status: 400 });
-  const res = await fetch(url, { headers: { 'user-agent': 'cloudopsdesk-admin/1.0' }, signal: AbortSignal.timeout(10_000) });
-  if (!res.ok || !(res.url || url).startsWith(SITE)) throw Object.assign(new Error(`The page returned HTTP ${res.status}.`), { status: 502 });
+  // No redirects followed: only the sitemap URL itself is fetched (audit COD-006).
+  const res = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'cloudopsdesk-admin/1.0' }, signal: AbortSignal.timeout(10_000) });
+  if (res.status >= 300 && res.status < 400) throw Object.assign(new Error('The page redirects. Fix the sitemap entry first.'), { status: 502 });
+  if (!res.ok) throw Object.assign(new Error(`The page returned HTTP ${res.status}.`), { status: 502 });
   const page = extract((await res.text()).slice(0, 2_000_000));
   const s = await search(28);
   const row = s.empty ? null : s.pages.find((p) => p.key === url || p.key === `${url}/`);

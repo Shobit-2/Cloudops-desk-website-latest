@@ -1,20 +1,21 @@
 import { useData } from '../useData.js';
 import { num, pct, shortDay } from '../lib.js';
-import { ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table } from '../components/ui.jsx';
+import { ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
 
 export default function Traffic({ days }) {
-  const { data, loading, error, reload } = useData(`/api/data/traffic?days=${days}`);
+  const { data, loading, error, refreshError, reload } = useData(`/api/data/traffic?days=${days}`);
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={6} label="Analytics data" live={days === 1} /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={6} label="Analytics data" live={days === 1} /></section>;
   if (data.live24Error) return <ErrorState error={{ message: `Last 24 hours: ${data.live24Error}`, status: data.kind === 'permission' ? 403 : 500 }} onRetry={reload} />;
   if (data.empty) return <section className="panel"><Empty title="No Analytics data yet">Data appears after the first successful sync. Check <a href="#/integrations">Integrations</a>.</Empty></section>;
   const { current: c, previous: p, window: w, live } = data;
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <p className="note" style={{ marginBottom: 12 }}>
         {data.hourly
           ? <>Last 24 hours by the hour: {shortDay(w.start)} – {shortDay(w.end)} (your time), compared with the 24 hours before. Read live from Google Analytics (property time zone {data.timeZone}); the latest hour is still filling in. </>
-          : <>{c.days < days && <b>Analytics has data for {c.days} of these {days} days{p.days ? '' : ', and none for the period before, so there is no comparison yet'}. </b>}{shortDay(w.start)} – {shortDay(w.end)} compared with the previous {days} days. </>}
+          : <>{c.days < days && <b>Analytics has data for {c.days} of these {days} days. </b>}{shortDay(w.start)} – {shortDay(w.end)}{w.comparable ? ` compared with the previous ${days} days` : <>; <b>no comparison yet</b>: stored data starts {shortDay(w.first)}, so the previous {days} days are not fully covered</>}. Complete days only (up to yesterday). </>}
         Google Analytics only counts visitors who accept cookies, so real visits are higher.
       </p>
       <div className="grid kpis">
@@ -33,7 +34,7 @@ export default function Traffic({ days }) {
         <Panel title="Right now">
           {live && !live.error && live.pages.length ? (
             <ul className="attn">{live.pages.map((pg) => <li key={pg.name}><div className="t">{pg.name}</div><b>{num(pg.users)}</b></li>)}</ul>
-          ) : <Empty title="Nobody on the site right now" />}
+          ) : live?.error ? <Empty title="Realtime data unavailable">See the message above.</Empty> : <Empty title="Nobody on the site right now" />}
         </Panel>
       </div>
       <div style={{ marginTop: 16 }}>
