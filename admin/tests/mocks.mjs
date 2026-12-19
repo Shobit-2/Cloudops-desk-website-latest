@@ -10,7 +10,7 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0 };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0 };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -92,7 +92,20 @@ globalThis.fetch = async (url, opt = {}) => {
   if (psi) return psi;
   const site = siteMock(url);
   if (site) return site;
-  if (url.includes('oauth2.googleapis.com')) return Response.json({ access_token: 't', expires_in: 3600 });
+  if (url.includes('oauth2.googleapis.com')) {
+    const f = new URLSearchParams(String(opt.body || ''));
+    const grant = url.endsWith('/revoke') ? 'revoke' : f.get('grant_type');
+    mockState.oauth.calls.push({ grant, token: f.get('token') || f.get('refresh_token'), code: f.get('code'), verifier: f.get('code_verifier'), redirect: f.get('redirect_uri') });
+    if (grant === 'revoke') return new Response('', { status: 200 });
+    if (grant === 'authorization_code') {
+      if (f.get('code') !== 'good-code') return Response.json({ error: 'invalid_grant' }, { status: 400 });
+      const idt = `x.${Buffer.from(JSON.stringify({ email: 'owner@example.com' })).toString('base64url')}.y`;
+      return Response.json({ access_token: 'user-at', expires_in: 3600, refresh_token: 'user-refresh-token-secret', id_token: idt,
+        scope: mockState.oauth.scope || 'openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly' });
+    }
+    if (grant === 'refresh_token') return mockState.oauth.revoked ? Response.json({ error: 'invalid_grant', error_description: 'Token has been expired or revoked.' }, { status: 400 }) : Response.json({ access_token: 'user-at', expires_in: 3600 });
+    return Response.json({ access_token: 't', expires_in: 3600 });
+  }
   if (url.includes('searchAnalytics')) {
     if (mockState.permissionDenied) return Response.json({ error: { message: 'User does not have sufficient permission' } }, { status: 403 });
     const b = JSON.parse(opt.body);

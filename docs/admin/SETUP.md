@@ -24,6 +24,27 @@ In **cloudopsdesk-admin** → Settings → Environment Variables, Production, al
 
 Optional: `ADMIN_USER` (default `admin`).
 
+### Google account sign-in (alternative to the service account)
+
+Use this if the service account cannot be added in Search Console or GA4. The dashboard then reads both with the owner's Google account, read-only.
+
+1. Google Cloud Console, project **cloudopsdesk-dashboard** → **Google Auth Platform**:
+   - **Branding:** set the app name (e.g. "CloudOpsDesk SEO dashboard") and the support email.
+   - **Audience:** set User type to External, then click **Publish app** so the status is "In production". In "Testing", Google expires the sign-in after 7 days.
+2. **Clients** → Create client → **Web application**. Add this authorised redirect URI: `https://admin.cloudopsdesk.in/api/google/callback`. Copy the client ID and secret.
+3. Add `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` to `.env` and to the cloudopsdesk-admin Vercel project (Production, Sensitive), then redeploy. `AI_KEYS_SECRET` must be set, because it encrypts the stored token.
+4. In the dashboard, go to **Integrations** → **Connect Google account**. Sign in with the account that owns the Search Console property `sc-domain:cloudopsdesk.in` and GA4 property 567728049, and tick both permission boxes.
+   - Google will show "Google hasn't verified this app", because the app is your own and unverified. Click **Advanced** → **Go to … (unsafe)**. This is expected for a private tool.
+5. Click **Sync all now**.
+
+How it works:
+- The scopes are `webmasters.readonly` and `analytics.readonly`, plus your email address for display.
+- The flow is authorization code with PKCE and a one-time state that is valid for 10 minutes.
+- Only the refresh token is stored, AES-256-GCM encrypted. It is never sent to the browser.
+- **Disconnect** revokes it at Google.
+- When an account is connected it takes priority over the service account.
+- If access is revoked or expires, the sync shows "Permission missing", with "Reconnect" in the detail.
+
 ### PageSpeed Insights (optional, free)
 
 `PAGESPEED_API_KEY`: without it Google answers every PageSpeed request with 429.

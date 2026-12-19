@@ -52,6 +52,13 @@ CREATE TABLE IF NOT EXISTS gsc_page_query_daily (
   PRIMARY KEY (date, page, query)
 );
 CREATE INDEX IF NOT EXISTS gsc_page_query_query ON gsc_page_query_daily (query, date);
+-- Google account connected with OAuth (alternative to the service account). The refresh token is AES-256-GCM encrypted.
+CREATE TABLE IF NOT EXISTS google_oauth (
+  id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1), email text, scopes text, ciphertext text NOT NULL, iv text NOT NULL, tag text NOT NULL,
+  connected_at timestamptz NOT NULL DEFAULT now()
+);
+-- One-time OAuth state + PKCE verifier, valid 10 minutes.
+CREATE TABLE IF NOT EXISTS google_oauth_states (state_hash text PRIMARY KEY, verifier text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 
 -- Google Analytics 4 (actual data, consented visitors only).
 CREATE TABLE IF NOT EXISTS ga_daily (

@@ -17,11 +17,15 @@ import * as dataIndexing from '../lib/routes/data/indexing.js';
 import * as dataOpportunities from '../lib/routes/data/opportunities.js';
 import * as dataSearch from '../lib/routes/data/search.js';
 import * as dataTraffic from '../lib/routes/data/traffic.js';
+import * as googleCallback from '../lib/routes/google/callback.js';
+import * as googleConnect from '../lib/routes/google/connect.js';
+import * as googleDisconnect from '../lib/routes/google/disconnect.js';
 import * as integrations from '../lib/routes/integrations.js';
 import * as sync from '../lib/routes/sync.js';
 import { SECURITY_HEADERS } from '../lib/http.js';
 
 export const ROUTES = {
+  'google/callback': googleCallback, 'google/connect': googleConnect, 'google/disconnect': googleDisconnect,
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
   'cron/sync': cronSync, 'cron/audit': cronAudit,

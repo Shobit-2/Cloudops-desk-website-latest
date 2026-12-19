@@ -569,3 +569,26 @@ The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed 
 - **Overview:** the "positions 5–20" item now links to Opportunities.
 - **Tests:** 30 API tests pass (2 new). They cover filter totals per mode, invalid filters being ignored, literal LIKE matching, an empty result reported as no data rather than zero, and each finder against simulated rows. A browser test covered Search and Opportunities at 1440 px and 390 px.
 - **Not yet on real data:** the service account still has no Search Console access (live sync returns 403).
+
+### SEO Command Center: Google account sign-in (19 Dec 2026)
+
+- **Why:** the owner could not add the service account in Search Console, so the live sync still returns 403. The dashboard can now read Search Console and GA4 with the owner's own Google account (OAuth) instead.
+- **Flow:**
+  - `POST /api/google/connect` needs a session and CSRF. It returns Google's consent URL, with PKCE S256, a one-time state stored as a hash and valid 10 minutes, offline access and read-only scopes.
+  - `GET /api/google/callback` is authorised by that state, because the SameSite=Strict session cookie is not sent on Google's redirect. It exchanges the code, refuses and revokes the token if both read scopes were not granted, and stores the refresh token AES-256-GCM encrypted with `AI_KEYS_SECRET`.
+  - `POST /api/google/disconnect` revokes the token at Google and deletes it.
+- **Use:** a connected account takes priority over the service account. If Google answers `invalid_grant`, the sync is recorded as a permission problem with "Reconnect" in the detail. The token is never returned to the browser.
+- **Env:** `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`. Setup steps are in `docs/admin/SETUP.md`.
+- **Tests:** 33 API tests pass (5 new):
+  - refused without env;
+  - session and CSRF on connect and disconnect;
+  - forged, reused and expired state;
+  - PKCE verifier and redirect URI;
+  - the token is not stored or returned in plain text;
+  - syncs use the user's token;
+  - revoked access is reported;
+  - missing scopes are refused and the token revoked;
+  - disconnect revokes and falls back to the service account.
+
+  A browser test confirmed that the connect button goes to accounts.google.com with the correct redirect URI.
+- **Not yet tested against real Google:** that needs the owner's OAuth client.
