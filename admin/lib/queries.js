@@ -12,8 +12,6 @@ export const periodFrom = (url, { allow24 = false } = {}) => {
   return PERIODS.includes(d) ? d : 28;
 };
 
-// The daily totals table of each source: a day missing there is a day the sync did not store, not a quiet day.
-const DAY_TABLE = (t) => (t.startsWith('gsc_') ? 'gsc_site_daily' : t.startsWith('ga_') ? 'ga_daily' : t.startsWith('bing_') ? 'bing_site_daily' : t);
 // First stored day of the table (and rows) a figure is actually read from (audit DA-08): a breakdown or lead field
 // added later must not be compared using the coverage of an older table.
 export async function firstDate(table, where) {
@@ -23,8 +21,7 @@ export async function firstDate(table, where) {
 }
 
 // The period ends on the table's latest stored day, never later than today (a future-dated row must not move every
-// window, audit DA-12). The previous period is comparable only when the rows read start before it and the source's
-// daily table has every one of its days (a previous period with holes would look like growth).
+// window, audit DA-12). The previous period is comparable only when the rows read start before it.
 export async function window(table, days, { where } = {}) {
   const sql = db();
   const [{ min, max }] = await sql`SELECT min(date)::text AS min, max(date)::text AS max FROM ${sql(table)}
@@ -34,14 +31,10 @@ export async function window(table, days, { where } = {}) {
   const start = addDays(end, -(days - 1));
   const prevStart = addDays(start, -days);
   const prevEnd = addDays(start, -1);
-  let comparable = min <= prevStart;
-  if (comparable) comparable = (await storedDays(DAY_TABLE(table), prevStart, prevEnd)) === days;
+  // A day with no stored row is not proof of a gap: Search Console and Analytics return no row for a day with
+  // nothing in it. Lost history from empty sync answers is prevented at the sync instead (audit SYNC-01).
+  const comparable = min <= prevStart;
   return { start, end, prevStart, prevEnd, first: min, comparable };
-}
-export async function storedDays(table, a, b) {
-  const sql = db();
-  const [{ n }] = await sql`SELECT count(DISTINCT date)::int AS n FROM ${sql(table)} WHERE date BETWEEN ${a} AND ${b}`;
-  return n;
 }
 // Comparable only if every table read also starts before the previous period.
 async function alsoCovered(w, tables) {

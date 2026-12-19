@@ -78,10 +78,6 @@ export async function buildReport(type, start) {
     prevRange[k] = { start: prevStart, end: pe < prevEnd ? pe : prevEnd, days: daysBetween(prevStart, pe < prevEnd ? pe : prevEnd) + 1, cut };
   }
   const pr = prevRange;
-  // A previous period with missing days (a failed or partial sync) is not compared either (audit DA-12).
-  const stored = async (table, r) => (await sql`SELECT count(DISTINCT date)::int AS n FROM ${sql(table)} WHERE date BETWEEN ${r.start} AND ${r.end}`)[0].n;
-  if (prevOk.gsc) prevOk.gsc = (await stored('gsc_site_daily', pr.gsc)) === pr.gsc.days;
-  if (prevOk.ga) prevOk.ga = (await stored('ga_daily', pr.ga)) === pr.ga.days;
   prevOk.channels = prevOk.ga && Boolean(b.channelFirst && b.channelFirst <= prevStart);
 
   const gscTotals = (a, z) => sql`SELECT sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,

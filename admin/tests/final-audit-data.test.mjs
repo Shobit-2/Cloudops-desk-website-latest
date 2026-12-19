@@ -63,9 +63,9 @@ test('DA-01/DA-08/DA-12: report channels list channels lost this period; channel
   assert.equal(r2.compared.ga, true); assert.equal(r2.compared.channels, false);
   assert.ok(r2.channels.every((c) => c.prev_sessions === null));
 
-  // A previous week with a missing day is not compared.
+  // A previous-week day without a row is a day with no visits, not a gap: still compared.
   await sql`DELETE FROM ga_daily WHERE date = ${addDays(prevStart, 3)}`;
-  assert.equal((await buildReport('week', start)).compared.ga, false);
+  assert.equal((await buildReport('week', start)).compared.ga, true);
 });
 
 test('DA-02: a search filter alone counts each search once, not once per page', async () => {
@@ -161,14 +161,15 @@ test('DA-11: content inventory shows 0 for a page with no rows in a covered wind
   assert.deepEqual([p.impressions, p.clicks, p.views, p.leads, p.position], [0, 0, 0, 0, null]);
 });
 
-test('DA-12: a future-dated row does not move the window; a previous period with holes is not comparable', async () => {
+test('DA-12: a future-dated row does not move the window; days without rows do not block the comparison', async () => {
   const { window } = await import('../lib/queries.js');
   await site(range(1, 14));
   await sql`INSERT INTO gsc_site_daily ${sql([{ date: day(-30), clicks: 0, impressions: 1, ctr: 0, position: 1 }])}`;
   const w = await window('gsc_site_daily', 7);
   assert.equal(w.end, day(1)); assert.equal(w.comparable, true);
+  // Days without rows (no impressions) inside the previous period do not block the comparison.
   await sql`DELETE FROM gsc_site_daily WHERE date IN ${sql([day(9), day(11)])}`;
-  assert.equal((await window('gsc_site_daily', 7)).comparable, false);
+  assert.equal((await window('gsc_site_daily', 7)).comparable, true);
   assert.equal((await window('gsc_query_daily', 7)), null);
 });
 
