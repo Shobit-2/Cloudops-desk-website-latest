@@ -33,6 +33,7 @@ npm run preview    # serve the built site
 | `components/SEOHead.tsx` | Title, description, canonical URL and structured data per page |
 | `vercel.json` | Redirects and security headers |
 | `docs/audit/IMPLEMENTATION_REPORT.md` | Log of every SEO and site change |
+| `api/admin.js` | Password-protected Search Console dashboard at `/admin` (setup: [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md)) |
 | `docs/syndication/` | Blog posts prepared for dev.to and Hashnode, plus the posting calendar |
 
 ## Scripts
@@ -51,5 +52,7 @@ API keys for cross-posting go in `.env` at the repo root (copy `.env.example`):
 DEVTO_API_KEY=
 HASHNODE_TOKEN=
 ```
+
+Dashboard keys (`ADMIN_PASSWORD`, `GSC_*`) live only in Vercel environment variables; see [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md).
 
 `.env` is git-ignored. Never commit keys. These keys are only read by `scripts/crosspost.mjs` and are not included in the website build.

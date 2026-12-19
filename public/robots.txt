@@ -4,6 +4,7 @@ Allow: /
 
 # Block non-existent admin/internal paths
 Disallow: /api/
+Disallow: /admin
 Disallow: /_internal/
 Disallow: /wp-admin/
 Disallow: /wp-login.php

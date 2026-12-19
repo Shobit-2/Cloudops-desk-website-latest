@@ -412,3 +412,12 @@ Off-page work: republish selected blog posts on dev.to and Hashnode with the can
 - Limitation: since May 2026 the Hashnode GraphQL API requires a Pro plan; `gql.hashnode.com` returns a 301 redirect to the announcement. The script reports this clearly. Hashnode posts are done by hand or with Claude in Chrome until the publication is upgraded.
 
 Checks: dry run against the live dev.to account (the Kubernetes post was correctly detected as already published; 4 posts would be created), no API keys in `dist/` or `dist-server/`, `.env` ignored by git.
+
+### Search dashboard at /admin (19 Dec 2026)
+
+- `api/admin.js`: a Vercel function (no dependencies) behind HTTP Basic auth. It shows Search Console clicks, impressions, click rate and position per page (sorted by impressions, with change against the previous period), top searches, sitemap pages with no impressions, and on-demand index status per URL from the URL Inspection API (cached 6 hours).
+- Safeguards: refuses to run without `ADMIN_PASSWORD` (503); constant-time credential check with a delay on failure; `no-store` and `noindex` headers; `/admin` disallowed in robots.txt; not in the sitemap or navigation; read-only Search Console scope; data rendered with `textContent` (an HTML-like search term was tested and shows as text).
+- `vercel.json`: rewrite `/admin` → `/api/admin`, 60 s max duration, noindex/no-store headers.
+- Setup steps: `docs/ADMIN_DASHBOARD.md` (Google Cloud service account, Search Console user, Vercel env vars).
+
+Checks: handler tested locally with mocked Google APIs (401 without or with wrong password, 503 when unconfigured, data and index views, index cache); page rendered in Chrome at 1280 and 390 px with no errors or overflow; build unchanged (96 pages). Not tested against the real Google APIs: that needs the owner's service account.
