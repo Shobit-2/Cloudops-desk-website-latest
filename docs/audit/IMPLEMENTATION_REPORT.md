@@ -436,3 +436,7 @@ Each source fails on its own: a missing key shows "not connected" and an API err
 ### robots.txt: stop listing /admin (19 Dec 2026)
 
 Removed `Disallow: /admin` from robots.txt. Listing the path told anyone reading the file that a dashboard exists. `/admin` is still excluded from search: every response sends `X-Robots-Tag: noindex, nofollow`, it needs a password (401 without one), it is not in the sitemap, and nothing on the site links to it. Allowing crawlers also means Google can see the noindex header, which a Disallow would have hidden.
+
+### Dashboard: hide YouTube and Facebook until connected (19 Dec 2026)
+
+The owner decided to connect YouTube and Facebook later. Their panels on `/admin` are now hidden while their keys are not set, so the dashboard shows no setup instructions for them; they appear under "Not connected" as "Planned for later". The code stays, so adding the keys in Vercel later turns the panels on with no code change. Tested in a browser with mocked data: no errors, no YouTube/Facebook setup text visible.

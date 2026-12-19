@@ -329,8 +329,8 @@ h3{font-size:14px;margin:18px 0 6px}.live{display:inline-block;width:8px;height:
 <h3>Daily visitors</h3><div id="daily"></div>
 <h3>Most viewed pages (Google Analytics)</h3><div id="gapages"></div>
 <h3>dev.to articles</h3><div id="devto"></div>
-<h3>YouTube videos</h3><div id="youtube"></div>
-<h3>Facebook posts</h3><div id="facebook"></div>
+<div id="ytWrap" hidden><h3>YouTube videos</h3><div id="youtube"></div></div>
+<div id="fbWrap" hidden><h3>Facebook posts</h3><div id="facebook"></div></div>
 <h3>Not connected</h3><div id="notconn"></div></section>
 <section><h2>Google Search: pages</h2><p class="note">Sorted by impressions (how often the page was shown in Google). Click a column to sort. "Change" compares with the previous period of the same length.</p><div id="pages"></div></section>
 <section><h2>Google Search: searches</h2><p class="note">What people searched for when they saw the site. Google hides very rare searches for privacy.</p><div id="queries"></div></section>
@@ -405,9 +405,11 @@ function renderSocial(s){
   });
   if(!(g.configured&&!g.error)){$('#daily').replaceChildren();$('#gapages').replaceChildren()}
   block($('#devto'),s.devto,'dev.to','set DEVTO_API_KEY',()=>table($('#devto'),[{key:'title',label:'Article',render:r=>el('a',{href:r.url,target:'_blank',rel:'noopener'},r.title+(r.published?'':' (draft)'))},{key:'views',label:'Views',num:1,render:r=>n(r.views)},{key:'reactions',label:'Reactions',num:1,render:r=>n(r.reactions)},{key:'comments',label:'Comments',num:1,render:r=>n(r.comments)},{key:'publishedAt',label:'Published',render:r=>r.publishedAt?r.publishedAt.slice(0,10):'–'}],s.devto.articles.slice(),'views'));
+  $('#ytWrap').hidden=!s.youtube.configured;$('#fbWrap').hidden=!s.facebook.configured;
   block($('#youtube'),s.youtube,'YouTube','set YOUTUBE_API_KEY',()=>table($('#youtube'),[{key:'title',label:'Video',render:r=>el('a',{href:r.url,target:'_blank',rel:'noopener'},r.title)},{key:'views',label:'Views',num:1,render:r=>n(r.views)},{key:'likes',label:'Likes',num:1,render:r=>n(r.likes)},{key:'comments',label:'Comments',num:1,render:r=>n(r.comments)},{key:'publishedAt',label:'Published',render:r=>r.publishedAt.slice(0,10)}],s.youtube.videos.slice(),'views'));
   block($('#facebook'),s.facebook,'Facebook','set FB_PAGE_ID and FB_PAGE_TOKEN',()=>table($('#facebook'),[{key:'text',label:'Post',render:r=>el('a',{href:r.url,target:'_blank',rel:'noopener'},r.text||'(no text)')},{key:'reactions',label:'Reactions',num:1,render:r=>n(r.reactions)},{key:'comments',label:'Comments',num:1,render:r=>n(r.comments)},{key:'shares',label:'Shares',num:1,render:r=>n(r.shares)},{key:'createdAt',label:'Posted',render:r=>r.createdAt.slice(0,10)}],s.facebook.posts.slice(),'createdAt'));
-  $('#notconn').replaceChildren(el('ul',{},...s.notConnected.map(x=>el('li',{},el('b',{},x.platform+': '),x.reason))));
+  const planned=[...(s.youtube.configured?[]:[{platform:'YouTube',reason:'Planned for later. Visitors from YouTube are counted under Google Analytics.'}]),...(s.facebook.configured?[]:[{platform:'Facebook',reason:'Planned for later. Visitors from Facebook are counted under Google Analytics.'}])];
+  $('#notconn').replaceChildren(el('ul',{},...[...s.notConnected,...planned].map(x=>el('li',{},el('b',{},x.platform+': '),x.reason))));
 }
 async function loadSocial(){try{renderSocial(await get('view=social&days='+$('#days').value))}catch(e){$('#socialNote').replaceChildren(errBox('Platforms',e.message))}}
 async function load(){
