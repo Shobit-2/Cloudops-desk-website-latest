@@ -536,7 +536,7 @@ journalctl -u orders -f`}</Code>
   {
     slug: 'jenkins-interview-questions',
     title: 'Jenkins Interview Questions and Answers (2026)',
-    seoTitle: 'Jenkins Interview Questions and Answers 2026',
+    seoTitle: '22 Jenkins Interview Questions and Answers (2026)',
     description:
       'Jenkins interview questions and answers: declarative pipelines, agents, shared libraries, credentials, scaling and troubleshooting, with Jenkinsfile examples.',
     category: 'Interview Prep',
@@ -555,7 +555,7 @@ journalctl -u orders -f`}</Code>
     body: () => (
       <>
         <P>
-          Jenkins interview questions are still common in 2026 because many enterprises run large Jenkins setups next to newer
+          These 22 Jenkins interview questions and answers cover pipelines, agents, credentials and troubleshooting. Jenkins questions are still common in 2026 because many enterprises run large Jenkins setups next to newer
           tools like GitHub Actions. Interviewers want to know whether you can write a maintainable pipeline, keep secrets out
           of logs and fix a build that broke at 2 a.m. The answers below are short, practical and based on how Jenkins is run in
           real teams.
@@ -1902,9 +1902,9 @@ const visible = useMemo(
   {
     slug: 'selenium-interview-questions',
     title: 'Selenium Interview Questions and Answers (2026)',
-    seoTitle: 'Selenium Interview Questions: 40 Answered with Java (2026)',
+    seoTitle: 'Selenium Interview Questions: 40 with Java Answers (2026)',
     description:
-      '40 Selenium interview questions with answers and Java code, for freshers and experienced testers: locators, waits, frameworks, Grid, flaky tests and scenarios.',
+      '40 Selenium Java interview questions with answers and code for freshers and experienced testers: locators, waits, frameworks, Grid and flaky tests.',
     category: 'Interview Prep',
     date: '2026-10-11',
     readTime: '12 min read',
@@ -1921,7 +1921,7 @@ const visible = useMemo(
     body: () => (
       <>
         <P>
-          These Selenium interview questions cover what QA automation and SDET interviews ask in 2026. Expect questions on
+          These 40 Selenium interview questions, with Java answers and code, cover what QA automation and SDET interviews ask in 2026. Expect questions on
           locators and waits, a discussion of your framework design, and at least one "this test passes locally but fails in
           CI" scenario. Examples use Java with TestNG, a common stack in enterprise QA teams, but the ideas apply to
           Python and C# too. Questions 1 to 25 follow the topics of a typical round; 26 to 40 are split into

@@ -152,8 +152,9 @@ export const ProxyJobSupportPage: React.FC = () => (
       </div>
 
       <div className={card}>
-        <h2 className={h2}>What Proxy Job Support Usually Involves</h2>
-        <p className={para}>Providers describe it in different ways, but the arrangement has the same core: someone else does the job and you take the credit. Common signs:</p>
+        <h2 className={h2}>What Proxy Job Support Means</h2>
+        <p className={para}>A proxy job, or proxy job support, means someone else does your job under your name: they sign in with your account, write the code, close the tickets or attend the calls, and you take the credit. A proxy interview is the same idea for an interview, explained on our <Link to="/proxy-support" className={link}>proxy support</Link> page.</p>
+        <p className={para}>Providers describe it in different ways, but the arrangement has the same core. Common signs:</p>
         <ul className={list}>
           <li>The provider asks for your company username, password, VPN details or remote desktop access to your work laptop.</li>
           <li>Someone else writes and commits code, runs deployments or closes tickets under your account.</li>
@@ -200,6 +201,7 @@ export const ProxyJobSupportPage: React.FC = () => (
       </div>
 
       <FAQSection faqs={[
+        { question: 'What does proxy job mean?', answer: 'A proxy job means someone else works your job under your identity, usually by signing in with your company account, while you take the credit and the salary. Real-time job support is different: you stay signed in and do the work while an engineer guides you over screen share.' },
         { question: 'Is proxy job support legal?', answer: "Laws differ by country, but proxy job support almost always breaks your employment contract and your employer's security policy, because someone else uses your access and does work you are paid to do. Sharing credentials can also fall under computer misuse and data protection rules. Even where no law is broken, it is a common reason for dismissal." },
         { question: 'Can my employer find out about proxy job support?', answer: 'Often, yes. Security tools flag logins from new locations or devices, two sessions at the same time, unusual MFA prompts and remote desktop software. Colleagues also notice when someone cannot explain code or decisions made under their name.' },
         { question: 'Is online job support the same as proxy job support?', answer: 'No. In online job support you share your screen and do the work yourself while an engineer guides you. You never share your password, VPN or laptop access, and nobody works in your name. Proxy job support is the opposite: someone else does the work as you.' },

@@ -654,6 +654,7 @@ terraform state push -force restored.tfstate`}</Code>
   {
     slug: 'jenkins-pipeline-failures',
     title: 'Common Jenkins Pipeline Failures and How to Fix Them',
+    seoTitle: 'Jenkins Errors: 15 Common Pipeline Failures and How to Fix Them',
     description:
       'Fix Jenkins errors that block deployments: agent offline, disk full, credentials not found, Docker permission denied and Groovy sandbox errors.',
     category: 'Tutorial',
@@ -673,8 +674,10 @@ terraform state push -force restored.tfstate`}</Code>
     body: () => (
       <>
         <P>
-          Jenkins still runs a large share of enterprise CI/CD, and most pipeline failures fall into a handful of patterns.
-          Always start by reading the full console output from the first error, not the last line.
+          Got a Jenkins error that is blocking a deployment? Jenkins still runs a large share of enterprise CI/CD, and most
+          pipeline failures fall into a handful of patterns, listed below with the error text and the fix. Always start by
+          reading the full console output from the first error, not the last line. Preparing for an interview instead? See our{' '}
+          <A to="/blog/jenkins-interview-questions">Jenkins interview questions</A>.
         </P>
 
         <H2>"There are no nodes with the label..." / agent offline</H2>
