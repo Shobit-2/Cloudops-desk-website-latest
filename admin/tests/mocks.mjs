@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, inspection429: 0, inspectionDelayMs: 0, inspectionCalls: [], gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null, sitemap: null, external: {}, externalCalls: [] };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, inspection429: 0, inspectionDelayMs: 0, inspectionCalls: [], inspectionLog: [], gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null, sitemap: null, external: {}, externalCalls: [] };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -227,7 +227,9 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.includes('urlInspection')) {
     const { inspectionUrl } = JSON.parse(opt.body);
     mockState.inspectionCalls.push(inspectionUrl);
+    const t0 = Date.now();
     if (mockState.inspectionDelayMs) await new Promise((r) => setTimeout(r, mockState.inspectionDelayMs));
+    mockState.inspectionLog.push([t0, Date.now()]);
     if (mockState.inspectionQuota) return Response.json({ error: { message: "Quota exceeded for quota metric 'Inspections' and limit 'Inspections per day per site'" } }, { status: 429 });
     // A per-minute limit: the next N calls answer 429 (a number), or every call for the URL ending in a string.
     if (typeof mockState.inspection429 === 'number' && mockState.inspection429 > 0) { mockState.inspection429--; return Response.json({ error: { message: 'Rate limit exceeded' } }, { status: 429 }); }

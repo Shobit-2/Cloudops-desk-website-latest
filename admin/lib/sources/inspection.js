@@ -71,7 +71,11 @@ export async function sitemapUrls() {
   return (await readSitemap()).pages.map((p) => p.loc);
 }
 
-const CONCURRENCY = 8; // at most 8 calls in flight: well under 600/minute even when Google answers in under a second
+// Google takes about 8 s per inspection (measured live, 19 Dec 2026), so the work is waiting, not load: 20 calls in
+// flight check ~95 URLs in under 40 s. Starts are paced to at most 8 per second (480/minute, under the 600/minute
+// limit) in case Google answers faster.
+const CONCURRENCY = 20;
+const MIN_START_GAP_MS = 125;
 const MAX_URLS = 500; // well under the 2,000/day quota, leaving room for re-checks and a second run the same day
 const CATCH_UP_FRESH_MS = 6 * 3600_000; // the catch-up run skips URLs checked successfully in the last 6 hours
 // Google's daily quota and its per-minute limit both answer 429; only the daily one means every further call fails.
@@ -119,12 +123,19 @@ export async function syncInspection({ deadline, urls: only, trigger } = {}) {
   const ordered = only ? [...urls] : inspectionQueue(urls, history, { freshMs: trigger === 'catch-up' ? CATCH_UP_FRESH_MS : 0 });
   const queue = ordered.slice(0, MAX_URLS);
   const total = queue.length, overCap = ordered.length - queue.length, newCount = queue.filter(isNew).length;
-  let done = 0, failed = 0, limited = 0, permissionError = null, quotaError = null, busyMs = 0, pauseUntil = 0;
+  let done = 0, failed = 0, limited = 0, permissionError = null, quotaError = null, busyMs = 0, pauseUntil = 0, nextStart = 0, slowest = 0;
+  // A call that cannot finish before the deadline would be cut off and wasted: don't start it.
+  const timeLeftFor = () => deadline - 3000 - Date.now() > Math.max(slowest, done ? busyMs / done : 0);
   const record = (url, e) => sql`INSERT INTO url_inspections (url, in_sitemap, error) VALUES (${url}, ${inSitemap.has(url)}, ${e.message})`;
   const worker = async () => {
-    while (queue.length && Date.now() < deadline - 3000 && !permissionError && !quotaError) {
+    while (queue.length && timeLeftFor() && !permissionError && !quotaError) {
       // After a per-minute 429 every worker waits a moment instead of hammering the limit.
       if (pauseUntil > Date.now()) { await new Promise((r) => setTimeout(r, Math.min(pauseUntil, deadline - 3000) - Date.now())); continue; }
+      // Pace starts (claimed synchronously, so workers never start in the same slot).
+      const wait = nextStart - Date.now();
+      nextStart = Math.max(nextStart, Date.now()) + MIN_START_GAP_MS;
+      if (wait > 0) { await new Promise((r) => setTimeout(r, wait)); if (!timeLeftFor()) return; }
+      if (!queue.length) return;
       const loc = queue.shift();
       const url = urlKey(loc) || loc;
       const t0 = Date.now();
@@ -143,7 +154,7 @@ export async function syncInspection({ deadline, urls: only, trigger } = {}) {
           if (dailyQuota(e)) { quotaError = e; return; } // every further call today would fail too: stop
           pauseUntil = Date.now() + 2000;
         }
-      } finally { busyMs += Date.now() - t0; }
+      } finally { const ms = Date.now() - t0; busyMs += ms; slowest = Math.max(slowest * 0.8, ms); }
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
