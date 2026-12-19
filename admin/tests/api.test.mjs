@@ -128,11 +128,11 @@ test('24 hours: Analytics by the hour in the property time zone; empty hours are
   assert.equal(r.hourly, true); assert.equal(r.timeZone, 'Asia/Kolkata');
   assert.equal(r.series.length, 24);
   const end = new Date(r.window.end).getTime();
-  assert.ok(end <= Date.now() && Date.now() < end + 36e5, 'last bucket is the current hour');
+  assert.ok(end + 36e5 <= Date.now() && Date.now() < end + 2 * 36e5, 'last bucket is the last complete hour, not the one in progress');
   assert.equal(new Date(end).getUTCMinutes(), 30, 'IST hours start at :30 UTC');
   assert.equal(r.current.sessions, 44); assert.equal(r.current.leads, 1); assert.equal(r.previous.leads, 1);
   assert.equal(r.series.filter((h) => h.sessions === 0).length, 2);
-  assert.equal(r.series.at(-1).sessions, 2, 'the current hour (IST key) maps back to the right UTC hour');
+  assert.equal(r.series.at(-1).sessions, 2, 'the last hour (IST key) maps back to the right UTC hour');
   assert.equal(r.platforms[0].platform, 'Google'); assert.equal(r.platforms[0].sessions, 22); assert.equal(r.platforms[0].leads, 1);
   assert.equal(r.pages[0].views, 66);
   assert.equal(r.live.users, 3);

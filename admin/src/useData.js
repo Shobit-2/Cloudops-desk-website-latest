@@ -24,3 +24,15 @@ export function useData(path) {
   useEffect(() => () => { seq.current++; }, []); // ignore responses after unmount
   return { loading: state.loading, data: state.data, error: state.error, refreshError: state.refreshError, reload: load };
 }
+
+// A short status message ("Saved.", "Re-checked /x.") that clears itself after a while, so an old result isn't
+// mistaken for the outcome of a later action.
+export function useFlash(ms = 10_000) {
+  const [msg, setMsg] = useState(null);
+  useEffect(() => {
+    if (!msg) return undefined;
+    const t = setTimeout(() => setMsg(null), ms);
+    return () => clearTimeout(t);
+  }, [msg, ms]);
+  return [msg, setMsg];
+}

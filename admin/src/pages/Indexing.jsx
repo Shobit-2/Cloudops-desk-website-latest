@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useData } from '../useData.js';
+import { useData, useFlash } from '../useData.js';
 import { api, ago, date, path } from '../lib.js';
 import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, VerdictPill, BarList, Refreshing } from '../components/ui.jsx';
 
@@ -9,7 +9,7 @@ const gscInspectUrl = (site, url) => `https://search.google.com/search-console/i
 export default function Indexing() {
   const { data, loading, error, refreshError, reload } = useData('/api/data/indexing');
   const [busy, setBusy] = useState(() => new Set());
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useFlash();
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading && !data) return <section className="panel"><Loading rows={6} label="index status" /></section>;
   const urls = data.urls;

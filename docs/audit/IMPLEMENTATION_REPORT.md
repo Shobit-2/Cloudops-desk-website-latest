@@ -686,3 +686,19 @@ Fixes for `docs/audit/ADMIN_ENGINEERING_AUDIT_2026-12-19.md`. The status of ever
   - Faint text meets 4.5:1 contrast. The page title and focus follow the route.
 - **Schema:** `ALTER TABLE … ADD COLUMN IF NOT EXISTS` for `sessions.pw_tag` and `google_oauth_states.binding`. These are the first migrations. Existing sessions end once on deploy, so the owner signs in again.
 - **Tests:** 48 API tests pass, 10 of them new (`tests/audit-fixes.test.mjs`). A browser check of all 11 pages at 1440 px confirmed no overflow and no NaN, undefined or error text. It also confirmed keyboard sorting, the "no comparison" state, and the mobile menu (Escape, hidden links) at 390 px.
+
+### SEO Command Center: remaining audit items (19 Dec 2026)
+
+- **Leads add up.** Lead events whose source or page had no session or page-view row that day are stored as lead-only rows, so source and page breakdowns equal the total (COD-022).
+- **24 h Traffic** ends with the last complete hour, not the one in progress. Search Console hourly results are paginated (COD-024).
+- **Overview dates.** Overview cards name the dates each source covers; Search Console and Analytics lag differently (COD-026).
+- **Page address.**
+  - Search filters, the Search table tab, the Opportunities tab and scope, and the Assistant tab are kept in the page address, so refresh, Back and shared links keep them.
+  - When a stored 24 h choice falls back to 7 days, a note says so.
+- **Keyboard and screen readers.** Tab lists use arrow keys, Home and End. Every chart has a "Show as table" data alternative.
+- **Small fixes:**
+  - Filter boxes are limited to 200 characters, matching the server.
+  - Action messages clear themselves.
+  - Tables no longer re-sort on every parent render.
+  - The AI usage label is clarified.
+- **Tests:** 49 API tests pass (1 new, for lead-only rows). A browser check confirmed filters surviving a reload, arrow-key tabs, the chart table, the Opportunities tab taken from the address and the 24 h notes.

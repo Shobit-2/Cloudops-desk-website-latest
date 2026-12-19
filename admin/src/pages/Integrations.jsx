@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useData } from '../useData.js';
+import { useData, useFlash } from '../useData.js';
 import { api, ago, dateTime, num } from '../lib.js';
 import { ErrorState, Loading, Panel, Refreshing } from '../components/ui.jsx';
 
@@ -59,7 +59,7 @@ function GoogleAccount({ g, onChange }) {
 export default function Integrations() {
   const { data, loading, error, refreshError, reload } = useData('/api/integrations');
   const [busy, setBusy] = useState(null);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useFlash(20_000);
   const sync = async (source) => {
     setBusy(source); setResult(null);
     try {

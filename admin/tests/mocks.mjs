@@ -10,7 +10,7 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -169,6 +169,10 @@ globalThis.fetch = async (url, opt = {}) => {
       else if (dims[1] === 'sessionSource') for (const [s, m] of [['google', 'organic'], ['linkedin.com', 'referral'], ['(direct)', '(none)']]) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: s }, { value: m }], metricValues: lead ? mv(s === 'google' ? 1 : 0) : mv(4, 3, 2) });
       else for (const p of ['/', '/job-support']) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: p }], metricValues: lead ? mv(p === '/' ? 1 : 0) : mv(15, 5) });
     }
+    // A lead whose source/page had no session or view row that day (e.g. a session crossing midnight).
+    if (mockState.gaOrphanLead && lead && dims[1] === 'sessionSource') rows.push({ dimensionValues: [{ value: gaDay(2) }, { value: 'chatgpt.com' }, { value: 'referral' }], metricValues: mv(1) });
+    if (mockState.gaOrphanLead && lead && dims[1] === 'pagePath') rows.push({ dimensionValues: [{ value: gaDay(2) }, { value: '/contact' }], metricValues: mv(1) });
+    if (mockState.gaOrphanLead && lead && dims.length === 1) rows = rows.map((r) => (r.dimensionValues[0].value === gaDay(2) ? { ...r, metricValues: mv(2) } : r));
     return Response.json({ rows, rowCount: rows.length });
   }
   if (url.endsWith('/sitemap.xml')) return new Response('<urlset><url><loc>https://cloudopsdesk.in/</loc></url><url><loc>https://cloudopsdesk.in/job-support</loc></url><url><loc>https://cloudopsdesk.in/salesforce-job-support</loc></url></urlset>');

@@ -25,7 +25,7 @@ export default function AiUsage() {
         <Kpi label="Tokens" value={num(tokens)} tip="Input plus output tokens, as reported by each provider." />
         <Kpi label="Paid spend (estimated)" value={usd(paidCost)} tip="From token counts and prices. Free-tier calls count as $0." />
         <Kpi label="Rate-limit hits" value={num(limited)} tip="Requests refused with HTTP 429. The provider is skipped until its limit resets." />
-        <Kpi label="Saved answers" value={num(data.cacheEntries)} tip="Answers reused instead of calling a provider again." />
+        <Kpi label="Answers kept for reuse" value={num(data.cacheEntries)} tip="Answers stored for 24 hours. Asking the same thing again within that time shows the stored answer at no cost." />
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="By provider and model">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../useData.js';
-import { countryName, deviceName, num, pct, pos, path, shortDay } from '../lib.js';
-import { BarList, Delta, ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
+import { countryName, deviceName, hashParams, num, pct, pos, path, setHashParams, shortDay } from '../lib.js';
+import { BarList, Delta, ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing, TabList } from '../components/ui.jsx';
 
 const metricCols = (keyLabel, keyRender, keySearchUrl) => [
   { key: 'key', label: keyLabel, wrap: true, render: keyRender, csv: (r) => r.key },
@@ -32,8 +32,8 @@ function Filters({ value, onChange, countries, devices }) {
         <option value="">All devices</option>
         {devices.map((d) => <option key={d.key} value={d.key}>{deviceName(d.key)}</option>)}
       </select>
-      <input className="input" aria-label="Page contains" placeholder="Page contains…" value={text.page} onChange={(e) => setText({ ...text, page: e.target.value })} />
-      <input className="input" aria-label="Search contains" placeholder="Search contains…" value={text.query} onChange={(e) => setText({ ...text, query: e.target.value })} />
+      <input className="input" aria-label="Page contains" maxLength={200} placeholder="Page contains…" value={text.page} onChange={(e) => setText({ ...text, page: e.target.value })} />
+      <input className="input" aria-label="Search contains" maxLength={200} placeholder="Search contains…" value={text.query} onChange={(e) => setText({ ...text, query: e.target.value })} />
       {active && <button className="btn small" onClick={() => { setText({ page: '', query: '' }); onChange(EMPTY); }}>Clear filters</button>}
       {textOn && <span className="note">Page and search filters use only searches Google reports; country and device filters are cleared.</span>}
     </div>
@@ -41,7 +41,12 @@ function Filters({ value, onChange, countries, devices }) {
 }
 
 export default function Search({ days, tab: initialTab }) {
-  const [f, setF] = useState(EMPTY);
+  // Filters live in the page address (refresh, Back and shared links keep them).
+  const [f, setFState] = useState(() => {
+    const q = hashParams(); const t = (k) => (q.get(k) || '').slice(0, 200);
+    return { country: /^[a-z]{3}$/.test(q.get('country') || '') ? q.get('country') : '', device: ['DESKTOP', 'MOBILE', 'TABLET'].includes(q.get('device')) ? q.get('device') : '', page: t('page'), query: t('query') };
+  });
+  const setF = (v) => { setFState(v); setHashParams(v); };
   const qs = new URLSearchParams({ days, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }).toString();
   const { data, loading, error, refreshError, reload } = useData(`/api/data/search?${qs}`);
   const [tab, setTab] = useState(initialTab === 'queries' ? 'queries' : 'pages');
@@ -101,10 +106,7 @@ export default function Search({ days, tab: initialTab }) {
       ) : (
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title={tab === 'pages' ? 'Pages' : 'Searches'} actions={
-          <div className="seg" role="tablist">
-            <button role="tab" aria-selected={tab === 'pages'} className={tab === 'pages' ? 'on' : ''} onClick={() => setTab('pages')}>Pages</button>
-            <button role="tab" aria-selected={tab === 'queries'} className={tab === 'queries' ? 'on' : ''} onClick={() => setTab('queries')}>Searches</button>
-          </div>}>
+          <TabList label="Table" items={[{ id: 'pages', label: 'Pages' }, { id: 'queries', label: 'Searches' }]} value={tab} onChange={(k) => { setTab(k); setHashParams({ tab: k }); }} />}>
           <Table key={tab} rows={rows} csvName={`gsc-${tab}-${days}d`} searchKeys={['key']} initialSort={{ key: 'impressions', dir: 'desc' }}
             columns={tab === 'pages'
               ? metricCols('Page', (r) => <a href={r.key} target="_blank" rel="noopener noreferrer">{path(r.key)}</a>)

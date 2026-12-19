@@ -26,6 +26,17 @@ export async function api(path, opts = {}, retried = false) {
   return j;
 }
 
+// Page state kept in the address after the route (#/search?tab=queries&country=ind), so refresh, Back and shared
+// links keep filters and tabs. replaceState does not fire hashchange, so the page is not reloaded.
+export const hashParams = () => new URLSearchParams(window.location.hash.split('?')[1] || '');
+export function setHashParams(updates) {
+  const [route] = window.location.hash.split('?');
+  const q = hashParams();
+  for (const [k, v] of Object.entries(updates)) { if (v) q.set(k, v); else q.delete(k); }
+  const qs = q.toString();
+  window.history.replaceState(window.history.state, '', `${route || '#/'}${qs ? `?${qs}` : ''}`);
+}
+
 // null/undefined means "unavailable" and is shown as an en dash, never as 0.
 const nf = new Intl.NumberFormat('en-IN');
 export const num = (v) => (v == null || Number.isNaN(v) ? '–' : nf.format(Math.round(v)));

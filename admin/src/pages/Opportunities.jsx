@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
-import { num, pct, pos, path, shortDay } from '../lib.js';
-import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
+import { hashParams, num, pct, pos, path, setHashParams, shortDay } from '../lib.js';
+import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Refreshing, TabList } from '../components/ui.jsx';
 
 const pageLink = (url) => <a href={url} target="_blank" rel="noopener noreferrer">{path(url)}</a>;
 const googleIt = (q) => <a className="btn small" href={`https://www.google.com/search?q=${encodeURIComponent(q)}`} target="_blank" rel="noopener noreferrer">Google it</a>;
@@ -23,10 +23,15 @@ const changeCols = (label, render) => [
   { key: 'prev_position', label: 'Position before', num: true, render: (r) => pos(r.prev_position) },
 ];
 
+const OPP_TABS = ['striking', 'lowCtr', 'cannibal', 'declining', 'rising', 'fresh', 'lost'];
+
 export default function Opportunities({ days }) {
   const { data, loading, error, refreshError, reload } = useData(`/api/data/opportunities?days=${days}`);
-  const [tab, setTab] = useState('striking');
-  const [scope, setScope] = useState('queries');
+  // Tab and scope live in the page address, so refresh, Back and shared links keep them.
+  const [tab, setTab] = useState(() => (OPP_TABS.includes(hashParams().get('tab')) ? hashParams().get('tab') : 'striking'));
+  const [scope, setScopeState] = useState(() => (hashParams().get('scope') === 'pages' ? 'pages' : 'queries'));
+  const pickTab = (k) => { setTab(k); setHashParams({ tab: k }); };
+  const setScope = (v) => { setScopeState(v); setHashParams({ scope: v === 'pages' ? 'pages' : null }); };
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading && !data) return <section className="panel"><Loading rows={6} label="opportunities" /></section>;
   if (data.empty) return <section className="panel"><Empty title="No Search Console data yet">Opportunities are found in Search Console data. It appears after the first successful sync; see <a href="#/integrations">Integrations</a>.</Empty></section>;
@@ -89,9 +94,7 @@ export default function Opportunities({ days }) {
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title={cur.label} actions={
-          <div className="seg wrap" role="tablist">
-            {TABS.map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? 'on' : ''} onClick={() => setTab(x.id)}>{x.label}{x.n != null ? ` (${x.n})` : ''}</button>)}
-          </div>}>
+          <TabList className="seg wrap" label="Opportunity type" items={TABS.map((x) => ({ id: x.id, label: `${x.label}${x.n != null ? ` (${x.n})` : ''}` }))} value={tab} onChange={pickTab} />}>
           <div style={{ padding: '12px 16px 0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <p className="note" style={{ flex: '1 1 320px' }}>{cur.about}</p>
             {(tab === 'declining' || tab === 'rising') && data.hasPrev && (

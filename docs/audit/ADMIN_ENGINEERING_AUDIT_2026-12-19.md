@@ -483,3 +483,15 @@ Verified by 48 API tests (10 new, in `admin/tests/audit-fixes.test.mjs`) and a b
 - Every open session ends once, so sign in again.
 - The next daily sync replaces the stored partial days.
 - Views whose previous period started before the first stored day show "no earlier data to compare". For Search Console that is until history reaches back far enough (data starts 6 Dec 2026).
+
+### 13.1 Follow-up (branch `admin-audit-leftovers`)
+
+| ID | How |
+|---|---|
+| COD-022 | Lead-only rows kept when a lead's source or page had no session or view that day (sync and 24 h view); lead tips say leads are counted per click |
+| COD-024 | GA 24 h view ends with the last complete hour; Search Console hourly rows paginated |
+| COD-026 | Overview cards show the dates each source covers |
+| COD-040 (rest) | Filters and tabs kept in the page address (Search, Opportunities, Assistant); filter inputs limited to 200 characters; note when 24 h falls back to 7 days; "Answers kept for reuse" label; action messages clear themselves; Table sorting no longer reruns on every parent render |
+| COD-041 (rest) | Arrow keys, Home and End in every tab list (one Tab stop); every chart has a "Show as table" alternative |
+
+Still open: INFO-1 (Preview environment variables, needs the Vercel console) and INFO-2, 3, 4, 6, 7.

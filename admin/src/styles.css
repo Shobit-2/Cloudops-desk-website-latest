@@ -198,3 +198,6 @@ tbody tr:hover { background: #fafbfc; }
 .content:focus { outline: none; }
 .backdrop { display: none; }
 @media (max-width: 900px) { .backdrop { display: block; position: fixed; inset: 0; background: rgba(15, 23, 42, .35); z-index: 25; } }
+.chart-data { margin-top: 6px; font-size: 12.5px; }
+.chart-data summary { cursor: pointer; color: var(--muted); width: max-content; }
+.chart-data .tw { max-height: 280px; overflow: auto; margin-top: 6px; }

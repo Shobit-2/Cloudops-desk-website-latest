@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useData } from '../useData.js';
+import { useData, useFlash } from '../useData.js';
 import { api, ago, dateTime } from '../lib.js';
 import { ErrorState, Loading, Panel, Refreshing } from '../components/ui.jsx';
 
@@ -23,7 +23,7 @@ function KeyForm({ p, encryption, onDone }) {
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState('');
   const [pw, setPw] = useState('');
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useFlash();
   const [busy, setBusy] = useState(false);
   const send = async (remove) => {
     setBusy(true); setMsg(null);
@@ -80,7 +80,7 @@ function Provider({ p, encryption, reload }) {
 function Routes({ data, reload }) {
   const [routes, setRoutes] = useState(data.routes);
   const [dirty, setDirty] = useState(false);
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useFlash();
   // Reloads (after a key test or a price change) must not throw away unsaved route edits (audit COD-035).
   useEffect(() => { if (!dirty) setRoutes(data.routes); }, [data.routes, dirty]);
   const byKey = Object.fromEntries(data.providers.map((p) => [p.key, p]));
@@ -139,7 +139,7 @@ function Prices({ data, reload }) {
     return (p?.alwaysPaid || p?.paidByEnv || m?.paid) && !(m && m.priceIn != null);
   }).map((s) => [`${s.provider}:${s.model}`, s])).values()];
   const [vals, setVals] = useState({});
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useFlash();
   if (!needed.length) return null;
   const save = async (s) => {
     const k = `${s.provider}:${s.model}`;

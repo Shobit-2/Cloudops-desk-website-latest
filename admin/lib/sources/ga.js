@@ -58,6 +58,11 @@ export async function syncGa() {
   const dailyRows = daily.map((r) => ({ date: gaDate(r.d[0]), users: r.m[0], new_users: r.m[1], sessions: r.m[2], engaged_sessions: r.m[3], page_views: r.m[4], leads: dl.get(key(r)) || 0 }));
   const srcRows = src.map((r) => ({ date: gaDate(r.d[0]), source: r.d[1], medium: r.d[2], sessions: r.m[0], users: r.m[1], engaged_sessions: r.m[2], leads: sl.get(key(r)) || 0 }));
   const pageRows = pages.map((r) => ({ date: gaDate(r.d[0]), page: r.d[1], views: r.m[0], users: r.m[1], leads: pl.get(key(r)) || 0 }));
+  // Leads whose source or page has no sessions/views row that day (e.g. a session that crossed midnight) are kept as
+  // lead-only rows, so breakdowns add up to the total (audit COD-022).
+  const seenSrc = new Set(src.map(key)), seenPage = new Set(pages.map(key));
+  for (const r of srcLeads) if (!seenSrc.has(key(r)) && r.m[0]) srcRows.push({ date: gaDate(r.d[0]), source: r.d[1], medium: r.d[2], sessions: 0, users: 0, engaged_sessions: 0, leads: r.m[0] });
+  for (const r of pageLeads) if (!seenPage.has(key(r)) && r.m[0]) pageRows.push({ date: gaDate(r.d[0]), page: r.d[1], views: 0, users: 0, leads: r.m[0] });
 
   // Upsert by primary key: re-synced days are replaced, and a day returned twice can never fail the run.
   const inRange = (r) => r.date >= startDate;
