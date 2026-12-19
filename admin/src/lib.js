@@ -3,7 +3,7 @@ let csrf = null;
 export const setCsrf = (t) => { csrf = t; };
 
 export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, body) { super(message); this.status = status; this.body = body; }
 }
 
 export async function api(path, { method = 'GET', body } = {}) {
@@ -16,7 +16,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/api/auth/login') window.dispatchEvent(new Event('admin:signed-out'));
-  if (!r.ok) throw new HttpError(r.status, j.error || `HTTP ${r.status}`);
+  if (!r.ok) throw new HttpError(r.status, j.error || `HTTP ${r.status}`, j);
   return j;
 }
 

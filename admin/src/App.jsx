@@ -6,6 +6,9 @@ import Indexing from './pages/Indexing.jsx';
 import Traffic from './pages/Traffic.jsx';
 import DevTo from './pages/DevTo.jsx';
 import Integrations from './pages/Integrations.jsx';
+import Assistant from './pages/Assistant.jsx';
+import AiSettings from './pages/AiSettings.jsx';
+import AiUsage from './pages/AiUsage.jsx';
 
 const NAV = [
   { group: 'Monitor', items: [
@@ -14,6 +17,10 @@ const NAV = [
     { id: 'indexing', label: 'Indexing', title: 'Indexing manager' },
     { id: 'traffic', label: 'Traffic & leads', title: 'Traffic and leads', period: true },
     { id: 'devto', label: 'dev.to', title: 'dev.to articles' },
+  ] },
+  { group: 'AI', items: [
+    { id: 'assistant', label: 'AI assistant', title: 'AI assistant' },
+    { id: 'ai-usage', label: 'AI usage', title: 'AI usage and limits' },
   ] },
   { group: 'Coming next', items: [
     { id: 'audit', label: 'Technical audit', soon: 'phase 3' },
@@ -24,7 +31,7 @@ const NAV = [
     { id: 'competitors', label: 'Competitors', soon: 'phase 6' },
     { id: 'backlinks', label: 'Backlinks', soon: 'phase 6' },
   ] },
-  { group: 'Settings', items: [{ id: 'integrations', label: 'Integrations', title: 'Integrations' }] },
+  { group: 'Settings', items: [{ id: 'integrations', label: 'Integrations', title: 'Integrations' }, { id: 'ai-settings', label: 'AI providers', title: 'AI providers' }] },
 ];
 const ALL = NAV.flatMap((g) => g.items);
 const PERIODS = [7, 28, 90, 180, 365];
@@ -86,7 +93,7 @@ export default function App() {
   const current = ALL.find((i) => i.id === route.page);
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
   const showPeriod = ['overview', 'search', 'traffic'].includes(route.page);
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations }[route.page];
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage }[route.page];
 
   return (
     <div className="app">

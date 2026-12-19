@@ -32,7 +32,6 @@ const PLANNED = [
   { key: 'bing', name: 'Bing Webmaster Tools', status: 'planned', gives: 'Bing search keywords and inbound links Bing knows about (free API key; partial backlink data).', phase: 6 },
   { key: 'keywords', name: 'Keyword research provider', status: 'needs approval', gives: 'Search volume and difficulty (estimates, paid). Costs to be documented before connecting.', phase: 6 },
   { key: 'backlinks', name: 'Backlink provider', status: 'needs approval', gives: 'Full backlink index (paid). Costs to be documented before connecting.', phase: 6 },
-  { key: 'ai', name: 'AI recommendations (Claude API)', status: 'needs approval', gives: 'Recommendations from stored data, with evidence (pay per use).', phase: 7 },
   { key: 'linkedin', name: 'LinkedIn', status: 'unavailable', gives: 'Page statistics need LinkedIn API approval. Visits from LinkedIn are counted in Analytics.' },
   { key: 'youtube', name: 'YouTube, Facebook', status: 'later', gives: 'Planned by the owner for later. Visits are counted in Analytics.' },
 ];

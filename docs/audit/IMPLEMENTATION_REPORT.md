@@ -473,3 +473,49 @@ A new dashboard app in `admin/`, to run as its own Vercel project on admin.cloud
 - **Bug found during testing and fixed:** the Analytics sync failed with "duplicate key" when a day was synced twice. It now upserts, and a test covers it.
 
 Not done yet: the owner deploys it (SETUP.md); the Search Console and Analytics data depends on the service account being added (pending owner retry). The redirect from `cloudopsdesk.in/admin` to the new app will come in a separate PR after the new app is live.
+
+### SEO Command Center: multi-provider AI gateway (19 Dec 2026)
+
+Built on Phase 1 (`admin/`). AI is optional: with no provider connected, the AI pages say so and every other page works unchanged (tested).
+
+- **Providers:** Groq, Google Gemini, OpenRouter, OpenAI and Ollama.
+  - All of them are called through their OpenAI-compatible `/chat/completions` endpoint.
+  - Model lists come live from each provider's API, which is how model IDs are verified. The routing screen flags any model ID that is missing from the provider's list.
+  - The default route is Groq `openai/gpt-oss-120b`, then Gemini `gemini-3.5-flash-lite`, then OpenRouter `openrouter/free`. These are the IDs the owner saw in the consoles on 19 Dec 2026.
+- **Keys:**
+  - Keys come from Vercel env vars, or are added on the AI providers page.
+  - Keys added on the page are encrypted with AES-256-GCM and only work when `AI_KEYS_SECRET` is set. Saving or removing one needs the admin password again.
+  - The browser only ever sees the key's source and its last 4 characters.
+- **Routing:** each job has its own ordered list of provider and model, with fallback. The jobs are recommendations, keyword grouping, page analysis and the chatbot.
+  - A provider is skipped when it is not connected, rate limited (its cooldown comes from `retry-after` or `x-ratelimit-reset-*`), failing, or timed out.
+- **Spending:** paid models (OpenAI, priced OpenRouter models, and providers listed in `AI_PAID_PROVIDERS`) are used only if all of these hold:
+  - `AI_ALLOW_PAID_FALLBACK=true`;
+  - `AI_MONTHLY_BUDGET_USD` is set;
+  - the model has a known price;
+  - the estimated cost fits within this month's budget.
+
+  These settings come from env vars only. A connection test never sends a paid request.
+- **Usage:** every attempt is logged with provider, model, result, tokens, estimated cost and time. The rate-limit headers from Groq and OpenAI and OpenRouter's key limits are shown on the AI providers page. Errors, rate limits and skipped steps are listed on the AI usage page.
+- **Caching:** answers are saved, for 24 hours (recommendations, chat) or 7 days (keywords, page analysis), so repeat views make no request. "Ask again" forces a new answer.
+- **Grounding:**
+  - Prompts contain only stored Search Console, index status and Analytics figures, or the public page itself.
+  - The rules forbid invented volumes, rankings and claims.
+  - In keyword groups, any search the model invented is dropped, and impressions and clicks are recounted from Search Console.
+  - Page analysis only fetches URLs that are in the sitemap, with scripts stripped.
+  - The page states that AI output can be wrong and that nothing is published automatically.
+- **Tests:** 11 new API tests (21 in total, all passing). They cover:
+  - no-provider behaviour;
+  - no key leaks;
+  - encrypted dashboard keys with password re-check;
+  - 429 fallback and cooldown;
+  - caching;
+  - the paid-model gate (permission, price, budget);
+  - keyword grounding;
+  - the sitemap-only URL check;
+  - the connection test;
+  - route validation.
+- **Browser test** with mocked providers: tested every AI page and adding a key from the UI, at 1440 px and 390 px.
+  - The page HTML never contains a key.
+  - A mobile overflow on the providers page was found and fixed.
+
+Not tested: real requests to Groq, Gemini, OpenRouter or OpenAI. The keys are not in this environment. The owner runs "Test connection" after deploying.
