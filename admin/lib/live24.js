@@ -41,8 +41,14 @@ async function gscHourly(dims) {
   const now = Date.now();
   const body = { startDate: dateIn(now - 3 * 24 * HOUR, 'America/Los_Angeles'), endDate: dateIn(now, 'America/Los_Angeles'),
     dimensions: ['hour', ...dims], dataState: 'hourly_all', type: 'web', rowLimit: 25000 };
-  const j = await googlePost('Search Console', gscEndpoint(), body);
-  return { rows: (j.rows || []).map((r) => ({ ...r, t: gscHourToMs(r.keys[0]) })), incomplete: j.metadata?.first_incomplete_hour ? gscHourToMs(j.metadata.first_incomplete_hour) : null };
+  const rows = []; let meta = null;
+  for (let startRow = 0; ; startRow += 25000) {
+    const j = await googlePost('Search Console', gscEndpoint(), { ...body, startRow });
+    meta ||= j.metadata;
+    rows.push(...(j.rows || []));
+    if ((j.rows || []).length < 25000) break;
+  }
+  return { rows: rows.map((r) => ({ ...r, t: gscHourToMs(r.keys[0]) })), incomplete: meta?.first_incomplete_hour ? gscHourToMs(meta.first_incomplete_hour) : null };
 }
 const sumGsc = (rows) => {
   if (!rows.length) return { clicks: 0, impressions: 0, ctr: null, position: null };
@@ -104,11 +110,12 @@ export async function traffic24() {
     gaHourly(['pagePath'], ['screenPageViews', 'activeUsers']),
     gaHourly(['pagePath'], ['eventCount'], { dimensionFilter: LEAD_FILTER }),
   ]);
-  // Analytics processes today's data continuously, so the window ends with the current hour of the property's
-  // time zone. Hours there may start at :30 or :45 UTC (India is UTC+5:30), so buckets are aligned to that zone.
+  // The window ends with the last complete hour of the property's time zone: the hour in progress would be compared
+  // with a full hour a day earlier (audit COD-024). Hours there may start at :30 or :45 UTC (India is UTC+5:30), so
+  // buckets are aligned to that zone.
   const nowKey = new Intl.DateTimeFormat('en-CA', { timeZone: base.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
     .formatToParts(Date.now()).filter((x) => x.type !== 'literal').map((x) => x.value).join('');
-  const w = windows(gaHourToMs(nowKey, base.tz) + HOUR);
+  const w = windows(gaHourToMs(nowKey, base.tz));
   const leadAt = new Map(leads.rows.map((r) => [r.t, r.m[0]]));
   const totals = (inWin) => {
     const rows = base.rows.filter((r) => inWin(r.t));
@@ -130,6 +137,12 @@ export async function traffic24() {
     p.sessions += r.m[0]; p.engaged += r.m[2]; p.sources.add(`${source} / ${medium}`);
     const lk = `${source}\u0000${medium}`; if (leadKey.has(lk)) { p.leads += leadKey.get(lk); leadKey.delete(lk); }
     byPlatform.set(name, p);
+  }
+  // Leads from a source with no session in the window still count (audit COD-022).
+  for (const [lk, n] of leadKey) {
+    const [source, medium] = lk.split('\u0000'); const name = platformOf(source);
+    const p = byPlatform.get(name) || { platform: name, sessions: 0, engaged: 0, leads: 0, sources: new Set() };
+    p.leads += n; p.sources.add(`${source} / ${medium}`); byPlatform.set(name, p);
   }
   const pageMap = new Map();
   for (const r of pages.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, leads: 0 }; p.views += r.m[0]; pageMap.set(r.keys[1], p); }

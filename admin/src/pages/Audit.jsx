@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useData } from '../useData.js';
+import { useData, useFlash } from '../useData.js';
 import { api, ago, dateTime, num, path } from '../lib.js';
-import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Tip, Refreshing } from '../components/ui.jsx';
+import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Tip, Refreshing, TabList } from '../components/ui.jsx';
 
 const SEV = { error: 'bad', warning: 'warn', notice: 'neutral' };
 const SEV_ORDER = { error: 0, warning: 1, notice: 2 };
@@ -12,7 +12,7 @@ export default function Audit() {
   const { data, loading, error, refreshError, reload } = useData('/api/data/audit');
   const [view, setView] = useState('open');
   const [busy, setBusy] = useState(null);
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useFlash();
   const act = async (label, fn) => {
     setBusy(label); setMsg(null);
     try { setMsg(await fn()); reload(); } catch (e) { setMsg(`Failed: ${e.message}`); } finally { setBusy(null); }
@@ -67,9 +67,7 @@ export default function Audit() {
 
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Issues" actions={
-          <div className="seg" role="tablist">
-            {['open', 'ignored', 'resolved'].map((v) => <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
-          </div>}>
+          <TabList label="Issue status" items={['open', 'ignored', 'resolved'].map((v) => ({ id: v, label: v[0].toUpperCase() + v.slice(1) }))} value={view} onChange={setView} />}>
           <Table key={view} rows={issues} csvName={`audit-${view}`} searchKeys={['url', 'title', 'detail']} initialSort={{ key: 'severity', dir: 'asc' }} empty={view === 'open' ? 'No open issues.' : 'None.'} columns={[
             { key: 'severity', label: 'Severity', sortValue: (i) => SEV_ORDER[i.severity], render: (i) => <span className={`pill ${SEV[i.severity]}`}>{i.severity}</span> },
             { key: 'title', label: 'Issue', wrap: true, render: (i) => <>{i.title} {i.fix && <Tip text={i.fix} />}</> },

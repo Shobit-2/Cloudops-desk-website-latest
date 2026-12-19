@@ -1,5 +1,5 @@
 import { useData } from '../useData.js';
-import { num, pct, pos, path } from '../lib.js';
+import { num, pct, pos, path, shortDay } from '../lib.js';
 import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
 
 // "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
@@ -59,16 +59,21 @@ export default function Overview({ days }) {
   const anyLoading = sources.some(([, d]) => d.loading && !d.data);
   const items = [...failed, ...attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data })];
 
+  // Search Console lags 2–3 days and Analytics 1, so each card says which dates it covers (audit COD-026).
+  const rangeOf = (d) => (d && !d.empty && d.window ? `${shortDay(d.window.start)} – ${shortDay(d.window.end)}` : undefined);
+  const gscSrc = <Source name="Search Console" range={rangeOf(s)} />;
+  const gaSrc = <Source name="Analytics" range={rangeOf(t)} />;
+
   return (
     <>
       <div className="grid kpis">
-        <Kpi label="Clicks from Google" value={s && !s.empty ? num(s.current.clicks) : '–'} cur={s?.current?.clicks} prev={s?.previous?.clicks} source={<Source name="Search Console" />} tip="Times someone clicked through to the site from Google Search." />
-        <Kpi label="Impressions" value={s && !s.empty ? num(s.current.impressions) : '–'} cur={s?.current?.impressions} prev={s?.previous?.impressions} source={<Source name="Search Console" />} tip="Times the site appeared in Google results." />
-        <Kpi label="Click rate (CTR)" value={s && !s.empty ? pct(s.current.ctr) : '–'} cur={s?.current?.ctr} prev={s?.previous?.ctr} source={<Source name="Search Console" />} tip="Clicks ÷ impressions." />
-        <Kpi label="Average position" value={s && !s.empty ? pos(s.current.position) : '–'} cur={s?.current?.position} prev={s?.previous?.position} invert deltaFormat="abs" source={<Source name="Search Console" />} tip="Average ranking position, weighted by impressions. Lower is better." />
-        <Kpi label="Sessions" value={t && !t.empty ? num(t.current.sessions) : '–'} cur={t?.current?.sessions} prev={t?.previous?.sessions} source={<Source name="Analytics" />} tip="Visits to the site from all sources (consented visitors only)." />
-        <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={<Source name="Analytics" />} tip="First-time visitors (consented visitors only)." />
-        <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={<Source name="Analytics" />} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
+        <Kpi label="Clicks from Google" value={s && !s.empty ? num(s.current.clicks) : '–'} cur={s?.current?.clicks} prev={s?.previous?.clicks} source={gscSrc} tip="Times someone clicked through to the site from Google Search." />
+        <Kpi label="Impressions" value={s && !s.empty ? num(s.current.impressions) : '–'} cur={s?.current?.impressions} prev={s?.previous?.impressions} source={gscSrc} tip="Times the site appeared in Google results." />
+        <Kpi label="Click rate (CTR)" value={s && !s.empty ? pct(s.current.ctr) : '–'} cur={s?.current?.ctr} prev={s?.previous?.ctr} source={gscSrc} tip="Clicks ÷ impressions." />
+        <Kpi label="Average position" value={s && !s.empty ? pos(s.current.position) : '–'} cur={s?.current?.position} prev={s?.previous?.position} invert deltaFormat="abs" source={gscSrc} tip="Average ranking position, weighted by impressions. Lower is better." />
+        <Kpi label="Sessions" value={t && !t.empty ? num(t.current.sessions) : '–'} cur={t?.current?.sessions} prev={t?.previous?.sessions} source={gaSrc} tip="Visits to the site from all sources (consented visitors only)." />
+        <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={gaSrc} tip="First-time visitors (consented visitors only)." />
+        <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={gaSrc} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
         <Kpi label="Pages without errors" value={audit.data?.summary?.pages ? `${audit.data.summary.healthy} / ${audit.data.summary.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error in the technical audit." />
         <Kpi label="Indexed pages" value={checked ? `${indexed} / ${checked}` : '–'} source={<Source name="URL Inspection" />} tip={`Pages Google reports as indexed, out of the pages inspected so far${ix && checked < ix.urls.length ? ` (${ix.urls.length - checked} not inspected yet)` : ''}.`} />
       </div>

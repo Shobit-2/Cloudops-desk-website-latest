@@ -161,6 +161,7 @@ export default function App() {
               {(HOURLY_PAGES.includes(route.page) ? [1, ...PERIODS] : PERIODS).map((d) => <button key={d} className={pageDays === d ? 'on' : ''} aria-pressed={pageDays === d} onClick={() => setDays(d)} title={d === 1 ? 'Last 24 hours, by the hour, live from Google' : undefined}>{d === 1 ? '24 h' : d === 180 ? '6 mo' : d === 365 ? '12 mo' : `${d} d`}</button>)}
             </div>
           )}
+          {showPeriod && days === 1 && !HOURLY_PAGES.includes(route.page) && <span className="note" role="note">24 h is on Search and Traffic; this page shows 7 days.</span>}
           <button className="btn small" onClick={logout}>Sign out</button>
         </header>
         <main className="content" ref={mainRef} tabIndex={-1}>

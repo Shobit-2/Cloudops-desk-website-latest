@@ -194,3 +194,15 @@ test('COD-015/021: issues are resolved only when re-checked; canonical compared 
   await syncCrawl({ deadline: Date.now() + 50_000 });
   assert.equal((await sql`SELECT status FROM audit_issues WHERE key = 'k-title'`)[0].status, 'resolved');
 });
+
+test('COD-022: leads without a matching session or page view still count in breakdowns', async () => {
+  const { runSource } = await import('../lib/sync.js');
+  const { traffic } = await import('../lib/queries.js');
+  mockState.gaOrphanLead = true;
+  try { assert.equal((await runSource('ga', 'test', Date.now() + 50_000)).status, 'ok'); } finally { mockState.gaOrphanLead = false; }
+  const t = await traffic(7);
+  const sum = (rows) => rows.reduce((a, r) => a + r.leads, 0);
+  assert.equal(sum(t.platforms), t.current.leads, 'platform leads add up to the total');
+  assert.equal(sum(t.pages), t.current.leads, 'page leads add up to the total');
+  assert.equal(t.platforms.find((p) => p.platform === 'AI assistants').leads, 1);
+});

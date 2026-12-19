@@ -14,7 +14,7 @@ export default function Traffic({ days }) {
       <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <p className="note" style={{ marginBottom: 12 }}>
         {data.hourly
-          ? <>Last 24 hours by the hour: {shortDay(w.start)} – {shortDay(w.end)} (your time), compared with the 24 hours before. Read live from Google Analytics (property time zone {data.timeZone}); the latest hour is still filling in. </>
+          ? <>Last 24 hours by the hour: {shortDay(w.start)} – {shortDay(w.end)} (your time), compared with the 24 hours before. Read live from Google Analytics (property time zone {data.timeZone}); the hour in progress is left out until it is complete. </>
           : <>{c.days < days && <b>Analytics has data for {c.days} of these {days} days. </b>}{shortDay(w.start)} – {shortDay(w.end)}{w.comparable ? ` compared with the previous ${days} days` : <>; <b>no comparison yet</b>: stored data starts {shortDay(w.first)}, so the previous {days} days are not fully covered</>}. Complete days only (up to yesterday). </>}
         Google Analytics only counts visitors who accept cookies, so real visits are higher.
       </p>
@@ -24,7 +24,7 @@ export default function Traffic({ days }) {
         <Kpi label="New visitors" value={num(c.new_users)} cur={c.new_users} prev={p.new_users} source={<Source name="Analytics" />} />
         <Kpi label="Engagement rate" value={pct(c.engagementRate)} cur={c.engagementRate} prev={p.engagementRate} source={<Source name="Analytics" />} tip="Share of sessions that lasted 10+ seconds, viewed 2+ pages or included a lead." />
         <Kpi label="Page views" value={num(c.page_views)} cur={c.page_views} prev={p.page_views} source={<Source name="Analytics" />} />
-        <Kpi label="Leads" value={num(c.leads)} cur={c.leads} prev={p.leads} source={<Source name="Analytics" />} tip="generate_lead events: WhatsApp, email, phone and quote-form clicks." />
+        <Kpi label="Leads" value={num(c.leads)} cur={c.leads} prev={p.leads} source={<Source name="Analytics" />} tip="generate_lead events: WhatsApp, email, phone and quote-form clicks. Counted per click, so one person clicking twice counts 2." />
       </div>
       {live?.error && <div style={{ marginTop: 12 }}><ErrorState error={{ message: `Realtime: ${live.error}`, status: live.kind === 'permission' ? 403 : 500 }} /></div>}
       <div className="grid two" style={{ marginTop: 16 }}>

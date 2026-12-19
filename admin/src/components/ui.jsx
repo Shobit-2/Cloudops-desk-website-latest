@@ -3,8 +3,9 @@ import { change, download, num, pct, shortDay, toCsv } from '../lib.js';
 
 export const Tip = ({ text }) => <span className="tip" tabIndex={0} data-tip={text} aria-label={text}>?</span>;
 
-export const Source = ({ name, kind = 'actual' }) => (
-  <span className="src"><b>{name}</b> · {kind === 'actual' ? 'actual data' : kind === 'estimate' ? 'third-party estimate' : 'unavailable'}</span>
+// `range` names the dates a figure covers; used where cards from sources with different delays sit side by side.
+export const Source = ({ name, kind = 'actual', range }) => (
+  <span className="src"><b>{name}</b> · {kind === 'actual' ? 'actual data' : kind === 'estimate' ? 'third-party estimate' : 'unavailable'}{range && <> · {range}</>}</span>
 );
 
 export function Delta({ cur, prev, invert = false, format = 'pct' }) {
@@ -91,12 +92,40 @@ export function Refreshing({ loading, error, onRetry }) {
   return loading ? <div className="loading-bar" style={{ marginBottom: 8 }} role="progressbar" aria-label="Refreshing"><i /></div> : null;
 }
 
+// Tabs with the keyboard pattern screen-reader users expect: one Tab stop, arrow keys (and Home/End) move between tabs.
+export function TabList({ items, value, onChange, className = 'seg', style, label }) {
+  const refs = useRef({});
+  const onKey = (e) => {
+    const i = items.findIndex((x) => x.id === value);
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = items[(to + items.length) % items.length];
+    onChange(next.id);
+    refs.current[next.id]?.focus();
+  };
+  return (
+    <div className={className} role="tablist" aria-label={label} style={style} onKeyDown={onKey}>
+      {items.map((x) => (
+        <button key={x.id} ref={(el) => { refs.current[x.id] = el; }} type="button" role="tab" aria-selected={value === x.id} tabIndex={value === x.id ? 0 : -1}
+          className={value === x.id ? 'on' : ''} onClick={() => onChange(x.id)}>{x.label}</button>
+      ))}
+    </div>
+  );
+}
+
 // Sortable, searchable, paginated table with CSV export of the filtered rows.
 export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pageSize = 50, empty = 'No rows.' }) {
   const [sort, setSort] = useState(initialSort || { key: columns[0].key, dir: 'desc' });
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
+  // Columns are usually created inline (a new array every render); key the memo on what sorting and searching use,
+  // so a parent re-render doesn't re-sort thousands of rows.
+  const colsRef = useRef(columns); colsRef.current = columns;
+  const colSig = columns.map((c) => c.key).join('|');
+  const searchSig = searchKeys.join('|');
   const filtered = useMemo(() => {
+    const columns = colsRef.current;
     const needle = q.trim().toLowerCase();
     const list = needle ? rows.filter((r) => searchKeys.some((k) => String(r[k] ?? '').toLowerCase().includes(needle))) : rows.slice();
     const col = columns.find((c) => c.key === sort.key);
@@ -108,7 +137,7 @@ export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pa
       if (y == null) return -1;
       return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (sort.dir === 'asc' ? 1 : -1);
     });
-  }, [rows, q, sort, columns, searchKeys]);
+  }, [rows, q, sort, colSig, searchSig]); // eslint-disable-line react-hooks/exhaustive-deps
   // New rows (period, filter, reload) start at page 1; the page is also clamped so it can never point past the end.
   useEffect(() => setPage(0), [rows]);
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -194,6 +223,13 @@ export function LineChart({ data, series, height = 220 }) {
         {hover && <line x1={x(hover.i)} x2={x(hover.i)} y1={P.t} y2={H - P.b} stroke="#cbd5e1" strokeDasharray="3 3" />}
         {hover && series.map((s, k) => val(data[hover.i], s.key) != null && <circle key={s.key} cx={x(hover.i)} cy={scales[k](val(data[hover.i], s.key))} r="4" fill="#fff" stroke={s.color} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
       </svg>
+      <details className="chart-data">
+        <summary>Show as table</summary>
+        <div className="tw"><table>
+          <thead><tr><th>Date</th>{series.map((s) => <th key={s.key} className="num">{s.label}</th>)}</tr></thead>
+          <tbody>{data.map((d) => <tr key={d.date}><td>{shortDay(d.date)}</td>{series.map((s) => <td key={s.key} className="num">{val(d, s.key) == null ? 'no data' : s.format ? s.format(d[s.key]) : num(d[s.key])}</td>)}</tr>)}</tbody>
+        </table></div>
+      </details>
       {hover && (
         <div className="hover" style={{ left: hover.left, top: hover.top }}>
           <div style={{ color: '#cbd5e1', marginBottom: 2 }}>{shortDay(data[hover.i].date)}</div>

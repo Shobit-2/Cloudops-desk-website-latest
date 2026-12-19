@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, dateTime, num, pos } from '../lib.js';
+import { api, dateTime, num, pos, setHashParams } from '../lib.js';
 import { useData } from '../useData.js';
-import { Empty, Loading, Panel, Table } from '../components/ui.jsx';
+import { Empty, Loading, Panel, Table, TabList } from '../components/ui.jsx';
 
 // AI output is untrusted JSON: a field may come back as an object or array where text is expected.
 // Render it as text instead of letting React throw and blank the page (audit COD-031).
@@ -179,9 +179,7 @@ export default function Assistant({ tab }) {
   return (
     <>
       <div className="ai-banner">AI suggestions are generated from your stored data and can be wrong. Check them before changing the site. Nothing is published automatically.</div>
-      <div className="seg" role="tablist" style={{ marginBottom: 16 }}>
-        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={cur === k} className={cur === k ? 'on' : ''} onClick={() => setCur(k)}>{label}</button>)}
-      </div>
+      <TabList label="Assistant" style={{ marginBottom: 16 }} items={TABS.map(([id, label]) => ({ id, label }))} value={cur} onChange={(k) => { setCur(k); setHashParams({ tab: k }); }} />
       {Object.entries(BODIES).filter(([k]) => opened.has(k)).map(([k, Body]) => <div key={k} role="tabpanel" hidden={cur !== k}><Body /></div>)}
     </>
   );
