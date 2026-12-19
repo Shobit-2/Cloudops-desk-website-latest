@@ -534,3 +534,13 @@ The first deploy of `cloudopsdesk-admin` failed with "No more than 12 Serverless
   - A build of a copy of `admin/` alone, without the rest of the repo, works.
   - Browser test through the router: login, every page, re-check, sign-out.
 - **Not verified until Vercel deploys it:** Vercel's own rewrite. The router accepts both the rewritten form (`?__path=`) and the original path, so either way works.
+
+### /admin redirects to admin.cloudopsdesk.in; old dashboard removed (19 Dec 2026)
+
+The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed in to it and checked: the dev.to and AI provider connections work, and the Google sources still need the service account to be given access.
+
+- `cloudopsdesk.in/admin` and `/api/admin` now return a permanent redirect to https://admin.cloudopsdesk.in/.
+- Removed `api/admin.js`, along with its rewrite, function settings and headers in `vercel.json`. The website now has no serverless functions and calls no Google, Analytics or dev.to APIs.
+- `docs/ADMIN_DASHBOARD.md` now points to `docs/admin/`. The README is updated.
+- The website project no longer needs `ADMIN_PASSWORD`, `GSC_*`, `GA4_PROPERTY_ID`, `DEVTO_API_KEY`, `YOUTUBE_*` or `FB_*`. The owner can delete them from that Vercel project after this deploys.
+- Build: 96 pages plus the 404 page prerendered, and the sitemap is unchanged.

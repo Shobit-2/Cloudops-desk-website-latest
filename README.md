@@ -33,7 +33,7 @@ npm run preview    # serve the built site
 | `components/SEOHead.tsx` | Title, description, canonical URL and structured data per page |
 | `vercel.json` | Redirects and security headers |
 | `docs/audit/IMPLEMENTATION_REPORT.md` | Log of every SEO and site change |
-| `api/admin.js` | Password-protected dashboard at `/admin`: Google Search, Analytics, dev.to, YouTube, Facebook (setup: [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md)) |
+| `admin/` | SEO Command Center at https://admin.cloudopsdesk.in (separate Vercel project; `/admin` redirects there). Setup: [docs/admin/SETUP.md](docs/admin/SETUP.md) |
 | `docs/syndication/` | Blog posts prepared for dev.to and Hashnode, plus the posting calendar |
 
 ## Scripts
@@ -53,6 +53,6 @@ DEVTO_API_KEY=
 HASHNODE_TOKEN=
 ```
 
-Dashboard keys (`ADMIN_PASSWORD`, `GSC_*`) live only in Vercel environment variables; see [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md).
+Dashboard keys live only in the `cloudopsdesk-admin` Vercel project (never in the website project); see [docs/admin/SETUP.md](docs/admin/SETUP.md). Locally, all keys sit in the git-ignored `.env` (template: `.env.example`).
 
 `.env` is git-ignored. Never commit keys. These keys are only read by `scripts/crosspost.mjs` and are not included in the website build.
