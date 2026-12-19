@@ -70,12 +70,13 @@ export default function Reports() {
       <div className="report">
         <h2 className="report-title">CloudOpsDesk SEO report: {r.label}{period?.inProgress ? ' (so far)' : ''}</h2>
         <p className="note">{shortDay(r.start)} – {shortDay(r.end)}, compared with {r.label_prev}. Generated {date(new Date())}. Actual data from Google Search Console and Google Analytics (consented visitors only).</p>
-        {period?.inProgress && <p className="note warn">This period is still in progress, so it is not comparable with the full previous period yet.</p>}
+        {period?.inProgress && <p className="note warn">This period is still in progress.</p>}
 
         <h3 className="section-title">Google Search</h3>
         <Cover c={r.coverage.gsc} name="Search Console" />
         {s && <>
-          {!r.compared.gsc && <p className="note">No comparison: Search Console data doesn't cover the previous period.</p>}
+          {!r.compared.gsc ? <p className="note">No comparison: Search Console data doesn't cover the previous period.</p>
+            : r.prevRange.gsc.cut && <p className="note">Like for like: compared with the first {r.prevRange.gsc.days} days of the previous period ({shortDay(r.prevRange.gsc.start)} – {shortDay(r.prevRange.gsc.end)}), because Search Console data for this period ends {shortDay(r.coverage.gsc.to)}.</p>}
           <div className="grid kpis">
             <Kpi label="Clicks" value={num(s.current.clicks)} cur={s.current.clicks} prev={s.previous ? s.previous.clicks : null} source={<Source name="Search Console" />} />
             <Kpi label="Impressions" value={num(s.current.impressions)} cur={s.current.impressions} prev={s.previous ? s.previous.impressions : null} source={<Source name="Search Console" />} />
@@ -91,7 +92,8 @@ export default function Reports() {
         <h3 className="section-title">Traffic and leads</h3>
         <Cover c={r.coverage.ga} name="Analytics" />
         {t && <>
-          {!r.compared.ga && <p className="note">No comparison: Analytics data doesn't cover the previous period.</p>}
+          {!r.compared.ga ? <p className="note">No comparison: Analytics data doesn't cover the previous period.</p>
+            : r.prevRange.ga.cut && <p className="note">Like for like: compared with the first {r.prevRange.ga.days} days of the previous period ({shortDay(r.prevRange.ga.start)} – {shortDay(r.prevRange.ga.end)}), because Analytics data for this period ends {shortDay(r.coverage.ga.to)}.</p>}
           <div className="grid kpis">
             <Kpi label="Sessions" value={num(t.current.sessions)} cur={t.current.sessions} prev={t.previous ? t.previous.sessions : null} source={<Source name="Analytics" />} />
             <Kpi label="Engagement rate" value={pct(eng(t.current))} cur={eng(t.current)} prev={t.previous ? eng(t.previous) : null} source={<Source name="Analytics" />} />
