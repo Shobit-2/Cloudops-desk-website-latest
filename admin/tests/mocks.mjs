@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingCalls: [], competitorSites: {}, aiRecs: null };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -222,7 +222,8 @@ globalThis.fetch = async (url, opt = {}) => {
     if (method === 'GetRankAndTrafficStats') return Response.json({ d: days.map((o) => ({ __type: 'RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api', Date: bd(o), Impressions: 20, Clicks: o % 10 === 0 ? 2 : 1 })) });
     if (method === 'GetQueryStats' || method === 'GetPageStats') {
       const keys = method === 'GetQueryStats' ? ['devops job support', 'cloudopsdesk'] : ['https://cloudopsdesk.in/', 'https://cloudopsdesk.in/job-support'];
-      return Response.json({ d: [3, 10, 17, 24].flatMap((o) => keys.map((k, i) => ({ Date: bd(o), Query: k, Impressions: 30 - i * 10, Clicks: 2 - i, AvgImpressionPosition: 5 + i, AvgClickPosition: i ? -1 : 4 }))) });
+      // bingWeekAhead: weekly rows dated today, after the last daily site total (yesterday), as seen live.
+      return Response.json({ d: (mockState.bingWeekAhead ? [0] : [3, 10, 17, 24]).flatMap((o) => keys.map((k, i) => ({ Date: bd(o), Query: k, Impressions: 30 - i * 10, Clicks: 2 - i, AvgImpressionPosition: 5 + i, AvgClickPosition: i ? -1 : 4 }))) });
     }
     if (method === 'GetCrawlStats') return Response.json({ d: days.map((o) => ({ Date: bd(o), CrawledPages: 40, CrawlErrors: o === 2 ? 3 : 0, InIndex: 80, InLinks: 12, Code4xx: o === 2 ? 3 : 0, Code5xx: 0, BlockedByRobotsTxt: 0 })) });
     if (method === 'GetLinkCounts') {

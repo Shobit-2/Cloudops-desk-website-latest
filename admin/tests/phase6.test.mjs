@@ -55,6 +55,17 @@ test('Bing: skipped without a key; actual figures stored; a bad key is a permiss
   assert.ok(q.impressions > 0 && q.position === 5);
   assert.equal(b.queries.find((x) => x.key === 'cloudopsdesk').clicks, b.queries.find((x) => x.key === 'cloudopsdesk').clicks);
   assert.ok(b.latestCrawl.in_index === 80);
+  assert.ok(/8 of 8 search rows stored \(weeks \d{4}-\d\d-\d\d to /.test(r.detail), r.detail);
+  // Live bug (19 Dec 2026): weekly rows dated after the last daily total were stored but never shown.
+  mockState.bingWeekAhead = true;
+  try {
+    await sql`DELETE FROM bing_query_stats`; await sql`DELETE FROM bing_page_stats`;
+    assert.equal((await runSource('bing', 'test', Date.now() + 50_000)).status, 'ok');
+    const ahead = (await call('data/bing?days=7')).body;
+    assert.ok(ahead.queriesRange.end > ahead.window.end, 'the weekly rows are dated after the daily window');
+    assert.deepEqual(ahead.queries.map((x) => x.key).sort(), ['cloudopsdesk', 'devops job support']);
+    assert.equal(ahead.pages.length, 2);
+  } finally { mockState.bingWeekAhead = false; }
   const l = (await call('data/bing?view=links')).body;
   assert.equal(l.linkedPages, 3, 'both pages of GetLinkCounts read');
   assert.equal(l.total, 11);

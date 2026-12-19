@@ -891,3 +891,15 @@ Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), th
   - **CSV export** wrote averages with full float precision (51.27014755959137). Now 4 decimals.
   - **Task and competitor messages** are announced to screen readers (`role="status"`).
 - **Checked, not a bug:** the Monthly report lists only December, because stored data starts 6 Dec 2026.
+
+### SEO Command Center: Bing connected, weekly search rows (19 Dec 2026)
+
+- **Bing connected** (owner added `BING_WEBMASTER_API_KEY`). First live sync:
+  - ok, 17 rows, site data from 10 Dec;
+  - 3 impressions and 0 clicks;
+  - 25 pages in Bing's index, 1 inbound link, crawl with 0 errors.
+- **Bug:** the sync received 2 search rows, but the Searches table was empty for every period. The table only counted rows dated inside the daily window, which ends on the last daily total. Bing dates search and page rows by week, and those dates can be later.
+  - **Fix:** each weekly table uses its own period (same length, ending at its latest week), and the page states the weeks shown.
+  - **Sync detail:** now reports rows *stored* against rows received, with their week dates.
+  - **Test:** a regression test mocks rows dated after the daily window.
+- **Not yet confirmed on the live data,** which isn't read outside the app. The new sync message will show the stored rows' dates after the next sync.

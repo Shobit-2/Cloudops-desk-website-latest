@@ -2,6 +2,7 @@
 import { db, ensureSchema } from './db.js';
 import { bingConfigured } from './sources/bing.js';
 import { fillDays, window } from './queries.js';
+import { addDays } from './dates.js';
 
 export async function bingOverview(days) {
   await ensureSchema();
@@ -13,10 +14,18 @@ export async function bingOverview(days) {
     const [r] = await sql`SELECT sum(impressions)::int AS impressions, sum(clicks)::int AS clicks, count(*)::int AS days FROM bing_site_daily WHERE date BETWEEN ${a} AND ${b}`;
     return { ...r, ctr: r.impressions ? r.clicks / r.impressions : null };
   };
-  // Query and page stats are weekly rows in Bing, dated by week: rows dated inside the window are summed.
-  const stats = (table, col) => sql`SELECT ${sql(col)} AS key, sum(impressions)::int AS impressions, sum(clicks)::int AS clicks,
-    sum(impr_position * impressions) / nullif(sum(impressions) FILTER (WHERE impr_position IS NOT NULL), 0) AS position
-    FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1 ORDER BY 2 DESC LIMIT 500`;
+  // Query and page stats are weekly rows in Bing, dated by week, and that date can be later than the last day of the
+  // daily site totals (found live 19 Dec 2026: 2 query rows stored, none shown). So each table gets its own period:
+  // the same number of days, ending at its latest week. The range is returned so the page can state it.
+  const stats = async (table, col) => {
+    const [r] = await sql`SELECT max(date)::text AS last FROM ${sql(table)}`;
+    if (!r.last) return { range: null, rows: [] };
+    const start = addDays(r.last, -(days - 1));
+    const rows = await sql`SELECT ${sql(col)} AS key, sum(impressions)::int AS impressions, sum(clicks)::int AS clicks,
+      sum(impr_position * impressions) / nullif(sum(impressions) FILTER (WHERE impr_position IS NOT NULL), 0) AS position
+      FROM ${sql(table)} WHERE date BETWEEN ${start} AND ${r.last} GROUP BY 1 ORDER BY 2 DESC LIMIT 500`;
+    return { range: { start, end: r.last }, rows };
+  };
   const [current, previous, series, queries, pages, crawl, [synced]] = await Promise.all([
     totals(w.start, w.end), w.comparable ? totals(w.prevStart, w.prevEnd) : null,
     sql`SELECT date::text, impressions, clicks FROM bing_site_daily WHERE date BETWEEN ${w.start} AND ${w.end} ORDER BY date`,
@@ -29,7 +38,7 @@ export async function bingOverview(days) {
   return {
     configured, window: w, current, previous, syncedAt: synced.at,
     series: fillDays(series, w, ['impressions', 'clicks']),
-    queries: num(queries), pages: num(pages), crawl, latestCrawl: crawl.at(-1) || null,
+    queries: num(queries.rows), pages: num(pages.rows), queriesRange: queries.range, pagesRange: pages.range, crawl, latestCrawl: crawl.at(-1) || null,
   };
 }
 

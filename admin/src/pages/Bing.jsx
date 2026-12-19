@@ -41,6 +41,7 @@ export default function Bing({ days }) {
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Searches on Bing" actions={src}>
+          {data.queriesRange && <p className="note" style={{ padding: '12px 16px 0' }}>Bing gives these by week: weeks dated {shortDay(data.queriesRange.start)} – {shortDay(data.queriesRange.end)}.</p>}
           <Table rows={data.queries.map((r) => ({ ...r }))} csvName={`bing-searches-${days}d`} searchKeys={['key']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
             { key: 'key', label: 'Search', wrap: true },
             { key: 'impressions', label: 'Impressions', num: true, render: (r) => num(r.impressions) },
@@ -51,6 +52,7 @@ export default function Bing({ days }) {
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Pages on Bing" actions={src}>
+          {data.pagesRange && <p className="note" style={{ padding: '12px 16px 0' }}>Bing gives these by week: weeks dated {shortDay(data.pagesRange.start)} – {shortDay(data.pagesRange.end)}.</p>}
           <Table rows={data.pages.map((r) => ({ ...r }))} csvName={`bing-pages-${days}d`} searchKeys={['key']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
             { key: 'key', label: 'Page', wrap: true, render: (r) => <a href={r.key} target="_blank" rel="noopener noreferrer">{path(r.key)}</a> },
             { key: 'impressions', label: 'Impressions', num: true, render: (r) => num(r.impressions) },
