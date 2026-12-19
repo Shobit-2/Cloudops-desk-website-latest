@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useData, useFlash } from '../useData.js';
-import { api, ago, date, path } from '../lib.js';
+import { api, ago, date, googleLink, path } from '../lib.js';
 import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, VerdictPill, BarList, Refreshing } from '../components/ui.jsx';
 
-const gscIndexReport = (site) => `https://search.google.com/search-console/index?resource_id=${encodeURIComponent(site || 'sc-domain:cloudopsdesk.in')}`;
-const gscInspectUrl = (site, url) => `https://search.google.com/search-console/inspect?resource_id=${encodeURIComponent(site || 'sc-domain:cloudopsdesk.in')}&id=${encodeURIComponent(url)}`;
+const property = (site) => encodeURIComponent(site || 'sc-domain:cloudopsdesk.in');
+const gscIndexReport = (site, account) => googleLink(`https://search.google.com/search-console/index?resource_id=${property(site)}`, account);
+// Search Console has no working deep link to one URL's inspection (it answers 404), so rows open the property and
+// "Copy URL" puts the page URL on the clipboard for its inspect bar.
+const gscProperty = (site, account) => googleLink(`https://search.google.com/search-console?resource_id=${property(site)}`, account);
 
 export default function Indexing() {
   const { data, loading, error, refreshError, reload } = useData('/api/data/indexing');
@@ -15,6 +18,10 @@ export default function Indexing() {
   const urls = data.urls;
   if (!urls.length) return <section className="panel"><Empty title="No index checks yet">The daily sync checks every sitemap URL with Google's URL Inspection API, and the site crawler checks each page's status code, canonical and robots tag. Run them from <a href="#/integrations">Integrations</a>.</Empty></section>;
 
+  const copy = async (url) => {
+    try { await navigator.clipboard.writeText(url); setMsg(`Copied ${path(url)}: paste it into Search Console's inspect bar.`); }
+    catch { setMsg(`Could not copy; the URL is ${url}`); }
+  };
   const recheck = async (url) => {
     setBusy((b) => new Set(b).add(url)); setMsg(null);
     try { await api('/api/data/indexing', { method: 'POST', body: { url } }); setMsg(`Re-checked ${path(url)}.`); reload(); }
@@ -47,7 +54,7 @@ export default function Indexing() {
         </Panel>
       </div>
       <div style={{ marginTop: 16 }}>
-        <Panel pad={false} title="Every URL" actions={<>{msg && <span className="note" role="status">{msg}</span>}<a className="btn small" href={gscIndexReport(data.siteUrl)} target="_blank" rel="noopener noreferrer">Page indexing report</a></>}>
+        <Panel pad={false} title="Every URL" actions={<>{msg && <span className="note" role="status">{msg}</span>}<a className="btn small" href={gscIndexReport(data.siteUrl, data.googleAccount)} target="_blank" rel="noopener noreferrer">Page indexing report</a></>}>
           <Table rows={urls} csvName="index-status" searchKeys={['url', 'coverage']} initialSort={{ key: 'verdict', dir: 'asc' }} columns={[
             { key: 'url', label: 'Page', wrap: true, render: (u) => <a href={u.url} target="_blank" rel="noopener noreferrer">{path(u.url)}</a> },
             { key: 'verdict', label: 'Status', sortValue: (u) => (u.verdict === 'PASS' ? 2 : u.verdict ? 0 : 1), render: (u) => <><VerdictPill verdict={u.verdict} error={u.error} />{u.last_error && <span className="pill neutral" title={`Latest check failed: ${u.last_error}`} style={{ marginLeft: 4 }}>last check failed</span>}</> },
@@ -56,7 +63,9 @@ export default function Indexing() {
               const own = u.page_canonical && u.page_canonical.replace(/\/$/, '') !== u.url.replace(/\/$/, '');
               return <span style={{ display: 'inline-flex', gap: 4 }}><span className={`pill ${u.http_status === 200 ? 'good' : 'bad'}`}>{u.http_status}</span>{u.noindex && <span className="pill bad">noindex</span>}{own && <span className="pill warn" title={`canonical: ${u.page_canonical}`}>canonical elsewhere</span>}</span>;
             }, csv: (u) => `${u.http_status ?? ''}${u.noindex ? ' noindex' : ''}` },
-            { key: 'coverage', label: "Google's reason", wrap: true, render: (u) => u.coverage || u.error || '–' },
+            { key: 'coverage', label: "Google's reason", wrap: true, render: (u) => (u.api_unknown
+              ? <span title={`The URL Inspection API answered "URL is unknown to Google", but Google reported "${u.last_seen}" on ${date(u.last_seen_at)}. The API sometimes disagrees with Search Console; the next sync re-checks this URL first.`}>{u.coverage}</span>
+              : u.coverage || u.error || '–') },
             { key: 'last_crawl', label: 'Last crawled', render: (u) => (u.last_crawl ? date(u.last_crawl) : u.verdict ? 'never' : '–'), tip: 'When Google last crawled the page, as URL Inspection reports it. "–": not inspected yet; "never": inspected, and Google reports no crawl.', sortValue: (u) => (u.last_crawl ? new Date(u.last_crawl).getTime() : null) },
             { key: 'canonical', label: 'Canonical', sortValue: (u) => (canonMismatch(u) ? 1 : 0), render: (u) => (canonMismatch(u) ? <span className="pill warn" title={`Google chose ${u.google_canonical}`}>Google chose another</span> : u.google_canonical ? <span className="pill good">matches</span> : '–'), csv: (u) => u.google_canonical || '' },
             { key: 'in_sitemap', label: 'In sitemap', render: (u) => (u.in_sitemap ? 'yes' : <span className="pill warn">no</span>) },
@@ -64,12 +73,13 @@ export default function Indexing() {
             { key: 'actions', label: '', sortable: false, noCsv: true, render: (u) => (
               <span style={{ display: 'inline-flex', gap: 6 }}>
                 <button className="btn small" disabled={busy.has(u.url)} onClick={() => recheck(u.url)}>{busy.has(u.url) ? 'Checking…' : 'Re-check'}</button>
-                <a className="btn small" href={gscInspectUrl(data.siteUrl, u.url)} target="_blank" rel="noopener noreferrer">Search Console</a>
+                <a className="btn small" href={gscProperty(data.siteUrl, data.googleAccount)} target="_blank" rel="noopener noreferrer" title="Opens the Search Console property; paste the URL into its inspect bar">Search Console</a>
+                <button className="btn small" onClick={() => copy(u.url)}>Copy URL</button>
               </span>) },
           ]} />
         </Panel>
       </div>
-      <p className="note" style={{ marginTop: 10 }}>To ask Google to index a page, open it in Search Console and click "Request indexing". Google offers no API for that on normal pages.</p>
+      <p className="note" style={{ marginTop: 10 }}>To ask Google to index a page: Copy URL, open Search Console, paste it into the inspect bar at the top and click "Request indexing". Google offers no API for that on normal pages.{data.googleAccount ? ` Links open in ${data.googleAccount}, the account connected under Integrations.` : ' Links open in your browser\'s first Google account; connect the Google account under Integrations to open the right one.'}</p>
     </>
   );
 }
