@@ -151,6 +151,13 @@ ALTER TABLE ai_requests ADD COLUMN IF NOT EXISTS cost_estimated boolean NOT NULL
 CREATE TABLE IF NOT EXISTS ai_model_cooldowns (
   provider text NOT NULL, model text NOT NULL, cooldown_until timestamptz NOT NULL, PRIMARY KEY (provider, model)
 );
+-- Final audit CR-04/08/11/06: the exact URL fetched, tag counts, sitemap lastmod and external images per page.
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS fetch_url text;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS title_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS desc_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS canonical_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS external_images integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS lastmod text;
 
 -- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
 CREATE TABLE IF NOT EXISTS tasks (

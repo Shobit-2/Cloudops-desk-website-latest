@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null, sitemap: null, external: {}, externalCalls: [] };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -39,8 +39,28 @@ export const SITE_PAGES = {
   [`${S}/img/a.png`]: { body: 'png', type: 'image/png' },
   [`${S}/robots.txt`]: { body: 'User-agent: *\nAllow: /\nDisallow: /api/\n\nUser-agent: GPTBot\nDisallow: /careers\n\nUser-agent: Googlebot\nDisallow: /salesforce', type: 'text/plain' },
 };
+// External hosts the crawler may check (never the real network). mockState.external[url] = status | 'error' | 'timeout'.
+const EXTERNAL_HOSTS = new Set(['www.linkedin.com', 'cdn.jsdelivr.net', 'docs.example.org', 'ext.example.com']);
+function externalMock(url, opt) {
+  let u; try { u = new URL(url); } catch { return null; }
+  if (!EXTERNAL_HOSTS.has(u.hostname)) return null;
+  mockState.externalCalls.push(`${opt.method || 'GET'} ${url}`);
+  const v = mockState.external[url] ?? 200;
+  if (v === 'error') return Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }));
+  if (v === 'timeout') return Promise.reject(Object.assign(new Error('timed out'), { name: 'TimeoutError' }));
+  if (typeof v === 'object') return new Response(null, { status: (opt.method === 'HEAD' ? v.head : v.get) ?? 200 });
+  if (v > 599) return Object.defineProperty(new Response('blocked'), 'status', { value: v }); // LinkedIn answers bots with 999
+  return new Response(v >= 400 ? 'nope' : 'ok', { status: v });
+}
 function siteMock(url) {
-  if (!url.startsWith(`${S}/`) || url.endsWith('/sitemap.xml')) return null;
+  // www and http variants of the site redirect to https://cloudopsdesk.in, like the real site.
+  if (/^https?:\/\/www\.cloudopsdesk\.in\//.test(url) || url.startsWith('http://cloudopsdesk.in/')) return new Response(null, { status: 308, headers: { location: url.replace(/^https?:\/\/(www\.)?/, 'https://') } });
+  if (!url.startsWith(`${S}/`)) return null;
+  if (url.endsWith('/sitemap.xml')) {
+    if (mockState.sitemap == null) return null;
+    if (typeof mockState.sitemap === 'object') return new Response('err', { status: mockState.sitemap.status });
+    return new Response(mockState.sitemap, { headers: { 'content-type': 'application/xml' } });
+  }
   const p = SITE_PAGES[url.replace(/#.*$/, '')];
   if (!p) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/html' } });
   if (p.status >= 300 && p.status < 400) return new Response(null, { status: p.status, headers: { location: p.location } });
@@ -109,6 +129,8 @@ globalThis.fetch = async (url, opt = {}) => {
   if (psi) return psi;
   const site = siteMock(url);
   if (site) return site;
+  const ext = externalMock(url, opt);
+  if (ext) return ext;
   if (url.includes('oauth2.googleapis.com')) {
     const f = new URLSearchParams(String(opt.body || ''));
     const grant = url.endsWith('/revoke') ? 'revoke' : f.get('grant_type');

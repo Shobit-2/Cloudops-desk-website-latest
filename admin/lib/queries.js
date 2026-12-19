@@ -3,6 +3,7 @@
 // (audit COD-010). A comparison is only made when the previous period is fully covered by stored data (COD-011).
 import { db, ensureSchema } from './db.js';
 import { addDays, today } from './dates.js';
+import { googleNoindex } from './sources/crawl.js';
 
 export const PERIODS = [7, 28, 90, 180, 365];
 // days=1 means "last 24 hours" and is only accepted where a page supports it (fetched live by the hour).
@@ -317,7 +318,7 @@ export async function indexing() {
   for (const p of pages) {
     const r = byUrl.get(p.url) || { url: p.url, in_sitemap: p.in_sitemap };
     r.http_status = p.status; r.redirect_to = p.redirect_to; r.page_canonical = p.canonical;
-    r.noindex = /noindex/i.test(`${p.robots || ''} ${p.x_robots || ''}`); r.crawled_at = p.checked_at;
+    r.noindex = googleNoindex(p.robots, p.x_robots); // robots "none" and crawler-scoped X-Robots-Tag (audit CR-07) r.crawled_at = p.checked_at;
     byUrl.set(p.url, r);
   }
   return { urls: [...byUrl.values()], inspected: rows.length, siteUrl: process.env.GSC_SITE_URL || null };
@@ -329,8 +330,10 @@ export async function audit() {
   const sql = db();
   const [runs, pages, issues, psi] = await Promise.all([
     sql`SELECT * FROM crawl_runs WHERE status <> 'running' OR started_at > now() - interval '5 minutes' ORDER BY started_at DESC LIMIT 10`,
-    sql`SELECT url, status, redirect_to, ms, bytes, title, description, canonical, robots, h1_count, h1, words, internal_links, inlinks, content_inlinks,
-      images, images_no_alt, schema_types, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
+    // Every column a rule reads, so the page details can show why a page passed or failed (audit CR-13).
+    sql`SELECT url, fetch_url, status, redirect_to, ms, bytes, title, title_count, description, desc_count, canonical, canonical_count, robots, x_robots,
+      h1_count, h1, words, internal_links, external_links, external_images, inlinks, content_inlinks, images, images_no_alt, images_no_size,
+      schema_types, schema_errors, og_image, lang, viewport, lastmod, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
     sql`SELECT key, rule, severity, url, detail, first_seen, last_seen, status, resolved_at, ignored_at FROM audit_issues
       WHERE status <> 'resolved' OR resolved_at > now() - interval '30 days' ORDER BY last_seen DESC`,
     sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM psi_results WHERE strategy = 'mobile' AND error IS NULL ORDER BY url, checked_at DESC),
