@@ -40,7 +40,7 @@ function Inventory() {
         Every sitemap page with its real figures: Search Console {gsc ? `${shortDay(gsc.start)} – ${shortDay(gsc.end)}` : '(no data yet)'}, Analytics {ga ? `${shortDay(ga.start)} – ${shortDay(ga.end)}` : '(no data yet)'}, the latest crawl and Google's index status.
         Checks are pass/fail rules on that data; a check without the data it needs shows "–" and is not counted. There is no overall score.
       </p>
-      <Panel pad={false} title="Pages" actions={msg && <span className="note">{msg}</span>}>
+      <Panel pad={false} title="Pages" actions={msg && <span className="note" role="status">{msg}</span>}>
         <Table rows={data.pages.map((p) => ({ ...p, key: p.url }))} csvName="content-inventory" searchKeys={['path', 'title', 'top_query']} initialSort={{ key: 'impressions', dir: 'desc' }} columns={[
           { key: 'path', label: 'Page', wrap: true, render: (p) => <>{pageLink(p.url)}<div className="note">{p.title || 'no title'}</div></> },
           { key: 'impressions', label: 'Impressions', num: true, render: (p) => num(p.impressions), tip: 'Search Console, last 28 days.' },
@@ -141,7 +141,7 @@ function Calendar() {
   return (
     <>
       <Refreshing loading={loading} error={refreshError} onRetry={reload} />
-      <Panel title="Add to the calendar" actions={msg && <span className="note">{msg}</span>}>
+      <Panel title="Add to the calendar" actions={msg && <span className="note" role="status">{msg}</span>}>
         <form className="taskform" onSubmit={create}>
           <input className="input grow" placeholder="Working title" aria-label="Title" value={item.title} onChange={set('title')} maxLength={200} required />
           <input className="input grow" placeholder="Target search (optional)" aria-label="Target search" value={item.target_query} onChange={set('target_query')} maxLength={200} />

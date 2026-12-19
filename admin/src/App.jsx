@@ -38,7 +38,7 @@ class PageBoundary extends Component {
 
 const NAV = [
   { group: 'Monitor', items: [
-    { id: 'overview', label: 'Overview', title: 'SEO Command Center' },
+    { id: 'overview', label: 'Overview', title: 'SEO Command Center', period: true },
     { id: 'search', label: 'Search performance', title: 'Google Search performance', period: true },
     { id: 'opportunities', label: 'Opportunities', title: 'Search opportunities', period: true },
     { id: 'indexing', label: 'Indexing', title: 'Indexing manager' },
@@ -142,7 +142,7 @@ export default function App() {
 
   const current = ALL.find((i) => i.id === route.page);
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
-  const showPeriod = ['overview', 'search', 'opportunities', 'traffic'].includes(route.page);
+  const showPeriod = !!current?.period; // every page that reads `days` sets period: true in NAV
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
   const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors }[route.page];
 

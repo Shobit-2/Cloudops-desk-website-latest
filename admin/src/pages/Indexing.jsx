@@ -47,7 +47,7 @@ export default function Indexing() {
         </Panel>
       </div>
       <div style={{ marginTop: 16 }}>
-        <Panel pad={false} title="Every URL" actions={<>{msg && <span className="note">{msg}</span>}<a className="btn small" href={gscIndexReport(data.siteUrl)} target="_blank" rel="noopener noreferrer">Page indexing report</a></>}>
+        <Panel pad={false} title="Every URL" actions={<>{msg && <span className="note" role="status">{msg}</span>}<a className="btn small" href={gscIndexReport(data.siteUrl)} target="_blank" rel="noopener noreferrer">Page indexing report</a></>}>
           <Table rows={urls} csvName="index-status" searchKeys={['url', 'coverage']} initialSort={{ key: 'verdict', dir: 'asc' }} columns={[
             { key: 'url', label: 'Page', wrap: true, render: (u) => <a href={u.url} target="_blank" rel="noopener noreferrer">{path(u.url)}</a> },
             { key: 'verdict', label: 'Status', sortValue: (u) => (u.verdict === 'PASS' ? 2 : u.verdict ? 0 : 1), render: (u) => <><VerdictPill verdict={u.verdict} error={u.error} />{u.last_error && <span className="pill neutral" title={`Latest check failed: ${u.last_error}`} style={{ marginLeft: 4 }}>last check failed</span>}</> },

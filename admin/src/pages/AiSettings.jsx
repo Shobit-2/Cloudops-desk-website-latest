@@ -99,7 +99,7 @@ function Routes({ data, reload }) {
     return m.paid ? <span className="pill warn">paid{m.priceIn != null ? ` · $${m.priceIn.toFixed(2)}/$${m.priceOut.toFixed(2)} per 1M` : ''}</span> : <span className="pill good">free</span>;
   };
   return (
-    <Panel title="Which model does each job" actions={<>{msg && <span className="note">{msg}</span>}<button className="btn primary small" onClick={save}>Save routes</button></>}>
+    <Panel title="Which model does each job" actions={<>{msg && <span className="note" role="status">{msg}</span>}<button className="btn primary small" onClick={save}>Save routes</button></>}>
       <p className="note" style={{ marginTop: 0 }}>Each job tries the first step; if that provider is not connected, rate limited, failing, or paid without permission, it moves to the next. Model names come from each provider's live list (run Test connection to refresh).</p>
       {data.providers.map((p) => p.models && (
         <datalist key={p.key} id={`models-${p.key}`}>{p.models.map((m) => <option key={m.id} value={m.id}>{m.paid ? 'paid' : 'free'}{m.context ? ` · ${Math.round(m.context / 1000)}K context` : ''}</option>)}</datalist>
@@ -152,7 +152,7 @@ function Prices({ data, reload }) {
     catch (e) { setMsg(e.message); }
   };
   return (
-    <Panel title="Prices for paid models" actions={msg && <span className="note">{msg}</span>}>
+    <Panel title="Prices for paid models" actions={msg && <span className="note" role="status">{msg}</span>}>
       <p className="note" style={{ marginTop: 0 }}>These providers do not publish prices in their API. Enter the price from their pricing page (USD per 1 million tokens). Without a price, a paid model is never used.</p>
       {needed.map((s) => {
         const k = `${s.provider}:${s.model}`;

@@ -870,3 +870,24 @@ Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), th
   - The evidence shown was the stored facts.
   - The run is cached for 24 hours.
 - **Fixed:** the number checker read "position 30," as "30,". A comma now counts only as a thousands separator. Test added.
+
+### SEO Command Center: live UI and bug testing after #58 (19 Dec 2026)
+
+- **Live sweep:** all 21 screens at 1440 px and 390 px, signed in, read-only.
+  - No script errors and no failed API calls.
+  - No "NaN"/"undefined"/"null" text and no page-level horizontal overflow.
+  - Every screen ready in under 2 s.
+- **Live interactions (read-only):**
+  - period buttons, the 24 h view and keyword groups;
+  - table sort, search, paging and CSV export;
+  - country filter, report types and periods;
+  - chart "Show as table", mobile menu, sign out.
+- **Local preview (writes):**
+  - tasks: add, change status, HTML shown as text;
+  - competitors: invalid, private, IP and own-site domains rejected with clear messages; add and remove.
+- **Fixed:**
+  - **Keywords and Bing had no period buttons** although they use the period. Keywords silently showed 7 days after the 24 h view was picked on Traffic. Buttons now show on every page that reads the period, driven by the `period` flag in the navigation.
+  - **Wrong empty-table message.** When a table search hid every row (e.g. a search kept after switching keyword group), the table said "No searches in this group". It now says nothing matches the search text, how many rows are hidden, and offers "Clear search".
+  - **CSV export** wrote averages with full float precision (51.27014755959137). Now 4 decimals.
+  - **Task and competitor messages** are announced to screen readers (`role="status"`).
+- **Checked, not a bug:** the Monthly report lists only December, because stored data starts 6 Dec 2026.
