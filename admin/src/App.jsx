@@ -15,6 +15,9 @@ import Tasks from './pages/Tasks.jsx';
 import Content from './pages/Content.jsx';
 import Keywords from './pages/Keywords.jsx';
 import Reports from './pages/Reports.jsx';
+import Bing from './pages/Bing.jsx';
+import Backlinks from './pages/Backlinks.jsx';
+import Competitors from './pages/Competitors.jsx';
 
 // Catches a render error in one page so the rest of the app keeps working (audit COD-031).
 class PageBoundary extends Component {
@@ -41,7 +44,12 @@ const NAV = [
     { id: 'indexing', label: 'Indexing', title: 'Indexing manager' },
     { id: 'audit', label: 'Technical audit', title: 'Technical audit' },
     { id: 'traffic', label: 'Traffic & leads', title: 'Traffic and leads', period: true },
+    { id: 'bing', label: 'Bing', title: 'Bing search', period: true },
     { id: 'devto', label: 'dev.to', title: 'dev.to articles' },
+  ] },
+  { group: 'Market', items: [
+    { id: 'competitors', label: 'Competitors', title: 'Competitors' },
+    { id: 'backlinks', label: 'Backlinks', title: 'Backlinks (Bing)' },
   ] },
   { group: 'Work', items: [
     { id: 'tasks', label: 'Tasks', title: 'Tasks' },
@@ -52,10 +60,6 @@ const NAV = [
   { group: 'AI', items: [
     { id: 'assistant', label: 'AI assistant', title: 'AI assistant' },
     { id: 'ai-usage', label: 'AI usage', title: 'AI usage and limits' },
-  ] },
-  { group: 'Coming next', items: [
-    { id: 'competitors', label: 'Competitors', soon: 'phase 6' },
-    { id: 'backlinks', label: 'Backlinks', soon: 'phase 6' },
   ] },
   { group: 'Settings', items: [{ id: 'integrations', label: 'Integrations', title: 'Integrations' }, { id: 'ai-settings', label: 'AI providers', title: 'AI providers' }] },
 ];
@@ -140,7 +144,7 @@ export default function App() {
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
   const showPeriod = ['overview', 'search', 'opportunities', 'traffic'].includes(route.page);
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports }[route.page];
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors }[route.page];
 
   return (
     <div className="app">

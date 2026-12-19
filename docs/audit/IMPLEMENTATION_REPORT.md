@@ -794,3 +794,34 @@ Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), th
   | Brand | "cloudops reviews" |
 
 - **Tests:** 62 pass; both fixes are covered.
+
+### SEO Command Center: Phase 6, external data (19 Dec 2026)
+
+- **Bing Webmaster Tools** (free; `BING_WEBMASTER_API_KEY`; setup in `docs/admin/SETUP.md`).
+  - **Synced daily:** site clicks and impressions, searches and pages with positions (weekly in Bing), crawl stats, and inbound links per page.
+  - **Bing page:** KPIs, daily chart, crawling, searches and pages.
+  - **Backlinks page:** links Bing knows about. It says clearly that this is partial and that a full index needs a paid provider.
+  - **Errors:** a bad key is reported as a permission error and never echoes the key (it travels in the query string). A failed run keeps the last good link snapshot.
+- **Competitors.**
+  - **What it reads:** the owner adds up to 20 domains. Once a day (with the audit run, or "Check now"), their robots.txt and sitemap files are read. Other pages are not fetched, and no traffic or keyword estimates are made.
+  - **Counting:** the first successful check is the baseline. After it, new and removed pages are tracked. "Removed" is measured against the last successful check, so a failed check removes nothing.
+  - **SSRF protection** (server-side requests to owner-supplied domains):
+    - domain names only, and not this site;
+    - https only;
+    - every hop, including redirects, must resolve to a public address (private, loopback, link-local, CGNAT, metadata and multicast ranges are refused);
+    - 10 MB and 10 s limits per file, 25 sitemaps and 20,000 URLs per competitor, at most 3 redirects;
+    - gzip is decompressed with an output cap.
+  - **Residual risk:** DNS rebinding between the check and the request. Only logged-in admins can add domains.
+- **Paid providers:** `docs/admin/PAID_DATA_PROVIDERS.md` compares DataForSEO, Serpstat, SE Ranking, Ahrefs, Semrush and Moz from their own pricing pages.
+  - **Estimate for this site:** DataForSEO about $7–61 a month (arithmetic shown); subscriptions $100–649 a month.
+  - **Nothing is connected;** the owner decides.
+- **Integrations** lists Bing and Competitor sitemaps with setup notes. The paid providers point to the cost document.
+- **Tests:** 66 pass (4 new in `tests/phase6.test.mjs`). They cover:
+  - Bing date parsing and figures;
+  - two-page link pagination;
+  - a bad key never leaking;
+  - competitor baseline, new and removed pages, gzip sitemaps, foreign-host URLs ignored;
+  - a failed check keeping state;
+  - refusals: a private-address domain, a redirect to `http://169.254.169.254`, and a redirect to a host resolving to the metadata address.
+- **Browser check:** Bing, Backlinks and Competitors pages, desktop and 390 px, no overflow.
+- **Not tested against the live Bing API:** there is no key yet. Bing announced the retirement of its SOAP/POX APIs (31 Aug 2026); the JSON endpoints used here are still documented. The first live sync will confirm them.

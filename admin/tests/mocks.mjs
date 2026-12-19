@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingCalls: [], competitorSites: {} };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -198,6 +198,33 @@ globalThis.fetch = async (url, opt = {}) => {
     if (mockState.inspectionQuota) return Response.json({ error: { message: 'Quota exceeded' } }, { status: 429 });
     const { inspectionUrl } = JSON.parse(opt.body); const ok = !inspectionUrl.includes('salesforce');
     return Response.json({ inspectionResult: { indexStatusResult: { verdict: ok ? 'PASS' : 'NEUTRAL', coverageState: ok ? 'Submitted and indexed' : 'Discovered - currently not indexed', lastCrawlTime: ok ? '2026-12-17T10:00:00Z' : undefined, googleCanonical: ok ? inspectionUrl : undefined } } });
+  }
+  // Competitor sites: mockState.competitorSites[host][path] = body string | { status, location? }.
+  { const cu = new URL(url); const site = mockState.competitorSites[cu.hostname];
+    if (site) {
+      const v = site[cu.pathname];
+      if (v == null) return new Response('not found', { status: 404 });
+      if (typeof v === 'object' && !Buffer.isBuffer(v)) return new Response(null, { status: v.status, headers: v.location ? { location: v.location } : {} });
+      return new Response(v, { headers: { 'content-type': 'application/xml' } });
+    } }
+  if (url.includes('ssl.bing.com/webmaster/api.svc/json/')) {
+    if (mockState.bingBadKey) return Response.json({ ErrorCode: 3, Message: 'InvalidApiKey' }, { status: 400 });
+    const u = new URL(url); const method = u.pathname.split('/').pop();
+    mockState.bingCalls.push(method);
+    // Bing dates: midnight Pacific time with the offset, e.g. /Date(1765958400000-0800)/.
+    const bd = (o) => { const d = new Date(Date.now() - o * 864e5); const mid = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + 8 * 36e5; return `/Date(${mid}-0800)/`; };
+    const days = Array.from({ length: 30 }, (_, i) => i + 1);
+    if (method === 'GetRankAndTrafficStats') return Response.json({ d: days.map((o) => ({ __type: 'RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api', Date: bd(o), Impressions: 20, Clicks: o % 10 === 0 ? 2 : 1 })) });
+    if (method === 'GetQueryStats' || method === 'GetPageStats') {
+      const keys = method === 'GetQueryStats' ? ['devops job support', 'cloudopsdesk'] : ['https://cloudopsdesk.in/', 'https://cloudopsdesk.in/job-support'];
+      return Response.json({ d: [3, 10, 17, 24].flatMap((o) => keys.map((k, i) => ({ Date: bd(o), Query: k, Impressions: 30 - i * 10, Clicks: 2 - i, AvgImpressionPosition: 5 + i, AvgClickPosition: i ? -1 : 4 }))) });
+    }
+    if (method === 'GetCrawlStats') return Response.json({ d: days.map((o) => ({ Date: bd(o), CrawledPages: 40, CrawlErrors: o === 2 ? 3 : 0, InIndex: 80, InLinks: 12, Code4xx: o === 2 ? 3 : 0, Code5xx: 0, BlockedByRobotsTxt: 0 })) });
+    if (method === 'GetLinkCounts') {
+      const page = Number(u.searchParams.get('page'));
+      return Response.json({ d: { TotalPages: 2, Links: page === 0 ? [{ Url: 'https://cloudopsdesk.in/', Count: 7 }, { Url: 'https://cloudopsdesk.in/job-support', Count: 3 }] : [{ Url: 'https://cloudopsdesk.in/blog/x', Count: 1 }] } });
+    }
+    return Response.json({ ErrorCode: 1, Message: 'Unknown method' }, { status: 400 });
   }
   if (url.includes('dev.to/api')) return Response.json([{ id: 1, title: 'Kubernetes Troubleshooting', url: 'https://dev.to/x', published: true, published_at: '2026-12-17T00:00:00Z', page_views_count: 143, public_reactions_count: 6, comments_count: 1 }]);
   return real(url, opt);

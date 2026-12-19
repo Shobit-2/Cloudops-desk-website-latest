@@ -177,4 +177,32 @@ CREATE TABLE IF NOT EXISTS ga_dim_daily (
 );
 -- Small state notes from syncs, e.g. which GA custom dimensions are missing.
 CREATE TABLE IF NOT EXISTS app_state (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+-- Phase 6. Competitors added by hand; their public sitemaps are read once a day.
+CREATE TABLE IF NOT EXISTS competitors (
+  id bigserial PRIMARY KEY, domain text NOT NULL UNIQUE, name text, notes text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  checked_at timestamptz,                      -- last attempt
+  ok_at timestamptz,                           -- last successful check
+  baseline_at timestamptz,                     -- first successful check: pages seen then are not "new"
+  last_error text, sitemaps integer, truncated boolean
+);
+CREATE TABLE IF NOT EXISTS competitor_pages (
+  competitor_id bigint NOT NULL REFERENCES competitors(id) ON DELETE CASCADE, url text NOT NULL,
+  lastmod date, first_seen date NOT NULL, last_seen date NOT NULL,
+  PRIMARY KEY (competitor_id, url)
+);
+-- Phase 6. Bing Webmaster Tools (free, actual Bing data). Query/page stats are weekly in Bing; links are a snapshot.
+CREATE TABLE IF NOT EXISTS bing_site_daily (date date PRIMARY KEY, impressions integer NOT NULL, clicks integer NOT NULL, synced_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS bing_query_stats (
+  date date NOT NULL, query text NOT NULL, impressions integer NOT NULL, clicks integer NOT NULL, impr_position double precision, click_position double precision,
+  PRIMARY KEY (date, query)
+);
+CREATE TABLE IF NOT EXISTS bing_page_stats (
+  date date NOT NULL, page text NOT NULL, impressions integer NOT NULL, clicks integer NOT NULL, impr_position double precision, click_position double precision,
+  PRIMARY KEY (date, page)
+);
+CREATE TABLE IF NOT EXISTS bing_crawl_daily (
+  date date PRIMARY KEY, crawled integer, errors integer, in_index integer, in_links integer, code_4xx integer, code_5xx integer, blocked_robots integer
+);
+CREATE TABLE IF NOT EXISTS bing_links (url text PRIMARY KEY, count integer NOT NULL, synced_at timestamptz NOT NULL DEFAULT now());
 `;

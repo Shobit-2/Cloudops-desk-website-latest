@@ -59,7 +59,7 @@ test('cron needs the secret and syncs every source', async () => {
   assert.equal((await call('cron/sync', 'GET', { origin: null })).status, 401);
   const r = await call('cron/sync', 'GET', { origin: null, headers: { authorization: 'Bearer cron-secret' } });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.results.map((x) => x.status), ['ok', 'ok', 'ok', 'ok'], JSON.stringify(r.body));
+  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['gsc:ok', 'ga:ok', 'bing:skipped', 'devto:ok', 'inspection:ok'], JSON.stringify(r.body)); // bing: no key in tests
 });
 
 test('re-running a sync over the same days succeeds (idempotent)', async () => {
