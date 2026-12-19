@@ -53,6 +53,10 @@ export default function Overview({ days }) {
   const s = search.data, t = traffic.data, ix = indexing.data;
   const indexed = ix?.urls?.filter((u) => u.verdict === 'PASS').length;
   const checked = ix?.urls?.filter((u) => u.verdict).length;
+  // A failed check (e.g. Google's rate limit) is reported as such, not as "not checked yet".
+  const failedOnly = ix?.urls?.filter((u) => !u.verdict && u.error).length ?? 0;
+  const unchecked = (ix?.urls?.length ?? 0) - checked - failedOnly;
+  const ixNote = [unchecked > 0 && `${unchecked} not checked yet`, failedOnly > 0 && `${failedOnly} check failed`].filter(Boolean).join(', ') || undefined;
   const sources = [['Search Console data', search], ['Analytics data', traffic], ['Index status', indexing], ['Integrations', integrations], ['Technical audit', audit], ['Tasks', tasks]];
   // A source that failed to load is reported, never read as "nothing wrong" (audit COD-030).
   const failed = sources.filter(([, d]) => d.error || d.refreshError).map(([name, d]) => ({
@@ -79,8 +83,8 @@ export default function Overview({ days }) {
         <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={gaSrc} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
         <Kpi label="Pages without errors" value={audit.data?.summary?.pages ? `${audit.data.summary.healthy} / ${audit.data.summary.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error in the technical audit." />
         <Kpi label="Indexed pages" value={checked ? `${indexed} / ${ix.urls.length}` : '–'}
-          source={<Source name="URL Inspection" range={checked < ix?.urls?.length ? `${ix.urls.length - checked} not checked yet` : undefined} />}
-          tip={`Sitemap pages Google reports as indexed, out of all ${ix?.urls?.length ?? ''} sitemap pages. Pages not checked yet are not counted as indexed; they are inspected about 20 per day.`} />
+          source={<Source name="URL Inspection" range={ixNote} />}
+          tip={`Sitemap pages Google reports as indexed, out of all ${ix?.urls?.length ?? ''} sitemap pages. Pages not checked yet, or whose check failed, are not counted as indexed. Every sitemap page is inspected daily.`} />
       </div>
 
       <h3 className="section-title">What needs attention</h3>

@@ -72,7 +72,7 @@ export class ApiError extends Error {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // deadline (ms timestamp, optional): each attempt is cut short at it and no retry starts after it (audit SYNC-04).
-export async function googlePost(api, url, body, { retries = 3, deadline = null } = {}) {
+export async function googlePost(api, url, body, { retries = 3, deadline = null, backoffMs = 1000 } = {}) {
   for (let attempt = 0; ; attempt++) {
     const left = deadline ? deadline - Date.now() : Infinity;
     if (left < 1000) throw new ApiError(api, 504, 'stopped at the time budget; the next run continues');
@@ -83,8 +83,8 @@ export async function googlePost(api, url, body, { retries = 3, deadline = null 
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(Math.min(30_000, left)), // a hung Google call can't use up the whole function time
     }).catch((e) => { if (e?.name === 'TimeoutError') throw new ApiError(api, 504, 'request timed out'); throw e; });
-    if ((r.status === 429 || r.status >= 500) && attempt < retries && (!deadline || deadline - Date.now() > 1000 * 2 ** attempt + 5000)) {
-      await sleep(1000 * 2 ** attempt + Math.random() * 300);
+    if ((r.status === 429 || r.status >= 500) && attempt < retries && (!deadline || deadline - Date.now() > backoffMs * 2 ** attempt + 5000)) {
+      await sleep(backoffMs * 2 ** attempt + Math.random() * 300);
       continue;
     }
     const j = await r.json().catch(() => ({}));

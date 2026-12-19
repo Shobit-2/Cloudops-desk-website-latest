@@ -99,7 +99,7 @@ export default function Integrations() {
         ))}
       </Panel>
       <p className="note" style={{ margin: '10px 0 0' }}>
-        Automatic sync: {data.cron ? 'daily at about 02:30 UTC (Vercel Cron).' : 'off. Set CRON_SECRET in Vercel to enable the daily sync.'}
+        Automatic sync: {data.cron ? 'daily at about 02:30 UTC (Vercel Cron); site audit 03:30, URL Inspection 04:30 and 05:30 UTC.' : 'off. Set CRON_SECRET in Vercel to enable the daily sync.'}
       </p>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Planned and unavailable">

@@ -6,11 +6,11 @@ import { fail, json, safe } from '../../http.js';
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 
-export const cronHandler = (group) => safe(async (request) => {
+export const cronHandler = (group, trigger = 'cron') => safe(async (request) => {
   const secret = process.env.CRON_SECRET;
   const given = request.headers.get('authorization') || '';
   if (!secret || !crypto.timingSafeEqual(sha(given), sha(`Bearer ${secret}`))) return fail(401, 'Unauthorized');
-  return json({ results: await runAll('cron', 50_000, GROUPS[group]) });
+  return json({ results: await runAll(trigger, 50_000, GROUPS[group]) });
 });
 
-export const GET = cronHandler('data');
+export const GET = cronHandler('dailyData');

@@ -147,7 +147,7 @@ test('COD-018: a page filter alone uses page totals', async () => {
   assert.equal(f.current.impressions, home.impressions, 'page totals, not page x search rows; "/" is the homepage only (DA-10)');
 });
 
-test('COD-012: a failed or rate-limited check keeps the last good result; quota stops the worker', async () => {
+test('COD-012: a failed or rate-limited check keeps the last good result; the daily quota stops the run', async () => {
   const { runSource } = await import('../lib/sync.js');
   const { indexing } = await import('../lib/queries.js');
   await runSource('inspection', 'test', Date.now() + 50_000);
@@ -159,7 +159,14 @@ test('COD-012: a failed or rate-limited check keeps the last good result; quota 
   try { r = await runSource('inspection', 'test', Date.now() + 50_000); } finally { mockState.inspectionQuota = false; }
   assert.equal(r.status, 'error');
   assert.match(r.detail, /quota|429|Quota/i);
-  assert.equal((await sql`SELECT count(*)::int AS n FROM url_inspections`)[0].n, rowsBefore, 'no error rows written on quota');
+  // The URLs that got the daily-quota answer are recorded as failed checks with Google's reason (shown as "Check
+  // failed", not "not checked"); the run stops instead of calling Google for every remaining URL.
+  const quotaRows = await sql`SELECT error FROM url_inspections WHERE error IS NOT NULL`;
+  assert.ok(quotaRows.length >= 1 && quotaRows.length <= 8, `${quotaRows.length} failed rows`);
+  assert.ok(quotaRows.every((q) => /per day/.test(q.error)));
+  assert.equal((await indexing()).urls.find((u) => u.url === 'https://cloudopsdesk.in/job-support').verdict, 'PASS', 'last good result kept');
+  await sql`DELETE FROM url_inspections WHERE error IS NOT NULL`;
+  assert.equal((await sql`SELECT count(*)::int AS n FROM url_inspections`)[0].n, rowsBefore);
   // A plain failure after a success is shown beside the good verdict, not instead of it.
   await sql`INSERT INTO url_inspections (url, in_sitemap, error) VALUES ('https://cloudopsdesk.in/job-support', true, 'boom')`;
   const after = (await indexing()).urls.find((u) => u.url === 'https://cloudopsdesk.in/job-support');
