@@ -260,8 +260,10 @@ export async function audit() {
   const sql = db();
   const [runs, pages, issues, psi] = await Promise.all([
     sql`SELECT * FROM crawl_runs WHERE status <> 'running' OR started_at > now() - interval '5 minutes' ORDER BY started_at DESC LIMIT 10`,
-    sql`SELECT url, status, redirect_to, ms, bytes, title, description, canonical, robots, h1_count, h1, words, internal_links, inlinks, content_inlinks,
-      images, images_no_alt, schema_types, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
+    // Every column a rule reads, so the page details can show why a page passed or failed (audit CR-13).
+    sql`SELECT url, fetch_url, status, redirect_to, ms, bytes, title, title_count, description, desc_count, canonical, canonical_count, robots, x_robots,
+      h1_count, h1, words, internal_links, external_links, external_images, inlinks, content_inlinks, images, images_no_alt, images_no_size,
+      schema_types, schema_errors, og_image, lang, viewport, lastmod, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
     sql`SELECT key, rule, severity, url, detail, first_seen, last_seen, status, resolved_at, ignored_at FROM audit_issues
       WHERE status <> 'resolved' OR resolved_at > now() - interval '30 days' ORDER BY last_seen DESC`,
     sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM psi_results WHERE strategy = 'mobile' AND error IS NULL ORDER BY url, checked_at DESC),

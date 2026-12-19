@@ -142,6 +142,13 @@ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pw_tag text;
 -- The Google consent flow is tied to the browser that started it (a SameSite=Lax cookie), see googleOauth.js.
 ALTER TABLE google_oauth_states ADD COLUMN IF NOT EXISTS binding text;
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS content_inlinks integer; -- links from other pages' main content (menus and footer excluded)
+-- Final audit CR-04/08/11/06: the exact URL fetched, tag counts, sitemap lastmod and external images per page.
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS fetch_url text;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS title_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS desc_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS canonical_count integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS external_images integer;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS lastmod text;
 
 -- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
 CREATE TABLE IF NOT EXISTS tasks (

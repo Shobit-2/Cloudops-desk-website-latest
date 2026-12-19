@@ -7,12 +7,46 @@ const SEV = { error: 'bad', warning: 'warn', notice: 'neutral' };
 const SEV_ORDER = { error: 0, warning: 1, notice: 2 };
 const ms = (v) => (v == null ? '–' : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`);
 const scorePill = (s) => (s == null ? '–' : <span className={`pill ${s >= 90 ? 'good' : s >= 50 ? 'warn' : 'bad'}`}>{s}</span>);
+const yes = (v, good = true) => (v == null ? '–' : <span className={`pill ${v === good ? 'good' : 'bad'}`}>{v ? 'yes' : 'no'}</span>);
+const count = (n, one) => (n == null ? '' : n > 1 ? <span className="pill bad" style={{ marginLeft: 6 }}>{n} {one}s</span> : n === 0 ? <span className="pill bad" style={{ marginLeft: 6 }}>none</span> : null);
+
+// Everything the crawler read on one page, so it is visible why each check passed or failed (audit CR-13).
+function PageDetails({ p, issues, rules, onClose }) {
+  const rows = [
+    ['URL fetched', p.fetch_url || p.url],
+    ['HTTP status', p.error ? `failed: ${p.error}` : `${p.status ?? '–'}${p.redirect_to ? ` → ${p.redirect_to}` : ''}`],
+    ['Response time / size', `${ms(p.ms)} · ${p.bytes == null ? '–' : `${num(Math.round(p.bytes / 1024))} KB`}`],
+    ['Title', <>{p.title || '–'}{p.title && <span className="note"> ({p.title.length} chars)</span>}{count(p.title_count, 'tag')}</>],
+    ['Meta description', <>{p.description || '–'}{p.description && <span className="note"> ({p.description.length} chars)</span>}{count(p.desc_count, 'tag')}</>],
+    ['Canonical', <>{p.canonical || '–'}{count(p.canonical_count, 'tag')}</>],
+    ['Robots meta', p.robots || '– (none: indexable)'],
+    ['X-Robots-Tag header', p.x_robots || '–'],
+    ['Mobile viewport tag', yes(p.viewport)],
+    ['<html lang>', p.lang || <span className="pill bad">missing</span>],
+    ['og:image', yes(p.og_image)],
+    ['H1', <>{p.h1 || '–'} <span className="note">({p.h1_count ?? '–'} H1)</span></>],
+    ['Words in main content', num(p.words)],
+    ['Images', p.images == null ? '–' : `${p.images} · ${p.images_no_alt} without alt · ${p.images_no_size} without width/height · ${p.external_images ?? 0} hosted elsewhere`],
+    ['Structured data', `${p.schema_types?.length ? p.schema_types.join(', ') : 'none'}${p.schema_errors ? ` · ${p.schema_errors} block(s) do not parse` : ''}`],
+    ['Links', `${p.internal_links ?? '–'} internal, ${p.external_links ?? '–'} external out · ${p.content_inlinks ?? '–'} in from main content (${p.inlinks ?? '–'} incl. menus)`],
+    ['Sitemap lastmod', p.lastmod || '–'],
+    ['Checked', dateTime(p.checked_at)],
+  ];
+  return (
+    <Panel title={`Page details: ${path(p.url)}`} actions={<button className="btn small" onClick={onClose}>Close</button>}>
+      <table className="kv"><tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ textAlign: 'left', paddingRight: 16, whiteSpace: 'nowrap' }}>{k}</th><td style={{ wordBreak: 'break-word' }}>{v}</td></tr>)}</tbody></table>
+      <h4 style={{ marginTop: 14 }}>Open issues on this page</h4>
+      {issues.length ? <ul>{issues.map((i) => <li key={i.key}><span className={`pill ${SEV[i.severity]}`}>{i.severity}</span> {rules[i.rule]?.title || i.rule}{i.detail ? `: ${i.detail}` : ''}</li>)}</ul> : <p className="note">None: every check passed.</p>}
+    </Panel>
+  );
+}
 
 export default function Audit() {
   const { data, loading, error, refreshError, reload } = useData('/api/data/audit');
   const [view, setView] = useState('open');
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useFlash();
+  const [detailUrl, setDetailUrl] = useState(null);
   const act = async (label, fn) => {
     setBusy(label); setMsg(null);
     try { setMsg(await fn()); reload(); } catch (e) { setMsg(`Failed: ${e.message}`); } finally { setBusy(null); }
@@ -34,6 +68,7 @@ export default function Audit() {
     m[i.rule] ||= { rule: i.rule, severity: i.severity, title: rules[i.rule]?.title || i.rule, fix: rules[i.rule]?.fix, pages: 0 };
     m[i.rule].pages++; return m;
   }, {})).sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || b.pages - a.pages);
+  const detailPage = detailUrl ? data.pages.find((p) => p.url === detailUrl) : null;
   const psiScores = data.psi.filter((p) => p.score != null);
   const avgPsi = psiScores.length ? Math.round(psiScores.reduce((a, p) => a + p.score, 0) / psiScores.length) : null;
 
@@ -96,10 +131,15 @@ export default function Audit() {
             { key: 'schema', label: 'Structured data', wrap: true, sortValue: (p) => p.schema_types?.length ?? 0, render: (p) => (p.schema_types?.length ? p.schema_types.join(', ') : '–'), csv: (p) => (p.schema_types || []).join(' ') },
             { key: 'ms', label: 'Response', num: true, render: (p) => ms(p.ms) },
             { key: 'psi', label: 'PageSpeed', num: true, sortValue: (p) => p.psi?.score ?? null, render: (p) => scorePill(p.psi?.score), csv: (p) => p.psi?.score ?? '' },
-            { key: 'actions', label: '', sortable: false, noCsv: true, render: (p) => <button className="btn small" disabled={!!busy} onClick={() => recheck(p.url)}>{busy === p.url ? 'Checking…' : 'Re-check'}</button> },
+            { key: 'actions', label: '', sortable: false, noCsv: true, render: (p) => (
+              <span style={{ display: 'inline-flex', gap: 6 }}>
+                <button className="btn small" onClick={() => setDetailUrl(detailUrl === p.url ? null : p.url)} aria-expanded={detailUrl === p.url}>Details</button>
+                <button className="btn small" disabled={!!busy} onClick={() => recheck(p.url)}>{busy === p.url ? 'Checking…' : 'Re-check'}</button>
+              </span>) },
           ]} />
         </Panel>
       </div>
+      {detailPage && <div style={{ marginTop: 16 }}><PageDetails p={detailPage} rules={rules} issues={data.issues.filter((i) => i.status === 'open' && i.url === detailPage.url)} onClose={() => setDetailUrl(null)} /></div>}
 
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="PageSpeed (mobile)">
