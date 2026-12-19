@@ -1,9 +1,11 @@
 // The four AI tasks. Each builds its prompt from data already stored by the dashboard (or the public page itself),
 // so the model only reasons over real figures. Numbers shown in the UI are recomputed from that data, not taken
 // from the model's text.
-import { indexing, search, traffic } from '../queries.js';
+import { search } from '../queries.js';
 import { SITE, sitemapUrls } from '../sources/inspection.js';
+import crypto from 'node:crypto';
 import { complete } from './gateway.js';
+import { buildFacts, unverifiedNumbers } from './facts.js';
 
 const RULES = `You are an SEO analyst for ${SITE} (CloudOpsDesk: IT job support, training and assignment help).
 Rules:
@@ -15,34 +17,6 @@ Rules:
 const pathOf = (u) => { try { return new URL(u).pathname; } catch { return u; } };
 const r1 = (v) => (v == null ? 'n/a' : Number(v).toFixed(1));
 
-async function snapshot() {
-  const [s, t, ix] = await Promise.all([search(28), traffic(28), indexing()]);
-  const lines = [];
-  if (s.empty) lines.push('Search Console: no data synced yet.');
-  else {
-    lines.push(`Search Console, ${s.window.start} to ${s.window.end} (previous 28 days in brackets): clicks ${s.current.clicks} (${s.previous.clicks ?? 'n/a'}), impressions ${s.current.impressions} (${s.previous.impressions ?? 'n/a'}), average position ${r1(s.current.position)} (${r1(s.previous.position)}).`);
-    lines.push('Top pages: page | impressions (prev) | clicks | CTR | position (prev)');
-    for (const p of s.pages.slice(0, 25)) lines.push(`${pathOf(p.key)} | ${p.impressions ?? 0} (${p.prev_impressions ?? 0}) | ${p.clicks ?? 0} | ${p.ctr == null ? 'n/a' : (p.ctr * 100).toFixed(1) + '%'} | ${r1(p.position)} (${r1(p.prev_position)})`);
-    const near = s.queries.filter((q) => q.position >= 4 && q.position <= 20 && q.impressions >= 10).slice(0, 30);
-    if (near.length) {
-      lines.push('Searches in positions 4-20: search | impressions | clicks | position');
-      for (const q of near) lines.push(`${q.key} | ${q.impressions} | ${q.clicks} | ${r1(q.position)}`);
-    }
-  }
-  if (ix.urls.length) {
-    const bad = ix.urls.filter((u) => u.verdict && u.verdict !== 'PASS');
-    lines.push(`Index status: ${ix.urls.filter((u) => u.verdict === 'PASS').length} of ${ix.urls.length} sitemap URLs indexed.`);
-    for (const u of bad.slice(0, 20)) lines.push(`Not indexed: ${pathOf(u.url)} (${u.coverage || 'no reason given'})`);
-  } else lines.push('Index status: not checked yet.');
-  if (t.empty) lines.push('Analytics: no data synced yet.');
-  else {
-    lines.push(`Analytics (consented visitors only), last 28 days: sessions ${t.current.sessions}, leads ${t.current.leads} (WhatsApp/email/phone/quote clicks).`);
-    lines.push('Sessions by platform: ' + t.platforms.slice(0, 8).map((p) => `${p.platform} ${p.sessions} (leads ${p.leads})`).join(', '));
-    lines.push('Pages with leads: ' + (t.pages.filter((p) => p.leads > 0).slice(0, 10).map((p) => `${p.page} ${p.leads}`).join(', ') || 'none'));
-  }
-  return { text: lines.join('\n'), search: s };
-}
-
 // Extracts the first JSON object from a model answer (models sometimes wrap it in fences or prose).
 export function parseJson(text) {
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
@@ -52,15 +26,48 @@ export function parseJson(text) {
 
 const meta = (r) => ({ provider: r.provider, model: r.model, cached: r.cached, createdAt: r.createdAt, attempts: r.attempts });
 
+// Phase 7: recommendations must cite numbered facts built from stored data. The server keeps only recommendations
+// whose citations exist, attaches the real fact text as the evidence (the model's wording is never shown as
+// evidence), and flags any number in the advice that appears in none of the facts.
+const PRIORITIES = ['high', 'medium', 'low'];
+const CATEGORIES = ['indexing', 'technical', 'content', 'keywords', 'ctr', 'conversion', 'links', 'other'];
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : v == null ? '' : String(JSON.stringify(v)).slice(0, max));
+
+export function checkRecommendations(list, facts) {
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const kept = [];
+  let dropped = 0;
+  for (const x of Array.isArray(list) ? list : []) {
+    if (!x || typeof x !== 'object') { dropped++; continue; }
+    const ids = [...new Set((Array.isArray(x.evidence_ids) ? x.evidence_ids : []).map((v) => String(v).trim().toUpperCase()))].filter((id) => byId.has(id));
+    const title = str(x.title, 200);
+    if (!title || !ids.length) { dropped++; continue; }
+    const rec = {
+      title, priority: PRIORITIES.includes(x.priority) ? x.priority : 'medium',
+      category: CATEGORIES.includes(x.category) ? x.category : 'other',
+      explanation: str(x.explanation, 1000), action: str(x.action, 1000), expected_benefit: str(x.expected_benefit, 600),
+      evidence: ids.map((id) => byId.get(id)),
+    };
+    rec.unverified_numbers = unverifiedNumbers([rec.title, rec.explanation, rec.action, rec.expected_benefit], facts);
+    rec.key = `ai:${crypto.createHash('sha256').update(`${rec.title}\n${rec.action}`).digest('hex').slice(0, 16)}`;
+    kept.push(rec);
+  }
+  return { recommendations: kept.slice(0, 10), dropped };
+}
+
 export async function recommendations({ force }) {
-  const snap = await snapshot();
+  const facts = await buildFacts();
   const r = await complete({ task: 'recommendations', force, messages: [
-    { role: 'system', content: RULES },
-    { role: 'user', content: `${snap.text}\n\nGive up to 8 prioritised SEO recommendations based only on this data. Answer with JSON only:\n{"recommendations":[{"title":"...","priority":"high|medium|low","evidence":"the figures from the data that support it","action":"what to change, on which page","expected_benefit":"what should improve and why (no invented numbers)"}]}` },
+    { role: 'system', content: `${RULES}
+- Every recommendation must cite the fact IDs (F1, F2, ...) it is based on in "evidence_ids". A recommendation without facts behind it must be left out.
+- Do not predict numbers (no "+30% traffic"). Describe the expected benefit in words.
+- Never suggest automatically publishing changes, buying links, or requesting indexing through unofficial APIs.` },
+    { role: 'user', content: `Facts (ID [source] fact):\n${facts.map((f) => `${f.id} [${f.source}] ${f.text}`).join('\n')}\n\nGive up to 8 prioritised SEO recommendations based only on these facts. Answer with JSON only:\n{"recommendations":[{"title":"...","priority":"high|medium|low","category":"${CATEGORIES.join('|')}","evidence_ids":["F1"],"explanation":"why this matters, using the cited facts","action":"what to change, on which page","expected_benefit":"what should improve (no invented numbers)"}]}` },
   ] });
   const j = parseJson(r.content);
-  const list = Array.isArray(j?.recommendations) ? j.recommendations.filter((x) => x && x.title).slice(0, 8) : null;
-  return { ...meta(r), recommendations: list, raw: list ? null : r.content };
+  if (!Array.isArray(j?.recommendations)) return { ...meta(r), recommendations: null, raw: r.content, facts: facts.length };
+  const checked = checkRecommendations(j.recommendations, facts);
+  return { ...meta(r), ...checked, facts: facts.length };
 }
 
 export async function keywords({ force }) {
@@ -125,9 +132,9 @@ export async function chatbot({ messages, force }) {
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!clean.length || clean[clean.length - 1].role !== 'user') throw Object.assign(new Error('Ask a question.'), { status: 400 });
-  const snap = await snapshot();
+  const facts = await buildFacts();
   const r = await complete({ task: 'chatbot', force, messages: [
-    { role: 'system', content: `${RULES}\nAnswer briefly in plain text (no tables). The site's current data:\n${snap.text}` },
+    { role: 'system', content: `${RULES}\nAnswer briefly in plain text (no tables), and name the source of each figure you use. The site's stored data:\n${facts.map((f) => `[${f.source}] ${f.text}`).join('\n')}` },
     ...clean,
   ] });
   return { ...meta(r), answer: r.content };

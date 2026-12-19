@@ -149,7 +149,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   status text NOT NULL DEFAULT 'backlog',      -- backlog | todo | in_progress | done
   priority text NOT NULL DEFAULT 'medium',     -- high | medium | low
   due_date date,
-  source text NOT NULL DEFAULT 'manual',       -- manual | audit | indexing | idea | check
+  source text NOT NULL DEFAULT 'manual',       -- manual | audit | indexing | idea | check | ai
   origin_key text UNIQUE,                      -- one task per finding or suggestion, so repeats never duplicate
   finding_open boolean,                        -- automatic tasks: is the finding still in the latest data?
   auto_closed boolean NOT NULL DEFAULT false,  -- closed because the finding disappeared, not by hand
