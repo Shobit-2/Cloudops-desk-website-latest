@@ -1,9 +1,7 @@
-// Local API server for development: maps /api/<path> to api/<path>.js and calls its GET/POST export,
-// the same way Vercel does. Use with `npm run dev` (Vite proxies /api here).
+// Local API server for development: sends every /api/* request to api/router.js, as vercel.json does in production. Use with `npm run dev` (Vite proxies /api here).
 // Reads the repo-root .env (same variable names as Vercel), then admin/.env.local for local overrides.
 import http from 'node:http';
 import path from 'node:path';
-import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,8 +9,8 @@ const port = Number(process.env.API_PORT || 3010);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
-  const file = path.join(root, `${url.pathname.replace(/\/$/, '')}.js`);
-  if (!url.pathname.startsWith('/api/') || !file.startsWith(path.join(root, 'api')) || !fs.existsSync(file)) {
+  const file = path.join(root, 'api', 'router.js');
+  if (!url.pathname.startsWith('/api/')) {
     res.writeHead(404).end('Not found');
     return;
   }

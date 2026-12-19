@@ -9,7 +9,7 @@ installMocks();
 
 const ORIGIN = 'https://admin.cloudopsdesk.in';
 const call = async (file, method, { body, cookie, csrf, origin = ORIGIN, query = '', headers = {} } = {}) => {
-  const mod = await import(`../api/${file}.js`);
+  const mod = await import('../api/router.js');
   const h = new Headers({ 'x-forwarded-for': '203.0.113.9', ...headers });
   if (origin) h.set('origin', origin);
   if (cookie) h.set('cookie', cookie);
@@ -114,4 +114,24 @@ test('logout ends the session; repeated failures are rate limited', async () => 
   let last;
   for (let i = 0; i < 6; i++) last = await call('auth/login', 'POST', { body: { username: 'admin', password: 'wrong' } });
   assert.equal(last.status, 429);
+});
+
+test('router: Vercel rewrite form, unknown paths, wrong methods, function count', async () => {
+  const { GET, POST } = await import('../api/router.js');
+  // In production vercel.json rewrites /api/auth/me to /api/router?__path=auth/me
+  const viaRewrite = await GET(new Request(`${ORIGIN}/api/router?__path=auth%2Fme`));
+  assert.equal(viaRewrite.status, 200);
+  assert.equal((await viaRewrite.json()).signedIn, false);
+  const cron = await GET(new Request(`${ORIGIN}/api/router?__path=cron/sync`));
+  assert.equal(cron.status, 401, 'cron through the router still needs the secret');
+  assert.equal((await GET(new Request(`${ORIGIN}/api/router`))).status, 404);
+  assert.equal((await GET(new Request(`${ORIGIN}/api/nope`))).status, 404);
+  assert.equal((await GET(new Request(`${ORIGIN}/api/router?__path=constructor`))).status, 404);
+  const wrong = await GET(new Request(`${ORIGIN}/api/auth/login`));
+  assert.equal(wrong.status, 405); assert.equal(wrong.headers.get('allow'), 'POST');
+  assert.equal((await POST(new Request(`${ORIGIN}/api/data/search`, { method: 'POST', headers: { origin: ORIGIN } }))).status, 405);
+  const fs = await import('node:fs');
+  const fns = fs.readdirSync(new URL('../api/', import.meta.url), { recursive: true }).filter((f) => /\.(m?js|ts)$/.test(f));
+  assert.ok(fns.length <= 12, `Vercel Hobby allows 12 functions; found ${fns.length}`);
+  assert.deepEqual(fns, ['router.js']);
 });

@@ -54,6 +54,12 @@ Redeploy the project (Deployments → latest → ⋯ → Redeploy). Then:
 
 After that, the data syncs automatically every day at about 02:30 UTC (Vercel Cron, Hobby plan: once a day).
 
+## How the API is deployed
+
+Vercel's Hobby plan allows at most 12 functions per deployment. The app therefore has a single function, `admin/api/router.js`: `vercel.json` rewrites every `/api/*` URL to it, and it dispatches to the handlers in `admin/lib/routes/`. Add new endpoints there and register them in the router's `ROUTES` table; never add files to `admin/api/`. A test fails if `admin/api/` holds more than one file.
+
+`admin/postcss.config.js` is intentionally empty so the build never picks up the website's Tailwind config from the repo root.
+
 ## Security notes
 
 - Login: password checked server-side; session cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, 12 hours; only a hash of the session id is stored.

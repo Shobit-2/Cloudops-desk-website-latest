@@ -1,7 +1,7 @@
-import { requireSession } from '../../lib/auth.js';
-import { periodFrom, traffic } from '../../lib/queries.js';
-import { gaConfigured, realtime } from '../../lib/sources/ga.js';
-import { json, safe } from '../../lib/http.js';
+import { requireSession } from '../../auth.js';
+import { periodFrom, traffic } from '../../queries.js';
+import { gaConfigured, realtime } from '../../sources/ga.js';
+import { json, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);

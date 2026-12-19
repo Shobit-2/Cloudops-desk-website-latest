@@ -1,6 +1,6 @@
-import { requireSession } from '../../lib/auth.js';
-import { devto } from '../../lib/queries.js';
-import { json, safe } from '../../lib/http.js';
+import { requireSession } from '../../auth.js';
+import { devto } from '../../queries.js';
+import { json, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);

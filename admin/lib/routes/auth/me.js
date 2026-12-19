@@ -1,6 +1,6 @@
-import { authConfigured, currentSession } from '../../lib/auth.js';
-import { dbConfigured } from '../../lib/db.js';
-import { json, safe } from '../../lib/http.js';
+import { authConfigured, currentSession } from '../../auth.js';
+import { dbConfigured } from '../../db.js';
+import { json, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   if (!dbConfigured() || !authConfigured()) {

@@ -9,7 +9,7 @@ process.env.AI_KEYS_SECRET = 'test-secret-that-is-at-least-32-characters-long';
 
 const ORIGIN = 'https://admin.cloudopsdesk.in';
 const call = async (file, method, { body, query = '', auth = true } = {}) => {
-  const mod = await import(`../api/${file}.js`);
+  const mod = await import('../api/router.js');
   const h = new Headers({ 'x-forwarded-for': '198.51.100.7', origin: ORIGIN });
   if (auth) { h.set('cookie', cookie); h.set('x-csrf-token', csrf); }
   const r = await mod[method](new Request(`${ORIGIN}/api/${file}${query}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined }));
@@ -23,7 +23,7 @@ before(async () => {
   sql = db();
   await sql`DROP SCHEMA public CASCADE`; await sql`CREATE SCHEMA public`;
   await ensureSchema();
-  const login = await import('../api/auth/login.js');
+  const login = await import('../api/router.js');
   const r = await login.POST(new Request(`${ORIGIN}/api/auth/login`, { method: 'POST', headers: { origin: ORIGIN, 'x-forwarded-for': '198.51.100.7' }, body: JSON.stringify({ username: 'admin', password: 'correct-horse-battery' }) }));
   cookie = r.headers.get('set-cookie').split(';')[0]; csrf = (await r.json()).csrf;
   const { runAll } = await import('../lib/sync.js');

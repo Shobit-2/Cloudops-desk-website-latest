@@ -1,7 +1,7 @@
 // Manual "Sync now" from the Integrations page: POST /api/sync?source=gsc|ga|inspection|devto|all
-import { requireSession } from '../lib/auth.js';
-import { runAll, runSource, SOURCES } from '../lib/sync.js';
-import { fail, json, safe } from '../lib/http.js';
+import { requireSession } from '../auth.js';
+import { runAll, runSource, SOURCES } from '../sync.js';
+import { fail, json, safe } from '../http.js';
 
 export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });

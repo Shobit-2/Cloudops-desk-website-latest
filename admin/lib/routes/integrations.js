@@ -1,8 +1,8 @@
 // Integration status: what is connected, last successful sync, last error, permissions and capabilities.
-import { requireSession } from '../lib/auth.js';
-import { syncStatus } from '../lib/queries.js';
-import { SOURCES } from '../lib/sync.js';
-import { json, safe } from '../lib/http.js';
+import { requireSession } from '../auth.js';
+import { syncStatus } from '../queries.js';
+import { SOURCES } from '../sync.js';
+import { json, safe } from '../http.js';
 
 const INFO = {
   gsc: {

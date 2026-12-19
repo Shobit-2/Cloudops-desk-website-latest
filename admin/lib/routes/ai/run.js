@@ -1,8 +1,8 @@
 // POST { task, force?, url?, messages? } runs one AI task. 503 with the attempt list when no provider could answer.
-import { requireSession } from '../../lib/auth.js';
-import { fail, json, readJson, safe } from '../../lib/http.js';
-import { AiUnavailable } from '../../lib/ai/gateway.js';
-import { RUNNERS } from '../../lib/ai/tasks.js';
+import { requireSession } from '../../auth.js';
+import { fail, json, readJson, safe } from '../../http.js';
+import { AiUnavailable } from '../../ai/gateway.js';
+import { RUNNERS } from '../../ai/tasks.js';
 
 export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });
