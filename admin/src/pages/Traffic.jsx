@@ -1,5 +1,6 @@
 import { useData } from '../useData.js';
 import { num, pct, shortDay } from '../lib.js';
+import TrafficMore from './TrafficMore.jsx';
 import { ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
 
 export default function Traffic({ days }) {
@@ -59,6 +60,7 @@ export default function Traffic({ days }) {
           ]} />
         </Panel>
       </div>
+      {!data.hourly && <TrafficMore days={days} />}
     </>
   );
 }

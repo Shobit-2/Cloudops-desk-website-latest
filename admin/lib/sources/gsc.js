@@ -30,6 +30,7 @@ export const TABLES = [
   ['gsc_query_daily', ['query'], ['query']],
   ['gsc_segment_daily', ['country', 'device'], ['country', 'device']],
   ['gsc_page_query_daily', ['page', 'query'], ['page', 'query']],
+  ['gsc_query_country_daily', ['query', 'country'], ['query', 'country']],
 ];
 const KEEP_DAYS = 500;
 const BACKFILL_DAYS = 480;

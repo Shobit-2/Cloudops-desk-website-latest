@@ -10,7 +10,16 @@ Object.assign(process.env, {
 
 const day = (o) => new Date(Date.now() - o * 864e5).toISOString().slice(0, 10);
 const gaDay = (o) => day(o).replace(/-/g, '');
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false };
+// GA breakdown rows per day: [value, sessions, engaged sessions, engagement seconds, leads]; totals match the daily mock.
+const GA_DIM_ROWS = {
+  sessionDefaultChannelGroup: [['Organic Search', 4, 3, 120, 1], ['Direct', 4, 2, 60, 0], ['Referral', 4, 2, 30, 0]],
+  country: [['India', 8, 5, 150, 1], ['United States', 4, 2, 60, 0]],
+  deviceCategory: [['desktop', 7, 4, 140, 1], ['mobile', 5, 3, 70, 0]],
+  landingPage: [['/', 8, 5, 150, 1], ['/job-support', 4, 2, 60, 0]],
+  'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
+  'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
+};
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -127,6 +136,11 @@ globalThis.fetch = async (url, opt = {}) => {
     const P = 'https://cloudopsdesk.in';
     const r = (o, keys, clicks, impressions, position) => ({ keys: [day(o), ...keys], clicks, impressions, ctr: impressions ? clicks / impressions : 0, position });
     if (b.dimensions[1] === 'country') return Response.json({ rows: days.flatMap((o) => [r(o, ['ind', 'MOBILE'], 1, 50, 18), r(o, ['ind', 'DESKTOP'], 0, 20, 22), r(o, ['usa', 'DESKTOP'], 1, 30, 22)]) });
+    if (b.dimensions[1] === 'query' && b.dimensions[2] === 'country') return Response.json({ rows: days.flatMap((o) => [
+      r(o, ['devops job support', 'ind'], 1, 5, 10), r(o, ['devops job support', 'usa'], 0, 3, 14),
+      r(o, ['aws devops job support', 'gbr'], 0, 2, 18), r(o, ['kubernetes training', 'usa'], 0, 2, 25),
+      r(o, ['cloudopsdesk', 'ind'], 2, 4, 1), r(o, ['random words', 'ind'], 0, 1, 50),
+    ]) });
     if (b.dimensions.length === 3) return Response.json({ rows: days.flatMap((o) => [
       r(o, [`${P}/job-support`, 'devops job support'], 0, 3, 8),
       r(o, [`${P}/`, 'cloudopsdesk'], 5, 10, 1.2),
@@ -158,7 +172,7 @@ globalThis.fetch = async (url, opt = {}) => {
         if (h === 5 || h === 6) continue;
         const k = { value: ist(now - h * 36e5) };
         if (dims.length === 1) { if (!lead) hrows.push({ dimensionValues: [k], metricValues: mv(2, 1, 1, 3, 2) }); else if (h === 2 || h === 30) hrows.push({ dimensionValues: [k], metricValues: mv(1) }); }
-        else if (dims[1] === 'sessionSource') { if (!lead) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1, 1, 1) }); else if (h === 2) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1) }); }
+      else if (dims[1] === 'sessionSource') { if (!lead) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1, 1, 1) }); else if (h === 2) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1) }); }
         else if (!lead) hrows.push({ dimensionValues: [k, { value: '/' }], metricValues: mv(3, 2) });
       }
       return Response.json({ rows: hrows, rowCount: hrows.length, metadata: { timeZone: 'Asia/Kolkata' } });
@@ -166,6 +180,10 @@ globalThis.fetch = async (url, opt = {}) => {
     let rows = [];
     for (let o = b.dateRanges?.[0]?.endDate === 'yesterday' ? 1 : 0; o < 30; o++) {
       if (dims.length === 1) rows.push({ dimensionValues: [{ value: gaDay(o) }], metricValues: lead ? mv(1) : mv(10, 4, 12, 8, 30) });
+      else if (GA_DIM_ROWS[dims[1]]) {
+        if (dims[1].startsWith('customEvent:') && mockState.gaNoCustomDims) return Response.json({ error: { message: `Field ${dims[1]} is not a valid dimension.` } }, { status: 400 });
+        for (const [v, ses, eng, dur, ld] of GA_DIM_ROWS[dims[1]]) if (!lead || ld) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: v }], metricValues: lead ? mv(ld) : mv(ses, eng, dur) });
+      }
       else if (dims[1] === 'sessionSource') for (const [s, m] of [['google', 'organic'], ['linkedin.com', 'referral'], ['(direct)', '(none)']]) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: s }, { value: m }], metricValues: lead ? mv(s === 'google' ? 1 : 0) : mv(4, 3, 2) });
       else for (const p of ['/', '/job-support']) rows.push({ dimensionValues: [{ value: gaDay(o) }, { value: p }], metricValues: lead ? mv(p === '/' ? 1 : 0) : mv(15, 5) });
     }
