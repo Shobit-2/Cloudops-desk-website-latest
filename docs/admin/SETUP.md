@@ -64,6 +64,8 @@ After that, the data syncs automatically every day at about 02:30 UTC (Vercel Cr
 
 ## Local development
 
+Local and Vercel use the same variable names. Put them in the repo-root `.env` (template: `.env.example`); `npm run dev:api` reads it, then `admin/.env.local` for local-only overrides.
+
 ```bash
 cd admin && npm install
 docker run -d --name cod-admin-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=admin -p 55432:5432 postgres:16-alpine
