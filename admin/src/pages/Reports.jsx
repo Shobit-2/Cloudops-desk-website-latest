@@ -104,8 +104,8 @@ export default function Reports() {
             <div style={{ marginTop: 16 }}><Panel pad={false} title="Channels">
               <Table rows={r.channels} pageSize={20} initialSort={{ key: 'sessions', dir: 'desc' }} columns={[
                 { key: 'key', label: 'Channel' },
-                { key: 'sessions', label: 'Sessions', num: true, render: (c) => <>{num(c.sessions)} {r.compared.ga && <Delta cur={c.sessions} prev={c.prev_sessions} />}</> },
-                { key: 'leads', label: 'Leads', num: true, render: (c) => <>{num(c.leads)} {r.compared.ga && <Delta cur={c.leads} prev={c.prev_leads} />}</> },
+                { key: 'sessions', label: 'Sessions', num: true, render: (c) => <>{num(c.sessions)} {r.compared.channels && <Delta cur={c.sessions} prev={c.prev_sessions} />}</> },
+                { key: 'leads', label: 'Leads', num: true, render: (c) => <>{num(c.leads)} {r.compared.channels && <Delta cur={c.leads} prev={c.prev_leads} />}</> },
               ]} />
             </Panel></div>) : <p className="note">Channel breakdown starts with the first Analytics sync after this update.</p>}
         </>}

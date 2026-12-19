@@ -40,6 +40,7 @@ export default function Traffic({ days }) {
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Visits by platform">
+          {data.hourly && <p className="note" style={{ padding: '10px 16px 0', margin: 0 }}>Counted hour by hour: a visit that spans two hours or changes source counts in each, so platform sessions{data.platformsExceedTotal ? <> add up to <b>{num(data.platformSessions)}</b>, more than the {num(c.sessions)} sessions above</> : ' can add up to more than the total'}.</p>}
           <Table rows={data.platforms.map((r) => ({ ...r, key: r.platform, engagement: r.sessions ? r.engaged / r.sessions : null, leadRate: r.sessions ? r.leads / r.sessions : null }))} csvName={`traffic-platforms-${days}d`} initialSort={{ key: 'sessions', dir: 'desc' }} columns={[
             { key: 'platform', label: 'Platform' },
             { key: 'sessions', label: 'Sessions', num: true, render: (r) => num(r.sessions) },

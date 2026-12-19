@@ -25,12 +25,16 @@ const label = (type, s, e) => {
   return `${f(s, { day: 'numeric', month: 'short' })} – ${f(e, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 };
 
+// Rows dated after today are ignored (audit DA-12). Channels have their own first day (audit DA-08): the channel
+// breakdown is a separate table and may start later than the daily totals.
 async function bounds(sql) {
-  const [[g], [a]] = await Promise.all([
-    sql`SELECT min(date)::text AS first, max(date)::text AS last FROM gsc_site_daily`,
-    sql`SELECT min(date)::text AS first, max(date)::text AS last FROM ga_daily`,
+  const t = today();
+  const [[g], [a], [ch]] = await Promise.all([
+    sql`SELECT min(date)::text AS first, max(date)::text AS last FROM gsc_site_daily WHERE date <= ${t}`,
+    sql`SELECT min(date)::text AS first, max(date)::text AS last FROM ga_daily WHERE date <= ${t}`,
+    sql`SELECT min(date)::text AS first FROM ga_dim_daily WHERE dim = 'channel' AND date <= ${t}`,
   ]);
-  return { gsc: g.last ? g : null, ga: a.last ? a : null };
+  return { gsc: g.last ? g : null, ga: a.last ? a : null, channelFirst: ch.first };
 }
 
 // Periods that overlap stored data, newest first (at most 60).
@@ -74,6 +78,11 @@ export async function buildReport(type, start) {
     prevRange[k] = { start: prevStart, end: pe < prevEnd ? pe : prevEnd, days: daysBetween(prevStart, pe < prevEnd ? pe : prevEnd) + 1, cut };
   }
   const pr = prevRange;
+  // A previous period with missing days (a failed or partial sync) is not compared either (audit DA-12).
+  const stored = async (table, r) => (await sql`SELECT count(DISTINCT date)::int AS n FROM ${sql(table)} WHERE date BETWEEN ${r.start} AND ${r.end}`)[0].n;
+  if (prevOk.gsc) prevOk.gsc = (await stored('gsc_site_daily', pr.gsc)) === pr.gsc.days;
+  if (prevOk.ga) prevOk.ga = (await stored('ga_daily', pr.ga)) === pr.ga.days;
+  prevOk.channels = prevOk.ga && Boolean(b.channelFirst && b.channelFirst <= prevStart);
 
   const gscTotals = (a, z) => sql`SELECT sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
     sum(position * impressions) / nullif(sum(impressions), 0) AS position, count(*)::int AS days FROM gsc_site_daily WHERE date BETWEEN ${a} AND ${z}`;
@@ -92,7 +101,7 @@ export async function buildReport(type, start) {
     gaTotals(start, end), prevOk.ga ? gaTotals(pr.ga.start, pr.ga.end) : [null],
     top('gsc_query_daily', 'query', start, end), prevOk.gsc ? top('gsc_query_daily', 'query', pr.gsc.start, pr.gsc.end, false) : [],
     top('gsc_page_daily', 'page', start, end), prevOk.gsc ? top('gsc_page_daily', 'page', pr.gsc.start, pr.gsc.end, false) : [],
-    channels(start, end), prevOk.ga ? channels(pr.ga.start, pr.ga.end) : [],
+    channels(start, end), prevOk.channels ? channels(pr.ga.start, pr.ga.end) : [],
     sql`SELECT
       count(*) FILTER (WHERE created_at >= ${start} AND created_at < ${endTs})::int AS created,
       count(*) FILTER (WHERE status = 'done' AND completed_at >= ${start} AND completed_at < ${endTs})::int AS completed,
@@ -105,9 +114,13 @@ export async function buildReport(type, start) {
     sql`SELECT count(*)::int AS n FROM crawl_pages`,
   ]);
   const num = (v) => (v == null ? null : Number(v));
-  const withPrev = (cur, prev, ok, keys) => {
+  // full: keys found only in the previous period are listed too, with 0 now (audit DA-01), so previous figures add up
+  // to the previous total. Top lists (limited to 20) stay current-only.
+  const withPrev = (cur, prev, ok, keys, full = false) => {
     const p = new Map(prev.map((r) => [r.key, r]));
-    return cur.map((r) => ({ ...r, position: num(r.position), ...Object.fromEntries(keys.map((k) => [`prev_${k}`, ok ? (k === 'position' ? num(p.get(r.key)?.position) : p.get(r.key)?.[k] ?? 0) : null])) }));
+    const curKeys = new Set(cur.map((r) => r.key));
+    const gone = full && ok ? prev.filter((r) => !curKeys.has(r.key)).map((r) => ({ key: r.key, ...Object.fromEntries(keys.map((k) => [k, k === 'position' ? null : 0])) })) : [];
+    return [...cur, ...gone].map((r) => ({ ...r, position: num(r.position), ...Object.fromEntries(keys.map((k) => [`prev_${k}`, ok ? (k === 'position' ? num(p.get(r.key)?.position) : p.get(r.key)?.[k] ?? 0) : null])) }));
   };
   const searchCur = cov.gsc.has ? { ...gCur[0], position: num(gCur[0].position) } : null;
   const searchPrev = gPrev[0] ? { ...gPrev[0], position: num(gPrev[0].position) } : null;
@@ -118,7 +131,7 @@ export async function buildReport(type, start) {
     traffic: cov.ga.has ? { current: aCur[0], previous: aPrev[0] } : null,
     topQueries: cov.gsc.has ? withPrev(qCur, qPrev, prevOk.gsc, ['clicks', 'impressions', 'position']).slice(0, 20) : null,
     topPages: cov.gsc.has ? withPrev(pCur, pPrev, prevOk.gsc, ['clicks', 'impressions', 'position']).slice(0, 20) : null,
-    channels: cov.ga.has ? withPrev(chCur, chPrev, prevOk.ga, ['sessions', 'leads']).sort((x, y) => y.sessions - x.sessions) : null,
+    channels: cov.ga.has ? withPrev(chCur, chPrev, prevOk.channels, ['sessions', 'leads'], true).sort((x, y) => y.sessions - x.sessions || y.prev_sessions - x.prev_sessions) : null,
     work: { ...tasks[0], published: content },
     // inspected / crawled: false means "never checked", shown as unavailable rather than zero.
     now: { inspected: idx.length > 0, crawled: crawled.n > 0,

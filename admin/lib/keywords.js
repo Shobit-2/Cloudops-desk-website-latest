@@ -22,7 +22,8 @@ export const KEYWORD_GROUPS = [
   ['consulting', 'Cloud Consulting', /consult|managed services?|outsourc|cloud (services|company|provider)|engineering services/],
 ].map(([id, name, re]) => ({ id, name, re }));
 export const BRAND = /cloud ?ops ?desk|\bcloudops (reviews?|login|contact|website)\b/;
-const OPERATOR = /[":]|(^|\s)-[a-z]/;
+// Also passed to Postgres as a parameter (content.js): its syntax is valid in both.
+export const OPERATOR = /[":]|(^|\s)-[a-z]/;
 
 export const groupsOf = (q) => KEYWORD_GROUPS.filter((g) => g.re.test(q)).map((g) => g.id);
 
@@ -45,17 +46,19 @@ export async function keywordGroups(days, country = null) {
     sql`SELECT country, sum(impressions)::int AS impressions, sum(clicks)::int AS clicks FROM gsc_query_country_daily
       WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1 ORDER BY 2 DESC LIMIT 40`,
   ]);
-  const prevBy = new Map(prev.map((r) => [r.query, r]));
   const real = (r) => !OPERATOR.test(r.query);
-  const rows = cur.filter(real).map((r) => {
-    const p = prevBy.get(r.query);
-    return {
-      query: r.query, clicks: r.clicks, impressions: r.impressions, position: r.position == null ? null : Number(r.position),
-      prev_clicks: w.comparable ? p?.clicks ?? 0 : null, prev_impressions: w.comparable ? p?.impressions ?? 0 : null,
-      prev_position: w.comparable && p?.position != null ? Number(p.position) : null,
-      groups: groupsOf(r.query), brand: BRAND.test(r.query),
-    };
+  const row = (query, c, p) => ({
+    query, clicks: c ? c.clicks : 0, impressions: c ? c.impressions : 0, position: c?.position == null ? null : Number(c.position),
+    prev_clicks: w.comparable ? p?.clicks ?? 0 : null, prev_impressions: w.comparable ? p?.impressions ?? 0 : null,
+    prev_position: w.comparable && p?.position != null ? Number(p.position) : null,
+    groups: groupsOf(query), brand: BRAND.test(query), current: Boolean(c),
   });
+  // Previous totals cover every search of the previous period, including those with no impressions now (audit DA-01):
+  // built from current rows only, a search that disappeared would vanish from "before" and hide the fall.
+  const curBy = new Map(cur.filter(real).map((r) => [r.query, r]));
+  const prevBy = new Map(prev.filter(real).map((r) => [r.query, r]));
+  const all = [...new Set([...curBy.keys(), ...prevBy.keys()])].map((q) => row(q, curBy.get(q), prevBy.get(q)));
+  const rows = all.filter((r) => r.current);
   const total = (list, k) => list.reduce((s, r) => s + (r[k] || 0), 0);
   const wpos = (list, ik, pk) => { const i = total(list, ik); return i ? list.reduce((s, r) => s + (r[pk] ?? 0) * (r[ik] || 0), 0) / i : null; };
   const weeklyOf = (match) => {
@@ -68,24 +71,26 @@ export async function keywordGroups(days, country = null) {
     return [...m.values()].sort((a, b) => (a.week < b.week ? -1 : 1))
       .map((x) => ({ week: x.week, impressions: x.impressions, clicks: x.clicks, position: x.impressions ? x.wpos / x.impressions : null }));
   };
+  // `list` holds current and previous-only searches; counts and top lists use the current ones.
   const summary = (list, match) => {
+    const now = list.filter((r) => r.current);
     const prevList = list.filter((r) => r.prev_impressions);
     return {
-      queries: list.length, clicks: total(list, 'clicks'), impressions: total(list, 'impressions'), position: wpos(list, 'impressions', 'position'),
+      queries: now.length, clicks: total(now, 'clicks'), impressions: total(now, 'impressions'), position: wpos(now, 'impressions', 'position'),
       prev_clicks: w.comparable ? total(list, 'prev_clicks') : null, prev_impressions: w.comparable ? total(list, 'prev_impressions') : null,
       prev_position: w.comparable ? wpos(prevList.filter((r) => r.prev_position != null), 'prev_impressions', 'prev_position') : null,
       weekly: weeklyOf(match),
-      top: [...list].sort((a, b) => b.impressions - a.impressions).slice(0, 200),
+      top: [...now].sort((a, b) => b.impressions - a.impressions).slice(0, 200).map(({ current, ...r }) => r),
     };
   };
-  const groups = KEYWORD_GROUPS.map((g) => ({ id: g.id, name: g.name, rule: g.re.source, ...summary(rows.filter((r) => r.groups.includes(g.id)), (q) => g.re.test(q)) }));
-  const brand = rows.filter((r) => r.brand);
+  const groups = KEYWORD_GROUPS.map((g) => ({ id: g.id, name: g.name, rule: g.re.source, ...summary(all.filter((r) => r.groups.includes(g.id)), (q) => g.re.test(q)) }));
+  const brand = all.filter((r) => r.brand);
   const other = rows.filter((r) => !r.brand && !r.groups.length);
   return {
     window: w, country, countries,
     groups,
     brand: { name: 'Brand (CloudOpsDesk)', rule: BRAND.source, ...summary(brand, (q) => BRAND.test(q)) },
     uncategorised: { queries: other.length, impressions: total(other, 'impressions'), clicks: total(other, 'clicks'),
-      top: [...other].sort((a, b) => b.impressions - a.impressions).slice(0, 200) },
+      top: [...other].sort((a, b) => b.impressions - a.impressions).slice(0, 200).map(({ current, ...r }) => r) },
   };
 }
