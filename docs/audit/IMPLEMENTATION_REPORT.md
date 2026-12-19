@@ -592,3 +592,14 @@ The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed 
 
   A browser test confirmed that the connect button goes to accounts.google.com with the correct redirect URI.
 - **Not yet tested against real Google:** that needs the owner's OAuth client.
+
+### SEO Command Center: Google connected, first real data (19 Dec 2026)
+
+- **Connection:** the owner connected cloudopsdesk@gmail.com (OAuth, app published "In production", unverified).
+- **First real sync:**
+  - Search Console: 3,267 rows. Data starts 6 Dec 2026.
+  - GA4: 142 rows.
+  - URL Inspection: 22 URLs checked so far (19 indexed, 3 "Discovered – currently not indexed"); the rest are checked on later runs.
+- **Check against Google's own export** (`Performance-on-Search-2026-12-13.xlsx`): clicks, impressions and position match exactly for every day from 6 to 11 Dec.
+- **Bug fixed:** the token cache in each serverless instance was not keyed by credential. Instances started before the connect kept using the service-account token for up to an hour, so GA realtime returned 403. The cache is now keyed by credential, and a regression test was added.
+- **UI:** a sync error that comes before a later successful sync is now shown as "Resolved" in grey instead of red.
