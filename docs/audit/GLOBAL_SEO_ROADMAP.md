@@ -11,6 +11,8 @@ Who does what: **Dev** = code or content work in the repo (Claude can do this) Â
 
 These are operating goals, not guaranteed Google outcomes.
 
+**Week-by-week tasks for 14 Dec 2026 to 14 Mar 2027:** see [90_DAY_SEO_PLAN.md](90_DAY_SEO_PLAN.md).
+
 ---
 
 ## Month 1 (Dec 2026): foundation
