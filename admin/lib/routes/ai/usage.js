@@ -1,7 +1,7 @@
 // GET ?days=30: requests, tokens and estimated cost per provider and day; recent errors and rate limits.
-import { requireSession } from '../../lib/auth.js';
-import { db, ensureSchema } from '../../lib/db.js';
-import { json, safe } from '../../lib/http.js';
+import { requireSession } from '../../auth.js';
+import { db, ensureSchema } from '../../db.js';
+import { json, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);

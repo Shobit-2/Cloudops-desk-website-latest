@@ -14,8 +14,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:4300');
   if (url.pathname.startsWith('/api/')) {
-    const file = path.join(root, `${url.pathname}.js`);
-    if (!fs.existsSync(file)) return res.writeHead(404).end();
+    const file = path.join(root, 'api', 'router.js');
     const mod = await import(pathToFileURL(file).href);
     const body = ['GET', 'HEAD'].includes(req.method) ? undefined : await new Promise((r) => { const c = []; req.on('data', (d) => c.push(d)); req.on('end', () => r(Buffer.concat(c))); });
     const headers = new Headers(Object.entries(req.headers));

@@ -1,5 +1,5 @@
-import { logout, requireSession } from '../../lib/auth.js';
-import { json, safe } from '../../lib/http.js';
+import { logout, requireSession } from '../../auth.js';
+import { json, safe } from '../../http.js';
 
 export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });

@@ -519,3 +519,18 @@ Built on Phase 1 (`admin/`). AI is optional: with no provider connected, the AI 
   - A mobile overflow on the providers page was found and fixed.
 
 Not tested: real requests to Groq, Gemini, OpenRouter or OpenAI. The keys are not in this environment. The owner runs "Test connection" after deploying.
+
+### SEO Command Center: one serverless function for Vercel Hobby (19 Dec 2026)
+
+The first deploy of `cloudopsdesk-admin` failed with "No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan". The app had 15 files in `admin/api/`, and each one counted as a function.
+
+- **Single router:** `admin/api/router.js` is now the only function. `vercel.json` rewrites `/api/:path*` to `/api/router?__path=:path*`, and the router dispatches to the handlers, which moved unchanged into `admin/lib/routes/`.
+  - URLs, methods, auth and CSRF checks, and responses are unchanged.
+  - The cron path `/api/cron/sync` still goes through the same secret check.
+  - Unknown paths return 404 and wrong methods return 405.
+  - **Function count: 1.**
+- **Build config:** added an empty `admin/postcss.config.js`. The build failed earlier with "Cannot find module 'tailwindcss'" because Vite picked up the website's root PostCSS config. The build no longer depends on Vercel's "Include files outside the root directory" setting.
+- **Tests:** 22 API tests pass, now running through the router. A new test covers the rewrite form, the cron secret, 404, 405 and a function count of at most 12.
+  - A build of a copy of `admin/` alone, without the rest of the repo, works.
+  - Browser test through the router: login, every page, re-check, sign-out.
+- **Not verified until Vercel deploys it:** Vercel's own rewrite. The router accepts both the rewritten form (`?__path=`) and the original path, so either way works.

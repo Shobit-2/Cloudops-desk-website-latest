@@ -1,12 +1,12 @@
 // GET: providers (status, key source, last 4 characters only), routes, budget, cached model lists.
 // POST: { routes } and/or { price: { provider, model, in, out } }.
-import { requireSession } from '../../lib/auth.js';
-import { db, ensureSchema } from '../../lib/db.js';
-import { fail, json, readJson, safe } from '../../lib/http.js';
-import { PROVIDERS, TASKS, isPaid, spending } from '../../lib/ai/providers.js';
-import { encryptionAvailable, providerReady } from '../../lib/ai/keys.js';
-import { cachedModels, defaultRoute, getPrices, getRoutes, setPrice, setRoutes } from '../../lib/ai/settings.js';
-import { monthSpend } from '../../lib/ai/gateway.js';
+import { requireSession } from '../../auth.js';
+import { db, ensureSchema } from '../../db.js';
+import { fail, json, readJson, safe } from '../../http.js';
+import { PROVIDERS, TASKS, isPaid, spending } from '../../ai/providers.js';
+import { encryptionAvailable, providerReady } from '../../ai/keys.js';
+import { cachedModels, defaultRoute, getPrices, getRoutes, setPrice, setRoutes } from '../../ai/settings.js';
+import { monthSpend } from '../../ai/gateway.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);

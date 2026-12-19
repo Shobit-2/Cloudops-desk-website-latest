@@ -1,9 +1,9 @@
 // GET: latest index status per URL. POST {url}: re-inspect one URL now.
-import { requireSession } from '../../lib/auth.js';
-import { db } from '../../lib/db.js';
-import { indexing } from '../../lib/queries.js';
-import { SITE, syncInspection, inspectionConfigured } from '../../lib/sources/inspection.js';
-import { fail, json, readJson, safe } from '../../lib/http.js';
+import { requireSession } from '../../auth.js';
+import { db } from '../../db.js';
+import { indexing } from '../../queries.js';
+import { SITE, syncInspection, inspectionConfigured } from '../../sources/inspection.js';
+import { fail, json, readJson, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);

@@ -1,12 +1,12 @@
 // POST ?provider=x [{ model }]: checks the key by listing the provider's models (stored for the settings page),
 // then, for free providers only, sends a one-word chat request. Paid providers are only listed, so a test never costs money.
-import { requireSession } from '../../lib/auth.js';
-import { db, ensureSchema } from '../../lib/db.js';
-import { fail, json, readJson, safe } from '../../lib/http.js';
-import { PROVIDERS, fetchModels, isPaid } from '../../lib/ai/providers.js';
-import { providerReady } from '../../lib/ai/keys.js';
-import { getRoutes, storeModels } from '../../lib/ai/settings.js';
-import { chat } from '../../lib/ai/gateway.js';
+import { requireSession } from '../../auth.js';
+import { db, ensureSchema } from '../../db.js';
+import { fail, json, readJson, safe } from '../../http.js';
+import { PROVIDERS, fetchModels, isPaid } from '../../ai/providers.js';
+import { providerReady } from '../../ai/keys.js';
+import { getRoutes, storeModels } from '../../ai/settings.js';
+import { chat } from '../../ai/gateway.js';
 
 export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });
