@@ -32,6 +32,16 @@ const INFO = {
     freshness: 'Daily, a few pages per run (each test takes 10-30 s): never-tested pages first, then the oldest.',
     gives: 'Mobile Lighthouse score, LCP, CLS, TBT (lab), plus real-user Core Web Vitals when Google has enough data for the page.',
   },
+  bing: {
+    needs: 'Env: BING_WEBMASTER_API_KEY (free). Bing Webmaster Tools → add and verify cloudopsdesk.in (import from Search Console works) → Settings → API access → API key → Generate. Optional BING_SITE_URL (default https://cloudopsdesk.in/).',
+    freshness: 'Daily. Site totals and crawl stats are daily; Bing updates query and page stats weekly. Inbound links are a snapshot.',
+    gives: 'Bing clicks, impressions and positions by search and page, crawl stats, and inbound links Bing knows about (actual Bing data; links are partial, not a full backlink index).',
+  },
+  competitors: {
+    needs: 'Nothing: add competitor domains on the Competitors page.',
+    freshness: 'Daily (with the audit run, about 03:30 UTC), plus "Check now".',
+    gives: "Pages listed in each competitor's public sitemaps, new and removed pages. Only robots.txt and sitemap files are read; no estimates of their traffic or keywords.",
+  },
   devto: {
     needs: 'Env: DEVTO_API_KEY.',
     freshness: 'Daily snapshot.',
@@ -40,9 +50,8 @@ const INFO = {
 };
 
 const PLANNED = [
-  { key: 'bing', name: 'Bing Webmaster Tools', status: 'planned', gives: 'Bing search keywords and inbound links Bing knows about (free API key; partial backlink data).', phase: 6 },
-  { key: 'keywords', name: 'Keyword research provider', status: 'needs approval', gives: 'Search volume and difficulty (estimates, paid). Costs to be documented before connecting.', phase: 6 },
-  { key: 'backlinks', name: 'Backlink provider', status: 'needs approval', gives: 'Full backlink index (paid). Costs to be documented before connecting.', phase: 6 },
+  { key: 'keywords', name: 'Keyword and rank data provider', status: 'needs approval', gives: 'Search volume, difficulty and daily rank checks (third-party estimates, paid). Costs compared in docs/admin/PAID_DATA_PROVIDERS.md; nothing is connected without approval.', phase: 6 },
+  { key: 'backlinks', name: 'Backlink provider', status: 'needs approval', gives: 'Full backlink index (paid). Costs compared in docs/admin/PAID_DATA_PROVIDERS.md; nothing is connected without approval.', phase: 6 },
   { key: 'linkedin', name: 'LinkedIn', status: 'unavailable', gives: 'Page statistics need LinkedIn API approval. Visits from LinkedIn are counted in Analytics.' },
   { key: 'youtube', name: 'YouTube, Facebook', status: 'later', gives: 'Planned by the owner for later. Visits are counted in Analytics.' },
 ];

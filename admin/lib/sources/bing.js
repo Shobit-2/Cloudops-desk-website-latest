@@ -1,0 +1,85 @@
+// Bing Webmaster Tools (free) → bing_site_daily, bing_query_stats, bing_page_stats, bing_crawl_daily, bing_links.
+// Actual data from Bing. Search stats per query and page are weekly in Bing; site totals and crawl stats are daily.
+// Inbound links are what Bing knows about: a partial view, not a complete backlink index.
+// Docs: https://learn.microsoft.com/en-us/bingwebmaster/ (JSON endpoints, API key in the query string).
+import { db } from '../db.js';
+
+export const bingConfigured = () => Boolean(process.env.BING_WEBMASTER_API_KEY);
+const siteUrl = () => process.env.BING_SITE_URL || 'https://cloudopsdesk.in/';
+const BASE = 'https://ssl.bing.com/webmaster/api.svc/json/';
+
+// "/Date(1316156400000-0700)/" → "2011-09-16" (the day in the offset Bing states).
+export function bingDate(v) {
+  const m = /\/Date\((-?\d+)([+-]\d{4})?\)\//.exec(String(v || ''));
+  if (!m) return null;
+  let ms = Number(m[1]);
+  if (m[2]) { const sign = m[2][0] === '-' ? -1 : 1; ms += sign * (Number(m[2].slice(1, 3)) * 60 + Number(m[2].slice(3))) * 60000; }
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+export async function bingCall(method, params = {}) {
+  const key = process.env.BING_WEBMASTER_API_KEY;
+  const q = new URLSearchParams({ apikey: key, siteUrl: siteUrl(), ...params });
+  let r;
+  try { r = await fetch(`${BASE}${method}?${q}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) }); }
+  catch (e) { throw new Error(`Bing ${method}: ${e.name === 'TimeoutError' ? 'timed out' : 'request failed'}`); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    // Never echo the request URL: it contains the API key.
+    const msg = j?.Message || `HTTP ${r.status}`;
+    const err = new Error(`Bing ${method}: ${msg}${/InvalidApiKey/i.test(msg) ? ' (check BING_WEBMASTER_API_KEY)' : /NotAuthorized|NotVerified|SiteNotFound/i.test(msg) ? ` (is ${siteUrl()} verified in Bing Webmaster Tools?)` : ''}`);
+    err.kind = /InvalidApiKey|NotAuthorized/i.test(msg) || r.status === 401 || r.status === 403 ? 'permission' : 'error';
+    throw err;
+  }
+  return j?.d ?? j;
+}
+
+async function replace(sql, table, rows, cols, keys) {
+  if (!rows.length) return 0;
+  const seen = new Set();
+  const unique = rows.filter((r) => { const k = keys.map((c) => r[c]).join('\u0000'); if (seen.has(k)) return false; seen.add(k); return true; });
+  const updates = cols.filter((c) => !keys.includes(c));
+  for (let i = 0; i < unique.length; i += 1000) {
+    await sql`INSERT INTO ${sql(table)} ${sql(unique.slice(i, i + 1000), ...cols)}
+      ON CONFLICT (${sql(keys)}) DO UPDATE SET ${sql.unsafe(updates.map((c) => `${c} = EXCLUDED.${c}`).join(', '))}`;
+  }
+  return unique.length;
+}
+
+export async function syncBing({ deadline = Date.now() + 50_000 } = {}) {
+  const sql = db();
+  const [traffic, queries, pages, crawl] = await Promise.all([
+    bingCall('GetRankAndTrafficStats'), bingCall('GetQueryStats'), bingCall('GetPageStats'), bingCall('GetCrawlStats'),
+  ]);
+  const stat = (key) => (r) => ({ date: bingDate(r.Date), [key]: String(r.Query || '').trim(), impressions: r.Impressions ?? 0, clicks: r.Clicks ?? 0,
+    impr_position: r.AvgImpressionPosition > 0 ? r.AvgImpressionPosition : null, click_position: r.AvgClickPosition > 0 ? r.AvgClickPosition : null });
+  let rows = 0;
+  rows += await replace(sql, 'bing_site_daily', (traffic || []).map((r) => ({ date: bingDate(r.Date), impressions: r.Impressions ?? 0, clicks: r.Clicks ?? 0 })).filter((r) => r.date),
+    ['date', 'impressions', 'clicks'], ['date']);
+  rows += await replace(sql, 'bing_query_stats', (queries || []).map(stat('query')).filter((r) => r.date && r.query), ['date', 'query', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'query']);
+  rows += await replace(sql, 'bing_page_stats', (pages || []).map(stat('page')).filter((r) => r.date && r.page), ['date', 'page', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'page']);
+  rows += await replace(sql, 'bing_crawl_daily', (crawl || []).map((r) => ({
+    date: bingDate(r.Date), crawled: r.CrawledPages ?? null, errors: r.CrawlErrors ?? null, in_index: r.InIndex ?? null, in_links: r.InLinks ?? null,
+    code_4xx: r.Code4xx ?? null, code_5xx: r.Code5xx ?? null, blocked_robots: r.BlockedByRobotsTxt ?? null,
+  })).filter((r) => r.date), ['date', 'crawled', 'errors', 'in_index', 'in_links', 'code_4xx', 'code_5xx', 'blocked_robots'], ['date']);
+
+  // Inbound links per page of this site (current snapshot), paginated.
+  const links = [];
+  let pagesRead = 0, total = 1;
+  for (let page = 0; page < total && page < 20; page++) {
+    if (Date.now() > deadline - 5000) break;
+    const j = await bingCall('GetLinkCounts', { page: String(page) });
+    total = j?.TotalPages ?? 0; pagesRead++;
+    for (const l of j?.Links || []) if (l.Url) links.push({ url: l.Url, count: l.Count ?? 0 });
+  }
+  if (pagesRead && pagesRead >= Math.min(total, 20)) {
+    // Complete read: replace the snapshot (pages Bing no longer lists drop out).
+    await sql.begin(async (tx) => {
+      await tx`DELETE FROM bing_links`;
+      for (let i = 0; i < links.length; i += 1000) await tx`INSERT INTO bing_links ${tx(links.slice(i, i + 1000).map((l) => ({ ...l })), 'url', 'count')} ON CONFLICT (url) DO UPDATE SET count = EXCLUDED.count, synced_at = now()`;
+    });
+    rows += links.length;
+  }
+  const dates = (traffic || []).map((r) => bingDate(r.Date)).filter(Boolean).sort();
+  return { rows, detail: `${dates[0] || '?'} to ${dates.at(-1) || '?'} · ${(queries || []).length} query rows, ${links.length} linked pages` };
+}

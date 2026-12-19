@@ -52,6 +52,18 @@ How it works:
 2. APIs & Services → Credentials → Create credentials → API key. Edit it: API restrictions → Restrict key → **PageSpeed Insights API** only.
 3. Add it to `.env` and to the cloudopsdesk-admin Vercel project (Production, Sensitive), then redeploy.
 
+### Bing Webmaster Tools (optional, free)
+
+`BING_WEBMASTER_API_KEY` turns on the Bing and Backlinks pages. Without it the Bing source shows "Not configured".
+1. https://www.bing.com/webmasters → add cloudopsdesk.in. Importing from Google Search Console verifies it in one step.
+2. Settings (top right) → **API access** → accept the terms → **API key** → **Generate API key**.
+   - There is one key per Bing user, and it covers every site that user has verified.
+   - Generating a new key invalidates the old one.
+3. Add it to `.env` and to the cloudopsdesk-admin Vercel project (Production, Sensitive), then redeploy.
+4. Optional: `BING_SITE_URL`, if the site is registered in Bing under a URL other than `https://cloudopsdesk.in/`.
+
+Then press Sync now on Integrations → Bing Webmaster Tools, and check that it reports `ok`.
+
 The free quota (25,000 requests a day) is far more than needed; the daily run tests a few pages.
 
 ### AI providers (optional)

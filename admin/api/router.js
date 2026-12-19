@@ -22,6 +22,8 @@ import * as dataTraffic from '../lib/routes/data/traffic.js';
 import * as dataTrafficMore from '../lib/routes/data/trafficMore.js';
 import * as dataKeywords from '../lib/routes/data/keywords.js';
 import * as dataReport from '../lib/routes/data/report.js';
+import * as dataCompetitors from '../lib/routes/data/competitors.js';
+import * as dataBing from '../lib/routes/data/bing.js';
 import * as googleCallback from '../lib/routes/google/callback.js';
 import * as googleConnect from '../lib/routes/google/connect.js';
 import * as googleDisconnect from '../lib/routes/google/disconnect.js';
@@ -34,7 +36,7 @@ export const ROUTES = {
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
   'cron/sync': cronSync, 'cron/audit': cronAudit,
-  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport,
+  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing,
   integrations, sync,
 };
 

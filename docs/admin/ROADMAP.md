@@ -89,7 +89,7 @@ Each phase ends with a PR, tests against real data, and an entry in `docs/audit/
 
 Phase 1 status: built, see [SETUP.md](SETUP.md) for deployment.
 AI gateway (Phase 7 foundation): built on top of Phase 1.
-Phase 5 (traffic breakdowns, SEO funnel, keyword groups, reports): built 19 Dec 2026; lead method and service need the two GA custom dimensions registered by the owner. Phase 4 (tasks + content): built 19 Dec 2026, see the implementation report. Phase 3 (technical audit + indexing manager): built 19 Dec 2026. Phase 2 (Search Console filters, breakdowns and opportunity finders): built 19 Dec 2026, tested on simulated data; real data appears once the service account has Search Console access.
+Phase 6 (Bing Webmaster Tools, competitor sitemaps, paid-provider cost comparison in [PAID_DATA_PROVIDERS.md](PAID_DATA_PROVIDERS.md)): built 19 Dec 2026; Bing needs the owner's free API key, and no paid provider is connected (owner decision pending). Phase 5 (traffic breakdowns, SEO funnel, keyword groups, reports): built 19 Dec 2026; lead method and service need the two GA custom dimensions registered by the owner. Phase 4 (tasks + content): built 19 Dec 2026, see the implementation report. Phase 3 (technical audit + indexing manager): built 19 Dec 2026. Phase 2 (Search Console filters, breakdowns and opportunity finders): built 19 Dec 2026, tested on simulated data; real data appears once the service account has Search Console access.
 
 ## 6. Rules carried through every phase
 

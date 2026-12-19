@@ -114,5 +114,5 @@ test('audit cron job needs the secret and runs crawler + PageSpeed', async () =>
   assert.equal((await call('cron/audit', 'GET', null, { origin: '' })).status, 401);
   const r = await call('cron/audit', 'GET', null, { authorization: 'Bearer cron-secret' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['crawl:ok', 'tasks:ok', 'pagespeed:skipped']);
+  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['crawl:ok', 'tasks:ok', 'competitors:ok', 'pagespeed:skipped']);
 });
