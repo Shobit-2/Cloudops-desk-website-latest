@@ -141,4 +141,27 @@ CREATE INDEX IF NOT EXISTS psi_results_url ON psi_results (url, checked_at DESC)
 ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pw_tag text;
 -- The Google consent flow is tied to the browser that started it (a SameSite=Lax cookie), see googleOauth.js.
 ALTER TABLE google_oauth_states ADD COLUMN IF NOT EXISTS binding text;
+
+-- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
+CREATE TABLE IF NOT EXISTS tasks (
+  id bigserial PRIMARY KEY,
+  title text NOT NULL, detail text, url text,
+  status text NOT NULL DEFAULT 'backlog',      -- backlog | todo | in_progress | done
+  priority text NOT NULL DEFAULT 'medium',     -- high | medium | low
+  due_date date,
+  source text NOT NULL DEFAULT 'manual',       -- manual | audit | indexing | idea | check
+  origin_key text UNIQUE,                      -- one task per finding or suggestion, so repeats never duplicate
+  finding_open boolean,                        -- automatic tasks: is the finding still in the latest data?
+  auto_closed boolean NOT NULL DEFAULT false,  -- closed because the finding disappeared, not by hand
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS tasks_status ON tasks (status, due_date);
+CREATE TABLE IF NOT EXISTS content_items (
+  id bigserial PRIMARY KEY,
+  title text NOT NULL, target_query text, url text,
+  status text NOT NULL DEFAULT 'idea',         -- idea | planned | writing | review | published | optimize
+  planned_date date, notes text,
+  origin_key text UNIQUE,                      -- set when created from a suggestion
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
 `;

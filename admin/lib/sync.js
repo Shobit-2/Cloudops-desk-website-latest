@@ -6,6 +6,7 @@ import { syncInspection, inspectionConfigured } from './sources/inspection.js';
 import { syncDevto, devtoConfigured } from './sources/devto.js';
 import { syncCrawl } from './sources/crawl.js';
 import { syncPagespeed, pagespeedConfigured } from './sources/pagespeed.js';
+import { syncTasks } from './content.js';
 
 export const SOURCES = {
   gsc: { name: 'Google Search Console', run: syncGsc, configured: gscConfigured },
@@ -14,12 +15,13 @@ export const SOURCES = {
   devto: { name: 'dev.to', run: syncDevto, configured: devtoConfigured },
   crawl: { name: 'Site crawler (technical audit)', run: syncCrawl, configured: () => true },
   pagespeed: { name: 'PageSpeed Insights', run: syncPagespeed, configured: pagespeedConfigured },
+  tasks: { name: 'Tasks from findings', run: syncTasks, configured: () => true },
 };
 
 // Two daily cron jobs share the 60 s function limit: data sources, then the audit an hour later.
 const STALE_RUN_SEC = 120; // longer than the 60 s function limit
 
-export const GROUPS = { data: ['gsc', 'ga', 'devto', 'inspection'], audit: ['crawl', 'pagespeed'] };
+export const GROUPS = { data: ['gsc', 'ga', 'devto', 'inspection'], audit: ['crawl', 'tasks', 'pagespeed'] }; // tasks right after the crawl: it turns fresh findings into tasks
 
 export async function runSource(key, trigger, deadline) {
   const src = Object.hasOwn(SOURCES, key) && SOURCES[key];
