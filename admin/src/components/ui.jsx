@@ -164,7 +164,10 @@ export function Table({ columns, rows, initialSort, searchKeys = [], csvName, pa
               {c.tip && <> <Tip text={c.tip} /></>}
             </th>))}</tr></thead>
           <tbody>
-            {view.length === 0 && <tr><td colSpan={columns.length} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>{empty}</td></tr>}
+            {view.length === 0 && <tr><td colSpan={columns.length} style={{ textAlign: 'center', color: 'var(--muted)', padding: 24 }}>
+              {/* The search text survives a change of data (e.g. another keyword group), so say when it, not the data, hides the rows. */}
+              {rows.length > 0 && q.trim() ? <>No rows match “{q.trim()}” ({num(rows.length)} hidden). <button type="button" className="btn small" onClick={() => { setQ(''); setPage(0); }}>Clear search</button></> : empty}
+            </td></tr>}
             {view.map((r, i) => <tr key={r.id ?? r.key ?? r.url ?? i}>{columns.map((c) => (
               <td key={c.key + c.label} className={`${c.num ? 'num' : ''} ${c.wrap ? 'wrap' : ''}`}>{c.render ? c.render(r) : r[c.key] ?? '–'}</td>))}</tr>)}
           </tbody>

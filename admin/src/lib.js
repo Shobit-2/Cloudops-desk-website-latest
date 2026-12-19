@@ -63,6 +63,8 @@ export const change = (cur, prev) => (cur == null || prev == null || prev === 0 
 
 export function toCsv(columns, rows) {
   const esc = (v) => {
+    // Averages such as position come from SQL with full float precision; 4 decimals keeps CTR fractions exact enough.
+    if (typeof v === 'number' && !Number.isInteger(v)) v = Math.round(v * 1e4) / 1e4;
     const s = v == null ? '' : String(v);
     // Prefix text that starts with formula characters so spreadsheets don't execute it. Plain numbers such as -0.25
     // are left alone so they stay numbers (audit COD-038).

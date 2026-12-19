@@ -77,7 +77,7 @@ export default function Tasks() {
       </div>
       <div style={{ marginTop: 16 }}>
         <Panel pad={false} title="Tasks" actions={<>
-          {msg && <span className="note">{msg}</span>}
+          {msg && <span className="note" role="status">{msg}</span>}
           <button className="btn small" disabled={busy} onClick={refresh} title="Turn the latest technical-audit and indexing findings into tasks now. The daily audit does this too.">{busy ? 'Updating…' : 'Update from findings'}</button>
           <TabList label="Task view" items={VIEWS.map((v) => ({ ...v, label: v.id === 'overdue' && counts.overdue ? `${v.label} (${counts.overdue})` : v.label }))} value={view} onChange={setView} />
         </>}>

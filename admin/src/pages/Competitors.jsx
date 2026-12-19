@@ -44,7 +44,7 @@ export default function Competitors() {
         publish and remove. The first check is the starting point; pages found after it count as new. Their traffic, rankings and keywords are not
         available from free sources and are not estimated.
       </p>
-      <Panel title="Add a competitor" actions={msg && <span className="note">{msg}</span>}>
+      <Panel title="Add a competitor" actions={msg && <span className="note" role="status">{msg}</span>}>
         <form className="taskform" onSubmit={add}>
           <input className="input grow" placeholder="Domain, e.g. example.com" aria-label="Domain" value={form.domain} onChange={set('domain')} maxLength={253} required />
           <input className="input grow" placeholder="Name (optional)" aria-label="Name" value={form.name} onChange={set('name')} maxLength={100} />

@@ -43,7 +43,7 @@ export default function Audit() {
       <div className="ai-meta" style={{ marginBottom: 14 }}>
         <span>Last full crawl <b>{dateTime(data.lastRun.finished_at || data.lastRun.started_at)}</b> ({ago(data.lastRun.finished_at || data.lastRun.started_at)}): {data.lastRun.detail}</span>
         {runBtn}
-        {msg && <span className="note">{msg}</span>}
+        {msg && <span className="note" role="status">{msg}</span>}
       </div>
       <div className="grid kpis">
         <Kpi label="Pages without errors" value={s.pages ? `${s.healthy} / ${s.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error-level issue." />
