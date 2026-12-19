@@ -3,15 +3,17 @@ import { requireSession } from '../auth.js';
 import { syncStatus } from '../queries.js';
 import { SOURCES } from '../sync.js';
 import { json, safe } from '../http.js';
+import { connection, oauthAvailable, redirectUri } from '../googleOauth.js';
+import { serviceAccountConfigured } from '../google.js';
 
 const INFO = {
   gsc: {
-    needs: 'Service account added in Search Console → Settings → Users and permissions (Full). Env: GSC_CLIENT_EMAIL, GSC_PRIVATE_KEY, GSC_SITE_URL.',
+    needs: 'A Google account with access to the Search Console property (Connect Google account above), or a service account added in Search Console → Users and permissions. Env: GSC_SITE_URL.',
     freshness: 'Daily. Google data lags 2–3 days; the last 5 days are re-synced each run.',
     gives: 'Clicks, impressions, CTR, position by day, page and search query (actual Google data).',
   },
   ga: {
-    needs: 'Service account added in GA4 → Admin → Property access management (Viewer). Env: GA4_PROPERTY_ID.',
+    needs: 'A Google account with at least Viewer access to the GA4 property (Connect Google account above), or a service account added in GA4 → Property access management. Env: GA4_PROPERTY_ID.',
     freshness: 'Daily (last 3 days re-synced). "On the site now" is live.',
     gives: 'Visitors, sessions, engagement, traffic by platform, page views and leads (generate_lead). Only visitors who accept cookies are counted.',
   },
@@ -45,6 +47,17 @@ const PLANNED = [
   { key: 'youtube', name: 'YouTube, Facebook', status: 'later', gives: 'Planned by the owner for later. Visits are counted in Analytics.' },
 ];
 
+async function googleAuth(request) {
+  const conn = oauthAvailable() ? await connection() : null;
+  return {
+    mode: conn ? 'account' : serviceAccountConfigured() ? 'service_account' : null,
+    oauthAvailable: oauthAvailable(),
+    account: conn,
+    serviceAccount: serviceAccountConfigured() ? process.env.GSC_CLIENT_EMAIL : null,
+    redirectUri: redirectUri(request),
+  };
+}
+
 export const GET = safe(async (request) => {
   const s = await requireSession(request);
   if (s instanceof Response) return s;
@@ -54,6 +67,7 @@ export const GET = safe(async (request) => {
       key, name: src.name, configured: src.configured(), ...INFO[key],
       lastOk: status.get(key)?.last_ok || null, lastRun: status.get(key)?.last_run || null, lastError: status.get(key)?.last_error || null,
     })),
+    google: await googleAuth(request),
     planned: PLANNED,
     cron: Boolean(process.env.CRON_SECRET),
   });

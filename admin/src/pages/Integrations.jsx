@@ -11,6 +11,50 @@ const statusPill = (s) => {
   return <span className="pill good">Connected</span>;
 };
 
+const RESULT = {
+  connected: ['good', 'Google account connected. Run "Sync all now" to load data.'],
+  denied: ['warn', 'Google sign-in was cancelled.'],
+  expired: ['bad', 'The sign-in link expired or was already used. Try again.'],
+  scopes: ['bad', 'Google did not grant read access to both Search Console and Analytics. Try again and tick both boxes.'],
+  no_refresh_token: ['bad', 'Google did not return a long-term token. Remove the app at myaccount.google.com/permissions and connect again.'],
+  not_configured: ['bad', 'Google sign-in is not set up in Vercel yet.'],
+  invalid: ['bad', 'Google sign-in failed. Try again.'],
+  error: ['bad', 'Google sign-in failed. Try again.'],
+};
+
+function GoogleAccount({ g, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(() => {
+    const r = new URLSearchParams(window.location.hash.split('?')[1] || '').get('google');
+    if (r) window.history.replaceState(null, '', '#/integrations');
+    return r ? RESULT[r] || RESULT.error : null;
+  });
+  const connect = async () => {
+    setBusy(true);
+    try { window.location.assign((await api('/api/google/connect', { method: 'POST' })).url); } catch (e) { setMsg(['bad', e.message]); setBusy(false); }
+  };
+  const disconnect = async () => {
+    if (!window.confirm('Disconnect the Google account? Access is revoked at Google; synced data stays.')) return;
+    setBusy(true);
+    try { await api('/api/google/disconnect', { method: 'POST' }); setMsg(['good', 'Disconnected. Access was revoked at Google.']); onChange(); } catch (e) { setMsg(['bad', e.message]); } finally { setBusy(false); }
+  };
+  return (
+    <Panel title="Google access (Search Console and Analytics)" actions={msg && <span className={`pill ${msg[0]}`}>{msg[1]}</span>}>
+      {g.account ? (
+        <p style={{ margin: 0 }}>Using <b>{g.account.email || 'your Google account'}</b>, connected {ago(g.account.connectedAt)}. Read-only access to Search Console and Analytics.{' '}
+          <button className="btn small" disabled={busy} onClick={disconnect}>Disconnect</button></p>
+      ) : g.mode === 'service_account' ? (
+        <p style={{ margin: 0 }}>Using the service account <code>{g.serviceAccount}</code>. It needs to be added as a user in Search Console and GA4.{' '}
+          {g.oauthAvailable && <>Or use your own Google account instead: <button className="btn small primary" disabled={busy} onClick={connect}>Connect Google account</button></>}</p>
+      ) : (
+        <p style={{ margin: 0 }}>Not connected. {g.oauthAvailable ? <button className="btn small primary" disabled={busy} onClick={connect}>Connect Google account</button> : null}</p>
+      )}
+      {!g.oauthAvailable && <p className="note" style={{ marginTop: 8 }}>To sign in with a Google account instead of the service account, set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in Vercel (redirect URI <code>{g.redirectUri}</code>). See docs/admin/SETUP.md.</p>}
+      {g.oauthAvailable && !g.account && <p className="note" style={{ marginTop: 8 }}>Sign in with the Google account that owns the Search Console property and the GA4 property. Only a read-only token is stored, encrypted; your password never reaches this dashboard.</p>}
+    </Panel>
+  );
+}
+
 export default function Integrations() {
   const { data, loading, error, reload } = useData('/api/integrations');
   const [busy, setBusy] = useState(null);
@@ -27,6 +71,7 @@ export default function Integrations() {
   if (loading) return <section className="panel"><Loading rows={8} /></section>;
   return (
     <>
+      <div style={{ marginBottom: 16 }}><GoogleAccount g={data.google} onChange={reload} /></div>
       <Panel pad={false} title="Data sources" actions={<>
         {result && <span className="note" style={{ maxWidth: 520 }}>{result}</span>}
         <button className="btn primary" disabled={!!busy} onClick={() => sync('all')}>{busy === 'all' ? 'Syncing…' : 'Sync all now'}</button>
