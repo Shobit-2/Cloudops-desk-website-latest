@@ -33,7 +33,7 @@ npm run preview    # serve the built site
 | `components/SEOHead.tsx` | Title, description, canonical URL and structured data per page |
 | `vercel.json` | Redirects and security headers |
 | `docs/audit/IMPLEMENTATION_REPORT.md` | Log of every SEO and site change |
-| `api/admin.js` | Password-protected Search Console dashboard at `/admin` (setup: [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md)) |
+| `api/admin.js` | Password-protected dashboard at `/admin`: Google Search, Analytics, dev.to, YouTube, Facebook (setup: [docs/ADMIN_DASHBOARD.md](docs/ADMIN_DASHBOARD.md)) |
 | `docs/syndication/` | Blog posts prepared for dev.to and Hashnode, plus the posting calendar |
 
 ## Scripts

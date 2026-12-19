@@ -421,3 +421,14 @@ Checks: dry run against the live dev.to account (the Kubernetes post was correct
 - Setup steps: `docs/ADMIN_DASHBOARD.md` (Google Cloud service account, Search Console user, Vercel env vars).
 
 Checks: handler tested locally with mocked Google APIs (401 without or with wrong password, 503 when unconfigured, data and index views, index cache); page rendered in Chrome at 1280 and 390 px with no errors or overflow; build unchanged (96 pages). Not tested against the real Google APIs: that needs the owner's service account.
+
+### Dashboard: activity across platforms (19 Dec 2026)
+
+`/admin` now also shows an "Activity across platforms" panel (`?view=social`, cached 10 minutes):
+- Google Analytics 4 (Data API, same service account, read-only): people on the site now, daily visitors, most viewed pages, and visits grouped by platform (LinkedIn, Facebook, dev.to, Hashnode, Quora, YouTube, AI tools, Google, Bing, direct).
+- dev.to (API key): views, reactions and comments per article.
+- YouTube Data API (API key): channel subscribers and views, plus views, likes and comments per video.
+- Facebook Graph API (Page token): followers, plus reactions, comments and shares per post.
+- Listed as not connected, with the reason: LinkedIn (API needs LinkedIn approval), Hashnode (Pro plan), Quora (no API), Google Business Profile (approval). Their visitors appear in the Google Analytics table.
+
+Each source fails on its own: a missing key shows "not connected" and an API error shows inline, and the rest still loads. Tested with mocked APIs (Analytics, dev.to, YouTube, Facebook), in a browser at 1280 and 390 px with no errors or overflow, plus a read-only call to the real dev.to API to confirm field names. Not yet tested against real Analytics, YouTube or Facebook data (needs the owner's keys).
