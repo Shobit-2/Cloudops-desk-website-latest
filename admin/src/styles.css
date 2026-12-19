@@ -174,3 +174,9 @@ tbody tr:hover { background: #fafbfc; }
   .step .input, .keyform .input { min-width: 0; width: 100%; }
   .bubble { max-width: 95%; }
 }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filters .input { min-width: 150px; }
+@media (max-width: 640px) { .filters .input, .filters select.input { flex: 1 1 100%; min-width: 0; } }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+.seg.wrap { flex-wrap: wrap; }

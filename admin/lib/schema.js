@@ -42,6 +42,16 @@ CREATE TABLE IF NOT EXISTS gsc_query_daily (
   date date NOT NULL, query text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
   PRIMARY KEY (date, query)
 );
+-- Search Console breakdowns (actual data). Page x search keeps only searches Google reports (rare ones are anonymised).
+CREATE TABLE IF NOT EXISTS gsc_segment_daily (
+  date date NOT NULL, country text NOT NULL, device text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  PRIMARY KEY (date, country, device)
+);
+CREATE TABLE IF NOT EXISTS gsc_page_query_daily (
+  date date NOT NULL, page text NOT NULL, query text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  PRIMARY KEY (date, page, query)
+);
+CREATE INDEX IF NOT EXISTS gsc_page_query_query ON gsc_page_query_daily (query, date);
 
 -- Google Analytics 4 (actual data, consented visitors only).
 CREATE TABLE IF NOT EXISTS ga_daily (

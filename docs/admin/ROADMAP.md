@@ -89,7 +89,7 @@ Each phase ends with a PR, tests against real data, and an entry in `docs/audit/
 
 Phase 1 status: built, see [SETUP.md](SETUP.md) for deployment.
 AI gateway (Phase 7 foundation): built on top of Phase 1.
-Phase 3 (technical audit + indexing manager): built 19 Dec 2026. Phase 2 waits for Search Console access to be testable on real data.
+Phase 3 (technical audit + indexing manager): built 19 Dec 2026. Phase 2 (Search Console filters, breakdowns and opportunity finders): built 19 Dec 2026, tested on simulated data; real data appears once the service account has Search Console access.
 
 ## 6. Rules carried through every phase
 

@@ -79,6 +79,38 @@ test('search totals come from site rows, not the sum of pages', async () => {
   assert.equal(r.body.pages[0].key, 'https://cloudopsdesk.in/job-support');
 });
 
+test('search filters: country/device use the breakdown, page/search text use page x search rows', async () => {
+  const q = async (qs) => (await call('data/search', 'GET', { cookie, query: `?days=28${qs}` })).body;
+  const ind = await q('&country=ind');
+  assert.equal(ind.mode, 'segment'); assert.equal(ind.current.impressions, 28 * 70); assert.equal(ind.current.clicks, 28); assert.equal(ind.pages, null);
+  const indMobile = await q('&country=ind&device=MOBILE');
+  assert.equal(indMobile.current.impressions, 28 * 50);
+  assert.equal(ind.countries[0].key, 'ind'); assert.equal(ind.devices.find((d) => d.key === 'DESKTOP').impressions, 28 * 50);
+  const cloud = await q('&query=cloud%20job');
+  assert.equal(cloud.mode, 'text'); assert.equal(cloud.current.impressions, 28 * 3); assert.equal(cloud.pages.length, 2); assert.equal(cloud.queries.length, 1);
+  const pageOnly = await q('&page=/job-support');
+  assert.deepEqual(pageOnly.queries.map((x) => x.key).sort(), ['cloud job support', 'devops job support']);
+  assert.equal((await q('&query=100%25')).current.impressions, null, 'LIKE wildcards are matched literally; no rows means no data, not zero');
+  const bad = await q('&country=IND%27--&device=watch');
+  assert.equal(bad.mode, 'all', 'invalid filters are ignored');
+});
+
+test('opportunities: each finder uses real rows and its documented threshold', async () => {
+  const r = await call('data/opportunities', 'GET', { cookie, query: '?days=28' });
+  assert.equal(r.status, 200);
+  const o = r.body;
+  assert.equal(o.hasPrev, true);
+  assert.deepEqual(o.striking.map((x) => `${x.query} @ ${x.page.replace('https://cloudopsdesk.in', '')}`), ['devops job support @ /job-support', 'cloud job support @ /job-support', 'cloud job support @ /'], 'page+search pairs at positions 5-20 with 10+ impressions');
+  assert.equal(o.lowCtr.length, 1); assert.equal(o.lowCtr[0].query, 'job support online');
+  assert.equal(o.lowCtr[0].peer_ctr, 0.5); assert.equal(o.lowCtr[0].missed_clicks, 56);
+  assert.equal(o.cannibal.length, 1); assert.equal(o.cannibal[0].query, 'cloud job support'); assert.equal(o.cannibal[0].pages.length, 2);
+  assert.deepEqual(o.declining.queries.map((x) => x.key), ['salesforce job support']);
+  assert.deepEqual(o.rising.queries.map((x) => x.key), ['aws job support']);
+  assert.deepEqual(o.fresh.map((x) => x.key), ['aws job support']);
+  assert.deepEqual(o.lost.map((x) => x.key), ['gcp job support']);
+  assert.equal(o.declining.pages.length, 0, 'flat pages are not flagged');
+});
+
 test('traffic: platforms, leads and realtime total without double counting', async () => {
   const r = await call('data/traffic', 'GET', { cookie, query: '?days=7' });
   assert.equal(r.status, 200);

@@ -544,3 +544,28 @@ The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed 
 - `docs/ADMIN_DASHBOARD.md` now points to `docs/admin/`. The README is updated.
 - The website project no longer needs `ADMIN_PASSWORD`, `GSC_*`, `GA4_PROPERTY_ID`, `DEVTO_API_KEY`, `YOUTUBE_*` or `FB_*`. The owner can delete them from that Vercel project after this deploys.
 - Build: 96 pages plus the 404 page prerendered, and the sitemap is unchanged.
+
+### SEO Command Center, Phase 2: Search Console filters and opportunities (19 Dec 2026)
+
+- **Sync:** two new daily Search Console breakdowns:
+  - country × device (`gsc_segment_daily`);
+  - page × search (`gsc_page_query_daily`).
+
+  Each table now tracks its own last synced day, so a new table backfills 16 months on its own. Rows older than 500 days are pruned.
+- **Search performance filters:**
+  - Country and device: totals and chart come from the country × device data.
+  - "Page contains" and "Search contains": totals, chart and tables come from page × search rows. These exclude searches Google keeps private, and the page says so.
+  - The two kinds can't be combined, because Google's stored breakdowns don't cross them. The UI clears the other kind when one is used.
+  - Inputs are validated (country code, device list, text up to 200 characters). `%` and `_` are matched literally.
+  - New Countries and Devices panels.
+- **New Opportunities page.** Fixed rules, with thresholds shown on the page:
+  - **Close to page 1:** positions 5–20 with 10+ impressions.
+  - **Low click rate:** top 10, 50+ impressions, with a click rate under half that of the site's own other searches at a similar position. This is a leave-one-out comparison, not an outside benchmark. "Missed clicks" is labelled as an estimate.
+  - **Competing pages:** 2 or more pages each with 10%+ of a search's impressions.
+  - **Falling and rising:** pages or searches whose impressions changed by 30% or more, from or to 50+.
+  - **New and lost searches.**
+
+  Falling, rising, new and lost say "not enough history" until the previous period is covered, instead of treating everything as new.
+- **Overview:** the "positions 5–20" item now links to Opportunities.
+- **Tests:** 30 API tests pass (2 new). They cover filter totals per mode, invalid filters being ignored, literal LIKE matching, an empty result reported as no data rather than zero, and each finder against simulated rows. A browser test covered Search and Opportunities at 1440 px and 390 px.
+- **Not yet on real data:** the service account still has no Search Console access (live sync returns 403).

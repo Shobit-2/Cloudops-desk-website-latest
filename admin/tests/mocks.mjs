@@ -99,8 +99,23 @@ globalThis.fetch = async (url, opt = {}) => {
     if (b.startRow > 0) return Response.json({ rows: [] });
     const days = Array.from({ length: 60 }, (_, i) => i + 3);
     if (b.dimensions.length === 1) return Response.json({ rows: days.map((o) => ({ keys: [day(o)], clicks: 2, impressions: 100, ctr: 0.02, position: 20 })) });
+    const P = 'https://cloudopsdesk.in';
+    const r = (o, keys, clicks, impressions, position) => ({ keys: [day(o), ...keys], clicks, impressions, ctr: impressions ? clicks / impressions : 0, position });
+    if (b.dimensions[1] === 'country') return Response.json({ rows: days.flatMap((o) => [r(o, ['ind', 'MOBILE'], 1, 50, 18), r(o, ['ind', 'DESKTOP'], 0, 20, 22), r(o, ['usa', 'DESKTOP'], 1, 30, 22)]) });
+    if (b.dimensions.length === 3) return Response.json({ rows: days.flatMap((o) => [
+      r(o, [`${P}/job-support`, 'devops job support'], 0, 3, 8),
+      r(o, [`${P}/`, 'cloudopsdesk'], 5, 10, 1.2),
+      r(o, [`${P}/`, 'job support online'], 0, 4, 2.8),
+      r(o, [`${P}/job-support`, 'cloud job support'], 0, 2, 12),
+      r(o, [`${P}/`, 'cloud job support'], 0, 1, 15),
+    ]) });
     const keys = b.dimensions[1] === 'page' ? ['https://cloudopsdesk.in/', 'https://cloudopsdesk.in/job-support'] : ['cloud job support', 'devops job support'];
-    return Response.json({ rows: days.flatMap((o) => keys.map((k, i) => ({ keys: [day(o), k], clicks: 1, impressions: 60 + i * 10, ctr: 0.015, position: 10 + i }))) });
+    const extra = b.dimensions[1] === 'query' ? (o) => [
+      r(o, ['salesforce job support'], 0, o <= 30 ? 1 : 4, 9),
+      ...(o <= 12 ? [r(o, ['aws job support'], 0, 6, 14)] : []),
+      ...(o > 30 ? [r(o, ['gcp job support'], 0, 1, 30)] : []),
+    ] : () => [];
+    return Response.json({ rows: days.flatMap((o) => [...keys.map((k, i) => ({ keys: [day(o), k], clicks: 1, impressions: 60 + i * 10, ctr: 0.015, position: 10 + i })), ...extra(o)]) });
   }
   if (url.includes('runRealtimeReport')) {
     const b = JSON.parse(opt.body);

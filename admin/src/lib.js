@@ -59,3 +59,12 @@ export function download(name, text) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+// Search Console reports countries as ISO 3166 alpha-3; browsers name countries from alpha-2.
+const A3 = { ind: 'IN', usa: 'US', gbr: 'GB', can: 'CA', aus: 'AU', are: 'AE', sau: 'SA', qat: 'QA', kwt: 'KW', omn: 'OM', bhr: 'BH', sgp: 'SG', mys: 'MY', deu: 'DE', fra: 'FR', nld: 'NL', irl: 'IE', bel: 'BE', che: 'CH', swe: 'SE', nor: 'NO', dnk: 'DK', fin: 'FI', pol: 'PL', esp: 'ES', ita: 'IT', prt: 'PT', nzl: 'NZ', zaf: 'ZA', nga: 'NG', ken: 'KE', egy: 'EG', pak: 'PK', bgd: 'BD', lka: 'LK', npl: 'NP', phl: 'PH', idn: 'ID', tha: 'TH', vnm: 'VN', jpn: 'JP', kor: 'KR', chn: 'CN', hkg: 'HK', twn: 'TW', bra: 'BR', mex: 'MX', arg: 'AR', tur: 'TR', isr: 'IL', rus: 'RU', ukr: 'UA' };
+let regionNames;
+export const countryName = (code) => {
+  if (!code || code === 'zzz') return 'Unknown';
+  try { regionNames ||= new Intl.DisplayNames(['en'], { type: 'region' }); return A3[code] ? regionNames.of(A3[code]) : code.toUpperCase(); } catch { return code.toUpperCase(); }
+};
+export const deviceName = (d) => ({ DESKTOP: 'Desktop', MOBILE: 'Mobile', TABLET: 'Tablet' })[d] || d;
