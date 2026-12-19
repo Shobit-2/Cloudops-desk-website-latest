@@ -825,3 +825,34 @@ Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), th
   - refusals: a private-address domain, a redirect to `http://169.254.169.254`, and a redirect to a host resolving to the metadata address.
 - **Browser check:** Bing, Backlinks and Competitors pages, desktop and 390 px, no overflow.
 - **Not tested against the live Bing API:** there is no key yet. Bing announced the retirement of its SOAP/POX APIs (31 Aug 2026); the JSON endpoints used here are still documented. The first live sync will confirm them.
+
+### SEO Command Center: Phase 7, evidence-backed AI recommendations (19 Dec 2026)
+
+- **Facts** (`lib/ai/facts.js`): numbered facts F1…Fn, built from stored data with their source:
+  - Search Console totals, pages and near-top searches;
+  - URL Inspection;
+  - open technical-audit issues;
+  - failing content checks and content gaps;
+  - keyword groups;
+  - Analytics totals, lead pages, channels and the funnel;
+  - Bing, when connected;
+  - new competitor pages.
+
+  A section that fails says "Data unavailable". Nothing is filled in.
+- **Recommendations:**
+  - **What the model must return:** title, priority, category, `evidence_ids`, explanation, action and expected benefit, and it is told not to predict numbers.
+  - **What the server does:**
+    - drops any recommendation without a valid fact ID;
+    - shows the stored fact text as evidence, never the model's wording;
+    - flags numbers in the advice that appear in no fact (ignoring paths, quoted searches, years and small counts);
+    - normalises priority and category.
+  - **On the page:** clearly labelled as AI suggestions to check. The number dropped is shown, and each recommendation can be added as a task once (`origin ai:<hash>`, source "AI recommendation").
+- **Chat assistant:** answers from the same facts, naming the source of each figure.
+- **Cost:** the AI gateway's free providers with a 24-hour cache. Nothing runs unless someone clicks. Nothing is changed on the website.
+- **Tests:** 69 pass (3 new in `tests/phase7.test.mjs`, AI provider mocked). They cover:
+  - facts matching stored figures;
+  - the number checker;
+  - uncited, unknown-ID and malformed recommendations dropped;
+  - invented "250%" flagged;
+  - turning a recommendation into a task, and a duplicate refused.
+- **Browser check:** generate, evidence, "Add as task" then visible in Tasks, 390 px, using the mocked provider. No real AI calls were made in testing.

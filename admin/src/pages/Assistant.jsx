@@ -44,26 +44,64 @@ function useTask(task) {
   return { ...state, run };
 }
 
+const CATEGORY = { indexing: 'Indexing', technical: 'Technical', content: 'Content', keywords: 'Keywords', ctr: 'Click-through', conversion: 'Leads', links: 'Links', other: 'Other' };
+
+function Rec({ x }) {
+  const [state, setState] = useState(null);
+  const addTask = async () => {
+    setState('busy');
+    try {
+      await api('/api/data/tasks', { method: 'POST', body: { action: 'create', task: {
+        title: txt(x.title).slice(0, 200), priority: x.priority, origin_key: x.key,
+        detail: [`AI recommendation (check before acting).`, x.action && `Action: ${txt(x.action)}`, x.explanation && `Why: ${txt(x.explanation)}`,
+          'Evidence:', ...x.evidence.map((e) => `- [${e.source}] ${e.text}`)].filter(Boolean).join('\n').slice(0, 4000),
+      } } });
+      setState('added');
+    } catch (e) { setState(e.status === 409 ? 'added' : `error:${e.message}`); }
+  };
+  return (
+    <li>
+      <span className={`pill ${PRIORITY[x.priority] || 'neutral'}`}>{x.priority}</span>
+      <div className="t">
+        <b>{txt(x.title)}</b> <span className="pill neutral">{CATEGORY[x.category] || x.category}</span>
+        {x.unverified_numbers?.length > 0 && <span className="pill warn" title="These numbers are not in any stored figure: the AI may have made them up.">unverified: {x.unverified_numbers.join(', ')}</span>}
+        {x.explanation && <div className="note"><b>Why:</b> {txt(x.explanation)}</div>}
+        {x.action && <div className="note"><b>Action:</b> {txt(x.action)}</div>}
+        {x.expected_benefit && <div className="note"><b>Expected benefit:</b> {txt(x.expected_benefit)}</div>}
+        <details><summary className="note">Evidence ({x.evidence.length} stored figure{x.evidence.length > 1 ? 's' : ''})</summary>
+          <ul className="checks">{x.evidence.map((e) => <li key={e.id}><span className="pill neutral">{e.source}</span> {e.text}</li>)}</ul>
+        </details>
+        <div style={{ marginTop: 6 }}>
+          {state === 'added' ? <span className="pill good">in Tasks</span>
+            : <button className="btn small" disabled={state === 'busy'} onClick={addTask}>{state === 'busy' ? 'Adding…' : 'Add as task'}</button>}
+          {state?.startsWith('error:') && <span className="note" style={{ color: 'var(--bad)' }}> {state.slice(6)}</span>}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 function Recommendations() {
   const t = useTask('recommendations');
   const r = t.result;
   return (
     <Panel title="SEO recommendations from your data" actions={!r && <button className="btn primary small" disabled={t.busy} onClick={() => t.run()}>{t.busy ? 'Working…' : 'Generate'}</button>}>
-      {!r && !t.busy && !t.error && <p className="note" style={{ margin: 0 }}>Uses the stored Search Console, index status and Analytics figures for the last 28 days. Saved for 24 hours, so repeat views cost nothing.</p>}
+      <p className="note warn" style={{ marginTop: 0 }}>
+        <b>AI recommendations: suggestions to check, not facts.</b> The AI is given numbered figures from the stored data (Search Console, Analytics,
+        index checks, the technical audit, content checks, keyword groups, Bing and competitors) and must cite them. Advice without valid citations is
+        dropped; the evidence shown is the stored figure itself, not the AI's wording; numbers that appear in no stored figure are flagged. Nothing is
+        changed on the website.
+      </p>
+      {!r && !t.busy && !t.error && <p className="note" style={{ margin: 0 }}>Saved for 24 hours, so repeat views cost nothing.</p>}
       {t.busy && !r && <Loading />}
       <Failure error={t.error} />
       {r && <>
         <Meta r={r} busy={t.busy} onRefresh={() => t.run({}, true)} />
-        {Array.isArray(r.recommendations) ? (
-          <ul className="attn">{r.recommendations.map((x, i) => (
-            <li key={i}><span className={`pill ${PRIORITY[txt(x.priority)] || 'neutral'}`}>{txt(x.priority) || '–'}</span>
-              <div className="t"><b>{txt(x.title)}</b>
-                <div className="note"><b>Evidence:</b> {txt(x.evidence)}</div>
-                <div className="note"><b>Action:</b> {txt(x.action)}</div>
-                {x.expected_benefit && <div className="note"><b>Why:</b> {txt(x.expected_benefit)}</div>}
-              </div></li>))}
-          </ul>
-        ) : <pre className="ai-text">{r.raw}</pre>}
+        {Array.isArray(r.recommendations) ? <>
+          <p className="note">{r.recommendations.length} recommendation{r.recommendations.length === 1 ? '' : 's'} from {r.facts} stored figures{r.dropped ? `; ${r.dropped} dropped because they cited no valid figure` : ''}.</p>
+          {r.recommendations.length ? <ul className="attn">{r.recommendations.map((x) => <Rec key={x.key} x={x} />)}</ul>
+            : <Empty title="No recommendation was backed by the data">Try "Ask again", or another provider in AI providers.</Empty>}
+        </> : <><p className="note warn">The AI's answer could not be read as recommendations; shown as text, unchecked.</p><pre className="ai-text">{r.raw}</pre></>}
       </>}
     </Panel>
   );

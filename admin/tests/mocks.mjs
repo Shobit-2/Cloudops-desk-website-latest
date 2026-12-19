@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingCalls: [], competitorSites: {} };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingCalls: [], competitorSites: {}, aiRecs: null };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -83,7 +83,12 @@ function aiMock(url, opt) {
     if (mode === '500') return Response.json({ error: { message: 'upstream error' } }, { status: 500 });
     const last = body.messages[body.messages.length - 1].content;
     let content = `Answer from ${provider}.`;
-    if (/recommendations/.test(last)) content = '```json\n{"recommendations":[{"title":"Fix /salesforce-job-support indexing","priority":"high","evidence":"Not indexed","action":"Request indexing","expected_benefit":"Page can appear in Google"}]}\n```';
+    if (/recommendations/.test(last)) {
+      // Cites the real fact about the non-indexed page; mockState.aiRecs can replace the whole list.
+      const fid = (last.match(/^(F\d+) \[URL Inspection\] Not indexed: \/salesforce-job-support/m) || [])[1] || 'F1';
+      const recs = mockState.aiRecs ? mockState.aiRecs(last) : [{ title: 'Fix /salesforce-job-support indexing', priority: 'high', category: 'indexing', evidence_ids: [fid], explanation: 'Google has not indexed it.', action: 'Add internal links and request indexing in Search Console', expected_benefit: 'Page can appear in Google' }];
+      content = '```json\n' + JSON.stringify({ recommendations: recs }) + '\n```';
+    }
     if (/Group these searches/.test(last)) content = '{"groups":[{"topic":"DevOps support","intent":"commercial","queries":["devops job support","invented query"],"target_page":"/job-support","note":"n"}]}';
     if (/Review this page/.test(last)) content = '{"summary":"ok","title_suggestion":"T","meta_description_suggestion":"M","issues":[],"missing_topics":[]}';
     const headers = provider === 'groq' ? { 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '99', 'x-ratelimit-remaining-tokens': '7900' } : {};

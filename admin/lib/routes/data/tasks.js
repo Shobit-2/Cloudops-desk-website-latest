@@ -30,9 +30,9 @@ export function cleanTask(t, { creating = false } = {}) {
     out.due_date = t.due_date || null;
   }
   if (creating && 'origin_key' in t && t.origin_key != null) {
-    if (typeof t.origin_key !== 'string' || !/^(idea|check):/.test(t.origin_key) || t.origin_key.length > 600) return { error: 'Invalid origin.' };
+    if (typeof t.origin_key !== 'string' || !/^(idea|check|ai):/.test(t.origin_key) || t.origin_key.length > 600) return { error: 'Invalid origin.' };
     out.origin_key = t.origin_key;
-    out.source = t.origin_key.startsWith('check:') ? 'check' : 'idea';
+    out.source = t.origin_key.split(':')[0];
   }
   return { value: out };
 }

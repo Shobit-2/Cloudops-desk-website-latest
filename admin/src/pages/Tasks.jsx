@@ -6,7 +6,7 @@ import { ErrorState, Empty, Kpi, Loading, Panel, Refreshing, Source, TabList, Ta
 export const STATUS_LABEL = { backlog: 'Backlog', todo: 'To do', in_progress: 'In progress', done: 'Completed' };
 const PRIORITY_LABEL = { high: 'High', medium: 'Medium', low: 'Low' };
 const PRIORITY_PILL = { high: 'bad', medium: 'warn', low: 'neutral' };
-const SOURCE_LABEL = { manual: 'Manual', audit: 'Technical audit', indexing: 'Indexing', idea: 'Content idea', check: 'Page check' };
+const SOURCE_LABEL = { manual: 'Manual', audit: 'Technical audit', indexing: 'Indexing', idea: 'Content idea', check: 'Page check', ai: 'AI recommendation' };
 const VIEWS = [{ id: 'open', label: 'Open' }, { id: 'overdue', label: 'Overdue' }, { id: 'done', label: 'Completed' }, { id: 'all', label: 'All' }];
 const BLANK = { title: '', priority: 'medium', due_date: '', url: '', detail: '' };
 
