@@ -81,6 +81,9 @@ const CATCH_UP_FRESH_MS = 6 * 3600_000; // the catch-up run skips URLs checked s
 // Google's daily quota and its per-minute limit both answer 429; only the daily one means every further call fails.
 const dailyQuota = (e) => /per day|daily/i.test(e.message);
 
+// URL Inspection's coverage text for a URL Google has no record of.
+export const UNKNOWN_COVERAGE = 'URL is unknown to Google';
+
 export async function inspect(url, deadline) {
   // One retry after a 3 s back-off for 429/5xx; then the caller records the failure with its reason.
   const j = await googlePost('URL Inspection', 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
@@ -99,7 +102,9 @@ export function inspectionQueue(urls, history, { now = Date.now(), freshMs = 0 }
   const rank = (u) => {
     const h = history.get(urlKey(u) || u);
     if (!h) return [0, 0];
-    if (h.failedAt && (!h.okAt || h.failedAt > h.okAt)) return [1, h.okAt || 0];
+    // A failed check, or Google's API answering "URL is unknown to Google" for a URL it reported before: re-check
+    // first (the API sometimes disagrees with Search Console; the next answer usually corrects it).
+    if ((h.failedAt && (!h.okAt || h.failedAt > h.okAt)) || h.apiUnknown) return [1, h.okAt || 0];
     return [2, h.okAt];
   };
   return urls
@@ -117,8 +122,10 @@ export async function syncInspection({ deadline, urls: only, trigger } = {}) {
   // Rows are stored under the shared page key (urlKey), so they join with the crawler's rows; the exact URL is inspected.
   const inSitemap = new Set((only ? await sitemapUrls().catch(() => []) : urls).map((u) => urlKey(u)));
   const history = new Map();
-  for (const r of await sql`SELECT url, max(checked_at) FILTER (WHERE error IS NULL) AS ok_at, max(checked_at) FILTER (WHERE error IS NOT NULL) AS failed_at
-    FROM url_inspections GROUP BY url`) history.set(r.url, { okAt: r.ok_at?.getTime() || 0, failedAt: r.failed_at?.getTime() || 0 });
+  for (const r of await sql`SELECT url, max(checked_at) FILTER (WHERE error IS NULL) AS ok_at, max(checked_at) FILTER (WHERE error IS NOT NULL) AS failed_at,
+      (array_agg(coverage ORDER BY checked_at DESC) FILTER (WHERE error IS NULL))[1] = ${UNKNOWN_COVERAGE}
+        AND bool_or(error IS NULL AND coverage IS NOT NULL AND coverage <> ${UNKNOWN_COVERAGE}) AS api_unknown
+    FROM url_inspections GROUP BY url`) history.set(r.url, { okAt: r.ok_at?.getTime() || 0, failedAt: r.failed_at?.getTime() || 0, apiUnknown: Boolean(r.api_unknown) });
   const isNew = (u) => !history.has(urlKey(u) || u);
   const ordered = only ? [...urls] : inspectionQueue(urls, history, { freshMs: trigger === 'catch-up' ? CATCH_UP_FRESH_MS : 0 });
   const queue = ordered.slice(0, MAX_URLS);

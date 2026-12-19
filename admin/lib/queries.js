@@ -4,6 +4,8 @@
 import { db, ensureSchema } from './db.js';
 import { addDays, today } from './dates.js';
 import { googleNoindex } from './sources/crawl.js';
+import { UNKNOWN_COVERAGE } from './sources/inspection.js';
+import { connection } from './googleOauth.js';
 
 export const PERIODS = [7, 28, 90, 180, 365];
 // days=1 means "last 24 hours" and is only accepted where a page supports it (fetched live by the hour).
@@ -301,7 +303,7 @@ export async function traffic(days) {
 export async function indexing() {
   await ensureSchema();
   const sql = db();
-  const [rows, pages] = await Promise.all([
+  const [rows, pages, lastKnown, google] = await Promise.all([
     // Latest successful check per URL; a later failed check is shown beside it, never instead of it (audit COD-012).
     sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM url_inspections WHERE error IS NULL ORDER BY url, checked_at DESC),
       bad AS (SELECT DISTINCT ON (url) url, checked_at, error, in_sitemap FROM url_inspections WHERE error IS NOT NULL ORDER BY url, checked_at DESC)
@@ -312,7 +314,22 @@ export async function indexing() {
         CASE WHEN ok.url IS NOT NULL AND bad.checked_at > ok.checked_at THEN bad.checked_at END AS last_error_at
       FROM ok FULL JOIN bad USING (url)`,
     sql`SELECT url, status, redirect_to, canonical, robots, x_robots, in_sitemap, checked_at FROM crawl_pages`,
+    // The latest known (not "unknown") state of each URL, for when the API answers "URL is unknown to Google".
+    sql`SELECT DISTINCT ON (url) url, verdict, coverage, checked_at FROM url_inspections
+      WHERE error IS NULL AND coverage IS NOT NULL AND coverage <> ${UNKNOWN_COVERAGE} ORDER BY url, checked_at DESC`,
+    connection().catch(() => null),
   ]);
+  // The URL Inspection API sometimes answers "URL is unknown to Google" for a sitemap URL that Search Console shows
+  // as "Discovered - currently not indexed". When Google reported a not-indexed state for it before, keep it in the
+  // Not indexed bucket with that state; the next sync re-checks it first.
+  const known = new Map(lastKnown.map((k) => [k.url, k]));
+  for (const r of rows) {
+    const k = r.coverage === UNKNOWN_COVERAGE && known.get(r.url);
+    if (!k || k.verdict === 'PASS') continue;
+    r.api_unknown = true; r.last_seen = k.coverage; r.last_seen_at = k.checked_at;
+    r.verdict = r.verdict && r.verdict !== 'PASS' ? r.verdict : 'NEUTRAL';
+    r.coverage = `Unknown (API), last seen: ${k.coverage}`;
+  }
   // Every sitemap URL the crawler knows, joined with Google's view of it (if inspected yet).
   const byUrl = new Map(rows.map((r) => [r.url, { ...r }]));
   for (const p of pages) {
@@ -322,7 +339,9 @@ export async function indexing() {
     r.crawled_at = p.checked_at;
     byUrl.set(p.url, r);
   }
-  return { urls: [...byUrl.values()], inspected: rows.length, siteUrl: process.env.GSC_SITE_URL || null };
+  // The connected Google account (display only, behind the admin sign-in): links add authuser= so Search Console
+  // opens in the account that has access, not the browser's first signed-in Google account.
+  return { urls: [...byUrl.values()], inspected: rows.length, siteUrl: process.env.GSC_SITE_URL || null, googleAccount: google?.email || null };
 }
 
 // ---------- Technical audit ----------

@@ -109,3 +109,12 @@ export const deviceName = (d) => ({ DESKTOP: 'Desktop', MOBILE: 'Mobile', TABLET
 const ONE = { searches: 'search', leads: 'lead', clicks: 'click', impressions: 'impression', sessions: 'session', pages: 'page', views: 'view',
   issues: 'issue', tasks: 'task', links: 'link', words: 'word', articles: 'article', findings: 'finding', visitors: 'visitor', errors: 'error', warnings: 'warning' };
 export const plural = (n, word) => `${num(n)} ${Number(n) === 1 ? ONE[word] || word : word}`;
+
+// Links into Google's own tools (Search Console, Analytics). authuser= opens them in the Google account that has
+// access (the one connected under Integrations) instead of the browser's first signed-in account.
+export function googleLink(url, account) {
+  if (!account) return url;
+  const u = new URL(url);
+  u.searchParams.set('authuser', account);
+  return u.toString();
+}
