@@ -84,5 +84,61 @@ export async function syncGa() {
     }
   });
   const dailyRowsKept = dailyRows.filter(inRange);
-  return { rows: dailyRowsKept.length + srcRows.filter(inRange).length + pageRows.filter(inRange).length, detail: `${startDate} to yesterday` };
+  const breakdowns = await syncGaDims(sql);
+  return { rows: dailyRowsKept.length + srcRows.filter(inRange).length + pageRows.filter(inRange).length + breakdowns.rows,
+    detail: `${startDate} to yesterday${breakdowns.note ? ` · ${breakdowns.note}` : ''}` };
+}
+
+// Phase 5 breakdowns, stored in ga_dim_daily. Each breakdown is fetched and saved on its own: one that GA rejects (for
+// example a custom dimension that isn't registered) is recorded in app_state and never fails the main GA sync.
+export const GA_DIMS = {
+  channel: { field: 'sessionDefaultChannelGroup', sessions: true },
+  country: { field: 'country', sessions: true },
+  device: { field: 'deviceCategory', sessions: true },
+  landing: { field: 'landingPage', sessions: true },
+  // The site sends generate_lead with `method` and `service`; GA can only report them once they are registered as
+  // event-scoped custom dimensions (GA Admin → Custom definitions).
+  method: { field: 'customEvent:method', sessions: false },
+  service: { field: 'customEvent:service', sessions: false },
+};
+
+async function syncGaDims(sql) {
+  const [{ max }] = await sql`SELECT max(date)::text AS max FROM ga_dim_daily`;
+  const startDate = max ? addDays(max, -3) : addDays(today(), -365);
+  const dateRanges = [{ startDate, endDate: 'yesterday' }];
+  const status = {};
+  let rows = 0;
+  for (const [dim, spec] of Object.entries(GA_DIMS)) {
+    try {
+      const dimensions = [{ name: 'date' }, { name: spec.field }];
+      const [base, leads] = await Promise.all([
+        spec.sessions ? report({ dateRanges, dimensions, metrics: [{ name: 'sessions' }, { name: 'engagedSessions' }, { name: 'userEngagementDuration' }] }) : [],
+        report({ dateRanges, dimensions, metrics: [{ name: 'eventCount' }], dimensionFilter: LEAD_FILTER }),
+      ]);
+      const m = new Map();
+      for (const r of base) m.set(`${r.d[0]}\u0000${r.d[1]}`, { date: gaDate(r.d[0]), dim, value: r.d[1], sessions: r.m[0], engaged_sessions: r.m[1], engagement_seconds: r.m[2], leads: 0 });
+      for (const r of leads) {
+        const k = `${r.d[0]}\u0000${r.d[1]}`;
+        const row = m.get(k) || { date: gaDate(r.d[0]), dim, value: r.d[1], sessions: spec.sessions ? 0 : null, engaged_sessions: spec.sessions ? 0 : null, engagement_seconds: spec.sessions ? 0 : null, leads: 0 };
+        row.leads += r.m[0]; m.set(k, row);
+      }
+      const values = [...m.values()].filter((r) => r.date >= startDate);
+      await sql.begin(async (tx) => {
+        await tx`DELETE FROM ga_dim_daily WHERE dim = ${dim} AND date >= ${startDate}`;
+        for (let i = 0; i < values.length; i += 1000) {
+          await tx`INSERT INTO ga_dim_daily ${tx(values.slice(i, i + 1000), 'date', 'dim', 'value', 'sessions', 'engaged_sessions', 'engagement_seconds', 'leads')}`;
+        }
+      });
+      rows += values.length;
+      status[dim] = { ok: true };
+    } catch (e) {
+      // 400 = GA rejected the field (custom dimension not registered); anything else is a real error.
+      status[dim] = { ok: false, missing: e.status === 400, error: String(e.message).slice(0, 300) };
+      if (e.status !== 400) console.error(`[ga] breakdown ${dim} failed`, e.message);
+    }
+  }
+  await sql`INSERT INTO app_state (key, value) VALUES ('ga_dims', ${sql.json(status)})
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
+  const bad = Object.entries(status).filter(([, v]) => !v.ok).map(([k, v]) => `${k}${v.missing ? ' (not registered in GA)' : ' (failed)'}`);
+  return { rows, note: bad.length ? `breakdowns unavailable: ${bad.join(', ')}` : '' };
 }

@@ -164,4 +164,17 @@ CREATE TABLE IF NOT EXISTS content_items (
   origin_key text UNIQUE,                      -- set when created from a suggestion
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
 );
+-- Phase 5. Search Console searches by country (keyword groups per country; actual data, rare searches anonymised by Google).
+CREATE TABLE IF NOT EXISTS gsc_query_country_daily (
+  date date NOT NULL, query text NOT NULL, country text NOT NULL, clicks integer NOT NULL, impressions integer NOT NULL, ctr double precision NOT NULL, position double precision NOT NULL,
+  PRIMARY KEY (date, query, country)
+);
+-- GA4 breakdowns: dim = channel | country | device | landing | method | service (method and service: leads only).
+CREATE TABLE IF NOT EXISTS ga_dim_daily (
+  date date NOT NULL, dim text NOT NULL, value text NOT NULL,
+  sessions integer, engaged_sessions integer, engagement_seconds double precision, leads integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (date, dim, value)
+);
+-- Small state notes from syncs, e.g. which GA custom dimensions are missing.
+CREATE TABLE IF NOT EXISTS app_state (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
 `;

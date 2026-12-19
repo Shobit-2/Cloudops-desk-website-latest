@@ -749,3 +749,28 @@ Every live endpoint was checked read-only with one login (all 200). The totals a
 - **Operator searches counted as real searches.** Queries like `(intitle:workday) -"stock price" site:.in` became a page's top search and content gaps. They are now excluded from both.
 
 One test was added (56 pass).
+
+### SEO Command Center: Phase 5, traffic, conversions, keyword groups and reports (19 Dec 2026)
+
+- **Traffic page (7 days and longer):**
+  - **SEO funnel:** Search impressions → Search clicks (Search Console) → Organic Search visits → leads from those visits (Analytics), over the same dates in both sources.
+    - The funnel is marked partial if either source misses days.
+    - Ratios are shown only between steps from the same source.
+    - A note explains why Search clicks and Analytics visits never match.
+  - **Breakdowns** by channel, country, device and landing page: sessions, engagement rate, average engaged time, leads and lead rate.
+  - **Leads by method and service:** read from the site's `generate_lead` parameters. GA can only report them once `method` and `service` are registered as event-scoped custom dimensions (owner task from Phase 0). Until then the page says "unavailable: not registered" with the steps to register them. GA does not backfill.
+  - **Visits from AI assistants,** by referrer.
+- **Keywords page:**
+  - The brief's 14 categories as visible text rules over real Search Console searches, plus Brand and "Not in any group". Group totals, change against the previous period, weekly impressions/clicks and average position, and the searches in each group.
+  - A country filter, from a new Search Console table of searches by country.
+  - No search volumes; they are not available from Google and are never estimated. Searches using operators are left out.
+- **Reports page:**
+  - Weekly (Monday–Sunday), monthly and quarterly reports, each against the period before. Covers Search totals, top searches and pages, traffic and leads, channels, tasks and content work, and current index and audit status (labelled "now").
+  - Partial periods and missing comparisons are stated, and shown as "–", never as zero.
+  - CSV export and print / save as PDF (print stylesheet).
+- **Data:**
+  - New tables `gsc_query_country_daily`, `ga_dim_daily` and `app_state`.
+  - The GA sync fetches each breakdown separately, so a breakdown GA rejects is recorded without failing the main sync.
+  - Both new tables backfill on their first run.
+- **Tests:** 62 pass (6 new in `tests/phase5.test.mjs`). Each one checks figures against the stored rows: breakdowns add up to the daily totals, funnel dates match in both sources, group totals match their searches, report totals match, and comparisons are null without data.
+- **Browser check** on the preview server (desktop and 390 px): Traffic breakdowns and funnel, Keywords with the country and group in the address, Reports for each type and period, and the print layout. Fixed during the check: panels in two-column grids overflowing on mobile.
