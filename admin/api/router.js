@@ -14,6 +14,7 @@ import * as cronAudit from '../lib/routes/cron/audit.js';
 import * as dataAudit from '../lib/routes/data/audit.js';
 import * as dataDevto from '../lib/routes/data/devto.js';
 import * as dataIndexing from '../lib/routes/data/indexing.js';
+import * as dataOpportunities from '../lib/routes/data/opportunities.js';
 import * as dataSearch from '../lib/routes/data/search.js';
 import * as dataTraffic from '../lib/routes/data/traffic.js';
 import * as integrations from '../lib/routes/integrations.js';
@@ -24,7 +25,7 @@ export const ROUTES = {
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
   'cron/sync': cronSync, 'cron/audit': cronAudit,
-  'data/audit': dataAudit, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/search': dataSearch, 'data/traffic': dataTraffic,
+  'data/audit': dataAudit, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic,
   integrations, sync,
 };
 

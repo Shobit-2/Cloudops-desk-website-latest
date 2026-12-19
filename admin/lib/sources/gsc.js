@@ -1,5 +1,6 @@
-// Google Search Console → gsc_site_daily, gsc_page_daily, gsc_query_daily (actual data).
-// First run backfills 16 months (the API's limit); later runs re-sync the last 5 days because recent data is provisional.
+// Google Search Console → gsc_* tables (actual data).
+// Each table backfills 16 months (the API's limit) on its first run; later runs re-sync its last 5 days
+// because recent data is provisional. Tables are tracked separately, so a newly added breakdown backfills on its own.
 import { db } from '../db.js';
 import { googlePost, googleConfigured } from '../google.js';
 import { addDays, today } from '../dates.js';
@@ -18,32 +19,42 @@ async function* rows(dimensions, startDate, endDate) {
   }
 }
 
+// table, the dimensions after date, and the matching columns (primary key = date + columns).
+const TABLES = [
+  ['gsc_site_daily', [], []],
+  ['gsc_page_daily', ['page'], ['page']],
+  ['gsc_query_daily', ['query'], ['query']],
+  ['gsc_segment_daily', ['country', 'device'], ['country', 'device']],
+  ['gsc_page_query_daily', ['page', 'query'], ['page', 'query']],
+];
+const KEEP_DAYS = 500;
+
 export async function syncGsc() {
   const sql = db();
-  const [{ max }] = await sql`SELECT max(date)::text AS max FROM gsc_site_daily`;
-  const startDate = max ? addDays(max, -4) : addDays(today(), -480);
   const endDate = today();
   let count = 0;
-
-  for await (const batch of rows(['date'], startDate, endDate)) {
-    for (const r of batch) {
-      await sql`INSERT INTO gsc_site_daily (date, clicks, impressions, ctr, position, synced_at)
-        VALUES (${r.keys[0]}, ${r.clicks}, ${r.impressions}, ${r.ctr}, ${r.position}, now())
-        ON CONFLICT (date) DO UPDATE SET clicks = EXCLUDED.clicks, impressions = EXCLUDED.impressions, ctr = EXCLUDED.ctr, position = EXCLUDED.position, synced_at = now()`;
-      count++;
-    }
-  }
-  for (const [dim, table, col] of [['page', 'gsc_page_daily', 'page'], ['query', 'gsc_query_daily', 'query']]) {
-    for await (const batch of rows(['date', dim], startDate, endDate)) {
+  const ranges = [];
+  for (const [table, dims, cols] of TABLES) {
+    const [{ max }] = await sql`SELECT max(date)::text AS max FROM ${sql(table)}`;
+    const startDate = max ? addDays(max, -4) : addDays(endDate, -480);
+    ranges.push(startDate);
+    for await (const batch of rows(['date', ...dims], startDate, endDate)) {
       if (!batch.length) continue;
-      const values = batch.map((r) => ({ date: r.keys[0], [col]: r.keys[1], clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position }));
+      const values = batch.map((r) => {
+        const v = { date: r.keys[0], clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position };
+        cols.forEach((c, i) => { v[c] = r.keys[i + 1]; });
+        return v;
+      });
+      const conflict = sql(['date', ...cols]);
       for (let i = 0; i < values.length; i += 1000) {
         const chunk = values.slice(i, i + 1000);
-        await sql`INSERT INTO ${sql(table)} ${sql(chunk, 'date', col, 'clicks', 'impressions', 'ctr', 'position')}
-          ON CONFLICT (date, ${sql(col)}) DO UPDATE SET clicks = EXCLUDED.clicks, impressions = EXCLUDED.impressions, ctr = EXCLUDED.ctr, position = EXCLUDED.position`;
+        await sql`INSERT INTO ${sql(table)} ${sql(chunk, 'date', ...cols, 'clicks', 'impressions', 'ctr', 'position')}
+          ON CONFLICT (${conflict}) DO UPDATE SET clicks = EXCLUDED.clicks, impressions = EXCLUDED.impressions, ctr = EXCLUDED.ctr, position = EXCLUDED.position
+          ${table === 'gsc_site_daily' ? sql`, synced_at = now()` : sql``}`;
       }
       count += values.length;
     }
+    await sql`DELETE FROM ${sql(table)} WHERE date < ${addDays(endDate, -KEEP_DAYS)}`;
   }
-  return { rows: count, detail: `${startDate} to ${endDate}` };
+  return { rows: count, detail: `${ranges.sort()[0]} to ${endDate}` };
 }

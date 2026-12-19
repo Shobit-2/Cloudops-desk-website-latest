@@ -10,11 +10,13 @@ import Assistant from './pages/Assistant.jsx';
 import AiSettings from './pages/AiSettings.jsx';
 import AiUsage from './pages/AiUsage.jsx';
 import Audit from './pages/Audit.jsx';
+import Opportunities from './pages/Opportunities.jsx';
 
 const NAV = [
   { group: 'Monitor', items: [
     { id: 'overview', label: 'Overview', title: 'SEO Command Center' },
     { id: 'search', label: 'Search performance', title: 'Google Search performance', period: true },
+    { id: 'opportunities', label: 'Opportunities', title: 'Search opportunities', period: true },
     { id: 'indexing', label: 'Indexing', title: 'Indexing manager' },
     { id: 'audit', label: 'Technical audit', title: 'Technical audit' },
     { id: 'traffic', label: 'Traffic & leads', title: 'Traffic and leads', period: true },
@@ -93,8 +95,8 @@ export default function App() {
 
   const current = ALL.find((i) => i.id === route.page);
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
-  const showPeriod = ['overview', 'search', 'traffic'].includes(route.page);
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit }[route.page];
+  const showPeriod = ['overview', 'search', 'opportunities', 'traffic'].includes(route.page);
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities }[route.page];
 
   return (
     <div className="app">

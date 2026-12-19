@@ -27,7 +27,7 @@ function attention({ search, traffic, indexing, integrations, audit }) {
     const losing = search.pages.filter((p) => p.prev_impressions >= 30 && (p.impressions ?? 0) < p.prev_impressions * 0.7);
     if (losing.length) items.push({ level: 'warn', title: `${losing.length} page${losing.length > 1 ? 's' : ''} lost 30%+ of Google impressions`, detail: `Compared with the previous period (pages with 30+ impressions before). ${losing.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
     const opp = search.queries.filter((q) => q.position >= 5 && q.position <= 20 && q.impressions >= 20);
-    if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/search?tab=queries', 'Searches') });
+    if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/opportunities', 'Opportunities') });
     const lowCtr = search.pages.filter((p) => p.impressions >= 100 && p.ctr != null && p.ctr < 0.01);
     if (lowCtr.length) items.push({ level: 'brand', title: `${lowCtr.length} page${lowCtr.length > 1 ? 's get' : ' gets'} 100+ impressions but under 1% clicks`, detail: `Title and description may not match the search. ${lowCtr.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
   }

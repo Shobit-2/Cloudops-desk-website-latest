@@ -20,45 +20,146 @@ async function window(table, days) {
 const n = (v) => (v == null ? null : Number(v));
 
 // ---------- Search Console ----------
-export async function search(days) {
+// Filters: country + device (from the country x device breakdown) or page + search text (from page x search rows).
+// The two kinds cannot be combined: Google's stored breakdowns do not cross them.
+export const DEVICES = ['DESKTOP', 'MOBILE', 'TABLET'];
+export function searchFilters(url) {
+  const q = new URL(url).searchParams;
+  const text = (k) => { const v = (q.get(k) || '').trim(); return v && v.length <= 200 ? v : null; };
+  const country = /^[a-z]{3}$/.test(q.get('country') || '') ? q.get('country') : null;
+  const device = DEVICES.includes(q.get('device')) ? q.get('device') : null;
+  return { country, device, page: text('page'), query: text('query') };
+}
+const like = (v) => `%${v.replace(/[\\%_]/g, '\\$&')}%`;
+
+export async function search(days, f = {}) {
   await ensureSchema();
   const sql = db();
   const w = await window('gsc_site_daily', days);
   if (!w) return { empty: true };
+  const textMode = Boolean(f.page || f.query);
+  const segMode = !textMode && Boolean(f.country || f.device);
+  const table = textMode ? 'gsc_page_query_daily' : segMode ? 'gsc_segment_daily' : 'gsc_site_daily';
+  const cond = textMode
+    ? sql`${f.page ? sql`AND page ILIKE ${like(f.page)}` : sql``} ${f.query ? sql`AND query ILIKE ${like(f.query)}` : sql``}`
+    : segMode ? sql`${f.country ? sql`AND country = ${f.country}` : sql``} ${f.device ? sql`AND device = ${f.device}` : sql``}` : sql``;
   const totals = async (a, b) => {
     const [r] = await sql`SELECT sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
-      sum(position * impressions) / nullif(sum(impressions), 0) AS position, count(*)::int AS days
-      FROM gsc_site_daily WHERE date BETWEEN ${a} AND ${b}`;
+      sum(position * impressions) / nullif(sum(impressions), 0) AS position, count(DISTINCT date)::int AS days
+      FROM ${sql(table)} WHERE date BETWEEN ${a} AND ${b} ${cond}`;
     return { clicks: n(r.clicks), impressions: n(r.impressions), ctr: r.impressions ? r.clicks / r.impressions : null, position: n(r.position), days: r.days };
   };
-  const [current, previous, series, pages, queries, lastSync] = await Promise.all([
+  const [current, previous, series, pages, queries, segments, lastSync] = await Promise.all([
     totals(w.start, w.end),
     totals(w.prevStart, w.prevEnd),
-    sql`SELECT date::text, clicks, impressions, ctr, position FROM gsc_site_daily WHERE date BETWEEN ${w.start} AND ${w.end} ORDER BY date`,
-    grouped('gsc_page_daily', 'page', w),
-    grouped('gsc_query_daily', 'query', w),
+    sql`SELECT date::text, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
+      sum(clicks)::float / nullif(sum(impressions), 0) AS ctr, sum(position * impressions) / nullif(sum(impressions), 0) AS position
+      FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} ${cond} GROUP BY date ORDER BY date`,
+    segMode ? null : grouped(textMode ? 'gsc_page_query_daily' : 'gsc_page_daily', 'page', w, cond),
+    segMode ? null : grouped(textMode ? 'gsc_page_query_daily' : 'gsc_query_daily', 'query', w, cond),
+    sql`SELECT country, device, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
+      sum(position * impressions) / nullif(sum(impressions), 0) AS position
+      FROM gsc_segment_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2`,
     sql`SELECT max(synced_at) AS at FROM gsc_site_daily`,
   ]);
-  return { window: w, current, previous, series, pages, queries, syncedAt: lastSync[0].at };
+  const sumBy = (key) => Object.values(segments.reduce((m, r) => {
+    const k = r[key]; m[k] ||= { key: k, clicks: 0, impressions: 0, pw: 0 };
+    m[k].clicks += r.clicks; m[k].impressions += r.impressions; m[k].pw += (r.position ?? 0) * r.impressions; return m;
+  }, {})).map(({ pw, ...r }) => ({ ...r, ctr: r.impressions ? r.clicks / r.impressions : null, position: r.impressions ? pw / r.impressions : null }))
+    .sort((a, b) => b.impressions - a.impressions);
+  return {
+    window: w, filters: f, mode: textMode ? 'text' : segMode ? 'segment' : 'all',
+    current, previous, series, pages, queries,
+    countries: sumBy('country'), devices: sumBy('device'),
+    syncedAt: lastSync[0].at,
+  };
 }
 
-async function grouped(table, col, w) {
+async function grouped(table, col, w, cond) {
   const sql = db();
+  cond ||= sql``;
   return sql`
     WITH cur AS (
       SELECT ${sql(col)} AS key, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
         sum(position * impressions) / nullif(sum(impressions), 0) AS position
-      FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1),
+      FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} ${cond} GROUP BY 1),
     prev AS (
       SELECT ${sql(col)} AS key, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
         sum(position * impressions) / nullif(sum(impressions), 0) AS position
-      FROM ${sql(table)} WHERE date BETWEEN ${w.prevStart} AND ${w.prevEnd} GROUP BY 1)
+      FROM ${sql(table)} WHERE date BETWEEN ${w.prevStart} AND ${w.prevEnd} ${cond} GROUP BY 1)
     SELECT coalesce(cur.key, prev.key) AS key,
       cur.clicks, cur.impressions, cur.clicks::float / nullif(cur.impressions, 0) AS ctr, cur.position,
       prev.clicks AS prev_clicks, prev.impressions AS prev_impressions, prev.position AS prev_position
     FROM cur FULL OUTER JOIN prev ON cur.key = prev.key
     ORDER BY cur.impressions DESC NULLS LAST
     LIMIT 2000`;
+}
+
+// ---------- Search opportunities ----------
+// Rule-based finders over real Search Console rows. Thresholds are listed so the page can show them.
+export const OPP = {
+  striking: { minImpr: 10, from: 4.5, to: 20.5 },
+  lowCtr: { maxPos: 10, minImpr: 50, ratio: 0.5, minPeerImpr: 100 },
+  change: { minImpr: 50, pct: 0.3 },
+  cannibal: { minImpr: 30, pageImpr: 10, share: 0.1 },
+  fresh: { minImpr: 5 },
+  lost: { minImpr: 20 },
+};
+const bucket = (p) => (p <= 3.5 ? '1–3' : p <= 6.5 ? '4–6' : '7–10');
+
+export async function opportunities(days) {
+  await ensureSchema();
+  const sql = db();
+  const w = await window('gsc_site_daily', days);
+  if (!w) return { empty: true };
+  const pair = (a, b) => sql`SELECT page, query, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
+      sum(position * impressions) / nullif(sum(impressions), 0) AS position
+      FROM gsc_page_query_daily WHERE date BETWEEN ${a} AND ${b} GROUP BY 1, 2`;
+  const [cur, pages, queries, [{ min }]] = await Promise.all([
+    pair(w.start, w.end),
+    grouped('gsc_page_daily', 'page', w),
+    grouped('gsc_query_daily', 'query', w),
+    sql`SELECT min(date)::text AS min FROM gsc_site_daily`,
+  ]);
+  const hasPrev = Boolean(min && min <= w.prevStart);
+  const ctr = (r) => (r.impressions ? r.clicks / r.impressions : null);
+
+  const striking = cur.filter((r) => r.impressions >= OPP.striking.minImpr && r.position > OPP.striking.from && r.position <= OPP.striking.to)
+    .map((r) => ({ ...r, ctr: ctr(r) })).sort((a, b) => b.impressions - a.impressions);
+
+  // Compare each search with the site's own other searches at a similar position (leave-one-out), not an outside benchmark.
+  const peers = {};
+  for (const r of cur) if (r.position <= OPP.lowCtr.maxPos) { const b = (peers[bucket(r.position)] ||= { c: 0, i: 0 }); b.c += r.clicks; b.i += r.impressions; }
+  const lowCtr = cur.filter((r) => r.position <= OPP.lowCtr.maxPos && r.impressions >= OPP.lowCtr.minImpr).flatMap((r) => {
+    const b = peers[bucket(r.position)]; const pi = b.i - r.impressions; const pc = b.c - r.clicks;
+    if (pi < OPP.lowCtr.minPeerImpr) return [];
+    const peerCtr = pc / pi;
+    if (!(ctr(r) < peerCtr * OPP.lowCtr.ratio)) return [];
+    return [{ ...r, ctr: ctr(r), bucket: bucket(r.position), peer_ctr: peerCtr, missed_clicks: Math.round(r.impressions * peerCtr - r.clicks) }];
+  }).sort((a, b) => b.missed_clicks - a.missed_clicks);
+
+  const moved = (rows, dir) => (hasPrev ? rows.filter((r) => {
+    const c = r.impressions ?? 0; const p = r.prev_impressions ?? 0;
+    return dir < 0 ? p >= OPP.change.minImpr && c <= p * (1 - OPP.change.pct) : c >= OPP.change.minImpr && c >= p * (1 + OPP.change.pct);
+  }).map((r) => ({ ...r, change: (r.prev_impressions ? ((r.impressions ?? 0) - r.prev_impressions) / r.prev_impressions : null) }))
+    .sort((a, b) => dir * (((b.impressions ?? 0) - (b.prev_impressions ?? 0)) - ((a.impressions ?? 0) - (a.prev_impressions ?? 0)))) : null);
+
+  const byQuery = cur.reduce((m, r) => { (m[r.query] ||= []).push(r); return m; }, {});
+  const cannibal = Object.entries(byQuery).flatMap(([query, rows]) => {
+    const total = rows.reduce((a, r) => a + r.impressions, 0);
+    const competing = rows.filter((r) => r.impressions >= OPP.cannibal.pageImpr && r.impressions / total >= OPP.cannibal.share);
+    if (total < OPP.cannibal.minImpr || competing.length < 2) return [];
+    return [{ query, impressions: total, pages: competing.sort((a, b) => b.impressions - a.impressions).map((r) => ({ page: r.page, impressions: r.impressions, clicks: r.clicks, position: r.position })) }];
+  }).sort((a, b) => b.impressions - a.impressions);
+
+  return {
+    window: w, hasPrev, thresholds: OPP,
+    striking, lowCtr, cannibal,
+    declining: { pages: moved(pages, -1), queries: moved(queries, -1) },
+    rising: { pages: moved(pages, 1), queries: moved(queries, 1) },
+    fresh: hasPrev ? queries.filter((r) => r.impressions >= OPP.fresh.minImpr && r.prev_impressions == null) : null,
+    lost: hasPrev ? queries.filter((r) => r.impressions == null && r.prev_impressions >= OPP.lost.minImpr) : null,
+  };
 }
 
 // ---------- Analytics ----------
