@@ -58,7 +58,8 @@ export async function finishAuth(request, { state, code }) {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: row.verifier, redirect_uri: redirectUri(request),
       client_id: process.env.GOOGLE_OAUTH_CLIENT_ID, client_secret: process.env.GOOGLE_OAUTH_CLIENT_SECRET }),
-  });
+    signal: AbortSignal.timeout(10_000), // a hung token endpoint must not use up the function's time (audit SYNC-04)
+  }).catch(() => { throw fail('exchange'); });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.refresh_token) throw fail(r.ok ? 'no_refresh_token' : 'exchange');
   const granted = (j.scope || '').split(' ');
@@ -77,7 +78,7 @@ export async function finishAuth(request, { state, code }) {
 }
 
 async function revoke(token) {
-  await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token }) }).catch(() => {});
+  await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token }), signal: AbortSignal.timeout(10_000) }).catch(() => {});
 }
 
 // { email, connectedAt } or null. Never returns the token.

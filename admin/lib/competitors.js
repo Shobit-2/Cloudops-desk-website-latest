@@ -10,29 +10,54 @@ export const LIMITS = { competitors: 20, sitemaps: 25, urlsPerCompetitor: 20_000
 const UA = 'CloudOpsDesk-SEO-Monitor/1.0 (+https://cloudopsdesk.in; sitemap check once a day)';
 
 // ---------- Safe fetch (server-side requests to owner-supplied domains) ----------
-const HOST = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+// ASCII (punycode) host names only; internationalised names are converted by the WHATWG URL parser first, so
+// "пример.рф" becomes "xn--e1afmkfd.xn--p1ai" (audit SYNC-07). TLD: letters, or a punycode "xn--" label.
+const HOST = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
 export function cleanDomain(input) {
   let s = String(input || '').trim().toLowerCase();
   if (!s) return { error: 'Enter a domain, e.g. example.com.' };
-  if (/^[a-z]+:\/\//.test(s)) { try { s = new URL(s).hostname; } catch { return { error: 'Not a valid domain.' }; } }
-  s = s.replace(/\/.*$/, '').replace(/\.$/, '');
-  if (!HOST.test(s) || net.isIP(s)) return { error: 'Enter a public domain name (not an IP address), e.g. example.com.' };
-  return { domain: s };
+  if (!/^[a-z][a-z0-9+.-]*:\/\//.test(s)) s = `https://${s}`;
+  let host;
+  try { host = new URL(s).hostname; } catch { return { error: 'Not a valid domain.' }; }
+  host = host.replace(/\.$/, '');
+  // The URL parser also turns "2130706433", "0x7f.1" or "017.0.0.1" into IPv4 addresses: refused like any IP.
+  if (!HOST.test(host) || net.isIP(host) || host.startsWith('[')) return { error: 'Enter a public domain name (not an IP address), e.g. example.com.' };
+  return { domain: host };
 }
 
-// Private, loopback, link-local, CGNAT, multicast and reserved ranges are refused (SSRF protection).
+// ---------- IP classification (SSRF protection) ----------
+// Anything that is not ordinary public unicast is refused: private, loopback, link-local, CGNAT, multicast, reserved,
+// documentation, benchmarking, and every IPv6 form that embeds or reaches an IPv4 address (audit SEC-01).
+const V4_DENY = [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
+  ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24],
+  ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+];
+const V6_DENY = [
+  ['::', 128], ['::1', 128], ['::', 96] /* IPv4-compatible */, ['::ffff:0:0', 96] /* IPv4-mapped */, ['::ffff:0:0:0', 96] /* IPv4-translated */,
+  ['64:ff9b::', 96], ['64:ff9b:1::', 48] /* NAT64 */, ['100::', 64] /* discard */, ['2001::', 23] /* IETF special: Teredo, benchmarking, ORCHID */,
+  ['2001:db8::', 32], ['2002::', 16] /* 6to4 */, ['3fff::', 20], ['5f00::', 16], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8],
+];
+// Two lists: Node checks an IPv4 address against IPv6 rules too (as ::ffff:a.b.c.d), which would deny every IPv4.
+const deny4 = new net.BlockList(), deny6 = new net.BlockList();
+for (const [a, p] of V4_DENY) deny4.addSubnet(a, p, 'ipv4');
+for (const [a, p] of V6_DENY) deny6.addSubnet(a, p, 'ipv6');
+
+// Parses IPv4 in any form an HTTP client accepts (decimal, octal, hex, fewer than 4 parts) via the URL parser.
+function canonicalV4(ip) {
+  try { const h = new URL(`http://${ip}/`).hostname; return net.isIPv4(h) ? h : null; } catch { return null; }
+}
+
 export function isPublicIp(ip) {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
-    return !(a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
-      || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)) || a >= 224);
+  if (typeof ip !== 'string' || !ip) return false;
+  let x = ip.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (x.includes('%')) return false; // zone ids only exist on link-local addresses
+  if (net.isIPv6(x)) {
+    return !deny6.check(x, 'ipv6');
   }
-  if (net.isIPv6(ip)) {
-    const x = ip.toLowerCase();
-    if (x.startsWith('::ffff:')) return isPublicIp(x.slice(7));
-    return !(x === '::' || x === '::1' || /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || x.startsWith('ff') || x.startsWith('64:ff9b') || x.startsWith('2001:db8'));
-  }
-  return false;
+  const v4 = net.isIPv4(x) ? x : canonicalV4(x);
+  if (!v4) return false;
+  return !deny4.check(v4, 'ipv4');
 }
 
 // Tests swap the resolver (their domains don't exist); production always uses the system resolver.

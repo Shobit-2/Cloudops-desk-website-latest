@@ -8,6 +8,8 @@ const statusPill = (s) => {
   if (!s.lastRun) return <span className="pill warn">Waiting for first sync</span>;
   if (s.lastRun.status === 'error') return <span className={`pill ${/permission/.test(s.lastRun.detail || '') ? 'warn' : 'bad'}`}>{/permission/.test(s.lastRun.detail || '') ? 'Permission missing' : 'Sync failed'}</span>;
   if (s.lastRun.status === 'running') return <span className="pill brand">Syncing</span>;
+  if (s.lastRun.status === 'warning') return <span className="pill warn" title={s.lastRun.detail || ''}>Partial sync</span>;
+  if (s.lastRun.status === 'skipped' && /time limit/.test(s.lastRun.detail || '')) return <span className="pill warn" title={s.lastRun.detail}>Not run (time limit)</span>;
   return <span className="pill good">Connected</span>;
 };
 
@@ -85,7 +87,7 @@ export default function Integrations() {
             <dl>
               <dt>Gives</dt><dd>{s.gives}</dd>
               <dt>Last successful sync</dt><dd>{s.lastOk ? `${dateTime(s.lastOk)} (${ago(s.lastOk)})` : 'never'}</dd>
-              <dt>Last run</dt><dd>{s.lastRun ? `${s.lastRun.status} · ${s.lastRun.trigger} · ${dateTime(s.lastRun.started_at)}${s.lastRun.rows != null ? ` · ${num(s.lastRun.rows)} rows` : ''}${s.lastRun.status === 'ok' && s.lastRun.detail ? ` · ${s.lastRun.detail}` : ''}` : '–'}</dd>
+              <dt>Last run</dt><dd>{s.lastRun ? `${s.lastRun.status} · ${s.lastRun.trigger} · ${dateTime(s.lastRun.started_at)}${s.lastRun.rows != null ? ` · ${num(s.lastRun.rows)} rows` : ''}${['ok', 'warning', 'skipped'].includes(s.lastRun.status) && s.lastRun.detail ? ` · ${s.lastRun.detail}` : ''}` : '–'}</dd>
               <dt>Last error</dt>{(() => {
                 const stale = s.lastError && s.lastOk && new Date(s.lastOk) > new Date(s.lastError.finished_at);
                 return <dd style={{ color: s.lastError && !stale ? 'var(--bad)' : undefined }} className={stale ? 'note' : undefined}>{s.lastError ? `${stale ? 'Resolved (a later sync succeeded). ' : ''}${dateTime(s.lastError.finished_at)}: ${s.lastError.detail}` : 'none'}</dd>;

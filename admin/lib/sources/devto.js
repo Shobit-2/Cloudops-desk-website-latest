@@ -5,12 +5,19 @@ import { today } from '../dates.js';
 
 export const devtoConfigured = () => Boolean(process.env.DEVTO_API_KEY);
 
-export async function syncDevto() {
+export async function syncDevto({ deadline = Date.now() + 50_000 } = {}) {
   const all = [];
   for (let page = 1; ; page++) {
-    const r = await fetch(`https://dev.to/api/articles/me/all?per_page=100&page=${page}`, {
-      headers: { 'api-key': process.env.DEVTO_API_KEY, accept: 'application/vnd.forem.api-v1+json', 'user-agent': 'cloudopsdesk-admin/1.0' },
-    });
+    // Each page is cut short at 15 s and at the run's time budget (audit SYNC-04).
+    const left = deadline - Date.now();
+    if (left < 1000) throw new Error('dev.to: stopped at the time budget; the next run continues');
+    let r;
+    try {
+      r = await fetch(`https://dev.to/api/articles/me/all?per_page=100&page=${page}`, {
+        headers: { 'api-key': process.env.DEVTO_API_KEY, accept: 'application/vnd.forem.api-v1+json', 'user-agent': 'cloudopsdesk-admin/1.0' },
+        signal: AbortSignal.timeout(Math.min(15_000, left)),
+      });
+    } catch (e) { throw new Error(`dev.to: ${e?.name === 'TimeoutError' ? 'timed out' : 'request failed'}`); }
     if (!r.ok) {
       const e = new Error(`dev.to ${r.status}: ${(await r.json().catch(() => ({}))).error || 'error'}`);
       e.kind = r.status === 401 || r.status === 403 ? 'permission' : 'error';

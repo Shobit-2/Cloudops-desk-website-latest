@@ -45,6 +45,8 @@ function DimTable({ dim, d, days }) {
     return d.available === false ? <ErrorState error={{ message: `Analytics rejected this breakdown: ${d.error}` }} /> : <Empty title="No data for this period" />;
   }
   return (
+    <>
+    {d.missingDays && <p className="note warn" role="note" style={{ margin: '12px 16px 0' }}>Incomplete: {d.missingDays.days} day{d.missingDays.days > 1 ? 's' : ''} in this period ({shortDay(d.missingDays.first)} – {shortDay(d.missingDays.last)}) have Analytics visits but no {DIM_LABEL[dim].toLowerCase()} data yet, so these rows add up to less than the total. The next sync refills them.</p>}
     <Table rows={d.rows.map((r) => ({ ...r, key: r.value, leadRate: r.sessions ? r.leads / r.sessions : null }))} csvName={`traffic-${dim}-${days}d`} searchKeys={['value']} pageSize={dim === 'landing' ? 25 : 50} initialSort={{ key: 'sessions', dir: 'desc' }} columns={[
       { key: 'value', label: DIM_LABEL[dim], wrap: true, render: (r) => (dim === 'landing' && r.value.startsWith('/') ? <a href={`https://cloudopsdesk.in${r.value}`} target="_blank" rel="noopener noreferrer">{r.value}</a> : r.value || '(not set)') },
       { key: 'sessions', label: 'Sessions', num: true, render: (r) => num(r.sessions) },
@@ -53,6 +55,7 @@ function DimTable({ dim, d, days }) {
       { key: 'leads', label: 'Leads', num: true, render: (r) => num(r.leads) },
       { key: 'leadRate', label: 'Lead rate', num: true, render: (r) => pct(r.leadRate) },
     ]} />
+    </>
   );
 }
 

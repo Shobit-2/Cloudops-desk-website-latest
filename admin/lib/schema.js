@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   trigger     text NOT NULL,              -- cron | manual
   started_at  timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
-  status      text NOT NULL DEFAULT 'running',  -- running | ok | error | skipped
+  status      text NOT NULL DEFAULT 'running',  -- running | ok | warning (kept old data or stopped early) | error | skipped
   rows        integer,
   detail      text                        -- error message or note (never secrets)
 );
