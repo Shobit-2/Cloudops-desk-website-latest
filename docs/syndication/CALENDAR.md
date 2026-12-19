@@ -14,8 +14,8 @@ One post a week, on Tuesdays (weekday posts get more reads on dev.to than weeken
 | Tue 19 Jan | Linux interview questions | `linux-interview-questions.md` | /linux-job-support |
 | Tue 19 Jan | Review: dev.to views and reactions, visits from dev.to and Hashnode in Google Analytics, then pick the next 4 | | |
 
-Raw file links, which Claude in Chrome can open and read. They work once this folder is on `main`:
-`https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/main/docs/syndication/<file>`
+Raw file links, which Claude in Chrome can open and read. They work once this PR is merged into `SEO_Updations` (the deploy branch). Always use `SEO_Updations`, never `main`:
+`https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/SEO_Updations/docs/syndication/<file>`
 
 ## Step 1: dev.to
 
@@ -30,11 +30,11 @@ The script skips a post that already exists, so running it twice is safe. It pri
 
 **If the script can't run**, paste this into Claude in Chrome (replace `<file>`):
 
-> Open https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/main/docs/syndication/<file> and read the whole file. Then open https://dev.to/new while logged in as cloudopsdesk. If the editor has a single Markdown box, paste the entire file, including the front matter between the `---` lines. If it shows separate title and tag fields, copy the title, tags, cover image and canonical URL from the front matter into them, and paste only the text after the second `---` into the body. Click Preview and check that the code blocks and links look right. Show me the preview and wait for my OK before you click Publish. Before you publish, check https://dev.to/cloudopsdesk: if an article with this title is already there, stop and tell me.
+> Open https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/SEO_Updations/docs/syndication/<file> and read the whole file. Then open https://dev.to/new while logged in as cloudopsdesk. If the editor has a single Markdown box, paste the entire file, including the front matter between the `---` lines. If it shows separate title and tag fields, copy the title, tags, cover image and canonical URL from the front matter into them, and paste only the text after the second `---` into the body. Click Preview and check that the code blocks and links look right. Show me the preview and wait for my OK before you click Publish. Before you publish, check https://dev.to/cloudopsdesk: if an article with this title is already there, stop and tell me.
 
 ## Step 2: Hashnode (Claude in Chrome)
 
-> Open https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/main/docs/syndication/<file> and read it. First check https://cloudopsdesk.hashnode.dev: if a post with the same title already exists, stop and tell me. Otherwise, in the Hashnode dashboard for the "CloudOpsDesk Blog" publication, start a new article:
+> Open https://raw.githubusercontent.com/Shobit-2/Cloudops-desk-website-latest/SEO_Updations/docs/syndication/<file> and read it. First check https://cloudopsdesk.hashnode.dev: if a post with the same title already exists, stop and tell me. Otherwise, in the Hashnode dashboard for the "CloudOpsDesk Blog" publication, start a new article:
 > - Title: the `title:` value from the front matter.
 > - Body: everything after the second `---` line, pasted as Markdown. Do not include the front matter.
 > - Cover: use the image at the `cover_image:` URL (download and upload it if the editor needs a file).

@@ -19,8 +19,8 @@ npm run preview    # serve the built site
 
 ## Branches and deploys
 
-- Open pull requests against `SEO_Updations`.
-- `SEO_Updations` is merged into `main`, and Vercel deploys `main` to production.
+- `SEO_Updations` is the official branch: Vercel auto-deploys it to production.
+- Open pull requests against `SEO_Updations`. Do not use `main`.
 
 ## Where things live
 
