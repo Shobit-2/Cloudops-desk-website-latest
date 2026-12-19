@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "crosspost": "node --env-file=.env scripts/crosspost.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
