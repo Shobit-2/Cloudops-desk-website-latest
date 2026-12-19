@@ -702,3 +702,40 @@ Fixes for `docs/audit/ADMIN_ENGINEERING_AUDIT_2026-12-19.md`. The status of ever
   - Tables no longer re-sort on every parent render.
   - The AI usage label is clarified.
 - **Tests:** 49 API tests pass (1 new, for lead-only rows). A browser check confirmed filters surviving a reload, arrow-key tabs, the chart table, the Opportunities tab taken from the address and the 24 h notes.
+
+### SEO Command Center: Phase 4, tasks and content (19 Dec 2026)
+
+- **Tasks** (`#/tasks`):
+  - **Statuses:** Backlog → To do → In progress → Completed, with priority and due date.
+  - **Views:** Open, Overdue, Completed and All. KPIs show open, overdue, due in 7 days and completed in 30 days.
+  - **Manual tasks** can be added with a link and details.
+  - **Automatic tasks** come only from stable findings:
+    - one task per technical-audit rule with open errors or warnings (notices stay on the audit page);
+    - one task per page Google reports as not indexed.
+  - **How automatic tasks behave:**
+    - They are created by the daily audit sync (right after the crawl) or by "Update from findings".
+    - The finding's key prevents duplicates.
+    - A task closes itself when its finding disappears and reopens if it returns.
+    - A task closed by hand stays closed, but shows "still found in data" while the finding exists.
+    - Automatic tasks can't be deleted, only completed (they would come back).
+  - Overview lists overdue tasks under "What needs attention".
+- **Content** (`#/content`), three tabs:
+  - **Inventory:** every sitemap page with real figures (Search Console 28 days, top search, Analytics views and leads, index status, open audit issues) and 9 pass/fail checks:
+    - title 30–60 characters, description 70–160 characters;
+    - one H1, 300+ words;
+    - structured data, internal links in, image alt text;
+    - indexed;
+    - the top search reflected in the title.
+
+    A check without the data it needs shows "–" and is not counted. There is no invented score. "Add task" turns a page's failing checks into one task.
+  - **Ideas from searches,** each with stated rules:
+    - searches with 10+ impressions in 90 days whose best page is below position 20;
+    - new searches (none in the previous 28 days);
+    - pages whose impressions fell 30%+ against the previous 90 days.
+
+    Each idea can be added to the calendar or as a task once.
+  - **Calendar:** Idea → Planned → Writing → Review → Published → Optimization required, as a board with status and date on each card. Past dates are flagged.
+- **API:** `data/tasks` and `data/content`, behind the session and CSRF checks like every other route. Input is validated: lengths, statuses, dates, and http(s) links only. Still one Vercel function.
+- **Schema:** new tables `tasks` and `content_items`.
+- **Nothing is published or changed on the website from these pages.**
+- **Tests:** 55 API tests pass (6 new in `tests/phase4.test.mjs`). A browser check on the preview server covered adding, overdue and status changes, the inventory checks and "Add task", adding ideas to the calendar, the board, the Overview overdue item and 390 px widths. No console errors.

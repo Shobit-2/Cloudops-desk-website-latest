@@ -3,9 +3,10 @@ import { num, pct, pos, path, shortDay } from '../lib.js';
 import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
 
 // "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
-function attention({ search, traffic, indexing, integrations, audit }) {
+function attention({ search, traffic, indexing, integrations, audit, tasks }) {
   const items = [];
   const link = (href, label) => <a href={href}>{label} →</a>;
+  if (tasks?.counts?.overdue) items.push({ level: 'bad', title: `${tasks.counts.overdue} overdue task${tasks.counts.overdue > 1 ? 's' : ''}`, detail: 'Open tasks past their due date.', action: link('#/tasks?view=overdue', 'Tasks') });
   if (integrations) {
     for (const s of integrations.sources) {
       if (!s.configured) items.push({ level: 'warn', title: `${s.name} is not connected`, detail: s.needs, action: link('#/integrations', 'Integrations') });
@@ -46,18 +47,19 @@ export default function Overview({ days }) {
   const indexing = useData('/api/data/indexing');
   const integrations = useData('/api/integrations');
   const audit = useData('/api/data/audit');
+  const tasks = useData('/api/data/tasks');
 
   const s = search.data, t = traffic.data, ix = indexing.data;
   const indexed = ix?.urls?.filter((u) => u.verdict === 'PASS').length;
   const checked = ix?.urls?.filter((u) => u.verdict).length;
-  const sources = [['Search Console data', search], ['Analytics data', traffic], ['Index status', indexing], ['Integrations', integrations], ['Technical audit', audit]];
+  const sources = [['Search Console data', search], ['Analytics data', traffic], ['Index status', indexing], ['Integrations', integrations], ['Technical audit', audit], ['Tasks', tasks]];
   // A source that failed to load is reported, never read as "nothing wrong" (audit COD-030).
   const failed = sources.filter(([, d]) => d.error || d.refreshError).map(([name, d]) => ({
     level: 'bad', title: `Could not check ${name}`, detail: (d.error || d.refreshError).message || 'The request failed.',
     action: <button className="btn small" onClick={d.reload}>Try again</button>,
   }));
   const anyLoading = sources.some(([, d]) => d.loading && !d.data);
-  const items = [...failed, ...attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data })];
+  const items = [...failed, ...attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data, tasks: tasks.data })];
 
   // Search Console lags 2–3 days and Analytics 1, so each card says which dates it covers (audit COD-026).
   const rangeOf = (d) => (d && !d.empty && d.window ? `${shortDay(d.window.start)} – ${shortDay(d.window.end)}` : undefined);

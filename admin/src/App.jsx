@@ -11,6 +11,8 @@ import AiSettings from './pages/AiSettings.jsx';
 import AiUsage from './pages/AiUsage.jsx';
 import Audit from './pages/Audit.jsx';
 import Opportunities from './pages/Opportunities.jsx';
+import Tasks from './pages/Tasks.jsx';
+import Content from './pages/Content.jsx';
 
 // Catches a render error in one page so the rest of the app keeps working (audit COD-031).
 class PageBoundary extends Component {
@@ -39,14 +41,16 @@ const NAV = [
     { id: 'traffic', label: 'Traffic & leads', title: 'Traffic and leads', period: true },
     { id: 'devto', label: 'dev.to', title: 'dev.to articles' },
   ] },
+  { group: 'Work', items: [
+    { id: 'tasks', label: 'Tasks', title: 'Tasks' },
+    { id: 'content', label: 'Content', title: 'Content: inventory, ideas and calendar' },
+  ] },
   { group: 'AI', items: [
     { id: 'assistant', label: 'AI assistant', title: 'AI assistant' },
     { id: 'ai-usage', label: 'AI usage', title: 'AI usage and limits' },
   ] },
   { group: 'Coming next', items: [
     { id: 'keywords', label: 'Keywords', soon: 'phase 5' },
-    { id: 'content', label: 'Content', soon: 'phase 4' },
-    { id: 'tasks', label: 'Tasks', soon: 'phase 4' },
     { id: 'reports', label: 'Reports', soon: 'phase 5' },
     { id: 'competitors', label: 'Competitors', soon: 'phase 6' },
     { id: 'backlinks', label: 'Backlinks', soon: 'phase 6' },
@@ -134,7 +138,7 @@ export default function App() {
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
   const showPeriod = ['overview', 'search', 'opportunities', 'traffic'].includes(route.page);
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities }[route.page];
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content }[route.page];
 
   return (
     <div className="app">

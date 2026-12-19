@@ -12,7 +12,7 @@ export const periodFrom = (url, { allow24 = false } = {}) => {
   return PERIODS.includes(d) ? d : 28;
 };
 
-async function window(table, days) {
+export async function window(table, days) {
   const [{ min, max }] = await db()`SELECT min(date)::text AS min, max(date)::text AS max FROM ${db()(table)}`;
   if (!max) return null;
   const end = max;
