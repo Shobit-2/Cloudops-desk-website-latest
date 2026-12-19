@@ -95,7 +95,8 @@ export async function taskList() {
 
 // ---------- Content inventory ----------
 const STOP = new Set(['the', 'and', 'for', 'with', 'how', 'what', 'are', 'you', 'your', 'from', 'that', 'this', 'online', 'near', 'best', 'free']);
-const words = (s) => (s || '').toLowerCase().split(/[^a-z0-9+#.]+/).filter((w) => w.length > 2 && !STOP.has(w));
+export const QUERY_MIN_IMPR = 10;
+const words = (s) => (s || '').toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 2 && !STOP.has(w));
 
 // One row per sitemap page with real figures for the last 28 days and pass/fail checks. A check is null when the
 // data it needs is missing (never counted as passed or failed).
@@ -107,14 +108,35 @@ export async function contentInventory(days = 28) {
     sql`SELECT url, status, title, description, h1_count, words, inlinks, images, images_no_alt, schema_types, checked_at FROM crawl_pages WHERE in_sitemap ORDER BY url`,
     gw ? sql`SELECT page, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions, sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_page_daily WHERE date BETWEEN ${gw.start} AND ${gw.end} GROUP BY 1` : [],
-    gw ? sql`SELECT DISTINCT ON (page) page, query, impr FROM (SELECT page, query, sum(impressions)::int AS impr FROM gsc_page_query_daily
-      WHERE date BETWEEN ${gw.start} AND ${gw.end} GROUP BY 1, 2) x ORDER BY page, impr DESC, query` : [],
+    // Searches using operators (intitle:, site:, quotes, -word) are research queries, not what visitors look for.
+    gw ? sql`SELECT page, query, sum(impressions)::int AS impr FROM gsc_page_query_daily
+      WHERE date BETWEEN ${gw.start} AND ${gw.end} AND query !~ '[":]|(^|\s)-[a-z]' GROUP BY 1, 2` : [],
     aw ? sql`SELECT page, sum(views)::int AS views, sum(leads)::int AS leads FROM ga_page_daily WHERE date BETWEEN ${aw.start} AND ${aw.end} GROUP BY 1` : [],
     sql`SELECT DISTINCT ON (url) url, verdict, coverage FROM url_inspections WHERE error IS NULL ORDER BY url, checked_at DESC`,
     sql`SELECT url, count(*)::int AS n FROM audit_issues WHERE status = 'open' GROUP BY 1`,
   ]);
-  const byPath = (rows, key) => { const m = new Map(); for (const r of rows) m.set(key === 'page' && !String(r.page).startsWith('http') ? (r.page.replace(/\/+$/, '') || '/') : pathOf(r[key]), r); return m; };
-  const g = byPath(gsc, 'page'), q = byPath(topQ, 'page'), a = byPath(ga, 'page'), ix = byPath(idx, 'url'), is = byPath(issues, 'url');
+  // URL variants of one page (http/https, trailing slash) share a path: their figures are added up, not overwritten.
+  const keyOf = (v) => (String(v).startsWith('http') ? pathOf(v) : (String(v).replace(/\/+$/, '') || '/'));
+  const byPath = (rows, key) => { const m = new Map(); for (const r of rows) m.set(keyOf(r[key]), r); return m; };
+  const g = new Map();
+  for (const r of gsc) {
+    const k = keyOf(r.page), cur = g.get(k) || { clicks: 0, impressions: 0, wpos: 0, pimpr: 0 };
+    cur.clicks += r.clicks; cur.impressions += r.impressions;
+    if (r.position != null) { cur.wpos += Number(r.position) * r.impressions; cur.pimpr += r.impressions; }
+    g.set(k, cur);
+  }
+  for (const v of g.values()) v.position = v.pimpr ? v.wpos / v.pimpr : null;
+  const qsum = new Map();
+  for (const r of topQ) { const k = `${keyOf(r.page)}\n${r.query}`; qsum.set(k, (qsum.get(k) || 0) + r.impr); }
+  const q = new Map();
+  for (const [k, impr] of qsum) {
+    const [path, query] = k.split('\n'); const best = q.get(path);
+    if (!best || impr > best.impr || (impr === best.impr && query < best.query)) q.set(path, { query, impr });
+  }
+  const a = new Map();
+  for (const r of ga) { const k = keyOf(r.page), cur = a.get(k) || { views: 0, leads: 0 }; cur.views += r.views; cur.leads += r.leads; a.set(k, cur); }
+  const ix = byPath(idx, 'url'), is = new Map();
+  for (const r of issues) { const k = keyOf(r.url); is.set(k, { n: (is.get(k)?.n || 0) + r.n }); }
   const rows = pages.map((p) => {
     const path = pathOf(p.url);
     const s = g.get(path), top = q.get(path), v = a.get(path), ins = ix.get(path);
@@ -129,8 +151,9 @@ export async function contentInventory(days = 28) {
       { id: 'alt', label: 'Images have alt text', ok: ok200 ? (p.images_no_alt || 0) === 0 : null, detail: `${p.images_no_alt ?? 0} of ${p.images ?? 0} without alt` },
       { id: 'indexed', label: 'Indexed by Google', ok: ins ? ins.verdict === 'PASS' : null, detail: ins ? (ins.coverage || ins.verdict) : 'not inspected yet' },
       // Main search in title: most significant words of the page's top Search Console search appear in the title.
-      { id: 'query', label: 'Main search reflected in title', ok: top && ok200 && p.title ? (() => { const w = words(top.query); const t = new Set(words(p.title)); return w.length ? w.filter((x) => t.has(x)).length / w.length >= 0.6 : null; })() : null,
-        detail: top ? `top search: "${top.query}" (${top.impr} impressions)` : 'no Search Console searches yet' },
+      // Judged only when the top search has enough impressions to mean something; one-off searches are noise.
+      { id: 'query', label: 'Main search reflected in title', ok: top && top.impr >= QUERY_MIN_IMPR && ok200 && p.title ? (() => { const w = words(top.query); const t = new Set(words(p.title)); return w.length ? w.filter((x) => t.has(x)).length / w.length >= 0.6 : null; })() : null,
+        detail: !top ? 'no Search Console searches yet' : `top search: "${top.query}" (${top.impr} impressions${top.impr < QUERY_MIN_IMPR ? `, under ${QUERY_MIN_IMPR}: too few to judge` : ''})` },
     ];
     return {
       url: p.url, path, http_status: p.status, title: p.title, words: p.words, crawled_at: p.checked_at,
@@ -158,7 +181,7 @@ export async function contentIdeas() {
   const [gapRows, o28, o90, used] = await Promise.all([
     sql`WITH q AS (SELECT query, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
           sum(position * impressions) / nullif(sum(impressions), 0) AS position
-        FROM gsc_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1 HAVING sum(impressions) >= ${IDEA_RULES.gap.minImpr}),
+        FROM gsc_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} AND query !~ '[":]|(^|\s)-[a-z]' GROUP BY 1 HAVING sum(impressions) >= ${IDEA_RULES.gap.minImpr}),
       best AS (SELECT DISTINCT ON (query) query, page, pos FROM (SELECT query, page, sum(position * impressions) / nullif(sum(impressions), 0) AS pos
         FROM gsc_page_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2) x ORDER BY query, pos NULLS LAST)
       SELECT q.*, best.page AS best_page, best.pos AS best_position FROM q LEFT JOIN best USING (query)

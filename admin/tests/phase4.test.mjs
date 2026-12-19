@@ -115,6 +115,27 @@ test('content inventory: one row per sitemap page with real figures; unknown che
   assert.equal(check(sf, 'query').ok, null, 'no data: not passed, not failed');
 });
 
+test('inventory adds up URL variants of one page and ignores operator searches and one-off searches', async () => {
+  const d = day(5);
+  await sql`INSERT INTO gsc_page_daily (date, page, clicks, impressions, ctr, position) VALUES (${d}, 'http://cloudopsdesk.in/', 2, 47, 0.04, 30)`;
+  await sql`INSERT INTO gsc_page_query_daily (date, page, query, clicks, impressions, ctr, position)
+    VALUES (${d}, ${`${S}/job-support`}, '(intitle:workday) -"stock price" site:.in', 0, 9999, 0, 50),
+           (${d}, ${`${S}/salesforce-job-support`}, 'salesforce admin help', 0, 3, 0, 40)`;
+  const r = (await call('data/content')).body;
+  const home = r.pages.find((p) => p.path === '/');
+  const [g] = await sql`SELECT sum(impressions)::int AS i FROM gsc_page_daily WHERE page IN (${`${S}/`}, 'http://cloudopsdesk.in/') AND date BETWEEN ${r.window.gsc.start} AND ${r.window.gsc.end}`;
+  assert.equal(home.impressions, g.i, 'http and https home page are one page');
+  const js = r.pages.find((p) => p.path === '/job-support');
+  assert.ok(!/intitle/.test(js.top_query || ''), 'operator searches are not a top search');
+  const sf = r.pages.find((p) => p.path === '/salesforce-job-support');
+  assert.equal(sf.top_query, 'salesforce admin help');
+  const qc = sf.checks.find((c) => c.id === 'query');
+  assert.equal(qc.ok, null, '3 impressions: too few to judge');
+  assert.match(qc.detail, /too few to judge/);
+  await sql`DELETE FROM gsc_page_daily WHERE page = 'http://cloudopsdesk.in/'`;
+  await sql`DELETE FROM gsc_page_query_daily WHERE query IN ('(intitle:workday) -"stock price" site:.in', 'salesforce admin help')`;
+});
+
 test('content ideas follow their stated rules; added ideas are marked', async () => {
   const r = await call('data/content?view=ideas');
   assert.equal(r.status, 200);

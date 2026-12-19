@@ -739,3 +739,13 @@ Fixes for `docs/audit/ADMIN_ENGINEERING_AUDIT_2026-12-19.md`. The status of ever
 - **Schema:** new tables `tasks` and `content_items`.
 - **Nothing is published or changed on the website from these pages.**
 - **Tests:** 55 API tests pass (6 new in `tests/phase4.test.mjs`). A browser check on the preview server covered adding, overdue and status changes, the inventory checks and "Add task", adding ideas to the calendar, the board, the Overview overdue item and 390 px widths. No console errors.
+
+### SEO Command Center: fixes from live testing after Phase 4 (19 Dec 2026)
+
+Every live endpoint was checked read-only with one login (all 200). The totals agree across summary, series, devices, countries, platforms and pages. Three bugs were found and fixed:
+
+- **Content inventory lost URL variants.** `http://cloudopsdesk.in/` and `https://cloudopsdesk.in/` share a path, and one overwrote the other. Inventory impressions were 5,449 against 5,496 on the Search page. Variants are now added up.
+- **"Main search reflected in title" judged on noise.** 20 pages failed, most on one-off searches with 1–3 impressions (for example "cloudopsdesk.weebly.com"). The check now needs 10+ impressions; below that it shows "–" with "too few to judge".
+- **Operator searches counted as real searches.** Queries like `(intitle:workday) -"stock price" site:.in` became a page's top search and content gaps. They are now excluded from both.
+
+One test was added (56 pass).
