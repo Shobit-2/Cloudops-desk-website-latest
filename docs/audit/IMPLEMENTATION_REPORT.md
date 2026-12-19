@@ -400,3 +400,15 @@ Checks: `tsc`, build (96 pages), new links present in prerendered HTML, no conso
 - /ethics: "finish your own work" now links to online job support.
 
 Checks: `tsc`, build, anchor count above, no errors, overflow, heading skips or broken links at 360 and 1280 px on 13 edited pages, screenshots of the blog box and a /services card.
+
+### Cross-posting to dev.to and Hashnode (19 Dec 2026)
+
+Off-page work: republish selected blog posts on dev.to and Hashnode with the canonical URL pointing to cloudopsdesk.in, so the site stays the original and the copies bring readers and brand mentions.
+
+- `docs/syndication/`: 5 posts converted to Markdown (Kubernetes, Terraform, Jenkins, Docker, Linux), each with front matter, a canonical URL to cloudopsdesk.in and links back to the matching service page. `CALENDAR.md` holds the posting plan for 22 Dec 2026 to 19 Jan 2027 (one post a week), Claude in Chrome prompts for dev.to and Hashnode, and LinkedIn share text.
+- `scripts/crosspost.mjs` (`npm run crosspost`): posts to dev.to (Forem API) and Hashnode (GraphQL). Keys are read from `.env` (git-ignored; `.env.example` added). It skips posts that already exist (same canonical URL or title), creates drafts unless `--publish` is passed, and checks the account after posting instead of trusting the response. Hashnode publishing waits up to 10 minutes, then checks for the post.
+- `scripts/blog-to-markdown.py`: converts a prerendered post to Markdown (standard library only).
+- `README.md`: replaced the AI Studio template with real setup, structure, scripts and secrets notes.
+- Limitation: since May 2026 the Hashnode GraphQL API requires a Pro plan; `gql.hashnode.com` returns a 301 redirect to the announcement. The script reports this clearly. Hashnode posts are done by hand or with Claude in Chrome until the publication is upgraded.
+
+Checks: dry run against the live dev.to account (the Kubernetes post was correctly detected as already published; 4 posts would be created), no API keys in `dist/` or `dist-server/`, `.env` ignored by git.
