@@ -141,6 +141,7 @@ CREATE INDEX IF NOT EXISTS psi_results_url ON psi_results (url, checked_at DESC)
 ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pw_tag text;
 -- The Google consent flow is tied to the browser that started it (a SameSite=Lax cookie), see googleOauth.js.
 ALTER TABLE google_oauth_states ADD COLUMN IF NOT EXISTS binding text;
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS content_inlinks integer; -- links from other pages' main content (menus and footer excluded)
 
 -- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
 CREATE TABLE IF NOT EXISTS tasks (

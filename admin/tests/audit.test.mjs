@@ -51,6 +51,7 @@ test('full crawl finds each deliberate problem, and nothing on correct pages', a
   assert.equal(a.summary.pages, 3);
   assert.equal(a.summary.healthy, 0, 'every sitemap page has at least one error in the fake site');
   assert.equal(a.pages.find((p) => p.url === `${S}/job-support`).inlinks, 1);
+  assert.equal(a.pages.find((p) => p.url === `${S}/job-support`).content_inlinks, 1, 'the mock site has no menu, so content links equal all links');
   assert.ok(a.rules.broken_link.fix);
 });
 

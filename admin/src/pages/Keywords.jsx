@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
-import { countryName, hashParams, num, pos, setHashParams, shortDay } from '../lib.js';
+import { countryName, hashParams, num, pos, setHashParams, shortDay, plural } from '../lib.js';
 import { Delta, ErrorState, Empty, LineChart, Loading, Panel, Refreshing, Source, Table } from '../components/ui.jsx';
 
 const posDelta = (cur, prev) => (cur == null || prev == null ? <span className="muted">–</span>
@@ -41,7 +41,7 @@ export default function Keywords({ days }) {
         <select id="kw-country" className="input" value={country} onChange={(e) => setCountry(e.target.value)}>
           <option value="">All countries</option>
           {country && !data.countries.some((c) => c.country === country) && <option value={country}>{countryName(country)}</option>}
-          {data.countries.map((c) => <option key={c.country} value={c.country}>{countryName(c.country)} ({num(c.impressions)} impressions)</option>)}
+          {data.countries.map((c) => <option key={c.country} value={c.country}>{countryName(c.country)} ({plural(c.impressions, 'impressions')})</option>)}
         </select>
       </div>
       <p className="note" style={{ marginBottom: 12 }}>

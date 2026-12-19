@@ -1,6 +1,7 @@
 // The four AI tasks. Each builds its prompt from data already stored by the dashboard (or the public page itself),
 // so the model only reasons over real figures. Numbers shown in the UI are recomputed from that data, not taken
 // from the model's text.
+import { plural } from '../text.js';
 import { search } from '../queries.js';
 import { SITE, sitemapUrls } from '../sources/inspection.js';
 import crypto from 'node:crypto';
@@ -118,7 +119,7 @@ export async function content({ url, force }) {
   const page = extract((await res.text()).slice(0, 2_000_000));
   const s = await search(28);
   const row = s.empty ? null : s.pages.find((p) => p.key === url || p.key === `${url}/`);
-  const stats = row ? `Search Console, last 28 days: ${row.impressions ?? 0} impressions (previous ${row.prev_impressions ?? 0}), ${row.clicks ?? 0} clicks, average position ${r1(row.position)}.` : 'Search Console: no data for this page in the last 28 days.';
+  const stats = row ? `Search Console, last 28 days: ${plural(row.impressions ?? 0, 'impressions')} (previous ${row.prev_impressions ?? 0}), ${plural(row.clicks ?? 0, 'clicks')}, average position ${r1(row.position)}.` : 'Search Console: no data for this page in the last 28 days.';
   const r = await complete({ task: 'content', force, messages: [
     { role: 'system', content: RULES },
     { role: 'user', content: `Page: ${url}\nTitle (${page.title.length} chars): ${page.title}\nMeta description (${page.description.length} chars): ${page.description || '(none)'}\nCanonical: ${page.canonical || '(none)'}\nH1: ${page.h1.join(' / ') || '(none)'}\nH2: ${page.h2.join(' / ') || '(none)'}\nWord count: ${page.words}\n${stats}\n\nVisible text (truncated):\n${page.text}\n\nReview this page for SEO and clarity. Answer with JSON only:\n{"summary":"2 sentences","title_suggestion":"max 60 characters","meta_description_suggestion":"max 155 characters","issues":[{"issue":"...","evidence":"quote or figure from above","fix":"..."}],"missing_topics":["subtopics a visitor searching for this would expect but the text does not cover"]}` },
