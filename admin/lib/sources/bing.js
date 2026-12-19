@@ -56,8 +56,10 @@ export async function syncBing({ deadline = Date.now() + 50_000 } = {}) {
   let rows = 0;
   rows += await replace(sql, 'bing_site_daily', (traffic || []).map((r) => ({ date: bingDate(r.Date), impressions: r.Impressions ?? 0, clicks: r.Clicks ?? 0 })).filter((r) => r.date),
     ['date', 'impressions', 'clicks'], ['date']);
-  rows += await replace(sql, 'bing_query_stats', (queries || []).map(stat('query')).filter((r) => r.date && r.query), ['date', 'query', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'query']);
-  rows += await replace(sql, 'bing_page_stats', (pages || []).map(stat('page')).filter((r) => r.date && r.page), ['date', 'page', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'page']);
+  const queryRows = (queries || []).map(stat('query')).filter((r) => r.date && r.query);
+  const pageRows = (pages || []).map(stat('page')).filter((r) => r.date && r.page);
+  rows += await replace(sql, 'bing_query_stats', queryRows, ['date', 'query', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'query']);
+  rows += await replace(sql, 'bing_page_stats', pageRows, ['date', 'page', 'impressions', 'clicks', 'impr_position', 'click_position'], ['date', 'page']);
   rows += await replace(sql, 'bing_crawl_daily', (crawl || []).map((r) => ({
     date: bingDate(r.Date), crawled: r.CrawledPages ?? null, errors: r.CrawlErrors ?? null, in_index: r.InIndex ?? null, in_links: r.InLinks ?? null,
     code_4xx: r.Code4xx ?? null, code_5xx: r.Code5xx ?? null, blocked_robots: r.BlockedByRobotsTxt ?? null,
@@ -81,5 +83,7 @@ export async function syncBing({ deadline = Date.now() + 50_000 } = {}) {
     rows += links.length;
   }
   const dates = (traffic || []).map((r) => bingDate(r.Date)).filter(Boolean).sort();
-  return { rows, detail: `${dates[0] || '?'} to ${dates.at(-1) || '?'} · ${(queries || []).length} query rows, ${links.length} linked pages` };
+  // Say what was stored (not just received), with the weekly rows' own dates, so a gap is visible on Integrations.
+  const span = (list) => { const d = list.map((r) => r.date).sort(); return d.length ? ` (weeks ${d[0]} to ${d.at(-1)})` : ''; };
+  return { rows, detail: `${dates[0] || '?'} to ${dates.at(-1) || '?'} · ${queryRows.length} of ${(queries || []).length} search rows stored${span(queryRows)}, ${pageRows.length} of ${(pages || []).length} page rows stored${span(pageRows)}, ${links.length} linked pages` };
 }
