@@ -42,7 +42,7 @@ const corePosts: BlogPost[] = [
     image: '/blog/devops-interview-questions-2026.jpg',
     related: { label: 'Book a DevOps mock interview', path: '/devops-mock-interview' },
     sources: [
-      { label: 'Kubernetes docs: Liveness, Readiness and Startup Probes', url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/' },
+      { label: 'Kubernetes docs: Liveness, Readiness and Startup Probes', url: 'https://kubernetes.io/docs/concepts/workloads/pods/probes/' },
       { label: 'Kubernetes docs: Resource Management for Pods and Containers', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/' },
       { label: 'Terraform docs: S3 backend (state locking)', url: 'https://developer.hashicorp.com/terraform/language/backend/s3' },
       { label: 'Google SRE book: Monitoring Distributed Systems (the four golden signals)', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' },
