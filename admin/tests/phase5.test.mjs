@@ -95,6 +95,13 @@ test('keyword groups: visible rules, real totals, per country', async () => {
   assert.deepEqual(groupsOf('remote devops jobs'), ['devops', 'remote-devops']);
   assert.deepEqual(groupsOf('az-400 exam'), ['azure', 'training']);
   assert.ok(!groupsOf('devsecops support').includes('devops'));
+  // Found uncategorised in live data (19 Dec 2026).
+  assert.deepEqual(groupsOf('jenkins error'), ['devops']);
+  assert.deepEqual(groupsOf('hashicorp terraform associate'), ['devops', 'training']);
+  assert.deepEqual(groupsOf('cloud ops engineer'), ['cloud-engineer']);
+  assert.deepEqual(groupsOf('workday support services'), ['career']);
+  const { BRAND } = await import('../lib/keywords.js');
+  assert.ok(BRAND.test('cloudops reviews') && !BRAND.test('cloud ops engineer'));
   const all = (await call('data/keywords?days=28')).body;
   assert.equal(all.groups.length, 14);
   const dev = all.groups.find((g) => g.id === 'devops');
@@ -133,6 +140,18 @@ test('reports: period maths, totals from stored rows, no comparison without data
   assert.equal(r.compared.gsc, true);
   assert.ok(r.search.previous.clicks > 0);
   assert.equal(r.topQueries[0].prev_impressions != null, true);
+  // Current week: data stops before Sunday, so the previous week is cut to the same number of days.
+  // (Early in a week Search Console has no data for it yet; then use the month, which always has some.)
+  let cw = def.report;
+  if (!cw.coverage.gsc.has) cw = (await call('data/report?type=month')).body.report;
+  if (!cw.coverage.gsc.has || cw.coverage.gsc.from !== cw.start) cw = (await call(`data/report?type=week&start=${def.periods[1].start}`)).body.report;
+  assert.equal(cw.prevRange.gsc.cut, cw.coverage.gsc.to < cw.end);
+  const days = (Date.parse(cw.coverage.gsc.to) - Date.parse(cw.start)) / 864e5 + 1;
+  if (cw.prevRange.gsc.cut) assert.equal(cw.prevRange.gsc.days, days);
+  const [pc] = await sql`SELECT sum(clicks)::int AS c FROM gsc_site_daily WHERE date BETWEEN ${cw.prevRange.gsc.start} AND ${cw.prevRange.gsc.end}`;
+  assert.equal(cw.search.previous.clicks, pc.c, 'previous = same number of days');
+  assert.equal(cw.search.previous.days, cw.prevRange.gsc.days);
+  assert.equal(r.prevRange.gsc.cut, false, 'a full past week compares with the full week before');
   const q = (await call('data/report?type=quarter')).body.report;
   assert.equal(q.compared.gsc, false, 'no Search Console data for the previous quarter');
   assert.equal(q.search.previous, null, 'missing comparison is null, not zero');

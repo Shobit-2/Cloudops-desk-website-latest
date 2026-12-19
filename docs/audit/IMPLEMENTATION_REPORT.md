@@ -774,3 +774,23 @@ One test was added (56 pass).
   - Both new tables backfill on their first run.
 - **Tests:** 62 pass (6 new in `tests/phase5.test.mjs`). Each one checks figures against the stored rows: breakdowns add up to the daily totals, funnel dates match in both sources, group totals match their searches, report totals match, and comparisons are null without data.
 - **Browser check** on the preview server (desktop and 390 px): Traffic breakdowns and funnel, Keywords with the country and group in the address, Reports for each type and period, and the print layout. Fixed during the check: panels in two-column grids overflowing on mobile.
+
+### SEO Command Center: fixes from live testing after Phase 5 (19 Dec 2026)
+
+Ran Search Console and Analytics syncs on the live app ("Sync now"; both ok), then checked every Phase 5 endpoint (all 200, 130–250 ms).
+
+- **Checks that passed:**
+  - Channel, country, device and landing-page breakdowns each add up to Traffic's 78 sessions and 9 leads.
+  - Lead method and service are registered in GA and add up to 9 leads.
+  - The funnel is marked partial because data starts 6 Dec.
+- **Fixed: reports compared unequal periods.** The current week had 4 days of Search Console data but was compared with the full previous week (−43% clicks). When a source's data ends before the period does (period in progress, or Search Console's delay), the previous period is now cut to the same number of days. The page says so.
+- **Fixed: keyword rules missed real searches.** Live searches left in "Not in any group" were matched to groups. DevOps now includes tools (Jenkins, Terraform, Docker, Ansible, CI/CD…), plus the matching changes:
+
+  | Rule | Now matches |
+  |---|---|
+  | Cloud Engineer | "cloud ops engineer", "cloud infrastructure" |
+  | Career | "workday … support" and similar |
+  | Training | "terraform associate" and similar |
+  | Brand | "cloudops reviews" |
+
+- **Tests:** 62 pass; both fixes are covered.

@@ -6,22 +6,22 @@ import { window } from './queries.js';
 
 // A search can match more than one group (e.g. "aws devops job support"), so group totals must not be added up.
 export const KEYWORD_GROUPS = [
-  ['devops', 'DevOps Jobs', /\bdev ?ops\b/],
+  ['devops', 'DevOps Jobs', /\bdev ?ops\b|\b(jenkins|terraform|ansible|docker|ci\/?cd|gitlab|github actions|argo ?cd|prometheus|grafana)\b/],
   ['remote-devops', 'Remote DevOps Jobs', /\bdev ?ops\b.*\b(remote|work from home|wfh)\b|\b(remote|work from home|wfh)\b.*\bdev ?ops\b/],
   ['aws', 'AWS Jobs', /\baws\b|amazon web services/],
   ['azure', 'Azure Jobs', /\bazure\b|\baz-? ?\d{3}\b/],
   ['kubernetes', 'Kubernetes Jobs', /kubernetes|\bk8s\b|\b(eks|aks|gke|helm|openshift)\b/],
-  ['cloud-engineer', 'Cloud Engineer Jobs', /\bcloud (engineer|architect|admin|administrator|support|jobs?)\b|\bgcp\b|google cloud/],
+  ['cloud-engineer', 'Cloud Engineer Jobs', /\bcloud ?(ops )?(engineer|engineering|architect|admin|administrator|infrastructure|support|jobs?)\b|\bgcp\b|google cloud/],
   ['sre', 'SRE Jobs', /\bsre\b|site reliability/],
   ['devsecops', 'DevSecOps Jobs', /devsecops|dev sec ops/],
   ['data-engineer', 'Data Engineer Jobs', /data engineer|\bpyspark\b|\bspark\b|snowflake|databricks|airflow|\betl\b|\bkafka\b/],
   ['dataops', 'DataOps Jobs', /\bdata ?ops\b/],
-  ['career', 'IT Career Support', /job support|on[- ]?job|proxy|career|mentor|job application|\bjobs? assist/],
+  ['career', 'IT Career Support', /job support|on[- ]?job|proxy|career|mentor|job application|\bjobs? assist|\b(workday|sap|servicenow|salesforce|oracle|selenium)\b.*\bsupport\b/],
   ['resume-interview', 'Resume and Interview Preparation', /resume|\bcv\b|interview|linkedin/],
-  ['training', 'DevOps Training', /(training|course|class(es)?|bootcamp|tutorial|certification|certified|\bexam\b)/],
-  ['consulting', 'Cloud Consulting', /consult|managed services?|outsourc|cloud (services|company|provider)/],
+  ['training', 'DevOps Training', /(training|course|class(es)?|bootcamp|tutorial|certification|certified|\bexam\b|\b(terraform|hashicorp|aws|azure|google cloud|kubernetes) associate\b)/],
+  ['consulting', 'Cloud Consulting', /consult|managed services?|outsourc|cloud (services|company|provider)|engineering services/],
 ].map(([id, name, re]) => ({ id, name, re }));
-export const BRAND = /cloud ?ops ?desk/;
+export const BRAND = /cloud ?ops ?desk|\bcloudops (reviews?|login|contact|website)\b/;
 const OPERATOR = /[":]|(^|\s)-[a-z]/;
 
 export const groupsOf = (q) => KEYWORD_GROUPS.filter((g) => g.re.test(q)).map((g) => g.id);

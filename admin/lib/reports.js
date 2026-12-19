@@ -62,6 +62,18 @@ export async function buildReport(type, start) {
   const cov = { gsc: cover(b.gsc, start, end), ga: cover(b.ga, start, end) };
   // The previous period is compared only if the source covers all of it.
   const prevOk = { gsc: Boolean(b.gsc && b.gsc.first <= prevStart), ga: Boolean(b.ga && b.ga.first <= prevStart) };
+  // Like for like: when a source's data stops before the period ends (period in progress, or Search Console's 2–3 day
+  // delay), the previous period is cut to the same number of days from its start. Otherwise 4 days would be compared
+  // with 7 and every figure would look like a drop.
+  const daysBetween = (a, z) => Math.round((Date.parse(z) - Date.parse(a)) / 864e5);
+  const prevRange = {};
+  for (const k of ['gsc', 'ga']) {
+    const c = cov[k];
+    const cut = c.has && c.from === start && c.to < end;
+    const pe = cut ? addDays(prevStart, daysBetween(start, c.to)) : prevEnd;
+    prevRange[k] = { start: prevStart, end: pe < prevEnd ? pe : prevEnd, days: daysBetween(prevStart, pe < prevEnd ? pe : prevEnd) + 1, cut };
+  }
+  const pr = prevRange;
 
   const gscTotals = (a, z) => sql`SELECT sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
     sum(position * impressions) / nullif(sum(impressions), 0) AS position, count(*)::int AS days FROM gsc_site_daily WHERE date BETWEEN ${a} AND ${z}`;
@@ -76,11 +88,11 @@ export async function buildReport(type, start) {
   const endTs = addDays(end, 1);
 
   const [gCur, gPrev, aCur, aPrev, qCur, qPrev, pCur, pPrev, chCur, chPrev, tasks, content, idx, audit, [crawled]] = await Promise.all([
-    gscTotals(start, end), prevOk.gsc ? gscTotals(prevStart, prevEnd) : [null],
-    gaTotals(start, end), prevOk.ga ? gaTotals(prevStart, prevEnd) : [null],
-    top('gsc_query_daily', 'query', start, end), prevOk.gsc ? top('gsc_query_daily', 'query', prevStart, prevEnd, false) : [],
-    top('gsc_page_daily', 'page', start, end), prevOk.gsc ? top('gsc_page_daily', 'page', prevStart, prevEnd, false) : [],
-    channels(start, end), prevOk.ga ? channels(prevStart, prevEnd) : [],
+    gscTotals(start, end), prevOk.gsc ? gscTotals(pr.gsc.start, pr.gsc.end) : [null],
+    gaTotals(start, end), prevOk.ga ? gaTotals(pr.ga.start, pr.ga.end) : [null],
+    top('gsc_query_daily', 'query', start, end), prevOk.gsc ? top('gsc_query_daily', 'query', pr.gsc.start, pr.gsc.end, false) : [],
+    top('gsc_page_daily', 'page', start, end), prevOk.gsc ? top('gsc_page_daily', 'page', pr.gsc.start, pr.gsc.end, false) : [],
+    channels(start, end), prevOk.ga ? channels(pr.ga.start, pr.ga.end) : [],
     sql`SELECT
       count(*) FILTER (WHERE created_at >= ${start} AND created_at < ${endTs})::int AS created,
       count(*) FILTER (WHERE status = 'done' AND completed_at >= ${start} AND completed_at < ${endTs})::int AS completed,
@@ -101,7 +113,7 @@ export async function buildReport(type, start) {
   const searchPrev = gPrev[0] ? { ...gPrev[0], position: num(gPrev[0].position) } : null;
   return {
     type, start, end, label: label(type, start, end), prevStart, prevEnd, label_prev: label(type, prevStart, prevEnd),
-    coverage: cov, compared: prevOk,
+    coverage: cov, compared: prevOk, prevRange,
     search: searchCur && { current: searchCur, previous: searchPrev },
     traffic: cov.ga.has ? { current: aCur[0], previous: aPrev[0] } : null,
     topQueries: cov.gsc.has ? withPrev(qCur, qPrev, prevOk.gsc, ['clicks', 'impressions', 'position']).slice(0, 20) : null,
