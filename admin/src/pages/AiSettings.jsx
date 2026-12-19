@@ -14,6 +14,7 @@ function billingPill(p) {
 function statusPill(p) {
   if (!p.connected) return <span className="pill neutral">{p.baseConfigured ? 'Not connected' : 'Needs OLLAMA_BASE_URL'}</span>;
   if (p.cooldownUntil) return <span className="pill warn">Rate limited until {dateTime(p.cooldownUntil)}</span>;
+  if (p.modelCooldowns?.length) return <span className="pill warn" title="Only these models are paused; other models of this provider are still used.">{p.modelCooldowns.map((c) => `${c.model} rate limited until ${dateTime(c.until)}`).join('; ')}</span>;
   if (p.lastTest && !p.lastTest.ok) return <span className="pill bad">Last test failed</span>;
   if (p.lastTest?.ok) return <span className="pill good">Connected</span>;
   return <span className="pill brand">Key set, not tested</span>;

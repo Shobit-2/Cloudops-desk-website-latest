@@ -14,6 +14,7 @@ export default function AiUsage() {
   const tokens = data.byProvider.reduce((a, p) => a + (p.prompt_tokens || 0) + (p.completion_tokens || 0), 0);
   const paidCost = data.byProvider.filter((p) => p.paid).reduce((a, p) => a + (p.cost_usd || 0), 0);
   const limited = data.byProvider.reduce((a, p) => a + p.rate_limited, 0);
+  const estimated = data.byProvider.reduce((a, p) => a + (p.estimated_usd || 0), 0);
   return (
     <>
       <Refreshing loading={loading} error={refreshError} onRetry={reload} />
@@ -23,7 +24,7 @@ export default function AiUsage() {
       <div className="grid kpis">
         <Kpi label="Answers" value={num(ok)} tip="Successful AI requests. Saved answers shown again are not counted." />
         <Kpi label="Tokens" value={num(tokens)} tip="Input plus output tokens, as reported by each provider." />
-        <Kpi label="Paid spend (estimated)" value={usd(paidCost)} tip="From token counts and prices. Free-tier calls count as $0." />
+        <Kpi label="Paid spend" value={usd(paidCost)} source={estimated > 0 ? <span className="pill warn">{usd(estimated)} estimated</span> : null} tip="From the provider's reported cost or token counts and prices. When a paid call returned no usage data, failed with a server error or timed out (it may still be billed), its estimated maximum cost is counted and marked estimated. Free-tier calls count as $0." />
         <Kpi label="Rate-limit hits" value={num(limited)} tip="Requests refused with HTTP 429. The provider is skipped until its limit resets." />
         <Kpi label="Answers kept for reuse" value={num(data.cacheEntries)} tip="Answers stored for 24 hours. Asking the same thing again within that time shows the stored answer at no cost." />
       </div>
@@ -37,7 +38,7 @@ export default function AiUsage() {
             { key: 'errors', label: 'Errors', num: true },
             { key: 'skipped', label: 'Skipped', num: true, tip: 'Paid model not allowed, no price, or budget reached.' },
             { key: 'tokens', label: 'Tokens', num: true, sortValue: (p) => (p.prompt_tokens || 0) + (p.completion_tokens || 0), render: (p) => num((p.prompt_tokens || 0) + (p.completion_tokens || 0)) },
-            { key: 'cost_usd', label: 'Cost', num: true, render: (p) => (p.cost_unknown ? `${usd(p.cost_usd)} + ${p.cost_unknown} unpriced` : usd(p.cost_usd)) },
+            { key: 'cost_usd', label: 'Cost', num: true, render: (p) => <>{usd(p.cost_usd)}{p.cost_estimated > 0 && <> <span className="pill warn" title={`${p.cost_estimated} call(s) without real usage data: ${usd(p.estimated_usd)} is an estimate.`}>estimated</span></>}{p.cost_unknown ? ` + ${p.cost_unknown} unpriced` : ''}{p.in_progress ? ` (${p.in_progress} in progress)` : ''}</> },
             { key: 'avg_latency_ms', label: 'Avg time', num: true, render: (p) => (p.avg_latency_ms == null ? '–' : `${(p.avg_latency_ms / 1000).toFixed(1)} s`) },
           ]} /> : <Empty title="No AI requests yet" />}
         </Panel>
@@ -49,7 +50,7 @@ export default function AiUsage() {
             { key: 'task', label: 'Job' },
             { key: 'provider', label: 'Provider', render: (e) => `${e.provider} · ${e.model}` },
             { key: 'status', label: 'Result', render: (e) => <span className={`pill ${e.status === 'rate_limited' ? 'warn' : e.status === 'skipped' ? 'neutral' : 'bad'}`}>{e.status.replace('_', ' ')}{e.http_status ? ` ${e.http_status}` : ''}</span> },
-            { key: 'detail', label: 'Detail', wrap: true },
+            { key: 'detail', label: 'Detail', wrap: true, render: (e) => <>{e.detail}{e.cost_estimated && <> <span className="pill warn">estimated cost {usd(e.cost_usd)}</span></>}</> },
           ]} /> : <Empty title="No errors" />}
         </Panel>
       </div>

@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -79,7 +79,8 @@ function aiMock(url, opt) {
   if (u.pathname.endsWith('/chat/completions')) {
     const body = JSON.parse(opt.body);
     mockState.aiCalls.push({ provider, model: body.model, auth, messages: body.messages });
-    if (mode === '429') return Response.json({ error: { message: 'Rate limit reached for requests' } }, { status: 429, headers: { 'retry-after': '30', 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '0' } });
+    const mode = mockState.ai[`${provider}:${body.model}`] || mockState.ai[provider] || 'ok'; // per-model override
+    if (mode === '429') return Response.json({ error: { message: mockState.aiError || 'Rate limit reached for requests' } }, { status: 429, headers: { 'retry-after': '30', 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '0' } });
     if (mode === '500') return Response.json({ error: { message: 'upstream error' } }, { status: 500 });
     const last = body.messages[body.messages.length - 1].content;
     let content = `Answer from ${provider}.`;
@@ -91,8 +92,10 @@ function aiMock(url, opt) {
     }
     if (/Group these searches/.test(last)) content = '{"groups":[{"topic":"DevOps support","intent":"commercial","queries":["devops job support","invented query"],"target_page":"/job-support","note":"n"}]}';
     if (/Review this page/.test(last)) content = '{"summary":"ok","title_suggestion":"T","meta_description_suggestion":"M","issues":[],"missing_topics":[]}';
+    if (mockState.aiContent) { const c = mockState.aiContent(provider, body); if (c != null) content = c; }
     const headers = provider === 'groq' ? { 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '99', 'x-ratelimit-remaining-tokens': '7900' } : {};
-    return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 1000, completion_tokens: 200, ...(provider === 'openrouter' ? { cost: 0 } : {}) } }, { headers });
+    const reply = () => Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }], ...(mockState.aiNoUsage ? {} : { usage: { prompt_tokens: 1000, completion_tokens: 200, ...(provider === 'openrouter' ? { cost: 0 } : {}) } }) }, { headers });
+    return mockState.aiDelayMs ? new Promise((ok) => setTimeout(() => ok(reply()), mockState.aiDelayMs)) : reply();
   }
   return Response.json({ error: { message: 'not mocked' } }, { status: 404 });
 }

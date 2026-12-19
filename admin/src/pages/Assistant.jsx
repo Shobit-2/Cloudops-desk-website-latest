@@ -101,7 +101,7 @@ function Recommendations() {
           <p className="note">{r.recommendations.length} recommendation{r.recommendations.length === 1 ? '' : 's'} from {r.facts} stored figures{r.dropped ? `; ${r.dropped} dropped because they cited no valid figure` : ''}.</p>
           {r.recommendations.length ? <ul className="attn">{r.recommendations.map((x) => <Rec key={x.key} x={x} />)}</ul>
             : <Empty title="No recommendation was backed by the data">Try "Ask again", or another provider in AI providers.</Empty>}
-        </> : <><p className="note warn">The AI's answer could not be read as recommendations; shown as text, unchecked.</p><pre className="ai-text">{r.raw}</pre></>}
+        </> : <><p className="note warn" role="status">{r.message || "Could not read the AI's answer as recommendations. It is shown below as plain text, unchecked."}</p><pre className="ai-text">{txt(r.raw)}</pre></>}
       </>}
     </Panel>
   );
@@ -124,7 +124,7 @@ function Keywords() {
           { key: 'impressions', label: 'Impressions', num: true, render: (g) => num(g.impressions), tip: 'Sum from Search Console for the searches in this group.' },
           { key: 'clicks', label: 'Clicks', num: true, render: (g) => num(g.clicks) },
           { key: 'target_page', label: 'Page to rank', wrap: true, render: (g) => txt(g.target_page) || '–' },
-        ]} /> : <pre className="ai-text panel-b">{r.raw}</pre>}
+        ]} /> : <div className="panel-b"><p className="note warn" role="status">{r.message || "Could not read the AI's answer. It is shown below as plain text, unchecked."}</p><pre className="ai-text">{txt(r.raw)}</pre></div>}
       </>}
     </Panel>
   );
@@ -161,9 +161,26 @@ function Content() {
         </dl>
         {Array.isArray(a?.issues) && a.issues.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Issues</h4><ul className="attn">{a.issues.map((x, i) => <li key={i}><div className="t"><b>{txt(x.issue)}</b><div className="note"><b>Evidence:</b> {txt(x.evidence)}</div><div className="note"><b>Fix:</b> {txt(x.fix)}</div></div></li>)}</ul></>}
         {Array.isArray(a?.missing_topics) && a.missing_topics.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Topics a visitor may expect</h4><ul>{a.missing_topics.map((m, i) => <li key={i}>{txt(m)}</li>)}</ul></>}
-        {!a && <pre className="ai-text">{r.raw}</pre>}
+        {!a && <><p className="note warn" role="status">{r.message || "Could not read the AI's answer. It is shown below as plain text, unchecked."}</p><pre className="ai-text">{txt(r.raw)}</pre></>}
       </>}
     </Panel>
+  );
+}
+
+// Warnings from the server's checks of a chat answer (audit AI-08): numbers in no stored figure, figures quoted for
+// the wrong search, and rises or declines claimed without a previous period.
+function AnswerChecks({ c }) {
+  if (!c) return null;
+  const n = c.unverified_numbers || [], m = c.misattributed || [], t = c.trend_claims || [];
+  return (
+    <div className="answer-checks">
+      <span className="pill neutral">AI suggestion: check before acting</span>
+      {n.length > 0 && <span className="pill warn" title="These numbers are not in any stored figure: the AI may have made them up.">unverified: {n.join(', ')}</span>}
+      {m.map((x, i) => <div key={`m${i}`} className="note" style={{ color: 'var(--bad)' }}>Figure mismatch: {x.detail}</div>)}
+      {t.length > 0 && <div className="note warn">No previous period is stored, so this rise or decline cannot be checked: “{t[0]}”{t.length > 1 ? ` (and ${t.length - 1} more)` : ''}</div>}
+      {c.check_failed && <div className="note warn">The answer could not be checked against the stored figures.</div>}
+      {!n.length && !m.length && !t.length && !c.check_failed && <span className="note"> Every number matches a stored figure.</span>}
+    </div>
   );
 }
 
@@ -180,9 +197,9 @@ function Chat() {
     const id = ++reqId.current;
     setMsgs(next); setQ(''); setState({ busy: true, error: null, last: null });
     try {
-      const r = await api('/api/ai/run', { method: 'POST', body: { task: 'chatbot', messages: next } });
+      const r = await api('/api/ai/run', { method: 'POST', body: { task: 'chatbot', messages: next.map(({ role, content }) => ({ role, content })) } });
       if (id !== reqId.current) return;
-      setMsgs([...next, { role: 'assistant', content: txt(r.answer) }]); setState({ busy: false, error: null, last: r });
+      setMsgs([...next, { role: 'assistant', content: txt(r.answer), checks: r.checks || null }]); setState({ busy: false, error: null, last: r });
     } catch (error) {
       if (id !== reqId.current) return;
       // Take the unanswered question back out (two user turns in a row are rejected by some providers) and refill the box.
@@ -192,9 +209,9 @@ function Chat() {
   const reset = () => { reqId.current++; setMsgs([]); setState({ busy: false, error: null, last: null }); };
   return (
     <Panel title="Ask about your SEO data" actions={msgs.length > 0 && <button className="btn small" onClick={reset}>New chat</button>}>
-      <p className="note" style={{ marginTop: 0 }}>Answers use the site's stored figures. Don't paste client names, contacts or other private details: free AI tiers may keep prompts.</p>
+      <p className="note" style={{ marginTop: 0 }}><b>AI answers are suggestions, not facts.</b> Answers use the site's stored figures; numbers that match no stored figure, figures given to the wrong search, and trends claimed without a previous period are flagged under each answer. Don't paste client names, contacts or other private details: free AI tiers may keep prompts.</p>
       <div className="chat">
-        {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.content}</div>)}
+        {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.content}{m.role === 'assistant' && <AnswerChecks c={m.checks} />}</div>)}
         {state.busy && <div className="bubble assistant"><span className="skel" style={{ display: 'inline-block', width: 120, height: 12 }} /></div>}
       </div>
       <Failure error={state.error} />
