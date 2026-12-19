@@ -3,7 +3,7 @@
 // traced back to real figures. A section whose data is missing or fails says so instead of being left out silently.
 import { plural } from '../text.js';
 import { db } from '../db.js';
-import { indexing, search, traffic } from '../queries.js';
+import { OPP, indexing, search, traffic } from '../queries.js';
 import { trafficMore } from '../trafficMore.js';
 import { contentIdeas, contentInventory } from '../content.js';
 import { keywordGroups } from '../keywords.js';
@@ -36,7 +36,8 @@ export async function buildFacts() {
     for (const pg of s.pages.filter((x) => x.impressions).sort((a, b) => b.impressions - a.impressions).slice(0, 15)) {
       add('Search Console', `Page ${pathOf(pg.key)}: ${plural(pg.impressions, 'impressions')}${prev(pg.prev_impressions)}, ${plural(pg.clicks ?? 0, 'clicks')}, CTR ${pc(pg.ctr)}, position ${r1(pg.position)}.`);
     }
-    for (const q of s.queries.filter((x) => x.position >= 5 && x.position <= 20 && x.impressions >= 10).slice(0, 15)) {
+    for (const q of s.queries.filter((x) => x.position >= OPP.striking.from && x.position <= OPP.striking.to && x.impressions >= OPP.striking.minImpr)
+      .sort((a, b) => b.impressions - a.impressions).slice(0, 15)) {
       add('Search Console', `Search "${q.key}": ${plural(q.impressions, 'impressions')}, ${plural(q.clicks ?? 0, 'clicks')}, position ${r1(q.position)} (positions 5–20: close to page one).`);
     }
   });
