@@ -143,8 +143,8 @@ test('COD-018: a page filter alone uses page totals', async () => {
   const { search } = await import('../lib/queries.js');
   const all = await search(28);
   const home = all.pages.find((p) => p.key === 'https://cloudopsdesk.in/');
-  const f = await search(28, { page: 'cloudopsdesk.in/' });
-  assert.ok(f.current.impressions >= home.impressions, 'not reduced to page x search rows');
+  const f = await search(28, { page: 'https://cloudopsdesk.in/' });
+  assert.equal(f.current.impressions, home.impressions, 'page totals, not page x search rows; "/" is the homepage only (DA-10)');
 });
 
 test('COD-012: a failed or rate-limited check keeps the last good result; quota stops the worker', async () => {

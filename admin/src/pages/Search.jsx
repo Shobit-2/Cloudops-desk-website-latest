@@ -32,7 +32,7 @@ function Filters({ value, onChange, countries, devices }) {
         <option value="">All devices</option>
         {devices.map((d) => <option key={d.key} value={d.key}>{deviceName(d.key)}</option>)}
       </select>
-      <input className="input" aria-label="Page contains" maxLength={200} placeholder="Page contains…" value={text.page} onChange={(e) => setText({ ...text, page: e.target.value })} />
+      <input className="input" aria-label="Page contains" maxLength={200} placeholder="Page path contains…" value={text.page} onChange={(e) => setText({ ...text, page: e.target.value })} />
       <input className="input" aria-label="Search contains" maxLength={200} placeholder="Search contains…" value={text.query} onChange={(e) => setText({ ...text, query: e.target.value })} />
       {active && <button className="btn small" onClick={() => { setText({ page: '', query: '' }); onChange(EMPTY); }}>Clear filters</button>}
       {textOn && <span className="note">Page and search filters use only searches Google reports; country and device filters are cleared.</span>}
@@ -75,7 +75,7 @@ export default function Search({ days, tab: initialTab }) {
       ) : (<>
       <Filters value={f} onChange={setF} countries={data.countries} devices={data.devices} />
       <p className="note" style={{ marginBottom: 12 }}>
-        {filterLabel && <><b>Filtered: {filterLabel}.</b> </>}{c.days != null && c.days < days && <><b>Google has data for {c.days} of these {days} days.</b> </>}{shortDay(w.start)} – {shortDay(w.end)}{w.comparable ? <> compared with {shortDay(w.prevStart)} – {shortDay(w.prevEnd)}</> : <>; <b>no comparison yet</b>: stored data starts {shortDay(w.first)}, so the previous {days} days are not fully covered</>}. Complete days only: Google's data ends 2–3 days ago. Very rare searches are hidden by Google for privacy, so search totals are lower than page totals.
+        {filterLabel && <><b>Filtered: {filterLabel}.</b> </>}{c.days != null && c.days < days && <><b>{data.mode === 'all' ? `Google has data for ${c.days} of these ${days} days.` : `Matching rows on ${c.days} of these ${days} days.`}</b> </>}{shortDay(w.start)} – {shortDay(w.end)}{w.comparable ? <> compared with {shortDay(w.prevStart)} – {shortDay(w.prevEnd)}</> : <>; <b>no comparison yet</b>: stored data starts {shortDay(w.first)}, so the previous {days} days are not fully covered{days === 365 && ' (a 12-month comparison needs two full years of stored Search Console data)'}</>}. Complete days only: Google's data ends 2–3 days ago. Very rare searches are hidden by Google for privacy, so search totals are lower than page totals.{data.basis?.totals === 'page × search' && <> <b>With both a page and a search filter, totals add up page × search rows: a search that showed two of your pages counts twice.</b></>}
       </p>
       </>)}
       <div className="grid kpis">
@@ -105,11 +105,11 @@ export default function Search({ days, tab: initialTab }) {
         <p className="note" style={{ marginTop: 16 }}>Page and search tables are not split by country or device. Clear the country and device filters to see them, or filter by page or search instead.</p>
       ) : (
       <div style={{ marginTop: 16 }}>
-        <Panel pad={false} title={tab === 'pages' ? 'Pages' : 'Searches'} actions={
+        <Panel pad={false} title={tab === 'pages' && data.basis?.pages === 'page × search' ? 'Pages (page-level: one count per page shown)' : tab === 'pages' ? 'Pages' : 'Searches'} actions={
           <TabList label="Table" items={[{ id: 'pages', label: 'Pages' }, { id: 'queries', label: 'Searches' }]} value={tab} onChange={(k) => { setTab(k); setHashParams({ tab: k }); }} />}>
           <Table key={tab} rows={rows} csvName={`gsc-${tab}-${days}d`} searchKeys={['key']} initialSort={{ key: 'impressions', dir: 'desc' }}
             columns={tab === 'pages'
-              ? metricCols('Page', (r) => <a href={r.key} target="_blank" rel="noopener noreferrer">{path(r.key)}</a>)
+              ? metricCols('Page', (r) => <><a href={r.key} target="_blank" rel="noopener noreferrer">{path(r.key)}</a>{r.variants?.length > 1 && <span className="note" title={r.variants.join('\n')}> ({r.variants.length} URL variants added up)</span>}</>)
               : metricCols('Search', (r) => r.key, (r) => <a className="btn small" href={`https://www.google.com/search?q=${encodeURIComponent(r.key)}`} target="_blank" rel="noopener noreferrer">Google it</a>)} />
         </Panel>
       </div>)}

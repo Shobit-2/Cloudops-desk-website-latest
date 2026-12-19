@@ -87,7 +87,7 @@ test('search filters: country/device use the breakdown, page/search text use pag
   assert.equal(indMobile.current.impressions, 28 * 50);
   assert.equal(ind.countries[0].key, 'ind'); assert.equal(ind.devices.find((d) => d.key === 'DESKTOP').impressions, 28 * 50);
   const cloud = await q('&query=cloud%20job');
-  assert.equal(cloud.mode, 'text'); assert.equal(cloud.current.impressions, 28 * 3); assert.equal(cloud.pages.length, 2); assert.equal(cloud.queries.length, 1);
+  assert.equal(cloud.mode, 'text'); assert.equal(cloud.current.impressions, 28 * 60, 'a search filter alone reads search totals (audit DA-02)'); assert.equal(cloud.basis.totals, 'search'); assert.equal(cloud.pages.length, 2); assert.equal(cloud.queries.length, 1);
   const pageOnly = await q('&page=/job-support');
   assert.deepEqual(pageOnly.queries.map((x) => x.key).sort(), ['cloud job support', 'devops job support']);
   assert.equal((await q('&query=100%25')).current.impressions, null, 'LIKE wildcards are matched literally; no rows means no data, not zero');

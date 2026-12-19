@@ -23,7 +23,7 @@ function Funnel({ f, days }) {
   return (
     <>
       <p className="note" style={{ marginTop: 0 }}>
-        {shortDay(f.start)} – {shortDay(f.end)}: the same {days} days in both sources (up to the last day both have).
+        {shortDay(f.start)} – {shortDay(f.end)}: the same {days} calendar dates in both sources (up to the last date both have). Each source counts its own days: Search Console in US Pacific time, Analytics in India time, so the days are about 13 hours apart.
         {!f.complete && <> <b>Partial:</b> Search Console data starts {shortDay(f.gscFirst)} and Analytics {shortDay(f.gaFirst)}, so the first days are missing from one source.</>}
       </p>
       <ol className="funnel">

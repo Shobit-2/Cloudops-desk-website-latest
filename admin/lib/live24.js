@@ -147,11 +147,17 @@ export async function traffic24() {
   const pageMap = new Map();
   for (const r of pages.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, leads: 0 }; p.views += r.m[0]; pageMap.set(r.keys[1], p); }
   for (const r of pageLeads.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, leads: 0 }; p.leads += r.m[0]; pageMap.set(r.keys[1], p); }
+  // Sessions per platform come from hour x source rows: a visit that spans two hours, or changes source, counts in
+  // each, so their sum can exceed the total (audit DA-09: 7 vs 5 live). GA cannot de-duplicate across rows, so the
+  // page states it instead of showing a sum that looks wrong.
+  const current = totals(w.inCur);
+  const platforms = [...byPlatform.values()].map((p) => ({ ...p, sources: [...p.sources] })).sort((a, b) => b.sessions - a.sessions);
+  const platformSessions = platforms.reduce((a, p) => a + p.sessions, 0);
   return {
     hourly: true, timeZone: base.tz,
     window: { start: iso(w.start), end: iso(w.end - HOUR), prevStart: iso(w.prevStart), prevEnd: iso(w.start - HOUR) },
-    current: totals(w.inCur), previous: totals(w.inPrev), series,
-    platforms: [...byPlatform.values()].map((p) => ({ ...p, sources: [...p.sources] })).sort((a, b) => b.sessions - a.sessions),
+    current, previous: totals(w.inPrev), series,
+    platforms, platformSessions, platformsExceedTotal: platformSessions > current.sessions,
     pages: [...pageMap.values()].sort((a, b) => b.views - a.views).slice(0, 200), syncedAt: new Date().toISOString(),
   };
 }
