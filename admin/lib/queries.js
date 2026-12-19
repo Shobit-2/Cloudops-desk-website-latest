@@ -318,7 +318,8 @@ export async function indexing() {
   for (const p of pages) {
     const r = byUrl.get(p.url) || { url: p.url, in_sitemap: p.in_sitemap };
     r.http_status = p.status; r.redirect_to = p.redirect_to; r.page_canonical = p.canonical;
-    r.noindex = googleNoindex(p.robots, p.x_robots); // robots "none" and crawler-scoped X-Robots-Tag (audit CR-07) r.crawled_at = p.checked_at;
+    r.noindex = googleNoindex(p.robots, p.x_robots); // robots "none" and crawler-scoped X-Robots-Tag (audit CR-07)
+    r.crawled_at = p.checked_at;
     byUrl.set(p.url, r);
   }
   return { urls: [...byUrl.values()], inspected: rows.length, siteUrl: process.env.GSC_SITE_URL || null };

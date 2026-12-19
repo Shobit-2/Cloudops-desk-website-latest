@@ -19,7 +19,7 @@ const INFO = {
   },
   inspection: {
     needs: 'Same as Search Console.',
-    freshness: 'Daily, least recently checked URLs first (quota 2,000/day). Single URLs can be re-checked on demand.',
+    freshness: 'Every sitemap URL daily at about 04:30 UTC (new URLs first, then failed checks, then the oldest), with a catch-up run at 05:30 UTC for any not reached. Quota 2,000/day. Sync now runs a full pass; single URLs can be re-checked on demand.',
     gives: "Google's index status, coverage reason, last crawl and chosen canonical for each sitemap URL.",
   },
   crawl: {

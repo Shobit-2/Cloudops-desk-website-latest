@@ -55,11 +55,15 @@ test('writes need the CSRF token and same origin', async () => {
   assert.equal(ok.status, 200); assert.equal(ok.body.results[0].status, 'ok');
 });
 
-test('cron needs the secret and syncs every source', async () => {
+test('cron needs the secret and syncs every data source; URL Inspection has its own cron', async () => {
   assert.equal((await call('cron/sync', 'GET', { origin: null })).status, 401);
   const r = await call('cron/sync', 'GET', { origin: null, headers: { authorization: 'Bearer cron-secret' } });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['gsc:ok', 'ga:ok', 'bing:skipped', 'devto:ok', 'inspection:ok'], JSON.stringify(r.body)); // bing: no key in tests
+  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['gsc:ok', 'ga:ok', 'bing:skipped', 'devto:ok'], JSON.stringify(r.body)); // bing: no key in tests
+  assert.equal((await call('cron/inspection', 'GET', { origin: null })).status, 401);
+  const i = await call('cron/inspection', 'GET', { origin: null, headers: { authorization: 'Bearer cron-secret' } });
+  assert.deepEqual(i.body.results.map((x) => `${x.source}:${x.status}`), ['inspection:ok'], JSON.stringify(i.body));
+  assert.equal((await call('cron/inspection-catch-up', 'GET', { origin: null, headers: { authorization: 'Bearer cron-secret' } })).status, 200);
 });
 
 test('re-running a sync over the same days succeeds (idempotent)', async () => {
