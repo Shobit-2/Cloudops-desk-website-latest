@@ -67,10 +67,15 @@ const ALL = NAV.flatMap((g) => g.items);
 const PERIODS = [7, 28, 90, 180, 365];
 const HOURLY_PAGES = ['search', 'traffic']; // pages that offer "24 h" (fetched live by the hour)
 
+// nav counts real navigations (hashchange). Pages keep their own filters in the address with replaceState, which
+// fires no hashchange, so a change only arrives here when the address changed from outside: a pasted or bookmarked
+// link, the sidebar link to the page you are on, Back or Forward. The page is then remounted so it reads the new
+// address instead of keeping its old filters (audit UI-01).
+let navCount = 0;
 function parseHash() {
   const [p, q] = (window.location.hash.replace(/^#\/?/, '') || 'overview').split('?');
   const page = ALL.find((i) => i.id === p && !i.soon) ? p : 'overview';
-  return { page, params: new URLSearchParams(q || '') };
+  return { page, params: new URLSearchParams(q || ''), nav: navCount++ };
 }
 
 function Login({ onDone, setup }) {
@@ -106,6 +111,7 @@ export default function App() {
   const [route, setRoute] = useState(parseHash);
   const [days, setDays] = useState(() => Number(localStorage.getItem('cod-days')) || 28);
   const [menu, setMenu] = useState(false);
+  const [logoutErr, setLogoutErr] = useState(null);
 
   // Only a 401 means "signed out"; a server or network failure is shown as such, not as the login form (audit COD-039).
   const check = useCallback(() => api('/api/auth/me').then(
@@ -141,7 +147,14 @@ export default function App() {
   if (!auth.signedIn) return <Login onDone={check} setup={auth.setup} />;
 
   const current = ALL.find((i) => i.id === route.page);
-  const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
+  // Signed out only once the server confirms (or the session is already gone: 401). On any other failure the session
+  // may still be valid, so the user stays signed in and sees why (audit SEC-04).
+  const logout = async () => {
+    setLogoutErr(null);
+    try { await api('/api/auth/logout', { method: 'POST' }); }
+    catch (e) { if (e.status !== 401) { setLogoutErr(`Sign-out failed: ${e.message || 'request failed'}. You are still signed in; try again.`); return; } }
+    setCsrf(null); setAuth({ checked: true, signedIn: false });
+  };
   const showPeriod = !!current?.period; // every page that reads `days` sets period: true in NAV
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
   const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors }[route.page];
@@ -172,10 +185,11 @@ export default function App() {
             </div>
           )}
           {showPeriod && days === 1 && !HOURLY_PAGES.includes(route.page) && <span className="note" role="note">24 h is on Search and Traffic; this page shows 7 days.</span>}
-          <button className="btn small" onClick={logout}>Sign out</button>
+          {logoutErr && <span className="note err" role="alert">{logoutErr}</span>}
+          <button className="btn small" onClick={logout}>{logoutErr ? 'Retry sign out' : 'Sign out'}</button>
         </header>
         <main className="content" ref={mainRef} tabIndex={-1}>
-          <PageBoundary key={route.page}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
+          <PageBoundary key={`${route.page}:${route.nav}`}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
         </main>
       </div>
     </div>

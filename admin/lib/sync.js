@@ -27,6 +27,37 @@ const STALE_RUN_SEC = 120; // longer than the 60 s function limit
 
 export const GROUPS = { data: ['gsc', 'ga', 'bing', 'devto', 'inspection'], audit: ['crawl', 'tasks', 'competitors', 'pagespeed'] }; // tasks right after the crawl: it turns fresh findings into tasks
 
+// Claims a source for one run, atomically (audit COD-008 / SYNC-02): a transaction-scoped advisory lock per source
+// serialises "is it running?" and the insert of the running row, so two callers can never both start it. The running
+// row then marks the source as busy until it finishes (or is reaped after the function time limit).
+// busyIf: other sources whose running row also blocks this claim (a single-URL check waits for the full run).
+export async function claimRun(key, trigger, busyIf = []) {
+  return db().begin(async (tx) => {
+    await tx`SELECT pg_advisory_xact_lock(hashtext(${`sync_runs:${key}`}))`;
+    if (busyIf.length) {
+      const [other] = await tx`SELECT id FROM sync_runs WHERE source = ANY(${busyIf}) AND status = 'running'
+        AND started_at >= now() - make_interval(secs => ${STALE_RUN_SEC}) LIMIT 1`;
+      if (other) return null;
+    }
+    await tx`UPDATE sync_runs SET status = 'error', finished_at = now(), detail = 'Stopped: the function hit its time limit. The next run continues.'
+      WHERE source = ${key} AND status = 'running' AND started_at < now() - make_interval(secs => ${STALE_RUN_SEC})`;
+    const [busy] = await tx`SELECT id FROM sync_runs WHERE source = ${key} AND status = 'running' LIMIT 1`;
+    if (busy) return null;
+    const [{ id }] = await tx`INSERT INTO sync_runs (source, trigger) VALUES (${key}, ${trigger}) RETURNING id`;
+    return id;
+  });
+}
+
+// For on-demand single-page work (re-check one page, re-inspect one URL): holds the same per-source claim as a full
+// sync while fn runs, then removes the marker row so it never counts as the source's last sync.
+// Returns { busy: true } when a sync of that source is already running.
+export async function withSourceLock(key, fn, busyIf = []) {
+  await ensureSchema();
+  const id = await claimRun(key, 'single', busyIf);
+  if (!id) return { busy: true };
+  try { return { busy: false, value: await fn() }; } finally { await db()`DELETE FROM sync_runs WHERE id = ${id}`; }
+}
+
 export async function runSource(key, trigger, deadline) {
   const src = Object.hasOwn(SOURCES, key) && SOURCES[key];
   if (!src) throw new Error(`Unknown source ${key}`);
@@ -40,13 +71,16 @@ export async function runSource(key, trigger, deadline) {
     await sql`INSERT INTO sync_runs (source, trigger, status, finished_at, detail) VALUES (${key}, ${trigger}, 'skipped', now(), 'Not configured')`;
     return { source: key, status: 'skipped' };
   }
-  const [busy] = await sql`SELECT id FROM sync_runs WHERE source = ${key} AND status = 'running' LIMIT 1`;
-  if (busy) return { source: key, status: 'skipped', detail: 'Already running (started by another sync).' };
-  const [{ id }] = await sql`INSERT INTO sync_runs (source, trigger) VALUES (${key}, ${trigger}) RETURNING id`;
+  const id = await claimRun(key, trigger);
+  if (!id) return { source: key, status: 'skipped', detail: 'Already running (started by another sync).' };
   try {
     const r = await src.run({ deadline, trigger });
-    await sql`UPDATE sync_runs SET status = 'ok', finished_at = now(), rows = ${r.rows}, detail = ${r.detail || null} WHERE id = ${id}`;
-    return { source: key, status: 'ok', ...r };
+    // 'warning': the run finished but kept stored data it could not refresh (e.g. an empty answer for days that have
+    // data) or stopped early; it is not reported as a plain success (audit SYNC-01).
+    const status = r.warning ? 'warning' : 'ok';
+    const detail = (r.warning ? `${r.warning}${r.detail ? ` · ${r.detail}` : ''}` : r.detail || null)?.slice(0, 1000) ?? null;
+    await sql`UPDATE sync_runs SET status = ${status}, finished_at = now(), rows = ${r.rows}, detail = ${detail} WHERE id = ${id}`;
+    return { source: key, ...r, status, detail };
   } catch (e) {
     const detail = `${e.kind === 'permission' ? '[permission] ' : ''}${e.message}`.slice(0, 500);
     await sql`UPDATE sync_runs SET status = 'error', finished_at = now(), detail = ${detail} WHERE id = ${id}`;
@@ -58,9 +92,18 @@ export async function runSource(key, trigger, deadline) {
 export async function runAll(trigger, budgetMs = 50_000, keys = GROUPS.data) {
   const deadline = Date.now() + budgetMs;
   const out = [];
+  let prev = null;
   for (const key of keys) {
-    if (Date.now() > deadline - 5000) { out.push({ source: key, status: 'deferred' }); continue; }
+    if (Date.now() > deadline - 5000) {
+      // Recorded, so Integrations shows the source was not run this time instead of it silently missing a day.
+      const detail = `not started: time limit reached after ${prev ? SOURCES[prev].name : 'the previous source'}`;
+      await ensureSchema();
+      await db()`INSERT INTO sync_runs (source, trigger, status, finished_at, detail) VALUES (${key}, ${trigger}, 'skipped', now(), ${detail})`;
+      out.push({ source: key, status: 'skipped', detail });
+      continue;
+    }
     out.push(await runSource(key, trigger, deadline));
+    prev = key;
   }
   await db()`DELETE FROM sync_runs WHERE started_at < now() - interval '90 days'`;
   return out;

@@ -5,47 +5,47 @@ const TechStack: React.FC = () => {
     {
       label: 'Cloud & DevOps',
       techs: [
-        { name: 'AWS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg' },
-        { name: 'Azure', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg' },
-        { name: 'GCP', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/googlecloud/googlecloud-original.svg' },
-        { name: 'Kubernetes', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg' },
-        { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
-        { name: 'Terraform', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg' },
-        { name: 'GitHub Actions', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg' },
-        { name: 'ArgoCD', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/argocd/argocd-original.svg' },
+        { name: 'AWS', icon: '/tech/amazonwebservices-original-wordmark.svg' },
+        { name: 'Azure', icon: '/tech/azure-original.svg' },
+        { name: 'GCP', icon: '/tech/googlecloud-original.svg' },
+        { name: 'Kubernetes', icon: '/tech/kubernetes-plain.svg' },
+        { name: 'Docker', icon: '/tech/docker-original.svg' },
+        { name: 'Terraform', icon: '/tech/terraform-original.svg' },
+        { name: 'GitHub Actions', icon: '/tech/github-original.svg' },
+        { name: 'ArgoCD', icon: '/tech/argocd-original.svg' },
       ]
     },
     {
       label: 'Data & AI',
       techs: [
-        { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-        { name: 'Spark', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachespark/apachespark-original.svg' },
-        { name: 'Kafka', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachekafka/apachekafka-original.svg' },
-        { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
-        { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg' },
-        { name: 'Grafana', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg' },
-        { name: 'Prometheus', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prometheus/prometheus-original.svg' },
-        { name: 'Power BI', icon: 'https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg' },
-        { name: 'Data Engineering', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apacheairflow/apacheairflow-original.svg' },
+        { name: 'Python', icon: '/tech/python-original.svg' },
+        { name: 'Spark', icon: '/tech/apachespark-original.svg' },
+        { name: 'Kafka', icon: '/tech/apachekafka-original.svg' },
+        { name: 'PostgreSQL', icon: '/tech/postgresql-original.svg' },
+        { name: 'MongoDB', icon: '/tech/mongodb-original.svg' },
+        { name: 'Grafana', icon: '/tech/grafana-original.svg' },
+        { name: 'Prometheus', icon: '/tech/prometheus-original.svg' },
+        { name: 'Power BI', icon: '/tech/New_Power_BI_Logo.svg' },
+        { name: 'Data Engineering', icon: '/tech/apacheairflow-original.svg' },
       ]
     },
     {
       label: 'Development',
       techs: [
-        { name: 'Java', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
-        { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
-        { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
-        { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
-        { name: 'Go', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg' },
-        { name: 'Linux', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg' },
+        { name: 'Java', icon: '/tech/java-original.svg' },
+        { name: 'React', icon: '/tech/react-original.svg' },
+        { name: 'Node.js', icon: '/tech/nodejs-original.svg' },
+        { name: 'TypeScript', icon: '/tech/typescript-original.svg' },
+        { name: 'Go', icon: '/tech/go-original.svg' },
+        { name: 'Linux', icon: '/tech/linux-original.svg' },
       ]
     },
     {
       label: 'Enterprise & QA',
       techs: [
-        { name: 'ServiceNow', icon: 'https://companieslogo.com/img/orig/NOW-27b6dced.png' },
-        { name: 'QA Automation', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/selenium/selenium-original.svg' },
-        { name: 'Networking', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ssh/ssh-original-wordmark.svg' },
+        { name: 'ServiceNow', icon: '/tech/servicenow-badge.svg' },
+        { name: 'QA Automation', icon: '/tech/selenium-original.svg' },
+        { name: 'Networking', icon: '/tech/ssh-original-wordmark.svg' },
       ]
     },
   ];

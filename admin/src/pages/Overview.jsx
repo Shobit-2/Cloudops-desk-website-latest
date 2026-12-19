@@ -11,6 +11,7 @@ function attention({ search, traffic, indexing, integrations, audit, tasks }) {
     for (const s of integrations.sources) {
       if (!s.configured) items.push({ level: 'warn', title: `${s.name} is not connected`, detail: s.needs, action: link('#/integrations', 'Integrations') });
       else if (s.lastRun?.status === 'error') items.push({ level: 'bad', title: `${s.name}: last sync failed`, detail: s.lastRun.detail, action: link('#/integrations', 'Integrations') });
+      else if (s.lastRun?.status === 'warning') items.push({ level: 'warn', title: `${s.name}: last sync was partial`, detail: s.lastRun.detail, action: link('#/integrations', 'Integrations') });
     }
   }
   if (audit?.lastRun) {

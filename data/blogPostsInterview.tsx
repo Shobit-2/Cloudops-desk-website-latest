@@ -249,7 +249,7 @@ aws s3api head-object --bucket my-bucket --key reports/q3.csv`}</Code>
     sources: [
       { label: 'Kubernetes docs: cluster components', url: 'https://kubernetes.io/docs/concepts/overview/components/' },
       { label: 'Kubernetes docs: sidecar containers', url: 'https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/' },
-      { label: 'Kubernetes docs: liveness, readiness and startup probes', url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/' },
+      { label: 'Kubernetes docs: liveness, readiness and startup probes', url: 'https://kubernetes.io/docs/concepts/workloads/pods/probes/' },
       { label: 'Kubernetes docs: Pod quality of service classes', url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/' },
       { label: 'Kubernetes blog: Ingress NGINX retirement', url: 'https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/' },
     ],
@@ -1394,7 +1394,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
     sources: [
       { label: 'OpenJDK: JDK 25', url: 'https://openjdk.org/projects/jdk/25/' },
       { label: 'Spring Boot 4.0 release notes', url: 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes' },
-      { label: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457' },
+      { label: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457.html' },
       { label: 'Spring Framework: @MockitoBean', url: 'https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-mockitobean.html' },
       { label: 'Spring Security: CSRF', url: 'https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html' },
     ],

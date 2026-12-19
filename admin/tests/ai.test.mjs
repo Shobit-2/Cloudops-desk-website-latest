@@ -30,7 +30,7 @@ before(async () => {
   await runAll('manual');
 });
 after(async () => { await sql.end(); });
-const reset = async () => { mockState.ai = {}; mockState.aiCalls.length = 0; await sql`DELETE FROM ai_provider_state`; await sql`DELETE FROM ai_cache`; };
+const reset = async () => { mockState.ai = {}; mockState.aiCalls.length = 0; await sql`DELETE FROM ai_provider_state`; await sql`DELETE FROM ai_model_cooldowns`; await sql`DELETE FROM ai_cache`; };
 
 test('AI endpoints need a session', async () => {
   assert.equal((await call('ai/settings', 'GET', { auth: false })).status, 401);
@@ -76,7 +76,10 @@ test('fallback: Groq rate-limited -> Gemini answers; Groq is then skipped during
   assert.deepEqual(r.body.attempts.map((a) => `${a.provider}:${a.status}`), ['groq:rate_limited', 'gemini:ok']);
   assert.equal(mockState.aiCalls.find((c) => c.provider === 'gemini').auth, 'Bearer AIza-dashboard-key-5678');
   const [st] = await sql`SELECT * FROM ai_provider_state WHERE provider = 'groq'`;
-  assert.ok(new Date(st.cooldown_until) > new Date()); assert.equal(st.limits['x-ratelimit-remaining-requests'], '0');
+  // Per-model cooldown (final audit AI-06): the provider row only keeps the limits; the model is paused.
+  assert.equal(st.cooldown_until, null); assert.equal(st.limits['x-ratelimit-remaining-requests'], '0');
+  const [mc] = await sql`SELECT * FROM ai_model_cooldowns WHERE provider = 'groq' AND model = 'openai/gpt-oss-120b'`;
+  assert.ok(new Date(mc.cooldown_until) > new Date());
   mockState.aiCalls.length = 0;
   const again = await call('ai/run', 'POST', { body: { task: 'recommendations', force: true } });
   assert.equal(again.body.attempts[0].status, 'skipped');

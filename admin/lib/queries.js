@@ -2,7 +2,8 @@
 // except GA realtime and the 24 h views. Syncs store complete days only, so periods end on the latest complete day
 // (audit COD-010). A comparison is only made when the previous period is fully covered by stored data (COD-011).
 import { db, ensureSchema } from './db.js';
-import { addDays } from './dates.js';
+import { addDays, today } from './dates.js';
+import { googleNoindex } from './sources/crawl.js';
 
 export const PERIODS = [7, 28, 90, 180, 365];
 // days=1 means "last 24 hours" and is only accepted where a page supports it (fetched live by the hour).
@@ -12,13 +13,35 @@ export const periodFrom = (url, { allow24 = false } = {}) => {
   return PERIODS.includes(d) ? d : 28;
 };
 
-export async function window(table, days) {
-  const [{ min, max }] = await db()`SELECT min(date)::text AS min, max(date)::text AS max FROM ${db()(table)}`;
+// First stored day of the table (and rows) a figure is actually read from (audit DA-08): a breakdown or lead field
+// added later must not be compared using the coverage of an older table.
+export async function firstDate(table, where) {
+  const sql = db();
+  const [{ min }] = await sql`SELECT min(date)::text AS min FROM ${sql(table)} WHERE date <= ${today()} ${where || sql``}`;
+  return min;
+}
+
+// The period ends on the table's latest stored day, never later than today (a future-dated row must not move every
+// window, audit DA-12). The previous period is comparable only when the rows read start before it.
+export async function window(table, days, { where } = {}) {
+  const sql = db();
+  const [{ min, max }] = await sql`SELECT min(date)::text AS min, max(date)::text AS max FROM ${sql(table)}
+    WHERE date <= ${today()} ${where || sql``}`;
   if (!max) return null;
   const end = max;
   const start = addDays(end, -(days - 1));
   const prevStart = addDays(start, -days);
-  return { start, end, prevStart, prevEnd: addDays(start, -1), first: min, comparable: min <= prevStart };
+  const prevEnd = addDays(start, -1);
+  // A day with no stored row is not proof of a gap: Search Console and Analytics return no row for a day with
+  // nothing in it. Lost history from empty sync answers is prevented at the sync instead (audit SYNC-01).
+  const comparable = min <= prevStart;
+  return { start, end, prevStart, prevEnd, first: min, comparable };
+}
+// Comparable only if every table read also starts before the previous period.
+async function alsoCovered(w, tables) {
+  if (!w.comparable) return w;
+  const firsts = await Promise.all([...new Set(tables)].map((t) => firstDate(t)));
+  return { ...w, comparable: firsts.every((f) => f != null && f <= w.prevStart) };
 }
 // Without full history for the previous period, its numbers would make every change look like growth: drop them.
 const NO_PREV = { clicks: null, impressions: null, ctr: null, position: null };
@@ -34,7 +57,6 @@ export function fillDays(rows, w, zero, unknownRatio = []) {
   }
   return out;
 }
-const withoutPrev = (rows) => rows.map((r) => ({ ...r, prev_clicks: null, prev_impressions: null, prev_position: null }));
 
 const n = (v) => (v == null ? null : Number(v));
 
@@ -50,20 +72,58 @@ export function searchFilters(url) {
   return { country, device, page: text('page'), query: text('query') };
 }
 const like = (v) => `%${v.replace(/[\\%_]/g, '\\$&')}%`;
+// The page filter matches the URL path only (audit DA-10): "cloudopsdesk", "https" or "/" must not match every page.
+// A URL typed into the filter ("https://cloudopsdesk.in/x" or "cloudopsdesk.in/x") is reduced to its path, and "/"
+// alone means the homepage.
+const HOST = '^[a-z][a-z0-9+.-]*://[^/]*';
+const pathText = (v) => v.replace(new RegExp(HOST, 'i'), '').replace(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(?=\/)/i, '').replace(/(.)\/+$/, '$1') || '/';
+export const urlPath = (u) => String(u).replace(new RegExp(HOST, 'i'), '').replace(/\/+$/, '') || '/';
+
+// http/https, www and trailing-slash variants of one page are one row (audit DA-10). Figures are added up, positions
+// weighted by impressions; the key is the variant with most impressions and `variants` lists them all.
+export function mergeUrlVariants(rows) {
+  const m = new Map();
+  const acc = (x, r, p) => {
+    const c = r[`${p}clicks`], i = r[`${p}impressions`], pos = r[`${p}position`];
+    if (c == null && i == null) return;
+    x[`${p}clicks`] = (x[`${p}clicks`] ?? 0) + (c ?? 0); x[`${p}impressions`] = (x[`${p}impressions`] ?? 0) + (i ?? 0);
+    if (pos != null && i) { x[`${p}pw`] = (x[`${p}pw`] ?? 0) + Number(pos) * i; x[`${p}pi`] = (x[`${p}pi`] ?? 0) + i; }
+  };
+  for (const r of rows) {
+    const k = urlPath(r.key);
+    const x = m.get(k) || { key: r.key, best: -1, variants: [], clicks: null, impressions: null, prev_clicks: null, prev_impressions: null };
+    const weight = Math.max(r.impressions ?? 0, r.prev_impressions ?? 0);
+    if (weight > x.best) { x.key = r.key; x.best = weight; }
+    x.variants.push(r.key); acc(x, r, ''); acc(x, r, 'prev_'); m.set(k, x);
+  }
+  return [...m.values()].map(({ best, pw, pi, prev_pw: ppw, prev_pi: ppi, ...x }) => ({
+    ...x, ctr: x.impressions ? x.clicks / x.impressions : null,
+    position: pi ? pw / pi : null, prev_position: ppi ? ppw / ppi : null,
+  }));
+}
 
 export async function search(days, f = {}) {
   await ensureSchema();
   const sql = db();
-  const w = await window('gsc_site_daily', days);
+  let w = await window('gsc_site_daily', days);
   if (!w) return { empty: true };
   const textMode = Boolean(f.page || f.query);
   const segMode = !textMode && Boolean(f.country || f.device);
-  // A page filter alone reads page totals: page x search rows leave out searches Google keeps private (audit COD-018).
-  const pageOnly = textMode && !f.query;
-  const table = pageOnly ? 'gsc_page_daily' : textMode ? 'gsc_page_query_daily' : segMode ? 'gsc_segment_daily' : 'gsc_site_daily';
-  const cond = textMode
-    ? sql`${f.page ? sql`AND page ILIKE ${like(f.page)}` : sql``} ${f.query ? sql`AND query ILIKE ${like(f.query)}` : sql``}`
+  // Each filter reads the rows Google counts it by (audit COD-018, DA-02): a page filter alone reads page totals,
+  // a search filter alone reads search totals (one impression per search, not per page shown). Only both together
+  // need page x search rows, where a search shown with two pages counts twice; `basis` says so for the page to label.
+  const table = segMode ? 'gsc_segment_daily' : !textMode ? 'gsc_site_daily'
+    : f.page && f.query ? 'gsc_page_query_daily' : f.page ? 'gsc_page_daily' : 'gsc_query_daily';
+  const pagesTable = f.query ? 'gsc_page_query_daily' : 'gsc_page_daily';
+  const queriesTable = f.page ? 'gsc_page_query_daily' : 'gsc_query_daily';
+  const pagePath = f.page ? pathText(f.page) : null;
+  const pathSql = sql`coalesce(nullif(regexp_replace(page, ${HOST}, '', 'i'), ''), '/')`;
+  const pageCond = !f.page ? sql`` : pagePath === '/' ? sql`AND ${pathSql} = '/'` : sql`AND ${pathSql} ILIKE ${like(pagePath)}`;
+  const queryCond = f.query ? sql`AND query ILIKE ${like(f.query)}` : sql``;
+  const condFor = (t) => sql`${t.includes('page') ? pageCond : sql``} ${t.includes('query') ? queryCond : sql``}`;
+  const cond = textMode ? condFor(table)
     : segMode ? sql`${f.country ? sql`AND country = ${f.country}` : sql``} ${f.device ? sql`AND device = ${f.device}` : sql``}` : sql``;
+  w = await alsoCovered(w, segMode ? [table] : [table, pagesTable, queriesTable]);
   const totals = async (a, b) => {
     const [r] = await sql`SELECT sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(position * impressions) / nullif(sum(impressions), 0) AS position, count(DISTINCT date)::int AS days
@@ -76,8 +136,8 @@ export async function search(days, f = {}) {
     sql`SELECT date::text, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(clicks)::float / nullif(sum(impressions), 0) AS ctr, sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} ${cond} GROUP BY date ORDER BY date`,
-    segMode ? null : grouped(textMode && !pageOnly ? 'gsc_page_query_daily' : 'gsc_page_daily', 'page', w, cond),
-    segMode ? null : grouped(textMode ? 'gsc_page_query_daily' : 'gsc_query_daily', 'query', w, cond),
+    segMode ? null : grouped(pagesTable, 'page', w, condFor(pagesTable)),
+    segMode ? null : grouped(queriesTable, 'query', w, condFor(queriesTable)),
     sql`SELECT country, device, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_segment_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2`,
@@ -88,27 +148,36 @@ export async function search(days, f = {}) {
     m[k].clicks += r.clicks; m[k].impressions += r.impressions; m[k].pw += (r.position ?? 0) * r.impressions; return m;
   }, {})).map(({ pw, ...r }) => ({ ...r, ctr: r.impressions ? r.clicks / r.impressions : null, position: r.impressions ? pw / r.impressions : null }))
     .sort((a, b) => b.impressions - a.impressions);
+  const level = (t) => ({ gsc_site_daily: 'site', gsc_segment_daily: 'segment', gsc_page_daily: 'page', gsc_query_daily: 'search', gsc_page_query_daily: 'page × search' })[t];
   return {
     window: w, filters: f, mode: textMode ? 'text' : segMode ? 'segment' : 'all',
+    basis: { totals: level(table), pages: segMode ? null : level(pagesTable), queries: segMode ? null : level(queriesTable) },
     current, previous: w.comparable ? previous : { ...NO_PREV, days: previous.days },
-    series: fillDays(series, w, ['clicks', 'impressions'], ['ctr', 'position']), pages: pages && !w.comparable ? withoutPrev(pages) : pages, queries: queries && !w.comparable ? withoutPrev(queries) : queries,
+    series: fillDays(series, w, ['clicks', 'impressions'], ['ctr', 'position']),
+    pages: pages && mergeUrlVariants(pages).sort(byImpr(w.comparable)), queries,
     countries: sumBy('country'), devices: sumBy('device'),
     syncedAt: lastSync[0].at,
   };
 }
+// Current impressions first; with a comparison, rows that only existed before ("lost") follow by their old size.
+const byImpr = (cmp) => (a, b) => (cmp ? Math.max(b.impressions ?? 0, b.prev_impressions ?? 0) - Math.max(a.impressions ?? 0, a.prev_impressions ?? 0)
+  : (b.impressions ?? 0) - (a.impressions ?? 0)) || String(a.key).localeCompare(String(b.key));
 
 async function grouped(table, col, w, cond) {
   const sql = db();
   cond ||= sql``;
+  const agg = (a, b) => sql`SELECT ${sql(col)} AS key, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
+    sum(position * impressions) / nullif(sum(impressions), 0) AS position
+    FROM ${sql(table)} WHERE date BETWEEN ${a} AND ${b} ${cond} GROUP BY 1`;
+  // Without a comparable previous period its rows are not read at all: they would show as blank rows that exist only
+  // in the hidden period and would set the order (audit DA-03).
+  if (!w.comparable) {
+    return sql`SELECT key, clicks, impressions, clicks::float / nullif(impressions, 0) AS ctr, position,
+      NULL::int AS prev_clicks, NULL::int AS prev_impressions, NULL::float AS prev_position
+      FROM (${agg(w.start, w.end)}) cur ORDER BY impressions DESC, key LIMIT 2000`;
+  }
   return sql`
-    WITH cur AS (
-      SELECT ${sql(col)} AS key, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
-        sum(position * impressions) / nullif(sum(impressions), 0) AS position
-      FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} ${cond} GROUP BY 1),
-    prev AS (
-      SELECT ${sql(col)} AS key, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
-        sum(position * impressions) / nullif(sum(impressions), 0) AS position
-      FROM ${sql(table)} WHERE date BETWEEN ${w.prevStart} AND ${w.prevEnd} ${cond} GROUP BY 1)
+    WITH cur AS (${agg(w.start, w.end)}), prev AS (${agg(w.prevStart, w.prevEnd)})
     SELECT coalesce(cur.key, prev.key) AS key,
       cur.clicks, cur.impressions, cur.clicks::float / nullif(cur.impressions, 0) AS ctr, cur.position,
       prev.clicks AS prev_clicks, prev.impressions AS prev_impressions, prev.position AS prev_position
@@ -132,8 +201,9 @@ const bucket = (p) => (p <= 3.5 ? '1–3' : p <= 6.5 ? '4–6' : '7–10');
 export async function opportunities(days) {
   await ensureSchema();
   const sql = db();
-  const w = await window('gsc_site_daily', days);
-  if (!w) return { empty: true };
+  const w0 = await window('gsc_site_daily', days);
+  if (!w0) return { empty: true };
+  const w = await alsoCovered(w0, ['gsc_page_daily', 'gsc_query_daily']);
   const pair = (a, b) => sql`SELECT page, query, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_page_query_daily WHERE date BETWEEN ${a} AND ${b} GROUP BY 1, 2`;
@@ -248,7 +318,7 @@ export async function indexing() {
   for (const p of pages) {
     const r = byUrl.get(p.url) || { url: p.url, in_sitemap: p.in_sitemap };
     r.http_status = p.status; r.redirect_to = p.redirect_to; r.page_canonical = p.canonical;
-    r.noindex = /noindex/i.test(`${p.robots || ''} ${p.x_robots || ''}`); r.crawled_at = p.checked_at;
+    r.noindex = googleNoindex(p.robots, p.x_robots); // robots "none" and crawler-scoped X-Robots-Tag (audit CR-07) r.crawled_at = p.checked_at;
     byUrl.set(p.url, r);
   }
   return { urls: [...byUrl.values()], inspected: rows.length, siteUrl: process.env.GSC_SITE_URL || null };
@@ -260,8 +330,10 @@ export async function audit() {
   const sql = db();
   const [runs, pages, issues, psi] = await Promise.all([
     sql`SELECT * FROM crawl_runs WHERE status <> 'running' OR started_at > now() - interval '5 minutes' ORDER BY started_at DESC LIMIT 10`,
-    sql`SELECT url, status, redirect_to, ms, bytes, title, description, canonical, robots, h1_count, h1, words, internal_links, inlinks, content_inlinks,
-      images, images_no_alt, schema_types, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
+    // Every column a rule reads, so the page details can show why a page passed or failed (audit CR-13).
+    sql`SELECT url, fetch_url, status, redirect_to, ms, bytes, title, title_count, description, desc_count, canonical, canonical_count, robots, x_robots,
+      h1_count, h1, words, internal_links, external_links, external_images, inlinks, content_inlinks, images, images_no_alt, images_no_size,
+      schema_types, schema_errors, og_image, lang, viewport, lastmod, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
     sql`SELECT key, rule, severity, url, detail, first_seen, last_seen, status, resolved_at, ignored_at FROM audit_issues
       WHERE status <> 'resolved' OR resolved_at > now() - interval '30 days' ORDER BY last_seen DESC`,
     sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM psi_results WHERE strategy = 'mobile' AND error IS NULL ORDER BY url, checked_at DESC),

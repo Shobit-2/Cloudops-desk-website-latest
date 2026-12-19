@@ -6,6 +6,7 @@ import { db, ensureSchema } from './db.js';
 import { addDays, today } from './dates.js';
 import { OPP, opportunities, window } from './queries.js';
 import { RULES } from './sources/crawl.js';
+import { OPERATOR } from './keywords.js';
 
 export const TASK_STATUSES = ['backlog', 'todo', 'in_progress', 'done'];
 export const PRIORITIES = ['high', 'medium', 'low'];
@@ -95,9 +96,14 @@ export async function taskList() {
 }
 
 // ---------- Content inventory ----------
-const STOP = new Set(['the', 'and', 'for', 'with', 'how', 'what', 'are', 'you', 'your', 'from', 'that', 'this', 'online', 'near', 'best', 'free']);
+// Two-letter terms count (AI, ML, BI, QA, CI); only common short words are left out (audit CR-12).
+const STOP = new Set(['the', 'and', 'for', 'with', 'how', 'what', 'are', 'you', 'your', 'from', 'that', 'this', 'online', 'near', 'best', 'free',
+  'in', 'on', 'to', 'of', 'is', 'it', 'at', 'by', 'or', 'an', 'as', 'be', 'do', 'my', 'me', 'we', 'vs', 'if', 'so', 'no', 'up']);
 export const QUERY_MIN_IMPR = 10;
-const words = (s) => (s || '').toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 2 && !STOP.has(w));
+// Light plural stemming, applied to search and title alike: "certifications" matches "certification".
+const stem = (w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.endsWith('sses') ? w.slice(0, -2)
+  : w.length > 3 && w.endsWith('s') && !/(ss|us|is)$/.test(w) ? w.slice(0, -1) : w);
+export const words = (s) => (s || '').toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length >= 2 && !STOP.has(w)).map(stem);
 
 // One row per sitemap page with real figures for the last 28 days and pass/fail checks. A check is null when the
 // data it needs is missing (never counted as passed or failed).
@@ -109,16 +115,19 @@ export async function contentInventory(days = 28) {
     sql`SELECT url, status, title, description, h1_count, words, inlinks, content_inlinks, images, images_no_alt, schema_types, checked_at FROM crawl_pages WHERE in_sitemap ORDER BY url`,
     gw ? sql`SELECT page, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions, sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_page_daily WHERE date BETWEEN ${gw.start} AND ${gw.end} GROUP BY 1` : [],
-    // Searches using operators (intitle:, site:, quotes, -word) are research queries, not what visitors look for.
+    // Searches using operators (intitle:, site:, quotes, -word) are research queries, not what visitors look for. The
+    // rule is the same regex as keywords.js, sent as a parameter: written inside the SQL template, "\s" lost its
+    // backslash and became "s" (audit DA-05).
     gw ? sql`SELECT page, query, sum(impressions)::int AS impr FROM gsc_page_query_daily
-      WHERE date BETWEEN ${gw.start} AND ${gw.end} AND query !~ '[":]|(^|\s)-[a-z]' GROUP BY 1, 2` : [],
+      WHERE date BETWEEN ${gw.start} AND ${gw.end} AND query !~ ${OPERATOR.source} GROUP BY 1, 2` : [],
     aw ? sql`SELECT page, sum(views)::int AS views, sum(leads)::int AS leads FROM ga_page_daily WHERE date BETWEEN ${aw.start} AND ${aw.end} GROUP BY 1` : [],
-    sql`SELECT DISTINCT ON (url) url, verdict, coverage FROM url_inspections WHERE error IS NULL ORDER BY url, checked_at DESC`,
+    sql`SELECT DISTINCT ON (url) url, verdict, coverage, checked_at FROM url_inspections WHERE error IS NULL ORDER BY url, checked_at DESC`,
     sql`SELECT url, count(*)::int AS n FROM audit_issues WHERE status = 'open' GROUP BY 1`,
   ]);
   // URL variants of one page (http/https, trailing slash) share a path: their figures are added up, not overwritten.
   const keyOf = (v) => (String(v).startsWith('http') ? pathOf(v) : (String(v).replace(/\/+$/, '') || '/'));
-  const byPath = (rows, key) => { const m = new Map(); for (const r of rows) m.set(keyOf(r[key]), r); return m; };
+  // URL Inspection of several variants of one page: the most recent check is kept, not whichever sorts last.
+  const byPath = (rows, key) => { const m = new Map(); for (const r of rows) { const k = keyOf(r[key]), o = m.get(k); if (!o || r.checked_at > o.checked_at) m.set(k, r); } return m; };
   const g = new Map();
   for (const r of gsc) {
     const k = keyOf(r.page), cur = g.get(k) || { clicks: 0, impressions: 0, wpos: 0, pimpr: 0 };
@@ -159,8 +168,9 @@ export async function contentInventory(days = 28) {
     ];
     return {
       url: p.url, path, http_status: p.status, title: p.title, words: p.words, crawled_at: p.checked_at,
-      clicks: s ? s.clicks : null, impressions: s ? s.impressions : null, position: s?.position == null ? null : Number(s.position),
-      top_query: top?.query || null, views: v ? v.views : null, leads: v ? v.leads : null,
+      // A source that covers the window and has no row for the page means 0; only a source with no data is null (DA-11).
+      clicks: s ? s.clicks : gw ? 0 : null, impressions: s ? s.impressions : gw ? 0 : null, position: s?.position == null ? null : Number(s.position),
+      top_query: top?.query || null, views: v ? v.views : aw ? 0 : null, leads: v ? v.leads : aw ? 0 : null,
       verdict: ins?.verdict || null, open_issues: is.get(path)?.n || 0,
       checks, failing: checks.filter((c) => c.ok === false).length,
     };
@@ -183,7 +193,7 @@ export async function contentIdeas() {
   const [gapRows, o28, o90, used] = await Promise.all([
     sql`WITH q AS (SELECT query, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
           sum(position * impressions) / nullif(sum(impressions), 0) AS position
-        FROM gsc_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} AND query !~ '[":]|(^|\s)-[a-z]' GROUP BY 1 HAVING sum(impressions) >= ${IDEA_RULES.gap.minImpr}),
+        FROM gsc_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} AND query !~ ${OPERATOR.source} GROUP BY 1 HAVING sum(impressions) >= ${IDEA_RULES.gap.minImpr}),
       best AS (SELECT DISTINCT ON (query) query, page, pos FROM (SELECT query, page, sum(position * impressions) / nullif(sum(impressions), 0) AS pos
         FROM gsc_page_query_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2) x ORDER BY query, pos NULLS LAST)
       SELECT q.*, best.page AS best_page, best.pos AS best_position FROM q LEFT JOIN best USING (query)

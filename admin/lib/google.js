@@ -10,6 +10,9 @@ const SCOPES = [
 ].join(' ');
 
 let cached = null;
+// A hung token endpoint must not use up the function's 60 s (audit SYNC-04).
+const TOKEN_TIMEOUT_MS = 10_000;
+const timeoutError = (api) => (e) => { throw new ApiError(api, 504, e?.name === 'TimeoutError' ? 'token request timed out' : 'token request failed'); };
 
 export const serviceAccountConfigured = () => Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY);
 export const googleConfigured = () => serviceAccountConfigured() || oauthAvailable();
@@ -32,7 +35,8 @@ async function accessToken() {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${signature}` }),
-  });
+    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+  }).catch(timeoutError('Google auth'));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError('Google auth', r.status, j.error_description || j.error || 'failed');
   cached = { who, value: j.access_token, exp: Date.now() + j.expires_in * 1000 };
@@ -44,7 +48,8 @@ async function userAccessToken(refresh, who) {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh, client_id: process.env.GOOGLE_OAUTH_CLIENT_ID, client_secret: process.env.GOOGLE_OAUTH_CLIENT_SECRET }),
-  });
+    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+  }).catch(timeoutError('Google sign-in'));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     // invalid_grant: the user revoked access, changed password, or the app is still in "Testing" (tokens expire after 7 days).
@@ -66,15 +71,19 @@ export class ApiError extends Error {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function googlePost(api, url, body, { retries = 3 } = {}) {
+// deadline (ms timestamp, optional): each attempt is cut short at it and no retry starts after it (audit SYNC-04).
+export async function googlePost(api, url, body, { retries = 3, deadline = null } = {}) {
   for (let attempt = 0; ; attempt++) {
+    const left = deadline ? deadline - Date.now() : Infinity;
+    if (left < 1000) throw new ApiError(api, 504, 'stopped at the time budget; the next run continues');
+    const token = await accessToken();
     const r = await fetch(url, {
       method: 'POST',
-      headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(30_000), // a hung Google call can't use up the whole function time
-    });
-    if ((r.status === 429 || r.status >= 500) && attempt < retries) {
+      signal: AbortSignal.timeout(Math.min(30_000, left)), // a hung Google call can't use up the whole function time
+    }).catch((e) => { if (e?.name === 'TimeoutError') throw new ApiError(api, 504, 'request timed out'); throw e; });
+    if ((r.status === 429 || r.status >= 500) && attempt < retries && (!deadline || deadline - Date.now() > 1000 * 2 ** attempt + 5000)) {
       await sleep(1000 * 2 ** attempt + Math.random() * 300);
       continue;
     }

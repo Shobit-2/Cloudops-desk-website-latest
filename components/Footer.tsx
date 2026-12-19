@@ -60,7 +60,7 @@ const Footer: React.FC = () => {
               </a>
             </div>
             <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
-              <a href="https://www.linkedin.com/company/cloudopsdesk/posts/?feedView=all" target="_blank" rel="noreferrer" className="group">
+              <a href="https://www.linkedin.com/company/cloudopsdesk/" target="_blank" rel="noreferrer" className="group">
                 <Button as="span" variant="secondary" className="w-full h-16 sm:h-20 text-base sm:text-lg justify-start px-4 sm:px-8 rounded-[2rem] border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all hover:border-primary-500/30">
                   <div className="p-3 bg-primary-500/10 rounded-xl mr-4 text-primary-500 group-hover:scale-110 transition-transform">
                     <Linkedin className="w-6 h-6" />

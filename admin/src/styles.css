@@ -142,6 +142,8 @@ tbody tr:hover { background: #fafbfc; }
 .bubble { max-width: 80%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
 .bubble.user { align-self: flex-end; background: var(--brand); color: #fff; }
 .bubble.assistant { align-self: flex-start; background: #f1f5f9; }
+.answer-checks { margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; white-space: normal; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.answer-checks .note { flex-basis: 100%; margin: 0; }
 .chat-form { display: flex; gap: 8px; margin-top: 12px; }
 .chat-form .input { flex: 1; min-width: 0; }
 .route { border-top: 1px solid var(--line-2); padding: 14px 0; }
@@ -158,7 +160,7 @@ tbody tr:hover { background: #fafbfc; }
 .login h1 { font-size: 18px; margin: 0; }
 .login label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
 .login .input { min-width: 0; width: 100%; padding: 9px 11px; }
-.login .err { color: var(--bad); font-size: 13px; margin: 0; }
+.login .err, .top .err { color: var(--bad); font-size: 13px; margin: 0; }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }

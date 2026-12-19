@@ -3,9 +3,10 @@
 import { requireSession } from '../../auth.js';
 import { db } from '../../db.js';
 import { audit } from '../../queries.js';
-import { RULES, normalize, syncCrawl } from '../../sources/crawl.js';
-import { SITE, sitemapUrls } from '../../sources/inspection.js';
+import { RULES, syncCrawl } from '../../sources/crawl.js';
+import { sitemapUrls, urlKey } from '../../sources/inspection.js';
 import { fail, json, readJson, safe } from '../../http.js';
+import { withSourceLock } from '../../sync.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);
@@ -26,11 +27,13 @@ export const POST = safe(async (request) => {
     return row ? json(row) : fail(404, 'Issue not found.');
   }
   if (action === 'recheck') {
-    const target = typeof url === 'string' ? normalize(url, SITE) : null;
-    const allowed = new Set((await sitemapUrls()).map((u) => normalize(u, SITE)));
+    const target = typeof url === 'string' ? urlKey(url) : null;
+    const allowed = new Set((await sitemapUrls()).map((u) => urlKey(u)));
     if (!target || !allowed.has(target)) return fail(400, 'Only sitemap pages can be re-checked.');
-    const r = await syncCrawl({ only: target, trigger: 'manual', deadline: Date.now() + 40_000 });
-    return json({ ok: true, ...r });
+    // Same claim as the full crawl (audit SYNC-02): never runs beside it or beside another re-check.
+    const r = await withSourceLock('crawl', () => syncCrawl({ only: target, trigger: 'manual', deadline: Date.now() + 40_000 }));
+    if (r.busy) return fail(409, 'The site crawler is running right now. Try again in a minute.');
+    return json({ ok: true, ...r.value });
   }
   return fail(400, 'Unknown action.');
 });

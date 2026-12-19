@@ -113,7 +113,8 @@ for (const m of template.matchAll(/(?:href|content)="(?:https:\/\/cloudopsdesk\.
 if (!fs.existsSync(path.join(dist, 'og-image.png'))) problems.push('missing /og-image.png (default social preview image)');
 await renderTo('/__not-found__', path.join(dist, '404.html'));
 
-const today = new Date().toISOString().slice(0, 10);
+// lastmod only where the real modification date is known (blog posts). Using the build date for every page tells
+// Google everything changed on each deploy, and Google then stops trusting lastmod for the whole site.
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes
@@ -121,8 +122,7 @@ ${routes
   .map(
     (r) => `  <url>
     <loc>${SITE}${r.path === '/' ? '/' : r.path}</loc>
-    <lastmod>${r.lastmod || today}</lastmod>
-    <changefreq>${r.changefreq}</changefreq>
+${r.lastmod ? `    <lastmod>${r.lastmod}</lastmod>\n` : ''}    <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority.toFixed(1)}</priority>
   </url>`,
   )
