@@ -432,3 +432,7 @@ Checks: handler tested locally with mocked Google APIs (401 without or with wron
 - Listed as not connected, with the reason: LinkedIn (API needs LinkedIn approval), Hashnode (Pro plan), Quora (no API), Google Business Profile (approval). Their visitors appear in the Google Analytics table.
 
 Each source fails on its own: a missing key shows "not connected" and an API error shows inline, and the rest still loads. Tested with mocked APIs (Analytics, dev.to, YouTube, Facebook), in a browser at 1280 and 390 px with no errors or overflow, plus a read-only call to the real dev.to API to confirm field names. Not yet tested against real Analytics, YouTube or Facebook data (needs the owner's keys).
+
+### robots.txt: stop listing /admin (19 Dec 2026)
+
+Removed `Disallow: /admin` from robots.txt. Listing the path told anyone reading the file that a dashboard exists. `/admin` is still excluded from search: every response sends `X-Robots-Tag: noindex, nofollow`, it needs a password (401 without one), it is not in the sitemap, and nothing on the site links to it. Allowing crawlers also means Google can see the noindex header, which a Disallow would have hidden.
