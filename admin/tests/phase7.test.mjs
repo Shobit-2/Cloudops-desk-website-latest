@@ -50,6 +50,9 @@ test('number check: invented figures are flagged, real ones and paths are not', 
   assert.deepEqual(unverifiedNumbers(['Raise CTR from 1.4% on /az-400-guide (490 impressions)', 'Fix 3 titles', 'at position 11'], facts), []);
   assert.deepEqual(unverifiedNumbers(['Could add 250% more clicks', 'about 1,200 visits'], facts), ['250%', '1,200']);
   assert.deepEqual(unverifiedNumbers(['Target "devops 2026 jobs 500"'], facts), [], 'numbers inside quoted searches are ignored');
+  // Found live (19 Dec 2026): "rank beyond position 30, indicating" was reported as "30,".
+  assert.deepEqual(unverifiedNumbers(['rank beyond position 30, indicating missed opportunities'], facts), ['30']);
+  assert.deepEqual(unverifiedNumbers(['490, 11.0 and 1.4%, all real'], facts), []);
 });
 
 test('recommendations: uncited ones dropped, evidence is the real fact text, invented numbers flagged', async () => {

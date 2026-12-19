@@ -105,11 +105,13 @@ export async function buildFacts() {
 // paths or searches are ignored, and so are small numbers under 10 ("3 pages").
 export function unverifiedNumbers(texts, facts) {
   const norm = (n) => n.replace(/,/g, '').replace(/\.0+(?=%|$)/, '');
-  const known = new Set(facts.flatMap((f) => (f.text.match(/\d[\d,]*(?:\.\d+)?%?/g) || []).map(norm)));
+  // A comma belongs to a number only as a thousands separator ("1,200"), not as punctuation ("position 30, so").
+  const NUM = /\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+(?:\.\d+)?%?/g;
+  const known = new Set(facts.flatMap((f) => (f.text.match(NUM) || []).map(norm)));
   const out = new Set();
   for (const t of texts) {
     const clean = String(t || '').replace(/\S*\/\S*/g, ' ').replace(/"[^"]*"/g, ' ');
-    for (const m of clean.match(/\d[\d,]*(?:\.\d+)?%?/g) || []) {
+    for (const m of clean.match(NUM) || []) {
       const n = norm(m);
       if (!n.endsWith('%') && Number(n) < 10) continue;
       if (/^(19|20)\d\d$/.test(n)) continue; // years
