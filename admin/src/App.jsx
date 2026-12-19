@@ -38,6 +38,7 @@ const NAV = [
 ];
 const ALL = NAV.flatMap((g) => g.items);
 const PERIODS = [7, 28, 90, 180, 365];
+const HOURLY_PAGES = ['search', 'traffic']; // pages that offer "24 h" (fetched live by the hour)
 
 function parseHash() {
   const [p, q] = (window.location.hash.replace(/^#\/?/, '') || 'overview').split('?');
@@ -96,6 +97,7 @@ export default function App() {
   const current = ALL.find((i) => i.id === route.page);
   const logout = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } finally { setCsrf(null); setAuth({ checked: true, signedIn: false }); } };
   const showPeriod = ['overview', 'search', 'opportunities', 'traffic'].includes(route.page);
+  const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
   const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities }[route.page];
 
   return (
@@ -119,13 +121,13 @@ export default function App() {
           <h1>{current.title}</h1>
           {showPeriod && (
             <div className="seg" role="group" aria-label="Period">
-              {PERIODS.map((d) => <button key={d} className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d === 180 ? '6 mo' : d === 365 ? '12 mo' : `${d} d`}</button>)}
+              {(HOURLY_PAGES.includes(route.page) ? [1, ...PERIODS] : PERIODS).map((d) => <button key={d} className={pageDays === d ? 'on' : ''} onClick={() => setDays(d)} title={d === 1 ? 'Last 24 hours, by the hour, live from Google' : undefined}>{d === 1 ? '24 h' : d === 180 ? '6 mo' : d === 365 ? '12 mo' : `${d} d`}</button>)}
             </div>
           )}
           <button className="btn small" onClick={logout}>Sign out</button>
         </header>
         <main className="content">
-          <Page days={days} tab={route.params.get('tab')} />
+          <Page days={pageDays} tab={route.params.get('tab')} />
         </main>
       </div>
     </div>

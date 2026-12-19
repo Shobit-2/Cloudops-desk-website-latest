@@ -27,7 +27,9 @@ export const pct = (v, d = 1) => (v == null || Number.isNaN(v) ? '–' : `${(v *
 export const pos = (v) => (v == null ? '–' : Number(v).toFixed(1));
 export const date = (v) => (v ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–');
 export const dateTime = (v) => (v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–');
-export const shortDay = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+export const shortDay = (iso) => (String(iso).length > 10
+  ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
 export const ago = (v) => {
   if (!v) return 'never';
   const m = Math.round((Date.now() - new Date(v).getTime()) / 60000);

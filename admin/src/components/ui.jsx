@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { change, download, num, pct, shortDay, toCsv } from '../lib.js';
 
 export const Tip = ({ text }) => <span className="tip" tabIndex={0} data-tip={text} aria-label={text}>?</span>;
@@ -40,11 +40,29 @@ export const Panel = ({ title, actions, children, pad = true }) => (
   </section>
 );
 
-export const Loading = ({ rows = 3 }) => (
-  <div className="panel-b" aria-busy="true">
-    {Array.from({ length: rows }, (_, i) => <div key={i} className="skel" style={{ height: 14, margin: '10px 0', width: `${90 - i * 12}%` }} />)}
-  </div>
-);
+// Skeleton plus a status line that changes while the request runs, so a slow load never looks frozen.
+const STAGES = [
+  [0, 'Loading…'],
+  [1500, 'Crunching the numbers…'],
+  [4000, 'Still working. After a quiet spell the database takes a few seconds to wake up.'],
+  [12000, 'Taking longer than usual. Hang on, or reload the page if it does not finish.'],
+];
+export function Loading({ rows = 3, label, live = false }) {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    const t = STAGES.slice(1).map(([ms], i) => setTimeout(() => setStage(i + 1), ms));
+    return () => t.forEach(clearTimeout);
+  }, []);
+  let msg = stage === 0 && label ? `Loading ${label}…` : STAGES[stage][1];
+  if (live && stage >= 1 && stage < 3) msg = 'Asking Google for the latest hourly figures…';
+  return (
+    <div className="panel-b loading" aria-busy="true">
+      <div className="loading-msg" role="status" aria-live="polite"><span className="spinner" aria-hidden="true" />{msg}</div>
+      <div className="loading-bar" aria-hidden="true"><i /></div>
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="skel" style={{ height: 14, margin: '10px 0', width: `${90 - i * 12}%` }} />)}
+    </div>
+  );
+}
 
 export function ErrorState({ error, onRetry }) {
   const perm = error?.status === 403 || /permission|403/.test(error?.message || '');

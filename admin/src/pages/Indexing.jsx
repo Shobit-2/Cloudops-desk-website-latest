@@ -11,7 +11,7 @@ export default function Indexing() {
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={6} /></section>;
+  if (loading) return <section className="panel"><Loading rows={6} label="index status" /></section>;
   const urls = data.urls;
   if (!urls.length) return <section className="panel"><Empty title="No index checks yet">The daily sync checks every sitemap URL with Google's URL Inspection API, and the site crawler checks each page's status code, canonical and robots tag. Run them from <a href="#/integrations">Integrations</a>.</Empty></section>;
 

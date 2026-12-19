@@ -14,6 +14,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:4300');
   if (url.pathname.startsWith('/api/')) {
+    // PREVIEW_DELAY_MS simulates a slow network/database to check the loading states.
+    if (process.env.PREVIEW_DELAY_MS && url.pathname.startsWith('/api/data/')) await new Promise((r) => setTimeout(r, Number(process.env.PREVIEW_DELAY_MS)));
     const file = path.join(root, 'api', 'router.js');
     const mod = await import(pathToFileURL(file).href);
     const body = ['GET', 'HEAD'].includes(req.method) ? undefined : await new Promise((r) => { const c = []; req.on('data', (d) => c.push(d)); req.on('end', () => r(Buffer.concat(c))); });

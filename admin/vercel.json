@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "regions": ["sin1"],
   "cleanUrls": true,
   "functions": { "api/router.js": { "maxDuration": 60 } },
   "crons": [

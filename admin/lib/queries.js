@@ -4,8 +4,10 @@ import { db, ensureSchema } from './db.js';
 import { addDays } from './dates.js';
 
 export const PERIODS = [7, 28, 90, 180, 365];
-export const periodFrom = (url) => {
+// days=1 means "last 24 hours" and is only accepted where a page supports it (fetched live by the hour).
+export const periodFrom = (url, { allow24 = false } = {}) => {
   const d = Number(new URL(url).searchParams.get('days'));
+  if (d === 1) return allow24 ? 1 : 7;
   return PERIODS.includes(d) ? d : 28;
 };
 
