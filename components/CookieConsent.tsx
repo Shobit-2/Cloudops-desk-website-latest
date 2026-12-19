@@ -28,36 +28,41 @@ const CookieConsent: React.FC = () => {
     setOpen(false);
   };
 
-  // Friendly, plain wording; both choices equally easy (same size, one click), as consent rules require. Every claim
-  // here matches the privacy policy: nothing is loaded before Accept, and data is never sold.
+  // Both choices are one click and the same size, so refusing stays as easy as accepting (consent rules).
   return (
     <div role="dialog" aria-live="polite" aria-label="Cookie consent" aria-describedby="cookie-consent-text"
-      className="fixed bottom-3 left-3 right-[92px] md:right-auto md:max-w-md z-[10000] p-5 rounded-2xl shadow-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-      <div className="flex items-start gap-3 mb-4">
-        <span aria-hidden="true" className="shrink-0 w-9 h-9 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 flex items-center justify-center">
-          <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" /><path d="M8.5 8.5v.01" /><path d="M16 15.5v.01" /><path d="M12 12v.01" /><path d="M11 17v.01" /><path d="M7 14v.01" />
-          </svg>
-        </span>
-        <div>
-          <p className="text-base font-bold text-slate-900 dark:text-white mb-1">Help us improve your experience</p>
-          <p id="cookie-consent-text" className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            We use cookies to understand which pages and guides help you most, so we can make them better.
-            We never sell your data. <a href="/privacy-policy" className="underline underline-offset-2 hover:text-primary-700 dark:hover:text-primary-400">Privacy policy</a>
-          </p>
-        </div>
-      </div>
+      className="fixed bottom-3 left-3 right-[92px] md:right-auto md:max-w-md z-[10000] p-6 rounded-2xl shadow-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10">
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="w-12 h-12 mb-3 drop-shadow">
+        <defs>
+          <radialGradient id="cookie-dough" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stopColor="#e9b46a" /><stop offset="0.7" stopColor="#c98a3d" /><stop offset="1" stopColor="#a86a2a" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="url(#cookie-dough)" />
+        <g fill="#4a2a14">
+          <ellipse cx="22" cy="20" rx="4" ry="3.2" transform="rotate(-20 22 20)" />
+          <ellipse cx="38" cy="16" rx="3.2" ry="2.6" />
+          <ellipse cx="44" cy="30" rx="4" ry="3" transform="rotate(25 44 30)" />
+          <ellipse cx="28" cy="34" rx="3.6" ry="2.8" transform="rotate(10 28 34)" />
+          <ellipse cx="18" cy="42" rx="3" ry="2.4" />
+          <ellipse cx="36" cy="46" rx="4" ry="3" transform="rotate(-15 36 46)" />
+          <ellipse cx="48" cy="44" rx="2.6" ry="2.2" />
+        </g>
+      </svg>
+      <p className="text-lg font-bold leading-snug text-[#101c4e] dark:text-white mb-2">Our website uses cookies to improve your experience!</p>
+      <p id="cookie-consent-text" className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+        We use cookies to enhance your browsing experience and analyze our traffic.
+      </p>
       <div className="flex gap-3">
-        <button onClick={() => choose('denied')}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold hover:border-primary-500 hover:text-primary-700 dark:hover:text-primary-400 transition-colors">
-          Reject all
-        </button>
         <button onClick={() => choose('granted')}
-          className="flex-1 px-4 py-2.5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold shadow-sm transition-colors">
-          Accept all
+          className="flex-1 px-4 py-2.5 rounded-lg bg-[#101c4e] hover:bg-[#1b2a6b] dark:bg-primary-600 dark:hover:bg-primary-500 text-white text-sm font-semibold transition-colors">
+          Accept All
+        </button>
+        <button onClick={() => choose('denied')}
+          className="flex-1 px-4 py-2.5 rounded-lg border-2 border-[#101c4e] dark:border-slate-500 text-[#101c4e] dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+          Reject All
         </button>
       </div>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 text-center">You can change this anytime in Cookie settings at the bottom of the page.</p>
     </div>
   );
 };
