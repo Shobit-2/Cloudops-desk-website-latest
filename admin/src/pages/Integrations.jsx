@@ -68,7 +68,7 @@ export default function Integrations() {
     finally { setBusy(null); reload(); }
   };
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={8} /></section>;
+  if (loading) return <section className="panel"><Loading rows={8} label="integrations" /></section>;
   return (
     <>
       <div style={{ marginBottom: 16 }}><GoogleAccount g={data.google} onChange={reload} /></div>

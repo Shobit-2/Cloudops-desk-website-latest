@@ -5,13 +5,17 @@ import { ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table } from
 export default function Traffic({ days }) {
   const { data, loading, error, reload } = useData(`/api/data/traffic?days=${days}`);
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={6} /></section>;
+  if (loading) return <section className="panel"><Loading rows={6} label="Analytics data" live={days === 1} /></section>;
+  if (data.live24Error) return <ErrorState error={{ message: `Last 24 hours: ${data.live24Error}`, status: data.kind === 'permission' ? 403 : 500 }} onRetry={reload} />;
   if (data.empty) return <section className="panel"><Empty title="No Analytics data yet">Data appears after the first successful sync. Check <a href="#/integrations">Integrations</a>.</Empty></section>;
   const { current: c, previous: p, window: w, live } = data;
   return (
     <>
       <p className="note" style={{ marginBottom: 12 }}>
-        {shortDay(w.start)} – {shortDay(w.end)} compared with the previous {days} days. Google Analytics only counts visitors who accept cookies, so real visits are higher.
+        {data.hourly
+          ? <>Last 24 hours by the hour: {shortDay(w.start)} – {shortDay(w.end)} (your time), compared with the 24 hours before. Read live from Google Analytics (property time zone {data.timeZone}); the latest hour is still filling in. </>
+          : <>{c.days < days && <b>Analytics has data for {c.days} of these {days} days{p.days ? '' : ', and none for the period before, so there is no comparison yet'}. </b>}{shortDay(w.start)} – {shortDay(w.end)} compared with the previous {days} days. </>}
+        Google Analytics only counts visitors who accept cookies, so real visits are higher.
       </p>
       <div className="grid kpis">
         <Kpi label="On the site now" value={live?.error ? '–' : live ? num(live.users) : '–'} source={<Source name="Analytics realtime" />} tip="Visitors active in the last 30 minutes. Read live, not stored." />
@@ -23,7 +27,7 @@ export default function Traffic({ days }) {
       </div>
       {live?.error && <div style={{ marginTop: 12 }}><ErrorState error={{ message: `Realtime: ${live.error}`, status: live.kind === 'permission' ? 403 : 500 }} /></div>}
       <div className="grid two" style={{ marginTop: 16 }}>
-        <Panel title="Daily visitors and leads">
+        <Panel title={data.hourly ? 'Visitors and leads by hour' : 'Daily visitors and leads'}>
           <LineChart data={data.series} series={[{ key: 'users', label: 'Visitors', color: '#0ea5e9' }, { key: 'leads', label: 'Leads', color: '#15803d' }]} />
         </Panel>
         <Panel title="Right now">

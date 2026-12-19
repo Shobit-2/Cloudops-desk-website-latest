@@ -167,7 +167,7 @@ function Prices({ data, reload }) {
 export default function AiSettings() {
   const { data, loading, error, reload } = useData('/api/ai/settings');
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <section className="panel"><Loading rows={8} /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={8} label="AI provider settings" /></section>;
   const sp = data.spending;
   return (
     <>

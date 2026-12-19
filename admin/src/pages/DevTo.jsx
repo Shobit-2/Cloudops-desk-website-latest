@@ -5,7 +5,7 @@ import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table } from '..
 export default function DevTo() {
   const { data, loading, error, reload } = useData('/api/data/devto');
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={4} /></section>;
+  if (loading) return <section className="panel"><Loading rows={4} label="dev.to articles" /></section>;
   if (data.empty) return <section className="panel"><Empty title="No dev.to data yet">Runs after the first sync. Check <a href="#/integrations">Integrations</a>.</Empty></section>;
   const published = data.articles.filter((a) => a.published);
   const sum = (k) => (published.some((a) => a[k] != null) ? published.reduce((t, a) => t + (a[k] ?? 0), 0) : null);

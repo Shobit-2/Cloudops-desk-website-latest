@@ -109,6 +109,18 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.includes('searchAnalytics')) {
     if (mockState.permissionDenied) return Response.json({ error: { message: 'User does not have sufficient permission' } }, { status: 403 });
     const b = JSON.parse(opt.body);
+    if (b.dataState === 'hourly_all') {
+      // Hourly rows for 3-50 hours ago, keys in Pacific time with an offset; the latest 3 hours are not processed yet.
+      const now = Math.floor(Date.now() / 36e5) * 36e5; const pt = (t) => `${new Date(t - 8 * 36e5).toISOString().slice(0, 19)}-08:00`;
+      const P = 'https://cloudopsdesk.in'; const hrows = [];
+      for (let h = 3; h <= 50; h++) {
+        const k = pt(now - h * 36e5);
+        if (b.dimensions.length === 1) hrows.push({ keys: [k], clicks: 1, impressions: 10, ctr: 0.1, position: 12 });
+        else if (b.dimensions[1] === 'page') hrows.push({ keys: [k, `${P}/`], clicks: 1, impressions: 6, ctr: 1 / 6, position: 10 }, { keys: [k, `${P}/job-support`], clicks: 0, impressions: 4, ctr: 0, position: 15 });
+        else hrows.push({ keys: [k, 'devops job support'], clicks: 1, impressions: 7, ctr: 1 / 7, position: 11 });
+      }
+      return Response.json({ rows: hrows, metadata: { first_incomplete_hour: pt(now - 3 * 36e5) } });
+    }
     if (b.startRow > 0) return Response.json({ rows: [] });
     const days = Array.from({ length: 60 }, (_, i) => i + 3);
     if (b.dimensions.length === 1) return Response.json({ rows: days.map((o) => ({ keys: [day(o)], clicks: 2, impressions: 100, ctr: 0.02, position: 20 })) });
@@ -137,6 +149,19 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.includes('runReport')) {
     const b = JSON.parse(opt.body); const dims = b.dimensions.map((d) => d.name); const lead = Boolean(b.dimensionFilter);
     const mv = (...v) => v.map((x) => ({ value: String(x) }));
+    if (dims[0] === 'dateHour') {
+      // Last 48 hours in the property's time zone (IST); hours 5 and 6 ago have no visits (no rows), like the real API.
+      const ist = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(t).filter((x) => x.type !== 'literal').map((x) => x.value).join('');
+      const now = Date.now(); const hrows = [];
+      for (let h = 0; h < 48; h++) {
+        if (h === 5 || h === 6) continue;
+        const k = { value: ist(now - h * 36e5) };
+        if (dims.length === 1) { if (!lead) hrows.push({ dimensionValues: [k], metricValues: mv(2, 1, 1, 3, 2) }); else if (h === 2 || h === 30) hrows.push({ dimensionValues: [k], metricValues: mv(1) }); }
+        else if (dims[1] === 'sessionSource') { if (!lead) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1, 1, 1) }); else if (h === 2) hrows.push({ dimensionValues: [k, { value: 'google' }, { value: 'organic' }], metricValues: mv(1) }); }
+        else if (!lead) hrows.push({ dimensionValues: [k, { value: '/' }], metricValues: mv(3, 2) });
+      }
+      return Response.json({ rows: hrows, rowCount: hrows.length, metadata: { timeZone: 'Asia/Kolkata' } });
+    }
     let rows = [];
     for (let o = 0; o < 30; o++) {
       if (dims.length === 1) rows.push({ dimensionValues: [{ value: gaDay(o) }], metricValues: lead ? mv(1) : mv(10, 4, 12, 8, 30) });

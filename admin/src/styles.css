@@ -180,3 +180,11 @@ tbody tr:hover { background: #fafbfc; }
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
 .seg.wrap { flex-wrap: wrap; }
+/* loading state */
+.loading-msg { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 8px; min-height: 20px; }
+.spinner { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid #e2e8f0; border-top-color: var(--brand-2); animation: spin .8s linear infinite; }
+.loading-bar { height: 3px; background: #eef2f7; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.loading-bar i { display: block; height: 100%; width: 35%; background: linear-gradient(90deg, var(--brand-2), var(--brand)); border-radius: 3px; animation: lbar 1.4s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes lbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .spinner, .loading-bar i, .skel { animation: none; } }

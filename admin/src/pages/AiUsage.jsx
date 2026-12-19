@@ -9,7 +9,7 @@ export default function AiUsage() {
   const [days, setDays] = useState(30);
   const { data, loading, error, reload } = useData(`/api/ai/usage?days=${days}`);
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <section className="panel"><Loading rows={6} /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={6} label="AI usage" /></section>;
   const ok = data.byProvider.reduce((a, p) => a + p.ok, 0);
   const tokens = data.byProvider.reduce((a, p) => a + (p.prompt_tokens || 0) + (p.completion_tokens || 0), 0);
   const paidCost = data.byProvider.filter((p) => p.paid).reduce((a, p) => a + (p.cost_usd || 0), 0);

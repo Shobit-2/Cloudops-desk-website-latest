@@ -111,6 +111,33 @@ test('opportunities: each finder uses real rows and its documented threshold', a
   assert.equal(o.declining.pages.length, 0, 'flat pages are not flagged');
 });
 
+test('24 hours: Search Console by the hour, ending at the latest hour Google reported', async () => {
+  const r = (await call('data/search', 'GET', { cookie, query: '?days=1' })).body;
+  assert.equal(r.hourly, true);
+  assert.equal(r.series.length, 24);
+  assert.equal(r.current.impressions, 240); assert.equal(r.current.clicks, 24); assert.equal(r.previous.impressions, 240);
+  assert.equal(new Date(r.window.end).getTime(), Math.floor(Date.now() / 36e5) * 36e5 - 3 * 36e5, 'latest reported hour, not now');
+  assert.deepEqual(r.pages.map((p) => [p.key.replace('https://cloudopsdesk.in', ''), p.impressions]), [['/', 144], ['/job-support', 96]]);
+  assert.equal(r.queries[0].impressions, 168);
+  const opp = await call('data/opportunities', 'GET', { cookie, query: '?days=1' });
+  assert.equal(opp.status, 200); assert.equal(opp.body.window.end && opp.body.hasPrev !== undefined, true, '24 h is not offered there; falls back to 7 days');
+});
+
+test('24 hours: Analytics by the hour in the property time zone; empty hours are zero, not missing', async () => {
+  const r = (await call('data/traffic', 'GET', { cookie, query: '?days=1' })).body;
+  assert.equal(r.hourly, true); assert.equal(r.timeZone, 'Asia/Kolkata');
+  assert.equal(r.series.length, 24);
+  const end = new Date(r.window.end).getTime();
+  assert.ok(end <= Date.now() && Date.now() < end + 36e5, 'last bucket is the current hour');
+  assert.equal(new Date(end).getUTCMinutes(), 30, 'IST hours start at :30 UTC');
+  assert.equal(r.current.sessions, 44); assert.equal(r.current.leads, 1); assert.equal(r.previous.leads, 1);
+  assert.equal(r.series.filter((h) => h.sessions === 0).length, 2);
+  assert.equal(r.series.at(-1).sessions, 2, 'the current hour (IST key) maps back to the right UTC hour');
+  assert.equal(r.platforms[0].platform, 'Google'); assert.equal(r.platforms[0].sessions, 22); assert.equal(r.platforms[0].leads, 1);
+  assert.equal(r.pages[0].views, 66);
+  assert.equal(r.live.users, 3);
+});
+
 test('traffic: platforms, leads and realtime total without double counting', async () => {
   const r = await call('data/traffic', 'GET', { cookie, query: '?days=7' });
   assert.equal(r.status, 200);

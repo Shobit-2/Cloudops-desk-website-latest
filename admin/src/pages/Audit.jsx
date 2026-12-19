@@ -22,7 +22,7 @@ export default function Audit() {
   const setStatus = (key, action) => act(key, async () => { await api('/api/data/audit', { method: 'POST', body: { action, key } }); return action === 'ignore' ? 'Issue ignored.' : 'Issue reopened.'; });
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <section className="panel"><Loading rows={8} /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={8} label="the audit results" /></section>;
   const runBtn = <button className="btn primary small" disabled={!!busy} onClick={runAudit}>{busy === 'run' ? 'Crawling…' : 'Run audit now'}</button>;
   if (!data.lastRun) return <section className="panel"><Empty title="No audit yet">The crawler checks every sitemap page like a search engine does. It runs daily; start the first one now.<div style={{ marginTop: 12 }}>{runBtn}</div></Empty></section>;
 

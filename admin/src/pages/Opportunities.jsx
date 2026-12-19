@@ -28,7 +28,7 @@ export default function Opportunities({ days }) {
   const [tab, setTab] = useState('striking');
   const [scope, setScope] = useState('queries');
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <section className="panel"><Loading rows={6} /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={6} label="opportunities" /></section>;
   if (data.empty) return <section className="panel"><Empty title="No Search Console data yet">Opportunities are found in Search Console data. It appears after the first successful sync; see <a href="#/integrations">Integrations</a>.</Empty></section>;
   const t = data.thresholds; const w = data.window;
   const noHistory = 'Needs Search Console data for the previous period too. It fills in on its own as the daily sync collects history.';

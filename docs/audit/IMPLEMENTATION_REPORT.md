@@ -603,3 +603,33 @@ The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed 
 - **Check against Google's own export** (`Performance-on-Search-2026-12-13.xlsx`): clicks, impressions and position match exactly for every day from 6 to 11 Dec.
 - **Bug fixed:** the token cache in each serverless instance was not keyed by credential. Instances started before the connect kept using the service-account token for up to an hour, so GA realtime returned 403. The cache is now keyed by credential, and a regression test was added.
 - **UI:** a sync error that comes before a later successful sync is now shown as "Resolved" in grey instead of red.
+
+### SEO Command Center: speed, loading states, 24-hour view, data check (19 Dec 2026)
+
+- **Why pages were slow:** measured live. Functions ran in Washington (`iad1`, Vercel's default) while the database is in Singapore, so every query crossed the world and back. Queries within one request also queued on one connection.
+  - Load times: Search 4.2 s, Traffic 3.9 s, AI settings 6.4 s, Overview (all at once) 8.6 s.
+  - **Fixes:**
+    - `admin/vercel.json` `regions: ["sin1"]`, next to Neon.
+    - Database pool raised from 1 to 5 connections, so a request's queries run in parallel.
+    - AI settings looks up providers in parallel.
+    - Traffic fetches the GA realtime count in parallel with the stored data.
+- **Loading states:** a spinner, a progress bar and a status line that changes over time:
+  - "Loading …"
+  - "Crunching the numbers…" after 1.5 s
+  - a note that the database wakes after idle, after 4 s
+  - "taking longer than usual", after 12 s
+
+  The 24-hour views say "Asking Google for the latest hourly figures…". Changing the period keeps the old numbers visible under a progress bar.
+- **24 h period** on Search performance and Traffic. Read live from Google by the hour, not stored, and compared with the 24 hours before:
+  - **Search Console:** dimension `hour`, `dataState: hourly_all`. The window ends at the latest hour Google has reported, and the page notes the first incomplete hour.
+  - **GA4:** `dateHour` in the property time zone from `metadata.timeZone`. Hours are aligned to that zone; India's hours start at :30 UTC, which a test caught. The window ends with the current hour.
+  - Hours with no row inside the range are real zeros.
+  - Other pages fall back to 7 days.
+- **Data check (live, 19 Dec):**
+  - **Search Console:** daily, device and country totals equal the site totals for 7 and 28 days. Daily figures match Google's export exactly.
+  - **GA:** daily and lead totals match across days, sources and pages. Sessions by source total 1 more than overall sessions (82 vs 81), because GA counts a session in each source/day it touches.
+  - **Explained, not a bug:**
+    - Searches add up to far fewer clicks than the site total (16 of 85), because Google hides rare searches.
+    - GA Google sessions (26) are fewer than Search Console clicks (85), because GA counts only visitors who accept cookies.
+  - Search and Traffic now say when a period has fewer days of data than selected (Google data starts 6 Dec 2026).
+- **Tests:** 38 API tests pass (2 new: 24 h for Search Console and GA, including the time-zone alignment). Browser test with an artificial 5 s delay confirmed the loading stages, the 24 h views and a mobile width of 390 px.

@@ -13,12 +13,10 @@ export const GET = safe(async (request) => {
   if (s instanceof Response) return s;
   await ensureSchema();
   const states = Object.fromEntries((await db()`SELECT * FROM ai_provider_state`).map((r) => [r.provider, r]));
-  const providers = [];
-  for (const [key, p] of Object.entries(PROVIDERS)) {
-    const ready = await providerReady(key);
-    const models = await cachedModels(key);
+  const providers = await Promise.all(Object.entries(PROVIDERS).map(async ([key, p]) => {
+    const [ready, models] = await Promise.all([providerReady(key), cachedModels(key)]);
     const st = states[key] || {};
-    providers.push({
+    return {
       key, name: p.name, note: p.note, console: p.console, env: p.env, keyOptional: Boolean(p.keyOptional),
       baseConfigured: Boolean(p.base()), connected: ready.ready, keySource: ready.source, last4: ready.last4,
       alwaysPaid: Boolean(p.alwaysPaid), paidByEnv: !p.alwaysPaid && key !== 'openrouter' && isPaid(key, ''),
@@ -26,12 +24,13 @@ export const GET = safe(async (request) => {
       limits: st.limits || null, limitsAt: st.limits_at || null,
       cooldownUntil: st.cooldown_until && new Date(st.cooldown_until) > new Date() ? st.cooldown_until : null,
       lastTest: st.last_test_at ? { at: st.last_test_at, ok: st.last_test_ok, detail: st.last_test_detail } : null,
-    });
-  }
+    };
+  }));
   const sp = spending();
+  const [routes, prices, spent] = await Promise.all([getRoutes(), getPrices(), monthSpend()]);
   return json({
-    providers, tasks: TASKS, routes: await getRoutes(), defaultRoute: defaultRoute(), prices: await getPrices(),
-    spending: { ...sp, spentThisMonthUsd: await monthSpend() }, encryptionAvailable: encryptionAvailable(),
+    providers, tasks: TASKS, routes, defaultRoute: defaultRoute(), prices,
+    spending: { ...sp, spentThisMonthUsd: spent }, encryptionAvailable: encryptionAvailable(),
   });
 });
 
