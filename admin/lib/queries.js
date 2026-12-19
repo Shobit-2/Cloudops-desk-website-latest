@@ -120,7 +120,7 @@ async function grouped(table, col, w, cond) {
 // ---------- Search opportunities ----------
 // Rule-based finders over real Search Console rows. Thresholds are listed so the page can show them.
 export const OPP = {
-  striking: { minImpr: 10, from: 4.5, to: 20.5 },
+  striking: { minImpr: 10, from: 5, to: 20 }, // average position 5.0–20.0 inclusive, the same rule as Overview
   lowCtr: { maxPos: 10, minImpr: 50, ratio: 0.5, minPeerImpr: 100 },
   change: { minImpr: 50, pct: 0.3 },
   cannibal: { minImpr: 30, pageImpr: 10, share: 0.1 },
@@ -145,7 +145,7 @@ export async function opportunities(days) {
   const hasPrev = w.comparable;
   const ctr = (r) => (r.impressions ? r.clicks / r.impressions : null);
 
-  const striking = cur.filter((r) => r.impressions >= OPP.striking.minImpr && r.position > OPP.striking.from && r.position <= OPP.striking.to)
+  const striking = cur.filter((r) => r.impressions >= OPP.striking.minImpr && r.position >= OPP.striking.from && r.position <= OPP.striking.to)
     .map((r) => ({ ...r, ctr: ctr(r) })).sort((a, b) => b.impressions - a.impressions);
 
   // Compare each search with the site's own other searches at a similar position (leave-one-out), not an outside benchmark.
@@ -260,7 +260,7 @@ export async function audit() {
   const sql = db();
   const [runs, pages, issues, psi] = await Promise.all([
     sql`SELECT * FROM crawl_runs WHERE status <> 'running' OR started_at > now() - interval '5 minutes' ORDER BY started_at DESC LIMIT 10`,
-    sql`SELECT url, status, redirect_to, ms, bytes, title, description, canonical, robots, h1_count, h1, words, internal_links, inlinks,
+    sql`SELECT url, status, redirect_to, ms, bytes, title, description, canonical, robots, h1_count, h1, words, internal_links, inlinks, content_inlinks,
       images, images_no_alt, schema_types, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
     sql`SELECT key, rule, severity, url, detail, first_seen, last_seen, status, resolved_at, ignored_at FROM audit_issues
       WHERE status <> 'resolved' OR resolved_at > now() - interval '30 days' ORDER BY last_seen DESC`,

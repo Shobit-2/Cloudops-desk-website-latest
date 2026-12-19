@@ -30,7 +30,7 @@ function attention({ search, traffic, indexing, integrations, audit, tasks }) {
     const opp = search.queries.filter((q) => q.position >= 5 && q.position <= 20 && q.impressions >= 20);
     if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/opportunities', 'Opportunities') });
     const lowCtr = search.pages.filter((p) => p.impressions >= 100 && p.ctr != null && p.ctr < 0.01);
-    if (lowCtr.length) items.push({ level: 'brand', title: `${lowCtr.length} page${lowCtr.length > 1 ? 's get' : ' gets'} 100+ impressions but under 1% clicks`, detail: `Title and description may not match the search. ${lowCtr.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
+    if (lowCtr.length) items.push({ level: 'brand', title: `${lowCtr.length} page${lowCtr.length > 1 ? 's get' : ' gets'} 100+ impressions but under 1% clicks`, detail: `Whole pages, all searches together. Title and description may not match the search. ${lowCtr.slice(0, 3).map((p) => path(p.key)).join(', ')}. (Opportunities → Low click rate is a different check: single searches in the top 10 compared with your other searches at that position.)`, action: link('#/search?tab=pages', 'Pages') });
   }
   if (traffic && !traffic.empty && traffic.current.sessions > 0 && traffic.current.leads === 0) {
     items.push({ level: 'warn', title: 'No tracked leads in this period', detail: 'Visitors came, but no WhatsApp, email, phone or quote-form click was recorded (consented visitors only).', action: link('#/traffic', 'Traffic') });
@@ -77,7 +77,9 @@ export default function Overview({ days }) {
         <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={gaSrc} tip="First-time visitors (consented visitors only)." />
         <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={gaSrc} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
         <Kpi label="Pages without errors" value={audit.data?.summary?.pages ? `${audit.data.summary.healthy} / ${audit.data.summary.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error in the technical audit." />
-        <Kpi label="Indexed pages" value={checked ? `${indexed} / ${checked}` : '–'} source={<Source name="URL Inspection" />} tip={`Pages Google reports as indexed, out of the pages inspected so far${ix && checked < ix.urls.length ? ` (${ix.urls.length - checked} not inspected yet)` : ''}.`} />
+        <Kpi label="Indexed pages" value={checked ? `${indexed} / ${ix.urls.length}` : '–'}
+          source={<Source name="URL Inspection" range={checked < ix?.urls?.length ? `${ix.urls.length - checked} not checked yet` : undefined} />}
+          tip={`Sitemap pages Google reports as indexed, out of all ${ix?.urls?.length ?? ''} sitemap pages. Pages not checked yet are not counted as indexed; they are inspected about 20 per day.`} />
       </div>
 
       <h3 className="section-title">What needs attention</h3>
@@ -112,7 +114,7 @@ export default function Overview({ days }) {
 
       <div className="grid two" style={{ marginTop: 16 }}>
         <Panel title="Top pages in Google (by impressions)">
-          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : s && !s.empty ? <BarList items={s.pages.filter((p) => p.impressions).slice(0, 8)} value={(p) => p.impressions} label={(p) => path(p.key)} /> : search.loading ? <Loading /> : <Empty title="No data yet" />}
+          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : s && !s.empty ? <BarList items={s.pages.filter((p) => p.impressions).sort((a, b) => b.impressions - a.impressions).slice(0, 8)} value={(p) => p.impressions} label={(p) => path(p.key)} /> : search.loading ? <Loading /> : <Empty title="No data yet" />}
         </Panel>
         <Panel title="Visits by platform">
           {traffic.error ? <ErrorState error={traffic.error} onRetry={traffic.reload} /> : t && !t.empty ? <BarList items={t.platforms.slice(0, 8)} value={(p) => p.sessions} label={(p) => p.platform} /> : traffic.loading ? <Loading /> : <Empty title="No data yet" />}

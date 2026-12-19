@@ -84,10 +84,28 @@ export function download(name, text) {
 }
 
 // Search Console reports countries as ISO 3166 alpha-3; browsers name countries from alpha-2.
-const A3 = { ind: 'IN', usa: 'US', gbr: 'GB', can: 'CA', aus: 'AU', are: 'AE', sau: 'SA', qat: 'QA', kwt: 'KW', omn: 'OM', bhr: 'BH', sgp: 'SG', mys: 'MY', deu: 'DE', fra: 'FR', nld: 'NL', irl: 'IE', bel: 'BE', che: 'CH', swe: 'SE', nor: 'NO', dnk: 'DK', fin: 'FI', pol: 'PL', esp: 'ES', ita: 'IT', prt: 'PT', nzl: 'NZ', zaf: 'ZA', nga: 'NG', ken: 'KE', egy: 'EG', pak: 'PK', bgd: 'BD', lka: 'LK', npl: 'NP', phl: 'PH', idn: 'ID', tha: 'TH', vnm: 'VN', jpn: 'JP', kor: 'KR', chn: 'CN', hkg: 'HK', twn: 'TW', bra: 'BR', mex: 'MX', arg: 'AR', tur: 'TR', isr: 'IL', rus: 'RU', ukr: 'UA' };
+// Every ISO 3166-1 country (plus Kosovo, XKK), as 'alpha3' + 'alpha2' pairs.
+const A3 = Object.fromEntries((
+  'afgAF alaAX albAL dzaDZ asmAS andAD agoAO aiaAI ataAQ atgAG argAR armAM abwAW ausAU autAT azeAZ bhsBS bhrBH bgdBD brbBB blrBY belBE blzBZ benBJ '+
+  'bmuBM btnBT bolBO besBQ bihBA bwaBW bvtBV braBR iotIO brnBN bgrBG bfaBF bdiBI cpvCV khmKH cmrCM canCA cymKY cafCF tcdTD chlCL chnCN cxrCX cckCC '+
+  'colCO comKM cogCG codCD cokCK criCR civCI hrvHR cubCU cuwCW cypCY czeCZ dnkDK djiDJ dmaDM domDO ecuEC egyEG slvSV gnqGQ eriER estEE swzSZ ethET '+
+  'flkFK froFO fjiFJ finFI fraFR gufGF pyfPF atfTF gabGA gmbGM geoGE deuDE ghaGH gibGI grcGR grlGL grdGD glpGP gumGU gtmGT ggyGG ginGN gnbGW guyGY '+
+  'htiHT hmdHM vatVA hndHN hkgHK hunHU islIS indIN idnID irnIR irqIQ irlIE imnIM isrIL itaIT jamJM jpnJP jeyJE jorJO kazKZ kenKE kirKI prkKP korKR '+
+  'kwtKW kgzKG laoLA lvaLV lbnLB lsoLS lbrLR lbyLY lieLI ltuLT luxLU macMO mdgMG mwiMW mysMY mdvMV mliML mltMT mhlMH mtqMQ mrtMR musMU mytYT mexMX '+
+  'fsmFM mdaMD mcoMC mngMN mneME msrMS marMA mozMZ mmrMM namNA nruNR nplNP nldNL nclNC nzlNZ nicNI nerNE ngaNG niuNU nfkNF mkdMK mnpMP norNO omnOM '+
+  'pakPK plwPW psePS panPA pngPG pryPY perPE phlPH pcnPN polPL prtPT priPR qatQA reuRE rouRO rusRU rwaRW blmBL shnSH knaKN lcaLC mafMF spmPM vctVC '+
+  'wsmWS smrSM stpST sauSA senSN srbRS sycSC sleSL sgpSG sxmSX svkSK svnSI slbSB somSO zafZA sgsGS ssdSS espES lkaLK sdnSD surSR sjmSJ sweSE cheCH '+
+  'syrSY twnTW tjkTJ tzaTZ thaTH tlsTL tgoTG tklTK tonTO ttoTT tunTN turTR tkmTM tcaTC tuvTV ugaUG ukrUA areAE gbrGB usaUS umiUM uryUY uzbUZ vutVU '+
+  'venVE vnmVN vgbVG virVI wlfWF eshEH yemYE zmbZM zweZW xkkXK'
+).split(' ').map((p) => [p.slice(0, 3), p.slice(3).toUpperCase()]));
 let regionNames;
 export const countryName = (code) => {
   if (!code || code === 'zzz') return 'Unknown';
   try { regionNames ||= new Intl.DisplayNames(['en'], { type: 'region' }); return A3[code] ? regionNames.of(A3[code]) : code.toUpperCase(); } catch { return code.toUpperCase(); }
 };
 export const deviceName = (d) => ({ DESKTOP: 'Desktop', MOBILE: 'Mobile', TABLET: 'Tablet' })[d] || d;
+
+// "1 click", "2 clicks", with the number formatted for display.
+const ONE = { searches: 'search', leads: 'lead', clicks: 'click', impressions: 'impression', sessions: 'session', pages: 'page', views: 'view',
+  issues: 'issue', tasks: 'task', links: 'link', words: 'word', articles: 'article', findings: 'finding', visitors: 'visitor', errors: 'error', warnings: 'warning' };
+export const plural = (n, word) => `${num(n)} ${Number(n) === 1 ? ONE[word] || word : word}`;

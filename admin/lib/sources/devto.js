@@ -1,4 +1,5 @@
 // dev.to API → devto_daily (one snapshot per article per day).
+import { plural } from '../text.js';
 import { db } from '../db.js';
 import { today } from '../dates.js';
 
@@ -33,5 +34,5 @@ export async function syncDevto() {
       views = EXCLUDED.views, reactions = EXCLUDED.reactions, comments = EXCLUDED.comments`;
   }
   await sql`DELETE FROM devto_daily WHERE date < current_date - 400`; // daily snapshots: keep about 13 months
-  return { rows: rows.length, detail: `${rows.length} articles` };
+  return { rows: rows.length, detail: `${plural(rows.length, 'articles')}` };
 }

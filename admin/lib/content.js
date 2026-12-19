@@ -1,6 +1,7 @@
 // Phase 4: tasks, content inventory, content calendar and content ideas.
 // Everything here is computed from stored, real data (Search Console, Analytics, URL Inspection, own crawler).
 // Nothing is published or changed on the website: suggestions become tasks or calendar items for a person to act on.
+import { plural } from './text.js';
 import { db, ensureSchema } from './db.js';
 import { addDays, today } from './dates.js';
 import { OPP, opportunities, window } from './queries.js';
@@ -70,7 +71,7 @@ export async function syncTasks() {
       RETURNING id`;
     closed = gone.length;
   });
-  return { rows: findings.length, detail: `${findings.length} findings: ${created} new tasks, ${closed} closed (finding gone)${reopened ? `, ${reopened} reopened` : ''}` };
+  return { rows: findings.length, detail: `${plural(findings.length, 'findings')}: ${created} new tasks, ${closed} closed (finding gone)${reopened ? `, ${reopened} reopened` : ''}` };
 }
 
 export async function taskList() {
@@ -105,7 +106,7 @@ export async function contentInventory(days = 28) {
   const sql = db();
   const [gw, aw] = await Promise.all([window('gsc_page_daily', days), window('ga_page_daily', days)]);
   const [pages, gsc, topQ, ga, idx, issues] = await Promise.all([
-    sql`SELECT url, status, title, description, h1_count, words, inlinks, images, images_no_alt, schema_types, checked_at FROM crawl_pages WHERE in_sitemap ORDER BY url`,
+    sql`SELECT url, status, title, description, h1_count, words, inlinks, content_inlinks, images, images_no_alt, schema_types, checked_at FROM crawl_pages WHERE in_sitemap ORDER BY url`,
     gw ? sql`SELECT page, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions, sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_page_daily WHERE date BETWEEN ${gw.start} AND ${gw.end} GROUP BY 1` : [],
     // Searches using operators (intitle:, site:, quotes, -word) are research queries, not what visitors look for.
@@ -147,13 +148,14 @@ export async function contentInventory(days = 28) {
       { id: 'h1', label: 'Exactly one H1', ok: ok200 ? p.h1_count === 1 : null, detail: `${p.h1_count ?? '?'} H1` },
       { id: 'words', label: '300+ words', ok: ok200 ? p.words >= 300 : null, detail: `${p.words ?? '?'} words` },
       { id: 'schema', label: 'Structured data', ok: ok200 ? (p.schema_types || []).length > 0 : null, detail: (p.schema_types || []).join(', ') || 'none' },
-      { id: 'links', label: 'Linked from other pages', ok: path === '/' ? true : p.inlinks == null ? null : p.inlinks > 0, detail: p.inlinks == null ? 'needs a full crawl' : `${p.inlinks} internal links in` },
+      { id: 'links', label: 'Linked from other pages\' content', ok: path === '/' ? true : p.content_inlinks == null ? null : p.content_inlinks > 0,
+        detail: p.content_inlinks == null ? 'needs a full crawl' : `${plural(p.content_inlinks, 'links')} from other pages' content (${p.inlinks} counting menus and footer)` },
       { id: 'alt', label: 'Images have alt text', ok: ok200 ? (p.images_no_alt || 0) === 0 : null, detail: `${p.images_no_alt ?? 0} of ${p.images ?? 0} without alt` },
       { id: 'indexed', label: 'Indexed by Google', ok: ins ? ins.verdict === 'PASS' : null, detail: ins ? (ins.coverage || ins.verdict) : 'not inspected yet' },
       // Main search in title: most significant words of the page's top Search Console search appear in the title.
       // Judged only when the top search has enough impressions to mean something; one-off searches are noise.
       { id: 'query', label: 'Main search reflected in title', ok: top && top.impr >= QUERY_MIN_IMPR && ok200 && p.title ? (() => { const w = words(top.query); const t = new Set(words(p.title)); return w.length ? w.filter((x) => t.has(x)).length / w.length >= 0.6 : null; })() : null,
-        detail: !top ? 'no Search Console searches yet' : `top search: "${top.query}" (${top.impr} impressions${top.impr < QUERY_MIN_IMPR ? `, under ${QUERY_MIN_IMPR}: too few to judge` : ''})` },
+        detail: !top ? 'no Search Console searches yet' : `top search: "${top.query}" (${plural(top.impr, 'impressions')}${top.impr < QUERY_MIN_IMPR ? `, under ${QUERY_MIN_IMPR}: too few to judge` : ''})` },
     ];
     return {
       url: p.url, path, http_status: p.status, title: p.title, words: p.words, crawled_at: p.checked_at,

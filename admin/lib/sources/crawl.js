@@ -1,6 +1,7 @@
 // Own crawler for the technical audit. Fetches every sitemap page (no redirects followed, so status codes are
 // real), parses the prerendered HTML, checks internal links and images, reads robots.txt, and turns the findings
 // into issues that persist across runs: new -> open, gone -> resolved, user can ignore.
+import { plural } from '../text.js';
 import crypto from 'node:crypto';
 import { db } from '../db.js';
 import { SITE, sitemapUrls } from './inspection.js';
@@ -76,7 +77,10 @@ export function parsePage(html, url) {
   const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => stripTags(m[1]));
   const body = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || html).replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, ' ');
-  const text = stripTags(body);
+  // The page's own content: <main> when the page has one, otherwise the body without the site header, menus and footer.
+  // Words and "links in" are counted here, so the menu and footer (on every page) don't inflate them.
+  const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? body.replace(/<(header|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ');
+  const text = stripTags(main);
   const internal = new Set(); let external = 0;
   for (const a of tags(html, 'a')) {
     if (!a.href || /^(mailto:|tel:|javascript:|#|sms:|whatsapp:)/i.test(a.href)) continue;
@@ -84,6 +88,8 @@ export function parsePage(html, url) {
     if (!n) continue;
     if (isInternal(n)) { if (n !== url) internal.add(n); } else external++;
   }
+  const contentLinks = new Set();
+  for (const a of tags(main, 'a')) { const n = a.href && normalize(a.href, url); if (n && isInternal(n) && n !== url) contentLinks.add(n); }
   const imgs = tags(html, 'img');
   const images = new Set();
   for (const i of imgs) { const n = i.src && !i.src.startsWith('data:') ? normalize(i.src, url) : null; if (n && isInternal(n)) images.add(n); }
@@ -101,7 +107,7 @@ export function parsePage(html, url) {
     robots: [meta('robots'), meta('googlebot')].filter(Boolean).join(', ') || null,
     h1_count: h1s.length, h1: h1s[0] || null,
     words: text ? text.split(' ').length : 0,
-    internal: [...internal], internal_links: internal.size, external_links: external,
+    internal: [...internal], contentLinks: [...contentLinks], internal_links: internal.size, external_links: external,
     images: imgs.length, images_no_alt: imgs.filter((i) => !('alt' in i)).length,
     images_no_size: imgs.filter((i) => !('width' in i && 'height' in i)).length, imageUrls: [...images],
     schema_types: [...schemaTypes], schema_errors: schemaErrors,
@@ -187,8 +193,8 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
         const html = await r.text();
         row.bytes = Buffer.byteLength(html);
         const p = parsePage(html, url);
-        const { internal, imageUrls, ...cols } = p;
-        Object.assign(row, cols, { links: internal, imageUrls });
+        const { internal, contentLinks, imageUrls, ...cols } = p;
+        Object.assign(row, cols, { links: internal, contentLinks, imageUrls });
       } else await r.body?.cancel();
     } catch (e) { row.error = e.name === 'TimeoutError' ? 'timed out after 15 s' : e.message; }
     pages.set(url, row);
@@ -213,7 +219,7 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
     // Compared exactly (audit COD-021): Google treats www and trailing-slash variants as different URLs.
     else if (exactUrl(p.canonical, u) !== u) add('canonical_other', u, `canonical: ${p.canonical}`);
     if (p.h1_count === 0) add('h1_missing', u); else if (p.h1_count > 1) add('h1_multiple', u, `${p.h1_count} H1 headings`);
-    if (p.words < 300) add('thin_content', u, `${p.words} words`);
+    if (p.words < 300) add('thin_content', u, `${plural(p.words, 'words')}`);
     if (p.images_no_alt) add('img_no_alt', u, `${p.images_no_alt} of ${p.images} images`);
     if (p.images_no_size) add('img_no_size', u, `${p.images_no_size} of ${p.images} images`);
     if (p.schema_errors) add('schema_invalid', u, `${p.schema_errors} JSON-LD block(s) do not parse`);
@@ -263,10 +269,16 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
   const complete = !only && crawled.left === 0;
   // Site-wide rules need the whole crawl.
   if (complete) {
-    const inlinks = new Map();
-    for (const p of pages.values()) for (const l of p.links || []) inlinks.set(l, (inlinks.get(l) || 0) + 1);
+    // inlinks: from anywhere on other pages (menus included; a page linked only from the menu is not an orphan).
+    // content_inlinks: from other pages' main content only, which shows how well a page is linked within the text.
+    const inlinks = new Map(), contentIn = new Map();
+    for (const p of pages.values()) {
+      for (const l of p.links || []) inlinks.set(l, (inlinks.get(l) || 0) + 1);
+      for (const l of p.contentLinks || []) contentIn.set(l, (contentIn.get(l) || 0) + 1);
+    }
     for (const p of pages.values()) {
       p.inlinks = inlinks.get(p.url) || 0;
+      p.content_inlinks = contentIn.get(p.url) || 0;
       if (p.status === 200 && p.in_sitemap && p.inlinks === 0 && new URL(p.url).pathname !== '/') add('orphan', p.url);
     }
     for (const [field, rule] of [['title', 'title_duplicate'], ['description', 'desc_duplicate']]) {
@@ -279,11 +291,11 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
 
   // Store pages (latest state per URL).
   const cols = ['url', 'run_id', 'checked_at', 'status', 'redirect_to', 'ms', 'bytes', 'title', 'description', 'canonical', 'robots', 'x_robots', 'h1_count', 'h1', 'words',
-    'internal_links', 'external_links', 'inlinks', 'images', 'images_no_alt', 'images_no_size', 'schema_types', 'schema_errors', 'og_image', 'lang', 'viewport', 'in_sitemap', 'error'];
+    'internal_links', 'external_links', 'inlinks', 'content_inlinks', 'images', 'images_no_alt', 'images_no_size', 'schema_types', 'schema_errors', 'og_image', 'lang', 'viewport', 'in_sitemap', 'error'];
   const rows = [...pages.values()].map((p) => Object.fromEntries(cols.map((c) => [c, p[c] ?? null])));
   await sql.begin(async (tx) => {
     for (const row of rows) {
-      await tx`INSERT INTO crawl_pages ${tx(row, ...cols)} ON CONFLICT (url) DO UPDATE SET ${tx(row, ...cols.filter((c) => c !== 'url' && (c !== 'inlinks' || complete)))}`;
+      await tx`INSERT INTO crawl_pages ${tx(row, ...cols)} ON CONFLICT (url) DO UPDATE SET ${tx(row, ...cols.filter((c) => c !== 'url' && ((c !== 'inlinks' && c !== 'content_inlinks') || complete)))}`;
     }
     if (complete) await tx`DELETE FROM crawl_pages WHERE run_id <> ${runId}`; // pages dropped from the sitemap
 
@@ -314,7 +326,7 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
     if (toResolve.length) await tx`UPDATE audit_issues SET status = 'resolved', resolved_at = now() WHERE key IN ${tx(toResolve)}`;
   });
 
-  const detail = `${pages.size} pages${crawled.left ? `, ${crawled.left} not reached (time limit)` : ''}, ${toCheck.length} links/images checked${linkPool.left ? ` (${linkPool.left} skipped)` : ''}, ${new Set(found.map((f) => keyOf(f.rule, f.url, f.part))).size} issues`;
+  const detail = `${plural(pages.size, 'pages')}${crawled.left ? `, ${crawled.left} not reached (time limit)` : ''}, ${toCheck.length} other link and image targets checked (pages themselves are fetched separately; external links are not checked)${linkPool.left ? ` (${linkPool.left} skipped)` : ''}, ${plural(new Set(found.map((f) => keyOf(f.rule, f.url, f.part))).size, 'issues')}`;
   await sql`UPDATE crawl_runs SET finished_at = now(), pages = ${pages.size}, links_checked = ${linkPool.done}, status = ${crawled.left ? 'partial' : 'ok'}, detail = ${detail} WHERE id = ${runId}`;
   await sql`DELETE FROM crawl_runs WHERE started_at < now() - interval '90 days'`;
   return { rows: pages.size, detail };

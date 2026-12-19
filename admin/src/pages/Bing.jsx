@@ -1,5 +1,5 @@
 import { useData } from '../useData.js';
-import { num, path, pct, pos, shortDay } from '../lib.js';
+import { num, path, pct, pos, shortDay, plural } from '../lib.js';
 import { ErrorState, Empty, Kpi, LineChart, Loading, Panel, Refreshing, Source, Table } from '../components/ui.jsx';
 
 export const BingSetup = () => (
@@ -35,7 +35,7 @@ export default function Bing({ days }) {
         <Panel title="Crawling">
           {data.crawl.length ? <>
             <LineChart height={160} data={data.crawl} series={[{ key: 'crawled', label: 'Pages crawled', color: '#7c3aed' }, { key: 'errors', label: 'Crawl errors', color: '#dc2626' }]} />
-            {lc && <p className="note">Latest ({shortDay(lc.date)}): {num(lc.crawled)} crawled, {num(lc.errors)} errors ({num(lc.code_4xx)} 4xx, {num(lc.code_5xx)} 5xx), {num(lc.blocked_robots)} blocked by robots.txt.</p>}
+            {lc && <p className="note">Latest ({shortDay(lc.date)}): {num(lc.crawled)} crawled, {plural(lc.errors, 'errors')} ({num(lc.code_4xx)} 4xx, {num(lc.code_5xx)} 5xx), {num(lc.blocked_robots)} blocked by robots.txt.</p>}
           </> : <Empty title="No crawl stats yet" />}
         </Panel>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, dateTime, num, pos, setHashParams } from '../lib.js';
+import { api, dateTime, num, pos, setHashParams, plural } from '../lib.js';
 import { useData } from '../useData.js';
 import { Empty, Loading, Panel, Table, TabList } from '../components/ui.jsx';
 
@@ -156,7 +156,7 @@ function Content() {
           {a?.meta_description_suggestion && <><dt>Suggested description</dt><dd>{txt(a.meta_description_suggestion)} <span className="note">({txt(a.meta_description_suggestion).length} chars)</span></dd></>}
           <dt>H1</dt><dd>{r.page.h1.join(' / ') || '–'}</dd>
           <dt>Words</dt><dd>{num(r.page.words)}</dd>
-          <dt>Google, 28 days</dt><dd>{r.stats ? `${num(r.stats.impressions)} impressions · ${num(r.stats.clicks)} clicks · position ${pos(r.stats.position)}` : 'no Search Console data for this page'}</dd>
+          <dt>Google, 28 days</dt><dd>{r.stats ? `${plural(r.stats.impressions, 'impressions')} · ${plural(r.stats.clicks, 'clicks')} · position ${pos(r.stats.position)}` : 'no Search Console data for this page'}</dd>
           {a?.summary && <><dt>Summary</dt><dd>{txt(a.summary)}</dd></>}
         </dl>
         {Array.isArray(a?.issues) && a.issues.length > 0 && <><h4 style={{ margin: '16px 0 6px' }}>Issues</h4><ul className="attn">{a.issues.map((x, i) => <li key={i}><div className="t"><b>{txt(x.issue)}</b><div className="note"><b>Evidence:</b> {txt(x.evidence)}</div><div className="note"><b>Fix:</b> {txt(x.fix)}</div></div></li>)}</ul></>}

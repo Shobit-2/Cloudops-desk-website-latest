@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
-import { hashParams, num, pct, pos, path, setHashParams, shortDay } from '../lib.js';
+import { hashParams, num, pct, pos, path, setHashParams, shortDay, plural } from '../lib.js';
 import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Refreshing, TabList } from '../components/ui.jsx';
 
 const pageLink = (url) => <a href={url} target="_blank" rel="noopener noreferrer">{path(url)}</a>;
@@ -40,7 +40,7 @@ export default function Opportunities({ days }) {
   const count = (v) => (v == null ? '–' : num(v.length));
   const TABS = [
     { id: 'striking', label: 'Close to page 1', n: data.striking.length,
-      about: `Search + page pairs at average position ${Math.ceil(t.striking.from)}–${Math.floor(t.striking.to)} with ${t.striking.minImpr}+ impressions. Usually the quickest wins: improve the page for that search and link to it from related pages.` },
+      about: `Search + page pairs at average position ${t.striking.from}–${t.striking.to} with ${t.striking.minImpr}+ impressions. Usually the quickest wins: improve the page for that search and link to it from related pages.` },
     { id: 'lowCtr', label: 'Low click rate', n: data.lowCtr.length,
       about: `Searches in the top ${t.lowCtr.maxPos} with ${t.lowCtr.minImpr}+ impressions whose click rate is under ${t.lowCtr.ratio * 100}% of your other searches at a similar position (needs ${t.lowCtr.minPeerImpr}+ impressions to compare with). Fix: a clearer title and description for that search. "Missed clicks" is an estimate.` },
     { id: 'cannibal', label: 'Competing pages', n: data.cannibal.length,
@@ -66,7 +66,7 @@ export default function Opportunities({ days }) {
   else if (tab === 'cannibal') table = <Table key={tab} rows={data.cannibal.map((r) => ({ ...r, key: r.query, n: r.pages.length }))} csvName={`competing-pages-${days}d`} searchKeys={['query']} initialSort={{ key: 'impressions', dir: 'desc' }} empty="No search is split between your pages." columns={[
     { key: 'query', label: 'Search', wrap: true },
     { key: 'impressions', label: 'Impressions', num: true, render: (r) => num(r.impressions) },
-    { key: 'pages', label: 'Pages competing', wrap: true, sortValue: (r) => r.n, render: (r) => <div style={{ display: 'grid', gap: 4 }}>{r.pages.map((p) => <span key={p.page}>{pageLink(p.page)} <span className="note">{num(p.impressions)} impr. · pos. {pos(p.position)} · {num(p.clicks)} clicks</span></span>)}</div>, csv: (r) => r.pages.map((p) => `${p.page} (${p.impressions} impr, pos ${p.position.toFixed(1)})`).join(' | ') },
+    { key: 'pages', label: 'Pages competing', wrap: true, sortValue: (r) => r.n, render: (r) => <div style={{ display: 'grid', gap: 4 }}>{r.pages.map((p) => <span key={p.page}>{pageLink(p.page)} <span className="note">{num(p.impressions)} impr. · pos. {pos(p.position)} · {plural(p.clicks, 'clicks')}</span></span>)}</div>, csv: (r) => r.pages.map((p) => `${p.page} (${p.impressions} impr, pos ${p.position.toFixed(1)})`).join(' | ') },
     { key: 'g', label: '', sortable: false, noCsv: true, render: (r) => googleIt(r.query) }]} />;
   else if (tab === 'declining' || tab === 'rising') {
     const rows = data[tab][scope];

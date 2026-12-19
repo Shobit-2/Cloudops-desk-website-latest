@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../useData.js';
-import { countryName, deviceName, hashParams, num, pct, pos, path, setHashParams, shortDay } from '../lib.js';
+import { countryName, deviceName, hashParams, num, pct, pos, path, setHashParams, shortDay, plural } from '../lib.js';
 import { BarList, Delta, ErrorState, Empty, Kpi, LineChart, Loading, Panel, Source, Table, Refreshing, TabList } from '../components/ui.jsx';
 
 const metricCols = (keyLabel, keyRender, keySearchUrl) => [
@@ -95,10 +95,10 @@ export default function Search({ days, tab: initialTab }) {
       {data.mode === 'all' && (data.countries.length || data.devices.length) ? (
         <div className="two-col" style={{ marginTop: 16 }}>
           <Panel title="Countries" actions={<Source name="Search Console" />}>
-            {data.countries.length ? <BarList items={data.countries.slice(0, 10)} value={(r) => r.impressions} label={(r) => `${countryName(r.key)} · ${num(r.clicks)} clicks`} /> : <Empty title="No data" />}
+            {data.countries.length ? <BarList items={data.countries.slice(0, 10)} value={(r) => r.impressions} label={(r) => `${countryName(r.key)} · ${plural(r.clicks, 'clicks')}`} /> : <Empty title="No data" />}
           </Panel>
           <Panel title="Devices" actions={<Source name="Search Console" />}>
-            {data.devices.length ? <BarList items={data.devices} value={(r) => r.impressions} label={(r) => `${deviceName(r.key)} · ${num(r.clicks)} clicks · pos. ${pos(r.position)}`} /> : <Empty title="No data" />}
+            {data.devices.length ? <BarList items={data.devices} value={(r) => r.impressions} label={(r) => `${deviceName(r.key)} · ${plural(r.clicks, 'clicks')} · pos. ${pos(r.position)}`} /> : <Empty title="No data" />}
           </Panel>
         </div>) : null}
       {data.mode === 'segment' ? (

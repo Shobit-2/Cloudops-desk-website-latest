@@ -1,5 +1,6 @@
 // PageSpeed Insights (Lighthouse lab data, plus Chrome UX Report field data when Google has enough visits).
 // Each test takes 10-30 s, so the daily run checks a few pages: never-tested pages first, then the oldest.
+import { plural } from '../text.js';
 import { db } from '../db.js';
 import { SITE, sitemapUrls } from './inspection.js';
 
@@ -55,5 +56,5 @@ export async function syncPagespeed({ deadline = Date.now() + 50_000, urls: only
   }));
   await sql`DELETE FROM psi_results WHERE checked_at < now() - interval '400 days'`;
   if (fatal && !done) throw fatal;
-  return { rows: done, detail: `${done} pages tested (mobile), ${failed} failed, ${queue.length} waiting for the next runs${fatal ? `; stopped: ${fatal.message}` : ''}` };
+  return { rows: done, detail: `${plural(done, 'pages')} tested (mobile), ${failed} failed, ${queue.length} waiting for the next runs${fatal ? `; stopped: ${fatal.message}` : ''}` };
 }
