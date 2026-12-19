@@ -228,7 +228,7 @@ const pages: LandingPageData[] = [
           'The course prepares you for the work. If you also want an exam such as CKA or Terraform Associate, see our [CKA certification training](/cka-certification-training) for focused prep.',
       },
     ],
-    related: ['/devops-mock-interview', '/devops-resume-writing', '/devops-job-support', '/kubernetes-training', '/terraform-training', '/blog/devops-interview-questions-2026'],
+    related: ['/devops-mock-interview', '/devops-resume-writing', '/devops-job-support', '/kubernetes-training', '/terraform-training', '/blog/devops-interview-questions-2026', '/blog/jenkins-interview-questions', '/blog/jenkins-pipeline-failures'],
     schema: { type: 'Course', name: 'DevOps Training Online' },
   },
 
@@ -358,9 +358,9 @@ const pages: LandingPageData[] = [
     path: '/azure-training',
     cluster: 'training',
     navLabel: 'Azure Training',
-    title: 'Azure Training Online with Live Labs | CloudOpsDesk',
+    title: 'Azure Training Online: Admin & Infrastructure Labs (AZ-104)',
     description:
-      'Azure training online with live labs: Entra ID, RBAC, VNets, private endpoints, VMs, App Service, AKS, Bicep and monitoring, plus an AZ-104 pathway.',
+      'Azure training online for admins and cloud engineers: Entra ID, RBAC, VNets, AKS, Bicep, live labs and an AZ-104 pathway. Azure DevOps course separate.',
     h1: 'Azure Training Online with Live Labs',
     intro: [
       'Our Azure training online covers running infrastructure on Microsoft Azure, with an introduction to deploying to it through pipelines. You learn live from an engineer who works with Azure subscriptions daily. For a full course on pipelines, Boards and release processes, see our [Azure DevOps training](/azure-az-400-certification).',

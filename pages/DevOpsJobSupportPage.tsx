@@ -20,18 +20,18 @@ const DevOpsJobSupportPage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="DevOps Job Support India | Real-Time Help | CloudOpsDesk"
-        description="DevOps job support over screen share. Get help with Jenkins, Terraform, Kubernetes, Helm, ArgoCD and production issues. IST, US and UK shifts available."
+        title="DevOps Support & Job Support India: Real-Time Help"
+        description="DevOps support and job support over screen share: Jenkins, Terraform, Kubernetes, Helm, ArgoCD and production issues, in IST, US and UK shifts."
         canonical="/devops-job-support"
         keywords="devops job support, devops on job support india, aws devops support, kubernetes support, terraform help, ci cd pipeline support"
         schema={schema}
       />
       <section className="pt-32 pb-20 px-4 max-w-6xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-          DevOps Job Support
+          DevOps Support and Job Support
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-3xl">
-          Struggling with production issues or complex DevOps tasks at work? Our senior engineers provide real-time support across IST, US and UK shifts to help you deliver quality work confidently. DevOps is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service, which also covers cloud, development, data and enterprise platforms.
+          Need DevOps support with a production issue or a complex task at work? Our senior engineers provide real-time support across IST, US and UK shifts to help you deliver quality work confidently. DevOps is one part of our <Link to="/job-support" className="text-primary-700 dark:text-primary-400 underline underline-offset-2">online job support</Link> service, which also covers cloud, development, data and enterprise platforms.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">

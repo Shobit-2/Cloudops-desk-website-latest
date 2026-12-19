@@ -477,7 +477,7 @@ const pages: LandingPageData[] = [
           "It depends on the format (one-to-one or group) and how many sessions you need. Contact us on WhatsApp for current pricing and schedules.",
       },
     ],
-    related: ['/azure-training', '/azure-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance'],
+    related: ['/azure-training', '/azure-job-support', '/cloud-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance'],
     schema: { type: 'Course', name: 'AZ-104 Azure Administrator Certification Training' },
   },
 
@@ -488,9 +488,9 @@ const pages: LandingPageData[] = [
     path: '/azure-az-400-certification',
     cluster: 'certification',
     navLabel: 'Azure DevOps (AZ-400 / AZ-401)',
-    title: 'Azure DevOps Training & AZ-400 / AZ-401 Certification Prep',
+    title: 'AZ-401 & AZ-400 Certification Prep: Azure DevOps Training',
     description:
-      "Azure DevOps training with live labs, plus AZ-400 prep before it retires on 1 Feb 2027 and AZ-401 (Agentic DevOps Engineer Expert) prep after. No dumps.",
+      "AZ-401 replaces AZ-400 on 1 Feb 2027. Azure DevOps training with live labs and prep for either exam: pipelines, GitHub, security. No dumps.",
     h1: 'Azure DevOps Training and Certification: AZ-400 and AZ-401',
     intro: [
       "**Important:** Microsoft retires the AZ-400 exam and the DevOps Engineer Expert certification on **1 February 2027**. Its successor is **Exam AZ-401: Designing and Implementing Microsoft Agentic DevOps Solutions**, which leads to the **Microsoft Certified: Agentic DevOps Engineer Expert** certification and is in beta as of December 2026. If you can sit AZ-400 before February, we help you prepare now. If not, we prepare you for AZ-401. The pipeline, GitHub and security skills on this page apply to both.",

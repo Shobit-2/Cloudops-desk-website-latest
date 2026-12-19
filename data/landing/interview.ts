@@ -126,8 +126,7 @@ const pages: LandingPageData[] = [
       '/blog/kubernetes-interview-questions',
       '/system-design-mock-interview',
       '/assignment-support',
-      '/job-application',
-    ],
+      '/job-application', '/blog/jenkins-interview-questions'],
     schema: { type: 'Service', name: 'DevOps Mock Interview' },
   },
 
@@ -138,7 +137,7 @@ const pages: LandingPageData[] = [
     path: '/java-mock-interview',
     cluster: 'interview',
     navLabel: 'Java Mock Interview',
-    title: 'Java Mock Interview & Spring Boot Prep | CloudOpsDesk',
+    title: 'Java Mock Interview Online: Core Java & Spring Boot',
     description:
       "Java mock interview covering core Java, collections, concurrency, JVM, Spring Boot, microservices, coding and system design, with clear feedback after.",
     h1: 'Java Mock Interview and Spring Boot Interview Preparation',

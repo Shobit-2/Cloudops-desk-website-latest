@@ -608,7 +608,7 @@ const pages: LandingPageData[] = [
           'Send your stack trace or task summary on WhatsApp with your preferred time. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/python-job-support', '/full-stack-job-support', '/java-mock-interview', '/blog/java-spring-boot-interview-questions'],
+    related: ['/python-job-support', '/full-stack-job-support', '/java-mock-interview', '/blog/java-spring-boot-interview-questions', '/selenium-job-support', '/blog/selenium-interview-questions'],
     schema: { type: 'Service', name: 'Java Job Support' },
   },
 
@@ -846,7 +846,7 @@ const pages: LandingPageData[] = [
           'Send your issue and preferred time on WhatsApp. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/kubernetes-job-support', '/devops-job-support', '/azure-training', '/azure-az-104-certification', '/blog/azure-interview-questions'],
+    related: ['/kubernetes-job-support', '/devops-job-support', '/cloud-job-support', '/azure-training', '/azure-az-104-certification', '/blog/azure-interview-questions'],
     schema: { type: 'Service', name: 'Azure Job Support' },
   },
 
@@ -979,7 +979,7 @@ const pages: LandingPageData[] = [
           'Message us on WhatsApp with your platform, the issue and your preferred time. We will confirm an engineer and share current pricing.',
       },
     ],
-    related: ['/azure-job-support', '/devops-job-support', '/kubernetes-training', '/cka-certification-training', '/blog/kubernetes-production-troubleshooting'],
+    related: ['/azure-job-support', '/devops-job-support', '/cloud-job-support', '/kubernetes-training', '/cka-certification-training', '/blog/kubernetes-production-troubleshooting'],
     schema: { type: 'Service', name: 'Kubernetes Job Support' },
   },
 ];
