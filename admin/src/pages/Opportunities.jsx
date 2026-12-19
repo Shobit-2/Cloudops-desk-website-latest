@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
 import { num, pct, pos, path, shortDay } from '../lib.js';
-import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table } from '../components/ui.jsx';
+import { Delta, ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Refreshing } from '../components/ui.jsx';
 
 const pageLink = (url) => <a href={url} target="_blank" rel="noopener noreferrer">{path(url)}</a>;
 const googleIt = (q) => <a className="btn small" href={`https://www.google.com/search?q=${encodeURIComponent(q)}`} target="_blank" rel="noopener noreferrer">Google it</a>;
@@ -24,7 +24,7 @@ const changeCols = (label, render) => [
 ];
 
 export default function Opportunities({ days }) {
-  const { data, loading, error, reload } = useData(`/api/data/opportunities?days=${days}`);
+  const { data, loading, error, refreshError, reload } = useData(`/api/data/opportunities?days=${days}`);
   const [tab, setTab] = useState('striking');
   const [scope, setScope] = useState('queries');
   if (error) return <ErrorState error={error} onRetry={reload} />;
@@ -54,11 +54,11 @@ export default function Opportunities({ days }) {
 
   let table;
   if (needsHistory) table = <Empty title="Not enough history yet">{noHistory}</Empty>;
-  else if (tab === 'striking') table = <Table rows={data.striking.map((r) => ({ ...r, key: r.page + r.query }))} csvName={`close-to-page-1-${days}d`} searchKeys={['query', 'page']} initialSort={{ key: 'impressions', dir: 'desc' }} empty="Nothing in positions 5–20 with enough impressions." columns={[...pairCols, { key: 'g', label: '', sortable: false, noCsv: true, render: (r) => googleIt(r.query) }]} />;
-  else if (tab === 'lowCtr') table = <Table rows={data.lowCtr.map((r) => ({ ...r, key: r.page + r.query }))} csvName={`low-ctr-${days}d`} searchKeys={['query', 'page']} initialSort={{ key: 'missed_clicks', dir: 'desc' }} empty="No search stands out with a low click rate." columns={[...pairCols,
+  else if (tab === 'striking') table = <Table key={tab} rows={data.striking.map((r) => ({ ...r, key: r.page + r.query }))} csvName={`close-to-page-1-${days}d`} searchKeys={['query', 'page']} initialSort={{ key: 'impressions', dir: 'desc' }} empty="Nothing in positions 5–20 with enough impressions." columns={[...pairCols, { key: 'g', label: '', sortable: false, noCsv: true, render: (r) => googleIt(r.query) }]} />;
+  else if (tab === 'lowCtr') table = <Table key={tab} rows={data.lowCtr.map((r) => ({ ...r, key: r.page + r.query }))} csvName={`low-ctr-${days}d`} searchKeys={['query', 'page']} initialSort={{ key: 'missed_clicks', dir: 'desc' }} empty="No search stands out with a low click rate." columns={[...pairCols,
     { key: 'peer_ctr', label: 'Similar searches', num: true, tip: 'Click rate of your other searches at the same position range (actual).', render: (r) => `${pct(r.peer_ctr)} at ${r.bucket}` },
     { key: 'missed_clicks', label: 'Missed clicks', num: true, tip: 'Estimate: impressions × similar searches’ click rate − actual clicks.', render: (r) => <span title="estimate">~{num(r.missed_clicks)}</span> }]} />;
-  else if (tab === 'cannibal') table = <Table rows={data.cannibal.map((r) => ({ ...r, key: r.query, n: r.pages.length }))} csvName={`competing-pages-${days}d`} searchKeys={['query']} initialSort={{ key: 'impressions', dir: 'desc' }} empty="No search is split between your pages." columns={[
+  else if (tab === 'cannibal') table = <Table key={tab} rows={data.cannibal.map((r) => ({ ...r, key: r.query, n: r.pages.length }))} csvName={`competing-pages-${days}d`} searchKeys={['query']} initialSort={{ key: 'impressions', dir: 'desc' }} empty="No search is split between your pages." columns={[
     { key: 'query', label: 'Search', wrap: true },
     { key: 'impressions', label: 'Impressions', num: true, render: (r) => num(r.impressions) },
     { key: 'pages', label: 'Pages competing', wrap: true, sortValue: (r) => r.n, render: (r) => <div style={{ display: 'grid', gap: 4 }}>{r.pages.map((p) => <span key={p.page}>{pageLink(p.page)} <span className="note">{num(p.impressions)} impr. · pos. {pos(p.position)} · {num(p.clicks)} clicks</span></span>)}</div>, csv: (r) => r.pages.map((p) => `${p.page} (${p.impressions} impr, pos ${p.position.toFixed(1)})`).join(' | ') },
@@ -77,6 +77,7 @@ export default function Opportunities({ days }) {
 
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <p className="note" style={{ marginBottom: 12 }}>
         {shortDay(w.start)} – {shortDay(w.end)}{data.hasPrev ? `, compared with ${shortDay(w.prevStart)} – ${shortDay(w.prevEnd)}` : ''}. Found with fixed rules on your real Search Console data. Searches Google keeps private are not included.
       </p>

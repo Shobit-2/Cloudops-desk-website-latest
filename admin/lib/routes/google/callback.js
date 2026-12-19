@@ -1,10 +1,11 @@
 // GET from Google after consent. The session cookie is SameSite=Strict, so it is not sent on this cross-site
-// redirect; the one-time state (created only for a signed-in admin, single use, 10 minutes) authorises it.
-import { finishAuth, oauthAvailable } from '../../googleOauth.js';
+// redirect; the one-time state (created only for a signed-in admin, single use, 10 minutes) authorises it, and it
+// must arrive in the same browser that started the flow (SameSite=Lax binding cookie).
+import { clearBindCookie, finishAuth, oauthAvailable } from '../../googleOauth.js';
 import { resetGoogleToken } from '../../google.js';
 import { SECURITY_HEADERS, safe } from '../../http.js';
 
-const back = (result) => new Response(null, { status: 303, headers: { ...SECURITY_HEADERS, location: `/#/integrations?google=${result}` } });
+const back = (result) => new Response(null, { status: 303, headers: { ...SECURITY_HEADERS, location: `/#/integrations?google=${result}`, 'set-cookie': clearBindCookie() } });
 
 export const GET = safe(async (request) => {
   const q = new URL(request.url).searchParams;
@@ -15,6 +16,6 @@ export const GET = safe(async (request) => {
     resetGoogleToken();
     return back('connected');
   } catch (e) {
-    return back(['expired', 'invalid', 'scopes', 'no_refresh_token'].includes(e.code) ? e.code : 'error');
+    return back(['expired', 'invalid', 'scopes', 'no_refresh_token', 'other_browser'].includes(e.code) ? e.code : 'error');
   }
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
 import { api, ago, dateTime, num, path } from '../lib.js';
-import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Tip } from '../components/ui.jsx';
+import { ErrorState, Empty, Kpi, Loading, Panel, Source, Table, Tip, Refreshing } from '../components/ui.jsx';
 
 const SEV = { error: 'bad', warning: 'warn', notice: 'neutral' };
 const SEV_ORDER = { error: 0, warning: 1, notice: 2 };
@@ -9,7 +9,7 @@ const ms = (v) => (v == null ? '–' : v >= 1000 ? `${(v / 1000).toFixed(1)} s` 
 const scorePill = (s) => (s == null ? '–' : <span className={`pill ${s >= 90 ? 'good' : s >= 50 ? 'warn' : 'bad'}`}>{s}</span>);
 
 export default function Audit() {
-  const { data, loading, error, reload } = useData('/api/data/audit');
+  const { data, loading, error, refreshError, reload } = useData('/api/data/audit');
   const [view, setView] = useState('open');
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -39,6 +39,7 @@ export default function Audit() {
 
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <div className="ai-meta" style={{ marginBottom: 14 }}>
         <span>Last full crawl <b>{dateTime(data.lastRun.finished_at || data.lastRun.started_at)}</b> ({ago(data.lastRun.finished_at || data.lastRun.started_at)}): {data.lastRun.detail}</span>
         {runBtn}
@@ -106,7 +107,7 @@ export default function Audit() {
         <Panel pad={false} title="PageSpeed (mobile)">
           {data.psi.length ? <Table rows={data.psi.map((p) => ({ ...p, key: p.url }))} csvName="pagespeed" searchKeys={['url']} initialSort={{ key: 'score', dir: 'asc' }} columns={[
             { key: 'url', label: 'Page', wrap: true, render: (p) => <a href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(p.url)}`} target="_blank" rel="noopener noreferrer">{path(p.url)}</a> },
-            { key: 'score', label: 'Score', num: true, render: (p) => (p.error ? <span className="pill neutral" title={p.error}>failed</span> : scorePill(p.score)) },
+            { key: 'score', label: 'Score', num: true, render: (p) => (p.error ? <span className="pill neutral" title={p.error}>failed</span> : <>{scorePill(p.score)}{p.last_error && <span className="pill neutral" title={`Latest test failed: ${p.last_error}`} style={{ marginLeft: 4 }}>!</span>}</>) },
             { key: 'lcp_ms', label: 'LCP (lab)', num: true, tip: 'Largest Contentful Paint. Good: under 2.5 s.', render: (p) => ms(p.lcp_ms) },
             { key: 'cls', label: 'CLS (lab)', num: true, tip: 'Cumulative Layout Shift. Good: under 0.1.', render: (p) => (p.cls == null ? '–' : p.cls.toFixed(3)) },
             { key: 'tbt_ms', label: 'TBT (lab)', num: true, tip: 'Total Blocking Time, the lab stand-in for INP. Good: under 200 ms.', render: (p) => ms(p.tbt_ms) },

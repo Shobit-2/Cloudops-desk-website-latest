@@ -3,7 +3,7 @@ import { requireSession } from '../../auth.js';
 import { db } from '../../db.js';
 import { indexing } from '../../queries.js';
 import { SITE, syncInspection, inspectionConfigured } from '../../sources/inspection.js';
-import { fail, json, readJson, safe } from '../../http.js';
+import { fail, json, publicMessage, readJson, safe } from '../../http.js';
 
 export const GET = safe(async (request) => {
   const s = await requireSession(request);
@@ -20,7 +20,7 @@ export const POST = safe(async (request) => {
   try {
     await syncInspection({ deadline: Date.now() + 20_000, urls: [url] });
   } catch (e) {
-    return fail(e.kind === 'permission' ? 403 : 502, e.message);
+    return fail(e.kind === 'permission' ? 403 : 502, publicMessage(e));
   }
   const [row] = await db()`SELECT * FROM url_inspections WHERE url = ${url} ORDER BY checked_at DESC LIMIT 1`;
   return json(row);

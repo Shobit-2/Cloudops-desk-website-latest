@@ -43,6 +43,8 @@ export const RULES = {
   not_in_sitemap: { severity: 'notice', title: 'Linked page missing from the sitemap', fix: 'Add it to the sitemap if it should be indexed.' },
 };
 const SITE_RULES = new Set(['title_duplicate', 'desc_duplicate', 'orphan', 'not_in_sitemap', 'robots_blocked']);
+const FETCH_RULES = new Set(['http_error', 'fetch_failed', 'redirect_in_sitemap']);
+const LINK_RULES = new Set(['broken_link', 'link_to_redirect', 'broken_image']);
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, ' ');
 const attrs = (tag) => {
@@ -64,6 +66,7 @@ export function normalize(href, base) {
   if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '');
   return u.toString();
 }
+const exactUrl = (href, base) => { try { const x = new URL(href, base); x.hash = ''; return x.toString(); } catch { return null; } };
 const isInternal = (u) => { try { return new URL(u).host === HOST; } catch { return false; } };
 
 export function parsePage(html, url) {
@@ -114,19 +117,39 @@ async function get(url, method = 'GET') {
   return { r, ms: Date.now() - t0 };
 }
 
-export function robotsDisallows(txt) {
-  const rules = []; let applies = false, inGroup = false;
+// robots.txt per RFC 9309 (audit COD-019): Googlebot obeys only its most specific group ("googlebot" if present,
+// else "*"); within it the longest matching rule wins, Allow wins a tie, "*" matches anything and "$" anchors the end.
+export function robotsRules(txt) {
+  const groups = []; let cur = null, lastWasAgent = false;
   for (const raw of txt.split(/\r?\n/)) {
-    const line = raw.replace(/#.*/, '').trim();
-    const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i);
+    const m = raw.replace(/#.*/, '').trim().match(/^([a-z-]+)\s*:\s*(.*)$/i);
     if (!m) continue;
     const [k, v] = [m[1].toLowerCase(), m[2].trim()];
-    if (k === 'user-agent') { if (!inGroup) applies = false; inGroup = true; if (v === '*' || /googlebot/i.test(v)) applies = true; }
-    else { inGroup = false; if (applies && k === 'disallow' && v) rules.push(v); }
+    if (k === 'user-agent') {
+      if (!lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      cur.agents.push(v.toLowerCase());
+      lastWasAgent = true;
+    } else {
+      lastWasAgent = false;
+      if (cur && (k === 'allow' || k === 'disallow') && v) cur.rules.push({ allow: k === 'allow', path: v });
+    }
   }
-  return rules;
+  const pick = (name) => groups.filter((g) => g.agents.includes(name)).flatMap((g) => g.rules);
+  const own = pick('googlebot');
+  return own.length || groups.some((g) => g.agents.includes('googlebot')) ? own : pick('*');
 }
-const blockedBy = (url, rules) => { const p = new URL(url).pathname; return rules.find((r) => p.startsWith(r.replace(/\*.*$/, ''))); };
+const ruleRegex = (path) => new RegExp(`^${path.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\?\$$/, '$')}`);
+export function blockedBy(url, rules) {
+  const u = new URL(url);
+  const p = u.pathname + u.search;
+  let best = null;
+  for (const r of rules) {
+    if (!ruleRegex(r.path).test(p)) continue;
+    const len = r.path.length;
+    if (!best || len > best.len || (len === best.len && r.allow && !best.allow)) best = { ...r, len };
+  }
+  return best && !best.allow ? best.path : null;
+}
 
 const keyOf = (rule, url, part = '') => crypto.createHash('sha1').update(`${rule}|${url}|${part}`).digest('hex');
 
@@ -148,9 +171,9 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
   const found = []; // { rule, url, detail, part }
   const add = (rule, url, detail = null, part = '') => found.push({ rule, url, detail, part });
 
-  let robotsRules = [];
+  let robots = [];
   if (!only) {
-    try { const r = await fetch(`${SITE}/robots.txt`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10_000) }); if (r.ok) robotsRules = robotsDisallows(await r.text()); } catch { /* treated as no rules */ }
+    try { const r = await fetch(`${SITE}/robots.txt`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10_000) }); if (r.ok) robots = robotsRules(await r.text()); } catch { /* treated as no rules */ }
   }
 
   const pages = new Map();
@@ -187,7 +210,8 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
     else if (p.description.length > 160) add('desc_long', u, `${p.description.length} characters`);
     else if (p.description.length < 70) add('desc_short', u, `${p.description.length} characters`);
     if (!p.canonical) add('canonical_missing', u);
-    else if (normalize(p.canonical, u) !== u) add('canonical_other', u, `canonical: ${p.canonical}`);
+    // Compared exactly (audit COD-021): Google treats www and trailing-slash variants as different URLs.
+    else if (exactUrl(p.canonical, u) !== u) add('canonical_other', u, `canonical: ${p.canonical}`);
     if (p.h1_count === 0) add('h1_missing', u); else if (p.h1_count > 1) add('h1_multiple', u, `${p.h1_count} H1 headings`);
     if (p.words < 300) add('thin_content', u, `${p.words} words`);
     if (p.images_no_alt) add('img_no_alt', u, `${p.images_no_alt} of ${p.images} images`);
@@ -207,7 +231,9 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
     for (const i of p.imageUrls || []) { if (!imageTargets.has(i)) imageTargets.set(i, new Set()); imageTargets.get(i).add(p.url); }
   }
   const statusOf = new Map([...pages.values()].map((p) => [p.url, { status: p.status, to: p.redirect_to }]));
-  const toCheck = [...new Set([...linkTargets.keys(), ...imageTargets.keys()])].filter((u) => !statusOf.has(u)).slice(0, 400);
+  const allTargets = [...new Set([...linkTargets.keys(), ...imageTargets.keys()])].filter((u) => !statusOf.has(u));
+  const toCheckAll = allTargets.length;
+  const toCheck = allTargets.slice(0, 400);
   const ASSET = /\.(pdf|jpe?g|png|webp|avif|svg|gif|ico|xml|txt|css|js|woff2?)$/i;
   const linkPool = await pool(toCheck, 8, deadline, async (url) => {
     try {
@@ -248,7 +274,7 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
       for (const p of pages.values()) if (p.status === 200 && p[field]) { const k = p[field].trim().toLowerCase(); if (!by.has(k)) by.set(k, []); by.get(k).push(p.url); }
       for (const urls of by.values()) if (urls.length > 1) for (const u of urls) add(rule, u, `shared with ${urls.filter((x) => x !== u).map((x) => new URL(x).pathname).join(', ')}`);
     }
-    for (const u of sitemapSet) { const r = blockedBy(u, robotsRules); if (r) add('robots_blocked', u, `Disallow: ${r}`); }
+    for (const u of sitemapSet) { const r = blockedBy(u, robots); if (r) add('robots_blocked', u, `Disallow: ${r}`); }
   }
 
   // Store pages (latest state per URL).
@@ -272,11 +298,19 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
           status = CASE WHEN audit_issues.status = 'resolved' THEN 'open' ELSE audit_issues.status END,
           resolved_at = CASE WHEN audit_issues.status = 'resolved' THEN NULL ELSE audit_issues.resolved_at END`;
     }
-    const checkedUrls = [...pages.keys()];
+    // Resolve only what this run actually re-evaluated (audit COD-015): page rules need a successful fetch,
+    // link and image rules need every target of that page checked, site rules need a complete crawl.
     const openRows = await tx`SELECT key, rule, url FROM audit_issues WHERE status = 'open'`;
-    const toResolve = openRows.filter((i) => !seen.has(i.key) && (
-      SITE_RULES.has(i.rule) ? complete : checkedUrls.includes(i.url)
-    )).map((i) => i.key);
+    const fetched = (u) => { const p = pages.get(u); return p && !p.error && p.status === 200; };
+    const linksChecked = (u) => [...(pages.get(u)?.links || []), ...(pages.get(u)?.imageUrls || [])].every((t) => statusOf.has(t));
+    const allLinksChecked = !linkPool.left && toCheckAll === toCheck.length;
+    const evaluated = (i) => {
+      if (SITE_RULES.has(i.rule)) return complete && (i.rule !== 'not_in_sitemap' || allLinksChecked);
+      if (FETCH_RULES.has(i.rule)) return pages.has(i.url);
+      if (LINK_RULES.has(i.rule)) return fetched(i.url) && linksChecked(i.url);
+      return fetched(i.url);
+    };
+    const toResolve = openRows.filter((i) => !seen.has(i.key) && evaluated(i)).map((i) => i.key);
     if (toResolve.length) await tx`UPDATE audit_issues SET status = 'resolved', resolved_at = now() WHERE key IN ${tx(toResolve)}`;
   });
 

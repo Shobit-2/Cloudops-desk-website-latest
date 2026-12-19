@@ -72,6 +72,7 @@ export async function googlePost(api, url, body, { retries = 3 } = {}) {
       method: 'POST',
       headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000), // a hung Google call can't use up the whole function time
     });
     if ((r.status === 429 || r.status >= 500) && attempt < retries) {
       await sleep(1000 * 2 ** attempt + Math.random() * 300);

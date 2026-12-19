@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
 import { api, ago, dateTime, num } from '../lib.js';
-import { ErrorState, Loading, Panel } from '../components/ui.jsx';
+import { ErrorState, Loading, Panel, Refreshing } from '../components/ui.jsx';
 
 const statusPill = (s) => {
   if (!s.configured) return <span className="pill neutral">Not connected</span>;
@@ -15,6 +15,7 @@ const RESULT = {
   connected: ['good', 'Google account connected. Run "Sync all now" to load data.'],
   denied: ['warn', 'Google sign-in was cancelled.'],
   expired: ['bad', 'The sign-in link expired or was already used. Try again.'],
+  other_browser: ['bad', 'The Google sign-in was finished in a different browser from the one that started it. Start it again here.'],
   scopes: ['bad', 'Google did not grant read access to both Search Console and Analytics. Try again and tick both boxes.'],
   no_refresh_token: ['bad', 'Google did not return a long-term token. Remove the app at myaccount.google.com/permissions and connect again.'],
   not_configured: ['bad', 'Google sign-in is not set up in Vercel yet.'],
@@ -56,7 +57,7 @@ function GoogleAccount({ g, onChange }) {
 }
 
 export default function Integrations() {
-  const { data, loading, error, reload } = useData('/api/integrations');
+  const { data, loading, error, refreshError, reload } = useData('/api/integrations');
   const [busy, setBusy] = useState(null);
   const [result, setResult] = useState(null);
   const sync = async (source) => {
@@ -68,9 +69,10 @@ export default function Integrations() {
     finally { setBusy(null); reload(); }
   };
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading) return <section className="panel"><Loading rows={8} label="integrations" /></section>;
+  if (loading && !data) return <section className="panel"><Loading rows={8} label="integrations" /></section>;
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <div style={{ marginBottom: 16 }}><GoogleAccount g={data.google} onChange={reload} /></div>
       <Panel pad={false} title="Data sources" actions={<>
         {result && <span className="note" style={{ maxWidth: 520 }}>{result}</span>}

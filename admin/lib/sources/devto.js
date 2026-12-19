@@ -32,5 +32,6 @@ export async function syncDevto() {
       title = EXCLUDED.title, url = EXCLUDED.url, published = EXCLUDED.published, published_at = EXCLUDED.published_at,
       views = EXCLUDED.views, reactions = EXCLUDED.reactions, comments = EXCLUDED.comments`;
   }
+  await sql`DELETE FROM devto_daily WHERE date < current_date - 400`; // daily snapshots: keep about 13 months
   return { rows: rows.length, detail: `${rows.length} articles` };
 }

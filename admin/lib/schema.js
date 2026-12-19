@@ -135,4 +135,10 @@ CREATE TABLE IF NOT EXISTS psi_results (
   field_lcp_ms integer, field_inp_ms integer, field_cls numeric(6,3), field_category text, error text
 );
 CREATE INDEX IF NOT EXISTS psi_results_url ON psi_results (url, checked_at DESC);
+
+-- Migrations: columns added after a table was first created (CREATE TABLE IF NOT EXISTS never alters).
+-- Sessions record which admin password they were created with, so changing ADMIN_PASSWORD signs every session out.
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pw_tag text;
+-- The Google consent flow is tied to the browser that started it (a SameSite=Lax cookie), see googleOauth.js.
+ALTER TABLE google_oauth_states ADD COLUMN IF NOT EXISTS binding text;
 `;

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useData } from '../useData.js';
 import { dateTime, num } from '../lib.js';
-import { ErrorState, Empty, Kpi, Loading, Panel, Table } from '../components/ui.jsx';
+import { ErrorState, Empty, Kpi, Loading, Panel, Table, Refreshing } from '../components/ui.jsx';
 
 const usd = (v) => (v == null ? '–' : `$${Number(v).toFixed(4)}`);
 
 export default function AiUsage() {
   const [days, setDays] = useState(30);
-  const { data, loading, error, reload } = useData(`/api/ai/usage?days=${days}`);
+  const { data, loading, error, refreshError, reload } = useData(`/api/ai/usage?days=${days}`);
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (loading && !data) return <section className="panel"><Loading rows={6} label="AI usage" /></section>;
   const ok = data.byProvider.reduce((a, p) => a + p.ok, 0);
@@ -16,6 +16,7 @@ export default function AiUsage() {
   const limited = data.byProvider.reduce((a, p) => a + p.rate_limited, 0);
   return (
     <>
+      <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <div className="seg" role="group" aria-label="Period" style={{ marginBottom: 16 }}>
         {[7, 30, 90].map((d) => <button key={d} className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d} days</button>)}
       </div>

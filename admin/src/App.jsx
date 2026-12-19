@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { api, setCsrf } from './lib.js';
 import Overview from './pages/Overview.jsx';
 import Search from './pages/Search.jsx';
@@ -11,6 +11,23 @@ import AiSettings from './pages/AiSettings.jsx';
 import AiUsage from './pages/AiUsage.jsx';
 import Audit from './pages/Audit.jsx';
 import Opportunities from './pages/Opportunities.jsx';
+
+// Catches a render error in one page so the rest of the app keeps working (audit COD-031).
+class PageBoundary extends Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error) { console.error('[admin] page error', error); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <section className="panel" role="alert" style={{ padding: 20 }}>
+        <b>This page hit an error and could not be shown.</b>
+        <p className="note">{String(this.state.error.message || this.state.error)}</p>
+        <button className="btn small" onClick={() => this.setState({ error: null })}>Try again</button>
+      </section>
+    );
+  }
+}
 
 const NAV = [
   { group: 'Monitor', items: [
@@ -80,18 +97,37 @@ export default function App() {
   const [days, setDays] = useState(() => Number(localStorage.getItem('cod-days')) || 28);
   const [menu, setMenu] = useState(false);
 
-  const check = useCallback(() => api('/api/auth/me').then((r) => { if (r.csrf) setCsrf(r.csrf); setAuth({ checked: true, ...r }); }, () => setAuth({ checked: true, signedIn: false })), []);
+  // Only a 401 means "signed out"; a server or network failure is shown as such, not as the login form (audit COD-039).
+  const check = useCallback(() => api('/api/auth/me').then(
+    (r) => { if (r.csrf) setCsrf(r.csrf); setAuth({ checked: true, ...r }); },
+    (e) => setAuth(e.status === 401 ? { checked: true, signedIn: false } : { checked: true, failed: e.message || 'Request failed' }),
+  ), []);
   useEffect(() => { check(); }, [check]);
   useEffect(() => {
     const onHash = () => { setRoute(parseHash()); setMenu(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', onKey);
     const onOut = () => setAuth({ checked: true, signedIn: false });
     window.addEventListener('hashchange', onHash);
     window.addEventListener('admin:signed-out', onOut);
-    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('admin:signed-out', onOut); };
+    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('admin:signed-out', onOut); window.removeEventListener('keydown', onKey); };
   }, []);
   useEffect(() => { localStorage.setItem('cod-days', String(days)); }, [days]);
+  // On page change: name the tab and move focus to the content, so screen readers announce the new page.
+  const mainRef = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const t = ALL.find((i) => i.id === route.page)?.title;
+    document.title = t ? `${t} · CloudOpsDesk admin` : 'CloudOpsDesk admin';
+    if (first.current) { first.current = false; return; }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [route.page]);
 
-  if (!auth.checked) return null;
+  if (!auth.checked) return <div className="boot" role="status"><span className="spinner" aria-hidden="true" /> Connecting…</div>;
+  if (auth.failed) return (
+    <div className="boot" role="alert"><div><b>Could not reach the server.</b><p className="note">{auth.failed}</p>
+      <button className="btn small" onClick={() => { setAuth({ checked: false }); check(); }}>Try again</button></div></div>
+  );
   if (!auth.signedIn) return <Login onDone={check} setup={auth.setup} />;
 
   const current = ALL.find((i) => i.id === route.page);
@@ -102,7 +138,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className={`side ${menu ? 'open' : ''}`}>
+      {menu && <div className="backdrop" onClick={() => setMenu(false)} aria-hidden="true" />}
+      <aside id="side-nav" className={`side ${menu ? 'open' : ''}`}>
         <div className="brand"><img src="/favicon.svg" alt="" /><div><b>CloudOpsDesk</b><span>SEO Command Center</span></div></div>
         <nav className="nav" aria-label="Main">
           {NAV.map((g) => (
@@ -110,24 +147,24 @@ export default function App() {
               <div className="nav-group">{g.group}</div>
               {g.items.map((i) => i.soon
                 ? <span key={i.id} title="Planned in the roadmap">{i.label}<small>{i.soon}</small></span>
-                : <a key={i.id} href={`#/${i.id}`} className={route.page === i.id ? 'active' : ''} aria-current={route.page === i.id ? 'page' : undefined}>{i.label}</a>)}
+                : <a key={i.id} href={`#/${i.id}`} onClick={() => setMenu(false)} className={route.page === i.id ? 'active' : ''} aria-current={route.page === i.id ? 'page' : undefined}>{i.label}</a>)}
             </div>
           ))}
         </nav>
       </aside>
       <div className="main">
         <header className="top">
-          <button className="btn small menu-btn" onClick={() => setMenu(!menu)} aria-label="Menu">☰</button>
+          <button className="btn small menu-btn" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="side-nav">☰</button>
           <h1>{current.title}</h1>
           {showPeriod && (
             <div className="seg" role="group" aria-label="Period">
-              {(HOURLY_PAGES.includes(route.page) ? [1, ...PERIODS] : PERIODS).map((d) => <button key={d} className={pageDays === d ? 'on' : ''} onClick={() => setDays(d)} title={d === 1 ? 'Last 24 hours, by the hour, live from Google' : undefined}>{d === 1 ? '24 h' : d === 180 ? '6 mo' : d === 365 ? '12 mo' : `${d} d`}</button>)}
+              {(HOURLY_PAGES.includes(route.page) ? [1, ...PERIODS] : PERIODS).map((d) => <button key={d} className={pageDays === d ? 'on' : ''} aria-pressed={pageDays === d} onClick={() => setDays(d)} title={d === 1 ? 'Last 24 hours, by the hour, live from Google' : undefined}>{d === 1 ? '24 h' : d === 180 ? '6 mo' : d === 365 ? '12 mo' : `${d} d`}</button>)}
             </div>
           )}
           <button className="btn small" onClick={logout}>Sign out</button>
         </header>
-        <main className="content">
-          <Page days={pageDays} tab={route.params.get('tab')} />
+        <main className="content" ref={mainRef} tabIndex={-1}>
+          <PageBoundary key={route.page}><Page days={pageDays} tab={route.params.get('tab')} /></PageBoundary>
         </main>
       </div>
     </div>

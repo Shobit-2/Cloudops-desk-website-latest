@@ -1,5 +1,6 @@
 // Read models for the dashboard pages. Everything reads from the database (filled by the daily sync),
-// except GA realtime. Periods end on the latest synced day of each source, so a sync delay never looks like a drop.
+// except GA realtime and the 24 h views. Syncs store complete days only, so periods end on the latest complete day
+// (audit COD-010). A comparison is only made when the previous period is fully covered by stored data (COD-011).
 import { db, ensureSchema } from './db.js';
 import { addDays } from './dates.js';
 
@@ -12,12 +13,28 @@ export const periodFrom = (url, { allow24 = false } = {}) => {
 };
 
 async function window(table, days) {
-  const [{ max }] = await db()`SELECT max(date)::text AS max FROM ${db()(table)}`;
+  const [{ min, max }] = await db()`SELECT min(date)::text AS min, max(date)::text AS max FROM ${db()(table)}`;
   if (!max) return null;
   const end = max;
   const start = addDays(end, -(days - 1));
-  return { start, end, prevStart: addDays(start, -days), prevEnd: addDays(start, -1) };
+  const prevStart = addDays(start, -days);
+  return { start, end, prevStart, prevEnd: addDays(start, -1), first: min, comparable: min <= prevStart };
 }
+// Without full history for the previous period, its numbers would make every change look like growth: drop them.
+const NO_PREV = { clicks: null, impressions: null, ctr: null, position: null };
+// One point per day (audit COD-023): days before the source's first stored day are unknown (null); later days without
+// a row had no activity (0 for counts, null for ratios).
+export function fillDays(rows, w, zero, unknownRatio = []) {
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  const out = [];
+  for (let d = w.start; d <= w.end; d = addDays(d, 1)) {
+    if (byDate.has(d)) { out.push(byDate.get(d)); continue; }
+    const known = d >= w.first;
+    out.push(Object.fromEntries([['date', d], ...zero.map((k) => [k, known ? 0 : null]), ...unknownRatio.map((k) => [k, null])]));
+  }
+  return out;
+}
+const withoutPrev = (rows) => rows.map((r) => ({ ...r, prev_clicks: null, prev_impressions: null, prev_position: null }));
 
 const n = (v) => (v == null ? null : Number(v));
 
@@ -41,7 +58,9 @@ export async function search(days, f = {}) {
   if (!w) return { empty: true };
   const textMode = Boolean(f.page || f.query);
   const segMode = !textMode && Boolean(f.country || f.device);
-  const table = textMode ? 'gsc_page_query_daily' : segMode ? 'gsc_segment_daily' : 'gsc_site_daily';
+  // A page filter alone reads page totals: page x search rows leave out searches Google keeps private (audit COD-018).
+  const pageOnly = textMode && !f.query;
+  const table = pageOnly ? 'gsc_page_daily' : textMode ? 'gsc_page_query_daily' : segMode ? 'gsc_segment_daily' : 'gsc_site_daily';
   const cond = textMode
     ? sql`${f.page ? sql`AND page ILIKE ${like(f.page)}` : sql``} ${f.query ? sql`AND query ILIKE ${like(f.query)}` : sql``}`
     : segMode ? sql`${f.country ? sql`AND country = ${f.country}` : sql``} ${f.device ? sql`AND device = ${f.device}` : sql``}` : sql``;
@@ -57,7 +76,7 @@ export async function search(days, f = {}) {
     sql`SELECT date::text, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(clicks)::float / nullif(sum(impressions), 0) AS ctr, sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM ${sql(table)} WHERE date BETWEEN ${w.start} AND ${w.end} ${cond} GROUP BY date ORDER BY date`,
-    segMode ? null : grouped(textMode ? 'gsc_page_query_daily' : 'gsc_page_daily', 'page', w, cond),
+    segMode ? null : grouped(textMode && !pageOnly ? 'gsc_page_query_daily' : 'gsc_page_daily', 'page', w, cond),
     segMode ? null : grouped(textMode ? 'gsc_page_query_daily' : 'gsc_query_daily', 'query', w, cond),
     sql`SELECT country, device, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(position * impressions) / nullif(sum(impressions), 0) AS position
@@ -71,7 +90,8 @@ export async function search(days, f = {}) {
     .sort((a, b) => b.impressions - a.impressions);
   return {
     window: w, filters: f, mode: textMode ? 'text' : segMode ? 'segment' : 'all',
-    current, previous, series, pages, queries,
+    current, previous: w.comparable ? previous : { ...NO_PREV, days: previous.days },
+    series: fillDays(series, w, ['clicks', 'impressions'], ['ctr', 'position']), pages: pages && !w.comparable ? withoutPrev(pages) : pages, queries: queries && !w.comparable ? withoutPrev(queries) : queries,
     countries: sumBy('country'), devices: sumBy('device'),
     syncedAt: lastSync[0].at,
   };
@@ -93,8 +113,8 @@ async function grouped(table, col, w, cond) {
       cur.clicks, cur.impressions, cur.clicks::float / nullif(cur.impressions, 0) AS ctr, cur.position,
       prev.clicks AS prev_clicks, prev.impressions AS prev_impressions, prev.position AS prev_position
     FROM cur FULL OUTER JOIN prev ON cur.key = prev.key
-    ORDER BY cur.impressions DESC NULLS LAST
-    LIMIT 2000`;
+    ORDER BY greatest(coalesce(cur.impressions, 0), coalesce(prev.impressions, 0)) DESC, coalesce(cur.key, prev.key)
+    LIMIT 2000`; // ordered by the larger of both periods, so rows that only existed before ("lost") are kept (audit COD-017)
 }
 
 // ---------- Search opportunities ----------
@@ -117,13 +137,12 @@ export async function opportunities(days) {
   const pair = (a, b) => sql`SELECT page, query, sum(clicks)::int AS clicks, sum(impressions)::int AS impressions,
       sum(position * impressions) / nullif(sum(impressions), 0) AS position
       FROM gsc_page_query_daily WHERE date BETWEEN ${a} AND ${b} GROUP BY 1, 2`;
-  const [cur, pages, queries, [{ min }]] = await Promise.all([
+  const [cur, pages, queries] = await Promise.all([
     pair(w.start, w.end),
     grouped('gsc_page_daily', 'page', w),
     grouped('gsc_query_daily', 'query', w),
-    sql`SELECT min(date)::text AS min FROM gsc_site_daily`,
   ]);
-  const hasPrev = Boolean(min && min <= w.prevStart);
+  const hasPrev = w.comparable;
   const ctr = (r) => (r.impressions ? r.clicks / r.impressions : null);
 
   const striking = cur.filter((r) => r.impressions >= OPP.striking.minImpr && r.position > OPP.striking.from && r.position <= OPP.striking.to)
@@ -188,21 +207,24 @@ export async function traffic(days) {
     totals(w.start, w.end),
     totals(w.prevStart, w.prevEnd),
     sql`SELECT date::text, users, new_users, sessions, engaged_sessions, page_views, leads FROM ga_daily WHERE date BETWEEN ${w.start} AND ${w.end} ORDER BY date`,
-    sql`SELECT source, medium, sum(sessions)::int AS sessions, sum(users)::int AS users, sum(engaged_sessions)::int AS engaged, sum(leads)::int AS leads
+    // No users column in breakdowns: daily visitor counts can't be added up across days (audit COD-016).
+    sql`SELECT source, medium, sum(sessions)::int AS sessions, sum(engaged_sessions)::int AS engaged, sum(leads)::int AS leads
       FROM ga_source_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1, 2`,
-    sql`SELECT page, sum(views)::int AS views, sum(users)::int AS users, sum(leads)::int AS leads
+    sql`SELECT page, sum(views)::int AS views, sum(leads)::int AS leads
       FROM ga_page_daily WHERE date BETWEEN ${w.start} AND ${w.end} GROUP BY 1 ORDER BY 2 DESC LIMIT 200`,
     sql`SELECT max(synced_at) AS at FROM ga_daily`,
   ]);
   const byPlatform = new Map();
   for (const s of sources) {
     const name = platformOf(s.source);
-    const p = byPlatform.get(name) || { platform: name, sessions: 0, users: 0, engaged: 0, leads: 0, sources: new Set() };
-    p.sessions += s.sessions; p.users += s.users; p.engaged += s.engaged; p.leads += s.leads; p.sources.add(`${s.source} / ${s.medium}`);
+    const p = byPlatform.get(name) || { platform: name, sessions: 0, engaged: 0, leads: 0, sources: new Set() };
+    p.sessions += s.sessions; p.engaged += s.engaged; p.leads += s.leads; p.sources.add(`${s.source} / ${s.medium}`);
     byPlatform.set(name, p);
   }
   const platforms = [...byPlatform.values()].map((p) => ({ ...p, sources: [...p.sources] })).sort((a, b) => b.sessions - a.sessions);
-  return { window: w, current, previous, series, platforms, pages, syncedAt: lastSync[0].at };
+  const NO_PREV_GA = { sessions: null, engaged: null, new_users: null, page_views: null, leads: null, engagementRate: null };
+  return { window: w, current, previous: w.comparable ? previous : { ...NO_PREV_GA, days: previous.days },
+    series: fillDays(series, w, ['users', 'new_users', 'sessions', 'engaged_sessions', 'page_views', 'leads']), platforms, pages, syncedAt: lastSync[0].at };
 }
 
 // ---------- Indexing ----------
@@ -210,9 +232,15 @@ export async function indexing() {
   await ensureSchema();
   const sql = db();
   const [rows, pages] = await Promise.all([
-    sql`SELECT DISTINCT ON (url) url, checked_at, verdict, coverage, indexing_state, robots_state, page_fetch,
-      last_crawl, google_canonical, user_canonical, in_sitemap, error
-      FROM url_inspections ORDER BY url, checked_at DESC`,
+    // Latest successful check per URL; a later failed check is shown beside it, never instead of it (audit COD-012).
+    sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM url_inspections WHERE error IS NULL ORDER BY url, checked_at DESC),
+      bad AS (SELECT DISTINCT ON (url) url, checked_at, error, in_sitemap FROM url_inspections WHERE error IS NOT NULL ORDER BY url, checked_at DESC)
+      SELECT url, coalesce(ok.checked_at, bad.checked_at) AS checked_at, ok.verdict, ok.coverage, ok.indexing_state, ok.robots_state, ok.page_fetch,
+        ok.last_crawl, ok.google_canonical, ok.user_canonical, coalesce(ok.in_sitemap, bad.in_sitemap) AS in_sitemap,
+        CASE WHEN ok.url IS NULL THEN bad.error END AS error,
+        CASE WHEN ok.url IS NOT NULL AND bad.checked_at > ok.checked_at THEN bad.error END AS last_error,
+        CASE WHEN ok.url IS NOT NULL AND bad.checked_at > ok.checked_at THEN bad.checked_at END AS last_error_at
+      FROM ok FULL JOIN bad USING (url)`,
     sql`SELECT url, status, redirect_to, canonical, robots, x_robots, in_sitemap, checked_at FROM crawl_pages`,
   ]);
   // Every sitemap URL the crawler knows, joined with Google's view of it (if inspected yet).
@@ -236,8 +264,13 @@ export async function audit() {
       images, images_no_alt, schema_types, in_sitemap, error, checked_at FROM crawl_pages ORDER BY url`,
     sql`SELECT key, rule, severity, url, detail, first_seen, last_seen, status, resolved_at, ignored_at FROM audit_issues
       WHERE status <> 'resolved' OR resolved_at > now() - interval '30 days' ORDER BY last_seen DESC`,
-    sql`SELECT DISTINCT ON (url) url, checked_at, score, lcp_ms, cls::float, tbt_ms, fcp_ms, si_ms, field_lcp_ms, field_inp_ms, field_cls::float, field_category, error
-      FROM psi_results WHERE strategy = 'mobile' ORDER BY url, checked_at DESC`,
+    sql`WITH ok AS (SELECT DISTINCT ON (url) * FROM psi_results WHERE strategy = 'mobile' AND error IS NULL ORDER BY url, checked_at DESC),
+      bad AS (SELECT DISTINCT ON (url) url, checked_at, error FROM psi_results WHERE strategy = 'mobile' AND error IS NOT NULL ORDER BY url, checked_at DESC)
+      SELECT url, coalesce(ok.checked_at, bad.checked_at) AS checked_at, ok.score, ok.lcp_ms, ok.cls::float, ok.tbt_ms, ok.fcp_ms, ok.si_ms,
+        ok.field_lcp_ms, ok.field_inp_ms, ok.field_cls::float, ok.field_category,
+        CASE WHEN ok.url IS NULL THEN bad.error END AS error,
+        CASE WHEN ok.url IS NOT NULL AND bad.checked_at > ok.checked_at THEN bad.error END AS last_error
+      FROM ok FULL JOIN bad USING (url)`,
   ]);
   const open = issues.filter((i) => i.status === 'open');
   const sitemapPages = pages.filter((p) => p.in_sitemap);
@@ -265,7 +298,9 @@ export async function devto() {
     SELECT cur.article_id, cur.title, cur.url, cur.published, cur.published_at, cur.views, cur.reactions, cur.comments,
       wk.views AS views_7d_ago, wk.reactions AS reactions_7d_ago
     FROM devto_daily cur
-    LEFT JOIN devto_daily wk ON wk.article_id = cur.article_id AND wk.date = ${addDays(max, -7)}
+    -- Nearest snapshot 7 or more days old, so one missed sync day doesn't blank the comparison (audit COD-027).
+    LEFT JOIN LATERAL (SELECT * FROM devto_daily w WHERE w.article_id = cur.article_id AND w.date <= ${addDays(max, -7)} AND w.date >= ${addDays(max, -10)}
+      ORDER BY w.date DESC LIMIT 1) wk ON true
     WHERE cur.date = ${max} ORDER BY cur.views DESC NULLS LAST`;
   return { date: max, articles: rows };
 }

@@ -7,5 +7,6 @@ export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });
   if (s instanceof Response) return s;
   if (!oauthAvailable()) return fail(400, 'Set GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET and AI_KEYS_SECRET in Vercel first.');
-  return json({ url: await startAuth(request) });
+  const { url, setCookie } = await startAuth(request);
+  return json({ url }, 200, { 'set-cookie': setCookie });
 });

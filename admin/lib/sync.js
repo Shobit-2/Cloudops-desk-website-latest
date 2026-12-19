@@ -17,17 +17,25 @@ export const SOURCES = {
 };
 
 // Two daily cron jobs share the 60 s function limit: data sources, then the audit an hour later.
+const STALE_RUN_SEC = 120; // longer than the 60 s function limit
+
 export const GROUPS = { data: ['gsc', 'ga', 'devto', 'inspection'], audit: ['crawl', 'pagespeed'] };
 
 export async function runSource(key, trigger, deadline) {
-  const src = SOURCES[key];
+  const src = Object.hasOwn(SOURCES, key) && SOURCES[key];
   if (!src) throw new Error(`Unknown source ${key}`);
   await ensureSchema();
   const sql = db();
+  // A function killed at its time limit never records its end: close such runs so they don't show "running" forever
+  // (audit COD-013). Then skip if this source is genuinely running elsewhere (cron + manual button, audit COD-008).
+  await sql`UPDATE sync_runs SET status = 'error', finished_at = now(), detail = 'Stopped: the function hit its time limit. The next run continues.'
+    WHERE status = 'running' AND started_at < now() - make_interval(secs => ${STALE_RUN_SEC})`;
   if (!src.configured()) {
     await sql`INSERT INTO sync_runs (source, trigger, status, finished_at, detail) VALUES (${key}, ${trigger}, 'skipped', now(), 'Not configured')`;
     return { source: key, status: 'skipped' };
   }
+  const [busy] = await sql`SELECT id FROM sync_runs WHERE source = ${key} AND status = 'running' LIMIT 1`;
+  if (busy) return { source: key, status: 'skipped', detail: 'Already running (started by another sync).' };
   const [{ id }] = await sql`INSERT INTO sync_runs (source, trigger) VALUES (${key}, ${trigger}) RETURNING id`;
   try {
     const r = await src.run({ deadline, trigger });

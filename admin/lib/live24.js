@@ -126,14 +126,14 @@ export async function traffic24() {
   for (const r of sources.rows) {
     if (!w.inCur(r.t)) continue;
     const [source, medium] = [r.keys[1], r.keys[2]]; const name = platformOf(source);
-    const p = byPlatform.get(name) || { platform: name, sessions: 0, users: 0, engaged: 0, leads: 0, sources: new Set() };
-    p.sessions += r.m[0]; p.users += r.m[1]; p.engaged += r.m[2]; p.sources.add(`${source} / ${medium}`);
+    const p = byPlatform.get(name) || { platform: name, sessions: 0, engaged: 0, leads: 0, sources: new Set() };
+    p.sessions += r.m[0]; p.engaged += r.m[2]; p.sources.add(`${source} / ${medium}`);
     const lk = `${source}\u0000${medium}`; if (leadKey.has(lk)) { p.leads += leadKey.get(lk); leadKey.delete(lk); }
     byPlatform.set(name, p);
   }
   const pageMap = new Map();
-  for (const r of pages.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, users: 0, leads: 0 }; p.views += r.m[0]; p.users += r.m[1]; pageMap.set(r.keys[1], p); }
-  for (const r of pageLeads.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, users: 0, leads: 0 }; p.leads += r.m[0]; pageMap.set(r.keys[1], p); }
+  for (const r of pages.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, leads: 0 }; p.views += r.m[0]; pageMap.set(r.keys[1], p); }
+  for (const r of pageLeads.rows) if (w.inCur(r.t)) { const p = pageMap.get(r.keys[1]) || { page: r.keys[1], views: 0, leads: 0 }; p.leads += r.m[0]; pageMap.set(r.keys[1], p); }
   return {
     hourly: true, timeZone: base.tz,
     window: { start: iso(w.start), end: iso(w.end - HOUR), prevStart: iso(w.prevStart), prevEnd: iso(w.start - HOUR) },

@@ -633,3 +633,56 @@ The new SEO Command Center is live at admin.cloudopsdesk.in. On 19 Dec I signed 
     - GA Google sessions (26) are fewer than Search Console clicks (85), because GA counts only visitors who accept cookies.
   - Search and Traffic now say when a period has fewer days of data than selected (Google data starts 6 Dec 2026).
 - **Tests:** 38 API tests pass (2 new: 24 h for Search Console and GA, including the time-zone alignment). Browser test with an artificial 5 s delay confirmed the loading stages, the 24 h views and a mobile width of 390 px.
+
+### SEO Command Center: engineering audit fixes (19 Dec 2026)
+
+Fixes for `docs/audit/ADMIN_ENGINEERING_AUDIT_2026-12-19.md`. The status of every finding is listed in section 13 of that report.
+
+- **Numbers:**
+  - **Complete days only.** GA syncs up to yesterday; Search Console syncs final data only. The next daily sync replaces the partial days stored earlier.
+  - **Comparisons need history.** A comparison is shown only when stored data covers the whole previous period; otherwise KPIs say "no earlier data to compare". "new" now means the previous value was really 0.
+  - **Re-syncs replace rows.** A Search Console re-sync replaces its date range, so rows Google stopped returning are removed.
+  - **Page filter.** A page filter alone uses page totals.
+  - **Lost searches** are no longer cut off by the 2,000-row limit.
+  - **Visitors.** Summed visitor counts are removed from the breakdowns.
+  - **Charts** show every day, break the line where data is missing, and label each line's scale.
+- **Checks:**
+  - A failed URL Inspection or PageSpeed check no longer hides the last good result; it is shown beside it.
+  - Google's quota limit (429) stops URL Inspection without writing error rows. Failed URLs are retried first.
+  - The crawler resolves only issues it actually re-checked.
+  - The robots.txt matcher follows RFC 9309.
+  - Canonicals are compared exactly.
+  - Sitemaps: an index is followed, XML entities are decoded, other hosts are ignored, and every fetch has a timeout.
+- **Syncs:**
+  - Runs killed by the time limit are closed after 2 minutes.
+  - A source that is already running is not started twice.
+  - The Search Console backfill works in 60-day chunks within the time budget.
+  - Google calls time out after 30 s.
+- **Security:**
+  - **Login:** at most 5 failures per network in 15 minutes (IPv6 per /64). Each attempt is recorded before the password is checked, so parallel requests can't slip past the limit. Failures from elsewhere only slow later failures down and never lock out the right password.
+  - **Bad request bodies** return 400 and are not counted as failed logins.
+  - **Password change.** Changing `ADMIN_PASSWORD` signs every session out.
+  - **Google sign-in** must finish in the browser that started it (SameSite=Lax binding cookie).
+  - **Lookups** use own properties only (`constructor` and similar are rejected).
+  - **Error messages.** Database errors are no longer shown in the browser.
+  - **AI page fetch** no longer follows redirects.
+  - **Headers:** COOP added; hashed assets are cached for a year.
+- **Interface:**
+  - A page error no longer blanks the app.
+  - Overview reports sources it could not load, instead of "Nothing flagged".
+  - Tables reset to page 1 when their rows change. Opportunities tabs no longer share sort or search state.
+  - Only the latest request may update a page.
+  - A failed refresh keeps the data with a warning.
+  - Every page shows a progress bar while refreshing.
+  - A failed Search filter keeps the filters on screen.
+  - **AI providers:** unsaved route edits survive reloads, and prices are validated.
+  - **Assistant:** chat requests can't revive a cleared chat, and a failed question returns to the input box. Tabs keep their results. AI fields are rendered as text whatever shape they come in.
+  - **Login screen:** "Connecting…" shows while the session check runs, and a server error is shown as an error, not the login form.
+  - A stale CSRF token (signed in on another tab) is refreshed and the request retried once.
+  - **CSV:** negative numbers stay numbers; the file starts with a UTF-8 BOM.
+  - **Indexing:** shows "Not inspected yet" and "Check failed" separately.
+  - **Keyboard and screen readers:** sortable headers are buttons; header tips open downwards; selected periods carry `aria-pressed`.
+  - **Mobile menu:** `aria-expanded`, Escape and a backdrop close it, and its links are hidden from keyboard focus while closed.
+  - Faint text meets 4.5:1 contrast. The page title and focus follow the route.
+- **Schema:** `ALTER TABLE … ADD COLUMN IF NOT EXISTS` for `sessions.pw_tag` and `google_oauth_states.binding`. These are the first migrations. Existing sessions end once on deploy, so the owner signs in again.
+- **Tests:** 48 API tests pass, 10 of them new (`tests/audit-fixes.test.mjs`). A browser check of all 11 pages at 1440 px confirmed no overflow and no NaN, undefined or error text. It also confirmed keyboard sorting, the "no comparison" state, and the mobile menu (Escape, hidden links) at 390 px.

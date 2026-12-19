@@ -50,7 +50,14 @@ export default function Overview({ days }) {
   const s = search.data, t = traffic.data, ix = indexing.data;
   const indexed = ix?.urls?.filter((u) => u.verdict === 'PASS').length;
   const checked = ix?.urls?.filter((u) => u.verdict).length;
-  const items = attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data });
+  const sources = [['Search Console data', search], ['Analytics data', traffic], ['Index status', indexing], ['Integrations', integrations], ['Technical audit', audit]];
+  // A source that failed to load is reported, never read as "nothing wrong" (audit COD-030).
+  const failed = sources.filter(([, d]) => d.error || d.refreshError).map(([name, d]) => ({
+    level: 'bad', title: `Could not check ${name}`, detail: (d.error || d.refreshError).message || 'The request failed.',
+    action: <button className="btn small" onClick={d.reload}>Try again</button>,
+  }));
+  const anyLoading = sources.some(([, d]) => d.loading && !d.data);
+  const items = [...failed, ...attention({ search: s, traffic: t, indexing: ix, integrations: integrations.data, audit: audit.data })];
 
   return (
     <>
@@ -63,12 +70,12 @@ export default function Overview({ days }) {
         <Kpi label="New visitors" value={t && !t.empty ? num(t.current.new_users) : '–'} cur={t?.current?.new_users} prev={t?.previous?.new_users} source={<Source name="Analytics" />} tip="First-time visitors (consented visitors only)." />
         <Kpi label="Leads" value={t && !t.empty ? num(t.current.leads) : '–'} cur={t?.current?.leads} prev={t?.previous?.leads} source={<Source name="Analytics" />} tip="WhatsApp, email, phone and quote-form clicks (generate_lead event)." />
         <Kpi label="Pages without errors" value={audit.data?.summary?.pages ? `${audit.data.summary.healthy} / ${audit.data.summary.pages}` : '–'} source={<Source name="Own crawler" />} tip="Sitemap pages with no open error in the technical audit." />
-        <Kpi label="Indexed pages" value={checked ? `${indexed} / ${ix.urls.length}` : '–'} source={<Source name="URL Inspection" />} tip="Sitemap pages Google reports as indexed, from the latest check of each URL." />
+        <Kpi label="Indexed pages" value={checked ? `${indexed} / ${checked}` : '–'} source={<Source name="URL Inspection" />} tip={`Pages Google reports as indexed, out of the pages inspected so far${ix && checked < ix.urls.length ? ` (${ix.urls.length - checked} not inspected yet)` : ''}.`} />
       </div>
 
       <h3 className="section-title">What needs attention</h3>
       <section className="panel">
-        {integrations.loading || search.loading || indexing.loading ? <Loading /> : items.length === 0 ? (
+        {anyLoading && !failed.length ? <Loading /> : items.length === 0 ? (
           <Empty title="Nothing flagged">No issues found in the data synced so far.</Empty>
         ) : (
           <ul className="attn">
@@ -85,12 +92,12 @@ export default function Overview({ days }) {
 
       <div className="grid two" style={{ marginTop: 16 }}>
         <Panel title="Google Search: clicks and impressions">
-          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : search.loading ? <Loading /> : s.empty ? <Empty title="No Search Console data yet">Runs after the first sync. See Integrations.</Empty> : (
+          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : search.loading && !s ? <Loading /> : s.empty ? <Empty title="No Search Console data yet">Runs after the first sync. See Integrations.</Empty> : (
             <LineChart data={s.series} series={[{ key: 'impressions', label: 'Impressions', color: '#0ea5e9' }, { key: 'clicks', label: 'Clicks', color: '#0f172a' }]} />
           )}
         </Panel>
         <Panel title="Website: daily visitors and leads">
-          {traffic.error ? <ErrorState error={traffic.error} onRetry={traffic.reload} /> : traffic.loading ? <Loading /> : t.empty ? <Empty title="No Analytics data yet">Runs after the first sync. See Integrations.</Empty> : (
+          {traffic.error ? <ErrorState error={traffic.error} onRetry={traffic.reload} /> : traffic.loading && !t ? <Loading /> : t.empty ? <Empty title="No Analytics data yet">Runs after the first sync. See Integrations.</Empty> : (
             <LineChart data={t.series} series={[{ key: 'users', label: 'Visitors', color: '#0ea5e9' }, { key: 'leads', label: 'Leads', color: '#15803d' }]} />
           )}
         </Panel>
@@ -98,10 +105,10 @@ export default function Overview({ days }) {
 
       <div className="grid two" style={{ marginTop: 16 }}>
         <Panel title="Top pages in Google (by impressions)">
-          {s && !s.empty ? <BarList items={s.pages.filter((p) => p.impressions).slice(0, 8)} value={(p) => p.impressions} label={(p) => path(p.key)} /> : search.loading ? <Loading /> : <Empty title="No data yet" />}
+          {search.error ? <ErrorState error={search.error} onRetry={search.reload} /> : s && !s.empty ? <BarList items={s.pages.filter((p) => p.impressions).slice(0, 8)} value={(p) => p.impressions} label={(p) => path(p.key)} /> : search.loading ? <Loading /> : <Empty title="No data yet" />}
         </Panel>
         <Panel title="Visits by platform">
-          {t && !t.empty ? <BarList items={t.platforms.slice(0, 8)} value={(p) => p.sessions} label={(p) => p.platform} /> : traffic.loading ? <Loading /> : <Empty title="No data yet" />}
+          {traffic.error ? <ErrorState error={traffic.error} onRetry={traffic.reload} /> : t && !t.empty ? <BarList items={t.platforms.slice(0, 8)} value={(p) => p.sessions} label={(p) => p.platform} /> : traffic.loading ? <Loading /> : <Empty title="No data yet" />}
         </Panel>
       </div>
     </>

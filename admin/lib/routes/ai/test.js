@@ -2,7 +2,7 @@
 // then, for free providers only, sends a one-word chat request. Paid providers are only listed, so a test never costs money.
 import { requireSession } from '../../auth.js';
 import { db, ensureSchema } from '../../db.js';
-import { fail, json, readJson, safe } from '../../http.js';
+import { fail, has, json, readJson, safe } from '../../http.js';
 import { PROVIDERS, fetchModels, isPaid } from '../../ai/providers.js';
 import { providerReady } from '../../ai/keys.js';
 import { getRoutes, storeModels } from '../../ai/settings.js';
@@ -12,7 +12,7 @@ export const POST = safe(async (request) => {
   const s = await requireSession(request, { write: true });
   if (s instanceof Response) return s;
   const provider = new URL(request.url).searchParams.get('provider');
-  if (!PROVIDERS[provider]) return fail(400, 'Unknown provider.');
+  if (!has(PROVIDERS, provider)) return fail(400, 'Unknown provider.');
   const ready = await providerReady(provider);
   if (!ready.ready) return fail(400, PROVIDERS[provider].base() ? 'No key set for this provider.' : 'Set OLLAMA_BASE_URL first.');
   const body = await readJson(request);
