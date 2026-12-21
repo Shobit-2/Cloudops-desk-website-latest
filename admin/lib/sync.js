@@ -25,9 +25,13 @@ export const SOURCES = {
 // Two daily cron jobs share the 60 s function limit: data sources, then the audit an hour later.
 const STALE_RUN_SEC = 120; // longer than the 60 s function limit
 
-// dailyData is the 02:30 cron: URL Inspection has its own cron jobs (a full pass over every sitemap URL needs the whole
-// time budget), while "Sync all now" (data) still includes it.
-export const GROUPS = { data: ['gsc', 'ga', 'bing', 'devto', 'inspection'], dailyData: ['gsc', 'ga', 'bing', 'devto'], inspection: ['inspection'], audit: ['crawl', 'tasks', 'competitors', 'pagespeed'] }; // tasks right after the crawl: it turns fresh findings into tasks
+// dailyData is the 02:30 cron and dailyAudit the 03:30 one. URL Inspection and PageSpeed have their own cron jobs: a
+// full inspection pass needs the whole time budget, and slow competitor sites used to leave PageSpeed no time (it was
+// skipped on 21 Dec 2026). The manual "Sync all now" (data) and "Run audit now" (audit) still include them.
+export const GROUPS = {
+  data: ['gsc', 'ga', 'bing', 'devto', 'inspection'], dailyData: ['gsc', 'ga', 'bing', 'devto'], inspection: ['inspection'],
+  audit: ['crawl', 'tasks', 'competitors', 'pagespeed'], dailyAudit: ['crawl', 'tasks', 'competitors'], pagespeed: ['pagespeed'],
+}; // tasks right after the crawl: it turns fresh findings into tasks
 
 // Claims a source for one run, atomically (audit COD-008 / SYNC-02): a transaction-scoped advisory lock per source
 // serialises "is it running?" and the insert of the running row, so two callers can never both start it. The running

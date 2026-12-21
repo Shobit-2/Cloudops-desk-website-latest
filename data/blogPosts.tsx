@@ -654,7 +654,7 @@ terraform state push -force restored.tfstate`}</Code>
   {
     slug: 'jenkins-pipeline-failures',
     title: 'Common Jenkins Pipeline Failures and How to Fix Them',
-    seoTitle: 'Jenkins Errors: 15 Common Pipeline Failures and How to Fix Them',
+    seoTitle: 'Jenkins Errors: 15 Pipeline Failures and How to Fix Them',
     description:
       'Fix Jenkins errors that block deployments: agent offline, disk full, credentials not found, Docker permission denied and Groovy sandbox errors.',
     category: 'Tutorial',

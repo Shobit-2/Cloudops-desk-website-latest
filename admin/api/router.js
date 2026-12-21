@@ -13,6 +13,7 @@ import * as cronSync from '../lib/routes/cron/sync.js';
 import * as cronAudit from '../lib/routes/cron/audit.js';
 import * as cronInspection from '../lib/routes/cron/inspection.js';
 import * as cronInspectionCatchUp from '../lib/routes/cron/inspectionCatchUp.js';
+import * as cronPagespeed from '../lib/routes/cron/pagespeed.js';
 import * as dataAudit from '../lib/routes/data/audit.js';
 import * as dataContent from '../lib/routes/data/content.js';
 import * as dataDevto from '../lib/routes/data/devto.js';
@@ -37,7 +38,7 @@ export const ROUTES = {
   'google/callback': googleCallback, 'google/connect': googleConnect, 'google/disconnect': googleDisconnect,
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
-  'cron/sync': cronSync, 'cron/audit': cronAudit, 'cron/inspection': cronInspection, 'cron/inspection-catch-up': cronInspectionCatchUp,
+  'cron/sync': cronSync, 'cron/audit': cronAudit, 'cron/inspection': cronInspection, 'cron/inspection-catch-up': cronInspectionCatchUp, 'cron/pagespeed': cronPagespeed,
   'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing,
   integrations, sync,
 };

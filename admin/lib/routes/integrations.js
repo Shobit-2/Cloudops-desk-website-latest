@@ -29,7 +29,7 @@ const INFO = {
   },
   pagespeed: {
     needs: 'Env: PAGESPEED_API_KEY (free key from Google Cloud with the PageSpeed Insights API enabled). Without a key Google answers 429.',
-    freshness: 'Daily, a few pages per run (each test takes 10-30 s): never-tested pages first, then the oldest.',
+    freshness: 'Daily at about 06:30 UTC, in its own run: a few pages per run (each test takes 10-30 s), never-tested pages first, then the oldest.',
     gives: 'Mobile Lighthouse score, LCP, CLS, TBT (lab), plus real-user Core Web Vitals when Google has enough data for the page.',
   },
   bing: {
