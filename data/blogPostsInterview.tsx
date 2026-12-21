@@ -754,7 +754,7 @@ module "cdn_cert" {
   {
     slug: 'azure-interview-questions',
     title: 'Azure Interview Questions and Answers for 2026',
-    seoTitle: 'Azure Interview Questions: 40 Answered (2026 Edition)',
+    seoTitle: 'Azure Interview Questions and Answers: 40 for 2026',
     description:
       '40 Azure interview questions with answers for freshers and experienced engineers: Azure AD (Entra ID), RBAC, networking, AKS, Bicep, cost and outage scenarios.',
     category: 'Interview Prep',
@@ -774,8 +774,8 @@ module "cdn_cert" {
     body: () => (
       <>
         <P>
-          Azure interview questions for cloud engineer, administrator and DevOps roles focus on identity, governance and
-          networking far more than candidates expect. Many companies run Azure because of Microsoft 365 and Entra ID, so how
+          These 40 Azure interview questions and answers cover cloud engineer, administrator and DevOps roles, which focus on
+          identity, governance and networking far more than candidates expect. Many companies run Azure because of Microsoft 365 and Entra ID, so how
           access is controlled matters as much as which compute service you pick. Here are the questions that come up most,
           grouped by topic, followed by Azure AD (Entra ID) questions, separate sets for freshers and experienced
           engineers, and a scenario round.
@@ -1143,9 +1143,9 @@ az deployment group what-if --resource-group rg-app-prod --parameters prod.bicep
   {
     slug: 'data-engineer-interview-questions',
     title: 'Data Engineer Interview Questions: SQL, Spark, Modeling, Pipelines',
-    seoTitle: 'Data Engineer Interview Questions: Spark, SQL, Pipelines',
+    seoTitle: 'Data Engineer Interview Questions: 22 Answered (2026)',
     description:
-      'Data engineer interview questions with answers on warehouse SQL, Spark tuning, Kafka, file formats, data modeling, CDC, Airflow orchestration and data quality.',
+      '22 data engineer interview questions with answers: SQL, Spark tuning, Kafka, data modeling, SCDs, CDC, Airflow and data quality, for 2026 interviews.',
     category: 'Interview Prep',
     date: '2026-11-18',
     updated: '2026-12-08',
@@ -1163,7 +1163,7 @@ az deployment group what-if --resource-group rg-app-prod --parameters prod.bicep
     body: () => (
       <>
         <P>
-          Data engineer interview questions usually come in four rounds: SQL, Spark or another processing engine, data modeling,
+          These 22 data engineer interview questions follow the four rounds most interviews use: SQL, Spark or another processing engine, data modeling,
           and pipeline design. The SQL round is often live coding, so speed matters. The design rounds are about trade-offs:
           late data, reruns, cost and correctness. Here are the questions that appear most often, with answers you can build on.
         </P>
@@ -1381,7 +1381,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
   {
     slug: 'java-spring-boot-interview-questions',
     title: 'Java and Spring Boot Interview Questions and Answers (2026)',
-    seoTitle: 'Java Spring Boot Interview Questions: 25 Answered (2026)',
+    seoTitle: 'Spring Boot Interview Questions: 25 with Java Answers (2026)',
     description:
       '25 Java and Spring Boot interview questions with answers: HashMap, streams, concurrency, auto-configuration, @Transactional, JPA N+1 and microservices.',
     category: 'Interview Prep',
@@ -1401,7 +1401,7 @@ enriched = orders.join(broadcast(countries), "country_code", "left")`}</Code>
     body: () => (
       <>
         <P>
-          Java and Spring Boot interview questions follow a predictable path: core Java and collections, concurrency, then
+          These 25 Spring Boot and Java interview questions follow the path most rounds take: core Java and collections, concurrency, then
           Spring internals, persistence and microservices. Senior rounds add design and production debugging. The answers below
           are written to be said out loud in a minute or two, with a short snippet where code makes the point faster.
         </P>

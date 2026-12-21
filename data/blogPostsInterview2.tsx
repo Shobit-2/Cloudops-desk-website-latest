@@ -1379,7 +1379,7 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
   {
     slug: 'sql-interview-questions',
     title: 'SQL Interview Questions and Answers with Examples',
-    seoTitle: 'SQL Interview Questions and Answers with Examples',
+    seoTitle: 'SQL Interview Questions: 29 Answered with Examples (2026)',
     description:
       'SQL interview questions with worked answers: joins, GROUP BY vs HAVING, window functions, CTEs, indexes, NULL handling and common live query problems.',
     category: 'Interview Prep',
@@ -1397,7 +1397,8 @@ merge_ranges([(1, 3), (8, 10), (2, 6)])  # [[1, 6], [8, 10]]`}</Code>
     body: () => (
       <>
         <P>
-          SQL interview questions appear in data engineering, analytics, backend and even QA interviews. Most panels ask a few
+          These 29 SQL interview questions, with answers and example queries, come up in data engineering, analytics, backend
+          and even QA interviews. Most panels ask a few
           concept questions, then hand you two or three tables and ask you to write queries live. This guide covers both, using
           one small example schema throughout: <C>employees(id, name, dept_id, salary, manager_id, hired_on)</C>,{' '}
           <C>departments(id, name)</C> and <C>orders(id, customer_id, amount, created_at)</C>. Syntax is standard SQL that runs

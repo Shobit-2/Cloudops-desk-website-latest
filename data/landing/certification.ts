@@ -354,7 +354,7 @@ const pages: LandingPageData[] = [
           "The validity period and renewal rules are set by the Linux Foundation and have changed before. Check the official CKA page for the current policy.",
       },
     ],
-    related: ['/kubernetes-training', '/kubernetes-job-support', '/blog/kubernetes-production-troubleshooting', '/devops-mock-interview', '/certification-guidance'],
+    related: ['/kubernetes-training', '/kubernetes-job-support', '/blog/kubernetes-production-troubleshooting', '/devops-mock-interview', '/certification-guidance', '/gcp-associate-cloud-engineer-certification', '/terraform-associate-certification'],
     schema: { type: 'Course', name: 'CKA Certification Training and Exam Preparation' },
   },
 
@@ -477,7 +477,7 @@ const pages: LandingPageData[] = [
           "It depends on the format (one-to-one or group) and how many sessions you need. Contact us on WhatsApp for current pricing and schedules.",
       },
     ],
-    related: ['/azure-training', '/azure-job-support', '/cloud-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance'],
+    related: ['/azure-training', '/azure-job-support', '/cloud-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance', '/gcp-associate-cloud-engineer-certification'],
     schema: { type: 'Course', name: 'AZ-104 Azure Administrator Certification Training' },
   },
 
@@ -654,7 +654,7 @@ const pages: LandingPageData[] = [
           "An Azure subscription, a free Azure DevOps organisation and a GitHub account. We help you set budgets so lab resources do not run up costs, and show you how to clean up after each session.",
       },
     ],
-    related: ['/azure-az-104-certification', '/devops-training', '/azure-job-support', '/devops-mock-interview', '/certification-guidance'],
+    related: ['/azure-az-104-certification', '/devops-training', '/azure-job-support', '/devops-mock-interview', '/certification-guidance', '/blog/azure-interview-questions'],
     schema: { type: 'Course', name: 'Azure DevOps Training and AZ-400 / AZ-401 Certification Preparation' },
   },
 
@@ -780,7 +780,7 @@ const pages: LandingPageData[] = [
           "Yes. Many candidates pair it with AWS, Azure or GCP preparation. We can build a combined plan so the labs support both exams.",
       },
     ],
-    related: ['/terraform-training', '/blog/terraform-state-lock-errors', '/blog/terraform-interview-questions', '/devops-job-support', '/certification-guidance'],
+    related: ['/terraform-training', '/blog/terraform-state-lock-errors', '/blog/terraform-interview-questions', '/devops-job-support', '/certification-guidance', '/gcp-associate-cloud-engineer-certification'],
     schema: { type: 'Course', name: 'HashiCorp Terraform Associate Certification Preparation' },
   },
 
@@ -791,7 +791,7 @@ const pages: LandingPageData[] = [
     path: '/gcp-associate-cloud-engineer-certification',
     cluster: 'certification',
     navLabel: 'Google Cloud ACE',
-    title: 'Google Cloud Associate Cloud Engineer Certification Prep',
+    title: 'Associate Cloud Engineer Certification Prep (Google Cloud)',
     description:
       "GCP Associate Cloud Engineer certification prep: exam format and fees, gcloud commands, IAM, VPC and GKE labs, and practice questions with answers. No dumps.",
     h1: 'Google Cloud (GCP) Associate Cloud Engineer Certification Preparation',

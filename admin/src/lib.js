@@ -118,3 +118,15 @@ export function googleLink(url, account) {
   u.searchParams.set('authuser', account);
   return u.toString();
 }
+
+// Overview "low click rate" card: pages with 100+ impressions and under 1% clicks. Only pages ranking about 15 or
+// better are shown where people actually see the result, so a better title and description can help. Below that the
+// low click rate comes from the position, so those pages need content and links rather than new wording.
+export const LOW_CTR = { minImpr: 100, maxCtr: 0.01, titleMaxPos: 15 };
+export function lowCtrPages(pages) {
+  const low = (pages || []).filter((p) => p.impressions >= LOW_CTR.minImpr && p.ctr != null && p.ctr < LOW_CTR.maxCtr);
+  return {
+    fixTitle: low.filter((p) => p.position != null && p.position <= LOW_CTR.titleMaxPos),
+    rankTooLow: low.filter((p) => p.position == null || p.position > LOW_CTR.titleMaxPos),
+  };
+}
