@@ -4,8 +4,10 @@ CloudOpsDesk blog posts converted to Markdown, for republishing on dev.to (accou
 
 Each file has:
 - front matter (title, description, tags, cover image) with `canonical_url` pointing to the original on cloudopsdesk.in, so Google treats the site as the source and the copy is not duplicate content;
-- several links back to cloudopsdesk.in (related posts and the matching service page);
-- a closing note saying where the article was first published.
+- the full article, not a shortened version;
+- exactly two links back to cloudopsdesk.in, both in the closing note: the original post and one matching service page. The body has none.
+
+Why only two: the first post (Kubernetes troubleshooting, 18 Dec 2026) carried 9 links to the site in a shortened 930-word version and got 0 views, 0 reactions and 0 comments in its first 3 days. dev.to readers and moderators pass over posts that read like adverts, and a new account with no followers gets almost no reach unless early readers react.
 
 | File | Original | Tags | Status |
 |---|---|---|---|

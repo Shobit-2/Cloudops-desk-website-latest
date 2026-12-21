@@ -1,9 +1,10 @@
 # Cross-posting calendar: 22 Dec 2026 to 19 Jan 2027
 
-One post a week, on Tuesdays (weekday posts get more reads on dev.to than weekend ones, and the week after Christmas is quiet). Each week:
+One post a week, on Tuesdays, between 14:00 and 16:00 UTC (US morning; weekday posts get more reads on dev.to than weekend ones, and the week after Christmas is quiet). Each week:
 1. dev.to, using the script (or Claude in Chrome as a fallback).
 2. Hashnode, using Claude in Chrome (the Hashnode API needs a paid Pro plan).
 3. A LinkedIn post that links to the **cloudopsdesk.in** original, not the copy.
+4. For 15 minutes after posting on dev.to: leave useful comments on 3–4 recent posts under the same tags, and reply to every comment on ours. A new account with no followers gets its reach from this.
 
 | Date | Post | File | Links back to |
 |---|---|---|---|

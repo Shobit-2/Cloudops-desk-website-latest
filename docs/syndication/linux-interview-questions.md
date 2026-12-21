@@ -187,9 +187,9 @@ Firmware (UEFI or BIOS) starts the bootloader (usually GRUB), which loads the ke
 - Run a small VM and do the tasks yourself: create users and groups, write a systemd unit, extend an LVM volume, set up SSH keys.
 - Practise one-liners with `awk`, `grep`, `sed`, `sort` and `find` on real log files.
 - Learn the slow-server checklist well enough to say it in order under pressure.
-- Read our [Docker interview questions](https://cloudopsdesk.in/blog/docker-interview-questions); containers are Linux processes, and many follow-up questions assume you know that. For cluster rounds, continue with our [Kubernetes interview questions](https://cloudopsdesk.in/blog/kubernetes-interview-questions).
+- Revise Docker as well: containers are Linux processes, and many follow-up questions assume you know that. For cluster rounds, revise Kubernetes too.
 
-Linux rounds are usually part of a wider DevOps or SRE loop, so our [DevOps interview questions](https://cloudopsdesk.in/blog/devops-interview-questions-2026) are a good next read. For practice with feedback, book a [DevOps mock interview](https://cloudopsdesk.in/devops-mock-interview), or build broader skills with our [DevOps training](https://cloudopsdesk.in/devops-training). If you already manage servers at work and a problem has you stuck, our [Linux job support](https://cloudopsdesk.in/linux-job-support) engineers can work through it with you over screen share.
+Linux rounds are usually part of a wider DevOps or SRE loop, so expect CI/CD, container and cloud questions in the same interview.
 
 ## References
 - [systemd.unit manual](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html)
@@ -199,4 +199,4 @@ Linux rounds are usually part of a wider DevOps or SRE loop, so our [DevOps inte
 
 ---
 
-_This article was first published on [CloudOpsDesk](https://cloudopsdesk.in/blog/linux-interview-questions). If you are stuck on a Linux issue at work, our [Linux job support](https://cloudopsdesk.in/linux-job-support) pairs you with an experienced engineer over screen share while you do the work. More guides on the [CloudOpsDesk blog](https://cloudopsdesk.in/blog)._
+_Originally published on [CloudOpsDesk](https://cloudopsdesk.in/blog/linux-interview-questions). If a Linux issue at work has you stuck, our [Linux job support](https://cloudopsdesk.in/linux-job-support) pairs you with an experienced engineer over screen share while you do the work yourself._
