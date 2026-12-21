@@ -173,7 +173,7 @@ Scan images for known CVEs (Trivy, Grype or your registry's scanner) and fail th
 
 ### 22. Docker vs containerd vs Kubernetes?
 
-containerd is the container runtime that pulls images and manages container lifecycles; Docker Engine uses it underneath. Kubernetes talks to runtimes such as containerd or CRI-O through the CRI; the built-in dockershim was removed in Kubernetes 1.24, so clusters no longer use Docker Engine directly. Images built with Docker still run unchanged because they follow the OCI image format. For cluster-level questions, see our [Kubernetes interview questions](https://cloudopsdesk.in/blog/kubernetes-interview-questions).
+containerd is the container runtime that pulls images and manages container lifecycles; Docker Engine uses it underneath. Kubernetes talks to runtimes such as containerd or CRI-O through the CRI; the built-in dockershim was removed in Kubernetes 1.24, so clusters no longer use Docker Engine directly. Images built with Docker still run unchanged because they follow the OCI image format.
 
 ## More questions interviewers ask
 
@@ -204,7 +204,7 @@ Yes. Rootless mode runs the Docker daemon and containers as an unprivileged user
 - Write a Compose file with an app, a database and a cache, and explain how service discovery works.
 - Practise one troubleshooting story in order: symptom, commands you ran, root cause, fix.
 
-Docker questions rarely come alone; panels move on to CI/CD and orchestration, so read our [DevOps interview questions](https://cloudopsdesk.in/blog/devops-interview-questions-2026) and, because containers are Linux processes, our [Linux interview questions](https://cloudopsdesk.in/blog/linux-interview-questions) too. If orchestration is your weak spot, [Kubernetes training](https://cloudopsdesk.in/kubernetes-training) covers it hands-on. To practise under realistic pressure, book a [DevOps mock interview](https://cloudopsdesk.in/devops-mock-interview). If you are already working with containers and stuck on a build or runtime issue, our [DevOps job support](https://cloudopsdesk.in/devops-job-support) engineers can work through it with you over screen share.
+Docker questions rarely come alone: panels move on to CI/CD, orchestration and Linux, so revise those too.
 
 ## References
 - [Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
@@ -215,4 +215,4 @@ Docker questions rarely come alone; panels move on to CI/CD and orchestration, s
 
 ---
 
-_This article was first published on [CloudOpsDesk](https://cloudopsdesk.in/blog/docker-interview-questions). Preparing for a DevOps interview? A [DevOps mock interview](https://cloudopsdesk.in/devops-mock-interview) with a working engineer shows you where your answers need work. More guides on the [CloudOpsDesk blog](https://cloudopsdesk.in/blog)._
+_Originally published on [CloudOpsDesk](https://cloudopsdesk.in/blog/docker-interview-questions). Preparing for a DevOps interview? A [DevOps mock interview](https://cloudopsdesk.in/devops-mock-interview) with a working engineer shows you where your answers need work._

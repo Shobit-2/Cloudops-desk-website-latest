@@ -130,3 +130,13 @@ export function lowCtrPages(pages) {
     rankTooLow: low.filter((p) => p.position == null || p.position > LOW_CTR.titleMaxPos),
   };
 }
+
+// Overview "lost impressions" card. A page that keeps its position but gets fewer impressions only had fewer searches
+// that week (common on a young site); only a page that also dropped LOSING.minPosDrop+ places lost ranking.
+// A page with no impressions now (position unknown) counts as dropped. Previous impressions below LOSING.minPrev are
+// too few to compare.
+export const LOSING = { minPrev: 30, maxRatio: 0.7, minPosDrop: 3 };
+export function losingPages(pages) {
+  return (pages || []).filter((p) => p.prev_impressions >= LOSING.minPrev && (p.impressions ?? 0) < p.prev_impressions * LOSING.maxRatio
+    && (p.position == null || (p.prev_position != null && p.position - p.prev_position >= LOSING.minPosDrop)));
+}

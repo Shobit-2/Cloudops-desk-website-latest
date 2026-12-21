@@ -131,17 +131,13 @@ terraform state push -force restored.tfstate
 4. Run `terraform plan` and expect "No changes" or only the changes you intended.
 5. Apply, then re-enable pipelines.
 
-If you use OpenTofu, the open-source fork of Terraform, the same fixes apply with the `tofu` command, for example `tofu force-unlock`. If you are preparing for interviews, state locking, drift and imports come up often; our [Terraform interview questions](https://cloudopsdesk.in/blog/terraform-interview-questions) cover them in question form.
+If you use OpenTofu, the open-source fork of Terraform, the same fixes apply with the `tofu` command, for example `tofu force-unlock`. If you are preparing for interviews, state locking, drift and imports come up often.
 
 ## Team best practices
 - Remote backend with locking and encryption (S3 with `use_lockfile`, Azure Storage, GCS or HCP Terraform, formerly Terraform Cloud).
 - Separate state per environment and per large component, so a mistake cannot reach everything.
 - Plan and apply only from CI, with the plan output attached to the pull request.
 - Scheduled plan jobs to catch drift early.
-
-To build these habits properly from the start, see our [Terraform training](https://cloudopsdesk.in/terraform-training), which covers remote state, modules and pipelines hands-on, or prepare for the [Terraform Associate certification](https://cloudopsdesk.in/terraform-associate-certification).
-
-Stuck on a Terraform problem at work? Our [Terraform job support](https://cloudopsdesk.in/terraform-job-support) engineers work through state issues, module refactors and pipeline failures with you over screen share. If the lock problem is really an S3 or IAM permission issue, [AWS job support](https://cloudopsdesk.in/aws-job-support) covers that side. For everything else we cover, see [online job support](https://cloudopsdesk.in/job-support).
 
 ## References
 - [Terraform docs: State locking](https://developer.hashicorp.com/terraform/language/state/locking)
@@ -152,4 +148,4 @@ Stuck on a Terraform problem at work? Our [Terraform job support](https://cloudo
 
 ---
 
-_This article was first published on [CloudOpsDesk](https://cloudopsdesk.in/blog/terraform-state-lock-errors). If you are stuck on a Terraform change at work, our [Terraform job support](https://cloudopsdesk.in/terraform-job-support) pairs you with an experienced engineer over screen share while you do the work. More guides on the [CloudOpsDesk blog](https://cloudopsdesk.in/blog)._
+_Originally published on [CloudOpsDesk](https://cloudopsdesk.in/blog/terraform-state-lock-errors). If a Terraform change at work is stuck, our [Terraform job support](https://cloudopsdesk.in/terraform-job-support) pairs you with an experienced engineer over screen share while you do the work yourself._

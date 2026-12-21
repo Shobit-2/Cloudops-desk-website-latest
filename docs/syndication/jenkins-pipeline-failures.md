@@ -1,5 +1,5 @@
 ---
-title: 'Common Jenkins Pipeline Failures and How to Fix Them'
+title: 'Jenkins Errors: 15 Pipeline Failures and How to Fix Them'
 published: false
 description: 'Fix Jenkins errors that block deployments: agent offline, disk full, credentials not found, Docker permission denied and Groovy sandbox errors.'
 tags: jenkins, devops, cicd, tutorial
@@ -97,9 +97,7 @@ if (rc != 0) {
 4. Use Replay on the failed build to test a small Jenkinsfile change without a new commit.
 5. Once fixed, add a guard so it cannot fail silently again: a timeout, a pinned tool version or a clearer error message.
 
-If you are preparing for a role that uses Jenkins, these failures make good interview stories. Our [Jenkins interview questions](https://cloudopsdesk.in/blog/jenkins-interview-questions) cover pipelines, agents and shared libraries in question form, and our [DevOps interview questions](https://cloudopsdesk.in/blog/devops-interview-questions-2026) cover CI/CD more broadly.
-
-Need hands-on help with a failing Jenkins pipeline at work? Our engineers provide [DevOps job support](https://cloudopsdesk.in/devops-job-support) for Jenkins, GitHub Actions and GitLab CI. It is one of the stacks in our [online job support](https://cloudopsdesk.in/job-support) service. To learn CI/CD from the ground up, see our [DevOps training](https://cloudopsdesk.in/devops-training).
+If you are preparing for a role that uses Jenkins, these failures make good interview stories: panels like candidates who can walk through a real broken pipeline and how they fixed it.
 
 ## References
 - [Jenkins docs: Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)
@@ -110,4 +108,4 @@ Need hands-on help with a failing Jenkins pipeline at work? Our engineers provid
 
 ---
 
-_This article was first published on [CloudOpsDesk](https://cloudopsdesk.in/blog/jenkins-pipeline-failures). If you are stuck on a pipeline at work, our [DevOps job support](https://cloudopsdesk.in/devops-job-support) pairs you with an experienced engineer over screen share while you do the work. More guides on the [CloudOpsDesk blog](https://cloudopsdesk.in/blog)._
+_Originally published on [CloudOpsDesk](https://cloudopsdesk.in/blog/jenkins-pipeline-failures). If a pipeline at work is blocking you, our [DevOps job support](https://cloudopsdesk.in/devops-job-support) pairs you with an experienced engineer over screen share while you do the work yourself._

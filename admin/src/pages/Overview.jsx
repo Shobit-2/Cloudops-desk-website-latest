@@ -1,5 +1,5 @@
 import { useData } from '../useData.js';
-import { num, pct, pos, path, shortDay, lowCtrPages, LOW_CTR } from '../lib.js';
+import { num, pct, pos, path, shortDay, lowCtrPages, LOW_CTR, losingPages, LOSING } from '../lib.js';
 import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
 
 // "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
@@ -26,8 +26,8 @@ function attention({ search, traffic, indexing, integrations, audit, tasks }) {
     if (canon.length) items.push({ level: 'warn', title: `${canon.length} page${canon.length > 1 ? 's have' : ' has'} a different canonical chosen by Google`, detail: canon.slice(0, 3).map((u) => path(u.url)).join(', '), action: link('#/indexing', 'Indexing') });
   }
   if (search && !search.empty) {
-    const losing = search.pages.filter((p) => p.prev_impressions >= 30 && (p.impressions ?? 0) < p.prev_impressions * 0.7);
-    if (losing.length) items.push({ level: 'warn', title: `${losing.length} page${losing.length > 1 ? 's' : ''} lost 30%+ of Google impressions`, detail: `Compared with the previous period (pages with 30+ impressions before). ${losing.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
+    const losing = losingPages(search.pages);
+    if (losing.length) items.push({ level: 'warn', title: `${losing.length} page${losing.length > 1 ? 's' : ''} lost ranking and 30%+ of Google impressions`, detail: `Compared with the previous period: ${LOSING.minPrev}+ impressions before, and ${LOSING.minPosDrop}+ places lower now (pages that kept their place only had fewer searches). ${losing.slice(0, 3).map((p) => `${path(p.key)} (${pos(p.prev_position)} → ${pos(p.position)})`).join(', ')}${losing.length > 3 ? ` and ${losing.length - 3} more` : ''}`, action: link('#/search?tab=pages', 'Pages') });
     const opp = search.queries.filter((q) => q.position >= 5 && q.position <= 20 && q.impressions >= 20);
     if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/opportunities', 'Opportunities') });
     const { fixTitle, rankTooLow } = lowCtrPages(search.pages);
