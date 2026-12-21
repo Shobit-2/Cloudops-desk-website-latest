@@ -1240,7 +1240,7 @@ const pages: LandingPageData[] = [
           'Send your error trace or job description on WhatsApp. We confirm an engineer and a slot. Contact us for current pricing and schedules.',
       },
     ],
-    related: ['/data-engineer-job-support', '/snowflake-job-support', '/python-job-support', '/data-engineering-training', '/data-engineer-mock-interview'],
+    related: ['/data-engineer-job-support', '/snowflake-job-support', '/python-job-support', '/data-engineering-training', '/data-engineer-mock-interview', '/blog/data-engineer-interview-questions', '/blog/sql-interview-questions'],
     schema: { type: 'Service', name: 'PySpark Job Support' },
   },
 
@@ -1352,7 +1352,7 @@ const pages: LandingPageData[] = [
           'It depends on how many hours you need and the services involved. Message us on WhatsApp for a quote in INR, USD or GBP.',
       },
     ],
-    related: ['/data-engineer-job-support', '/azure-job-support', '/pyspark-job-support', '/snowflake-job-support', '/data-engineering-training', '/data-engineer-mock-interview'],
+    related: ['/data-engineer-job-support', '/azure-job-support', '/pyspark-job-support', '/snowflake-job-support', '/data-engineering-training', '/data-engineer-mock-interview', '/blog/azure-interview-questions', '/blog/data-engineer-interview-questions'],
     schema: { type: 'Service', name: 'Azure Data Engineer Job Support' },
   },
 ];

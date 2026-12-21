@@ -1,5 +1,5 @@
 import { useData } from '../useData.js';
-import { num, pct, pos, path, shortDay } from '../lib.js';
+import { num, pct, pos, path, shortDay, lowCtrPages, LOW_CTR } from '../lib.js';
 import { Kpi, LineChart, Loading, Panel, Source, ErrorState, Empty, BarList } from '../components/ui.jsx';
 
 // "What needs attention" is computed from real stored data only. Thresholds are stated in each message.
@@ -30,8 +30,10 @@ function attention({ search, traffic, indexing, integrations, audit, tasks }) {
     if (losing.length) items.push({ level: 'warn', title: `${losing.length} page${losing.length > 1 ? 's' : ''} lost 30%+ of Google impressions`, detail: `Compared with the previous period (pages with 30+ impressions before). ${losing.slice(0, 3).map((p) => path(p.key)).join(', ')}`, action: link('#/search?tab=pages', 'Pages') });
     const opp = search.queries.filter((q) => q.position >= 5 && q.position <= 20 && q.impressions >= 20);
     if (opp.length) items.push({ level: 'brand', title: `${opp.length} search${opp.length > 1 ? 'es rank' : ' ranks'} in positions 5–20`, detail: `Searches with 20+ impressions close to the first page: ${opp.slice(0, 3).map((q) => `"${q.key}"`).join(', ')}`, action: link('#/opportunities', 'Opportunities') });
-    const lowCtr = search.pages.filter((p) => p.impressions >= 100 && p.ctr != null && p.ctr < 0.01);
-    if (lowCtr.length) items.push({ level: 'brand', title: `${lowCtr.length} page${lowCtr.length > 1 ? 's get' : ' gets'} 100+ impressions but under 1% clicks`, detail: `Whole pages, all searches together. Title and description may not match the search. ${lowCtr.slice(0, 3).map((p) => path(p.key)).join(', ')}. (Opportunities → Low click rate is a different check: single searches in the top 10 compared with your other searches at that position.)`, action: link('#/search?tab=pages', 'Pages') });
+    const { fixTitle, rankTooLow } = lowCtrPages(search.pages);
+    const list = (rows) => rows.slice(0, 3).map((p) => `${path(p.key)} (${pos(p.position)})`).join(', ') + (rows.length > 3 ? ` and ${rows.length - 3} more` : '');
+    if (fixTitle.length) items.push({ level: 'brand', title: `${fixTitle.length} page${fixTitle.length > 1 ? 's rank' : ' ranks'} in the top ${LOW_CTR.titleMaxPos} but ${fixTitle.length > 1 ? 'get' : 'gets'} under 1% clicks`, detail: `Pages with ${LOW_CTR.minImpr}+ impressions, all searches together. People see the result and skip it: the title and description may not match the search. ${list(fixTitle)}. (Opportunities → Low click rate checks single searches in the top 10 against your other searches at that position.)`, action: link('#/search?tab=pages', 'Pages') });
+    if (rankTooLow.length) items.push({ level: 'brand', title: `${rankTooLow.length} page${rankTooLow.length > 1 ? 's get' : ' gets'} ${LOW_CTR.minImpr}+ impressions but ${rankTooLow.length > 1 ? 'rank' : 'ranks'} below ${LOW_CTR.titleMaxPos}`, detail: `Few people scroll that far, so a new title won't bring clicks on its own. These need fuller content, more internal links and backlinks. ${list(rankTooLow)}.`, action: link('#/search?tab=pages', 'Pages') });
   }
   if (traffic && !traffic.empty && traffic.current.sessions > 0 && traffic.current.leads === 0) {
     items.push({ level: 'warn', title: 'No tracked leads in this period', detail: 'Visitors came, but no WhatsApp, email, phone or quote-form click was recorded (consented visitors only).', action: link('#/traffic', 'Traffic') });

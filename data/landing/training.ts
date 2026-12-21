@@ -228,7 +228,7 @@ const pages: LandingPageData[] = [
           'The course prepares you for the work. If you also want an exam such as CKA or Terraform Associate, see our [CKA certification training](/cka-certification-training) for focused prep.',
       },
     ],
-    related: ['/devops-mock-interview', '/devops-resume-writing', '/devops-job-support', '/kubernetes-training', '/terraform-training', '/blog/devops-interview-questions-2026', '/blog/jenkins-interview-questions', '/blog/jenkins-pipeline-failures'],
+    related: ['/devops-mock-interview', '/devops-resume-writing', '/devops-job-support', '/kubernetes-training', '/terraform-training', '/blog/devops-interview-questions-2026', '/blog/jenkins-interview-questions', '/blog/jenkins-pipeline-failures', '/terraform-associate-certification'],
     schema: { type: 'Course', name: 'DevOps Training Online' },
   },
 
@@ -827,7 +827,7 @@ const pages: LandingPageData[] = [
         answer: 'Ask us. Weekend slots depend on current trainer schedules.',
       },
     ],
-    related: ['/data-engineer-mock-interview', '/data-engineer-job-support', '/blog/data-engineer-interview-questions', '/ai-ml-training', '/training'],
+    related: ['/data-engineer-mock-interview', '/data-engineer-job-support', '/blog/data-engineer-interview-questions', '/ai-ml-training', '/training', '/blog/sql-interview-questions'],
     schema: { type: 'Course', name: 'Data Engineering Course Online' },
   },
 

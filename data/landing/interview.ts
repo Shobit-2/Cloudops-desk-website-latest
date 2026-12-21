@@ -380,8 +380,7 @@ const pages: LandingPageData[] = [
       '/data-engineering-training',
       '/blog/data-engineer-interview-questions',
       '/system-design-mock-interview',
-      '/assignment-support', '/job-application',
-    ],
+      '/assignment-support', '/job-application', '/blog/sql-interview-questions'],
     schema: { type: 'Service', name: 'Data Engineer Mock Interview' },
   },
 
@@ -517,8 +516,7 @@ const pages: LandingPageData[] = [
       '/devops-mock-interview',
       '/data-engineer-mock-interview',
       '/interview-preparation',
-      '/assignment-support',
-    ],
+      '/assignment-support', '/blog/java-spring-boot-interview-questions'],
     schema: { type: 'Service', name: 'System Design Mock Interview' },
   },
 
