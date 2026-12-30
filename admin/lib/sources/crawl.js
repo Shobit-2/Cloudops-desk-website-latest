@@ -138,6 +138,9 @@ export function parsePage(html, url) {
     robots: [...metaAll('robots'), ...metaAll('googlebot')].filter(Boolean).join(', ') || null,
     h1_count: h1s.length, h1: h1s[0] || null,
     words: text ? text.split(' ').length : 0,
+    // What a search engine would see change: title, description, canonical, H1 and the main text. Build asset names
+    // (which change on every deploy) are not part of it, so an unchanged page keeps its fingerprint.
+    content_hash: crypto.createHash('sha1').update([titles[0] ?? '', descs[0] ?? '', canonicals[0] ?? '', h1s.join(' | '), text].join('\n')).digest('hex'),
     internal: [...internal], contentLinks: [...contentLinks], internal_links: internal.size, external_links: externalCount,
     externalUrls: [...external],
     images: imgs.length, images_no_alt: imgs.filter((i) => !('alt' in i)).length,
@@ -455,7 +458,7 @@ export async function syncCrawl({ deadline = Date.now() + 50_000, only = null, t
   // Store pages (latest state per URL), then issues: a handful of statements, not one per row (CR-03).
   const cols = ['url', 'fetch_url', 'run_id', 'checked_at', 'status', 'redirect_to', 'ms', 'bytes', 'title', 'title_count', 'description', 'desc_count',
     'canonical', 'canonical_count', 'robots', 'x_robots', 'h1_count', 'h1', 'words', 'internal_links', 'external_links', 'external_images', 'inlinks', 'content_inlinks',
-    'images', 'images_no_alt', 'images_no_size', 'schema_types', 'schema_errors', 'og_image', 'lang', 'viewport', 'lastmod', 'in_sitemap', 'error'];
+    'images', 'images_no_alt', 'images_no_size', 'schema_types', 'schema_errors', 'og_image', 'lang', 'viewport', 'lastmod', 'in_sitemap', 'error', 'content_hash'];
   const updateCols = cols.filter((c) => c !== 'url' && ((c !== 'inlinks' && c !== 'content_inlinks') || complete));
   const rows = [...pages.values()].map((p) => Object.fromEntries(cols.map((c) => [c, p[c] ?? null])));
   const dbStart = Date.now();

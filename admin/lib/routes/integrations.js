@@ -27,6 +27,11 @@ const INFO = {
     freshness: 'Daily (about 03:30 UTC), plus "Run audit now" and single-page re-checks.',
     gives: 'Status codes, redirects, titles, descriptions, canonicals, noindex, headings, images, structured data, broken links and orphan pages for every sitemap URL (actual, own crawler).',
   },
+  indexnow: {
+    needs: 'Nothing to set up: the IndexNow key file is part of the site (public/81044102e012914c7eb2aaac9703caf4.txt).',
+    freshness: 'Daily, right after the site crawl (about 03:30 UTC): pages that are new or whose title, description, canonical, H1 or text changed since the last send. The first run sends every page.',
+    gives: 'Tells Bing (and Yandex, Seznam, Naver) which pages to crawl, so new and changed pages reach Bing, and assistants that use it, within days. Google does not use IndexNow.',
+  },
   pagespeed: {
     needs: 'Env: PAGESPEED_API_KEY (free key from Google Cloud with the PageSpeed Insights API enabled). Without a key Google answers 429.',
     freshness: 'Daily at about 06:30 UTC, in its own run: a few pages per run (each test takes 10-30 s), never-tested pages first, then the oldest.',

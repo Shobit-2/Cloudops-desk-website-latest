@@ -157,6 +157,9 @@ ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS title_count integer;
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS desc_count integer;
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS canonical_count integer;
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS external_images integer;
+-- IndexNow: fingerprint of each page's content (crawl.js) and the fingerprint last sent (sources/indexnow.js).
+ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS content_hash text;
+CREATE TABLE IF NOT EXISTS indexnow_urls (url text PRIMARY KEY, hash text NOT NULL, submitted_at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE crawl_pages ADD COLUMN IF NOT EXISTS lastmod text;
 
 -- Phase 4: tasks (manual, and automatic from audit and index findings) and the content calendar.
