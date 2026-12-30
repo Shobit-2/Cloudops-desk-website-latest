@@ -9,6 +9,7 @@ import { syncPagespeed, pagespeedConfigured } from './sources/pagespeed.js';
 import { syncTasks } from './content.js';
 import { syncCompetitors } from './competitors.js';
 import { syncBing, bingConfigured } from './sources/bing.js';
+import { syncIndexnow } from './sources/indexnow.js';
 
 export const SOURCES = {
   gsc: { name: 'Google Search Console', run: syncGsc, configured: gscConfigured },
@@ -17,6 +18,7 @@ export const SOURCES = {
   inspection: { name: 'URL Inspection (index status)', run: syncInspection, configured: inspectionConfigured },
   devto: { name: 'dev.to', run: syncDevto, configured: devtoConfigured },
   crawl: { name: 'Site crawler (technical audit)', run: syncCrawl, configured: () => true },
+  indexnow: { name: 'IndexNow (Bing and others)', run: syncIndexnow, configured: () => true },
   pagespeed: { name: 'PageSpeed Insights', run: syncPagespeed, configured: pagespeedConfigured },
   tasks: { name: 'Tasks from findings', run: syncTasks, configured: () => true },
   competitors: { name: 'Competitor sitemaps', run: syncCompetitors, configured: () => true },
@@ -30,8 +32,8 @@ const STALE_RUN_SEC = 120; // longer than the 60 s function limit
 // skipped on 21 Dec 2026). The manual "Sync all now" (data) and "Run audit now" (audit) still include them.
 export const GROUPS = {
   data: ['gsc', 'ga', 'bing', 'devto', 'inspection'], dailyData: ['gsc', 'ga', 'bing', 'devto'], inspection: ['inspection'],
-  audit: ['crawl', 'tasks', 'competitors', 'pagespeed'], dailyAudit: ['crawl', 'tasks', 'competitors'], pagespeed: ['pagespeed'],
-}; // tasks right after the crawl: it turns fresh findings into tasks
+  audit: ['crawl', 'indexnow', 'tasks', 'competitors', 'pagespeed'], dailyAudit: ['crawl', 'indexnow', 'tasks', 'competitors'], pagespeed: ['pagespeed'],
+}; // indexnow and tasks right after the crawl: they use its fresh pages and findings
 
 // Claims a source for one run, atomically (audit COD-008 / SYNC-02): a transaction-scoped advisory lock per source
 // serialises "is it running?" and the insert of the running row, so two callers can never both start it. The running

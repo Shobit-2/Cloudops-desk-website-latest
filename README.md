@@ -40,7 +40,7 @@ npm run preview    # serve the built site
 
 | Command | What it does |
 |---|---|
-| `npm run indexnow -- /path /path2` | Tells Bing and other IndexNow engines that pages changed. Run after a deploy (no arguments = every URL in the live sitemap). |
+| `npm run indexnow -- /path /path2` | Tells Bing and other IndexNow engines that pages changed (no arguments = every URL in the live sitemap). Not needed after normal deploys: the admin sends new and changed pages automatically after its daily crawl. |
 | `npm run crosspost -- [--dry-run] [--publish] [--only devto\|hashnode] docs/syndication/<file>.md` | Cross-posts an article to dev.to and Hashnode with the canonical URL set to cloudopsdesk.in. Skips posts that already exist. See [docs/syndication/README.md](docs/syndication/README.md). |
 | `python3 scripts/blog-to-markdown.py dist/blog/<slug>.html` | Converts a built blog post to Markdown for cross-posting. |
 

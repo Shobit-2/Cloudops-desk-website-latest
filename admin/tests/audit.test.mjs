@@ -115,12 +115,12 @@ test('audit cron runs crawler, tasks and competitors; PageSpeed has its own cron
   assert.equal((await call('cron/audit', 'GET', null, { origin: '' })).status, 401);
   const r = await call('cron/audit', 'GET', null, { authorization: 'Bearer cron-secret' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['crawl:ok', 'tasks:ok', 'competitors:ok']);
+  assert.deepEqual(r.body.results.map((x) => `${x.source}:${x.status}`), ['crawl:ok', 'indexnow:ok', 'tasks:ok', 'competitors:ok']);
   assert.equal((await call('cron/pagespeed', 'GET', null, { origin: '' })).status, 401);
   const p = await call('cron/pagespeed', 'GET', null, { authorization: 'Bearer cron-secret' });
   assert.equal(p.status, 200);
   assert.deepEqual(p.body.results.map((x) => x.source), ['pagespeed']);
   // "Run audit now" still includes PageSpeed.
   const m = await call('sync?source=audit', 'POST');
-  assert.deepEqual(m.body.results.map((x) => x.source), ['crawl', 'tasks', 'competitors', 'pagespeed']);
+  assert.deepEqual(m.body.results.map((x) => x.source), ['crawl', 'indexnow', 'tasks', 'competitors', 'pagespeed']);
 });
