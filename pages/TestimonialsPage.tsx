@@ -164,7 +164,7 @@ const TestimonialsPage: React.FC = () => {
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <span className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-[11px] font-bold text-primary-700 dark:text-primary-400 uppercase tracking-wider">{r.service}</span>
                     {r.linkedin && (
-                      <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
+                      <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-primary-500 transition-colors">
                         <Linkedin className="w-4 h-4" /><span className="font-medium">LinkedIn</span>
                       </a>
                     )}

@@ -116,7 +116,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
             <label className="relative flex-1">
               <span className="sr-only">Search certifications</span>
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" aria-hidden="true" />
-              <input type="search" value={f.q} onChange={(e) => update({ q: e.target.value })} placeholder="Search certification, exam code, provider"
+              <input type="search" value={f.q} onChange={(e) => update({ q: e.target.value })} placeholder="Search exam, code or provider"
                 className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 pl-12 pr-4 py-4 text-base text-slate-900 dark:text-white shadow-lg shadow-slate-900/5 focus:outline-none focus:ring-4 focus:ring-sky-500/20" />
             </label>
             <EnquireLink callback className="inline-flex items-center justify-center rounded-2xl bg-sky-700 hover:bg-sky-800 px-6 py-4 font-black text-white shadow-lg shadow-sky-700/20">Request a Callback</EnquireLink>

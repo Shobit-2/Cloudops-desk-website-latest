@@ -6,14 +6,14 @@ const WhatsAppFloat: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-[92px] right-5 z-[9998] bg-slate-900 text-white py-2 px-3 rounded-lg text-xs font-sans whitespace-nowrap shadow-lg">
+      <div className="hidden md:block fixed bottom-[92px] right-5 z-[9998] bg-slate-900 text-white py-2 px-3 rounded-lg text-xs font-sans whitespace-nowrap shadow-lg">
         💬 Get Free Consultation
       </div>
       <a
         href={`https://wa.me/${phoneNumber}?text=${message}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-[9999] bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-full w-[60px] h-[60px] flex items-center justify-center shadow-[0_4px_20px_rgba(37,211,102,0.5)] transition-all duration-300 animate-[waPulse_2.5s_infinite]"
+        className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-[9999] bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-full w-14 h-14 md:w-[60px] md:h-[60px] flex items-center justify-center shadow-[0_4px_20px_rgba(37,211,102,0.5)] transition-all duration-300 animate-[waPulse_2.5s_infinite]"
         aria-label="WhatsApp CloudOpsDesk"
       >
         <svg
