@@ -216,6 +216,12 @@ test('CRM: metrics, status/assign/follow-up/progress/notes with history; convert
   assert.equal((await crm('customer_notes', { id: cust.id, notes: 'Prefers evening calls.' })).status, 200);
   const pub = (await call('public/catalogue', 'GET', { origin: SITE })).body;
   assert.equal(pub.settings.whatsapp, '919509100704'); assert.equal(pub.settings.popupDelaySeconds, 20);
+  assert.equal(pub.settings.inrPerUsd, 85, 'default exchange rate for approximate USD prices');
+  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 5 } })).status, 400);
+  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 'abc' } })).status, 400);
+  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 0 } })).status, 200);
+  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 86.456 } })).status, 200);
+  assert.equal((await call('public/catalogue', 'GET', { origin: SITE })).body.settings.inrPerUsd, 86.46);
   assert.equal(pub.vouchers.find((v) => v.slug === 'test-cloud-associate').popularRank, 1);
 });
 

@@ -391,21 +391,21 @@ function Packages({ data, reload }) {
 }
 
 function Settings({ data, reload }) {
-  const [s, setS] = useState({ whatsapp: data.settings.whatsapp, popupDelaySeconds: data.settings.popupDelaySeconds, team: data.settings.team.join('\n') });
+  const [s, setS] = useState({ whatsapp: data.settings.whatsapp, inrPerUsd: data.settings.inrPerUsd, team: data.settings.team.join('\n') });
   const [msg, setMsg] = useFlash();
   const save = async (e) => {
     e.preventDefault();
-    try { await post('save_settings', { settings: { whatsapp: s.whatsapp, popupDelaySeconds: Number(s.popupDelaySeconds), team: s.team.split('\n') } }); setMsg('Saved. The website uses the new settings within a minute.'); reload(); }
+    try { await post('save_settings', { settings: { whatsapp: s.whatsapp, inrPerUsd: Number(s.inrPerUsd), team: s.team.split('\n') } }); setMsg('Saved. The website uses the new settings within a minute.'); reload(); }
     catch (x) { setMsg(x.message); }
   };
   return (
     <Panel title="Website settings">
       <form className="vform" onSubmit={save}>
         <label className="vf">Business WhatsApp number (digits with country code)<input className="input" value={s.whatsapp} onChange={(e) => setS({ ...s, whatsapp: e.target.value })} required /></label>
-        <label className="vf">Enquiry popup for first-time visitors on /vouchers: show after (seconds, 0 = off)
-          <input className="input" type="number" min={0} max={600} value={s.popupDelaySeconds} onChange={(e) => setS({ ...s, popupDelaySeconds: e.target.value })} /></label>
+        <label className="vf">Exchange rate for approximate USD prices: rupees per $1 (0 = off)
+          <input className="input" type="number" min={0} max={500} step="0.01" value={s.inrPerUsd} onChange={(e) => setS({ ...s, inrPerUsd: e.target.value })} /></label>
         <label className="vf full">Team members who can be assigned enquiries (one per line)<textarea className="input" rows={4} value={s.team} onChange={(e) => setS({ ...s, team: e.target.value })} /></label>
-        <p className="note vf full">The popup shows once per browsing session and never on mobile before the visitor has scrolled, so it does not block the page (search engines penalise pop-ups that cover content on arrival).</p>
+        <p className="note vf full">When a voucher has no USD price, the website's USD view shows its INR prices divided by this rate, rounded to whole dollars and marked "approx." A USD price you enter on a voucher always replaces the estimate. Estimates are never sent to Google; only real prices are.</p>
         <div className="vf full"><button className="btn small primary">Save settings</button> {msg && <span className="note" role="status">{msg}</span>}</div>
       </form>
     </Panel>

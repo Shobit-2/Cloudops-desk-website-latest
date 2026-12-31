@@ -5,7 +5,7 @@ import SEOHead from '../components/SEOHead';
 import FAQSection from '../components/FAQSection';
 import NotFoundPage from '../components/NotFoundPage';
 import { siteLinkGroups } from '../data/siteLinks';
-import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, money, priceFor, productSchema, useLiveVoucher, voucherDescription, voucherTitle } from '../data/vouchers';
+import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, priceFor, priceText, productSchema, useLiveVoucher, voucherDescription, voucherTitle } from '../data/vouchers';
 import { AvailabilityChip, CurrencyToggle, DiscountBadge, PriceBlock, ProviderBadge, VoucherCard, WhatsAppIcon, useCurrency } from '../components/vouchers/VoucherUI';
 import { EnquireLink, EnquiryProvider } from '../components/vouchers/Enquiry';
 
@@ -26,7 +26,7 @@ function faqsFor(v: Voucher, currency: Currency) {
   const p = priceFor(v, currency);
   const label = examLabel(v);
   return [
-    { question: `What is the price of the ${label} exam voucher?`, answer: p ? `The listed CloudOpsDesk price is ${money(p.selling, p.currency)}${p.original != null && p.original > p.selling ? `, against an original price of ${money(p.original, p.currency)}` : ''}. ${DISCLAIMER}` : `Message us on WhatsApp and we will share the current price. ${DISCLAIMER}` },
+    { question: `What is the price of the ${label} exam voucher?`, answer: p ? `The listed CloudOpsDesk price is ${priceText(p)}${p.original != null && p.original > p.selling ? `, against an original price of ${priceText(p, p.original)}` : ''}${p.approx ? ' (approximate USD, estimated from the INR price)' : ''}. ${DISCLAIMER}` : `Message us on WhatsApp and we will share the current price. ${DISCLAIMER}` },
     { question: 'How do I pay and receive the voucher?', answer: 'There is no online payment on this website. After you message us on WhatsApp, our team confirms the price and availability with you on WhatsApp or by phone and shares the payment details. The voucher is delivered after our supplier confirms it' + (v.delivery ? ` (expected: ${v.delivery})` : '') + '.' },
     { question: 'Where can I use this voucher?', answer: v.region ? `Region: ${v.region}. We confirm regional restrictions with you before you pay.` : 'Some vouchers are limited to certain countries. We confirm the applicable region with you before you pay.' },
     { question: 'How long is the voucher valid?', answer: v.validity ? `${v.validity}. Validity is set by the certification provider or supplier and confirmed when the voucher is issued.` : 'Validity is set by the certification provider or supplier. We confirm it with you before you pay.' },

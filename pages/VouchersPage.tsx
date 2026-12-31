@@ -43,7 +43,7 @@ function apply(vs: Voucher[], f: Filters, currency: Currency) {
     && (!f.category || v.category?.slug === f.category)
     && (!f.provider || v.provider.slug === f.provider)
     && (!f.availability || v.availability === f.availability)
-    && (!f.has || v.prices.some((p) => p.currency === f.has))
+    && (!f.has || v.prices.some((p) => p.currency === f.has && !p.approx))
     && (!f.discount || (price(v)?.discountPct ?? 0) >= Number(f.discount))
     && (min == null || (price(v)?.currency === currency && price(v)!.selling >= min))
     && (max == null || (price(v)?.currency === currency && price(v)!.selling <= max)));

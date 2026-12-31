@@ -9,7 +9,8 @@ export type Currency = 'INR' | 'USD';
 export type Availability = 'available' | 'limited' | 'on_request' | 'unavailable';
 export type Service = 'voucher' | 'preparation' | 'bundle' | 'custom';
 
-export interface VoucherPrice { currency: Currency; original: number | null; selling: number; savings: number | null; discountPct: number | null; validUntil: string | null }
+// approx: a USD estimate made here from the INR price (see withApproxUsd); never sent to search engines.
+export interface VoucherPrice { currency: Currency; original: number | null; selling: number; savings: number | null; discountPct: number | null; validUntil: string | null; approx?: boolean }
 export interface Voucher {
   slug: string; name: string; examCode: string | null;
   provider: { slug: string; name: string }; category: { slug: string; name: string } | null;
@@ -21,7 +22,7 @@ export interface Voucher {
 export interface SupportPackage { slug: string; name: string; service: Service; summary: string | null; inclusions: string[]; priceNote: string | null }
 export interface Catalogue {
   generatedAt: string;
-  settings: { whatsapp: string; popupDelaySeconds: number };
+  settings: { whatsapp: string; popupDelaySeconds: number; inrPerUsd?: number };
   categories: { slug: string; name: string }[];
   providers: { slug: string; name: string; websiteUrl: string | null }[];
   packages: SupportPackage[];
@@ -51,6 +52,28 @@ export function initialCatalogue(): Catalogue {
   return EMPTY_CATALOGUE;
 }
 
+// Approximate USD prices for vouchers that only have an INR price: INR / the admin's rupees-per-dollar rate,
+// rounded to whole dollars and flagged approx. The discount % stays the INR one (the exact formula on real prices).
+// Idempotent: vouchers that already have a USD price (real or estimated) are left alone. Rate 0 turns it off.
+export const DEFAULT_INR_PER_USD = 85;
+export function withApproxUsd(c: Catalogue): Catalogue {
+  const rate = c.settings?.inrPerUsd ?? DEFAULT_INR_PER_USD;
+  if (!(rate > 0)) return c;
+  const conv = (n: number) => Math.max(1, Math.round(n / rate));
+  return {
+    ...c,
+    vouchers: c.vouchers.map((v) => {
+      const inr = v.prices.find((p) => p.currency === 'INR');
+      if (!inr || v.prices.some((p) => p.currency === 'USD')) return v;
+      const selling = conv(inr.selling);
+      const original = inr.original != null && inr.original > inr.selling ? conv(inr.original) : null;
+      const savings = original != null && original > selling ? original - selling : null;
+      const usd: VoucherPrice = { currency: 'USD', original: savings != null ? original : null, selling, savings, discountPct: savings != null ? inr.discountPct : null, validUntil: inr.validUntil, approx: true };
+      return { ...v, prices: [...v.prices, usd] };
+    }),
+  };
+}
+
 export const isIndexable = (v: Voucher) => (v.description || '').trim().length >= MIN_INDEX_DESCRIPTION;
 
 // Related: same category first, then same provider; featured and popular ahead; stable order by name.
@@ -65,11 +88,11 @@ export function relatedVouchers(v: Voucher, all: Voucher[], n = 6): Voucher[] {
 // for a voucher page. Long texts are left out of the listing.
 export function catalogueFor(path: string, full: Catalogue): Catalogue {
   const strip = ({ description, terms, refund, seoTitle, seoDescription, ...rest }: Voucher) => rest as Voucher; // eslint-disable-line @typescript-eslint/no-unused-vars
-  if (path === '/vouchers') return { ...full, vouchers: full.vouchers.map(strip) };
+  if (path === '/vouchers') return withApproxUsd({ ...full, vouchers: full.vouchers.map(strip) });
   const slug = path.replace(/^\/vouchers\//, '');
   const v = full.vouchers.find((x) => x.slug === slug);
   if (!v) return { ...full, vouchers: [] };
-  return { ...full, vouchers: [v, ...relatedVouchers(v, full.vouchers).map(strip)] };
+  return withApproxUsd({ ...full, vouchers: [v, ...relatedVouchers(v, full.vouchers).map(strip)] });
 }
 
 // ---- live data ----
@@ -85,7 +108,7 @@ export function useLiveCatalogue(): { catalogue: Catalogue; live: boolean } {
   const [state, setState] = useState(() => ({ catalogue: catalogueFor('/vouchers', initialCatalogue()), live: false }));
   useEffect(() => {
     let off = false;
-    fetchJson<Catalogue>(`${VOUCHER_API}/catalogue`).then((c) => { if (!off) setState({ catalogue: c, live: true }); }, () => {});
+    fetchJson<Catalogue>(`${VOUCHER_API}/catalogue`).then((c) => { if (!off) setState({ catalogue: withApproxUsd(c), live: true }); }, () => {});
     return () => { off = true; };
   }, []);
   return state;
@@ -106,7 +129,7 @@ export function useLiveVoucher(slug: string): { catalogue: Catalogue; voucher: V
       if (off) return;
       const v = one.vouchers[0] || null;
       const all = list?.vouchers || base.vouchers;
-      setState({ catalogue: { ...(list || one), vouchers: v ? [v, ...relatedVouchers(v, all)] : [] }, voucher: v, all: list?.vouchers || null, status: v ? 'ok' : 'missing' });
+      setState({ catalogue: withApproxUsd({ ...(list || one), vouchers: v ? [v, ...relatedVouchers(v, all)] : [] }), voucher: v, all: list?.vouchers || null, status: v ? 'ok' : 'missing' });
     }, (e: { status?: number }) => { if (!off) setState((s) => (e.status === 404 ? { ...s, voucher: null, status: 'missing' } : s.voucher ? s : { ...s, status: 'missing' })); });
     return () => { off = true; };
   }, [slug]);
@@ -117,6 +140,9 @@ export function useLiveVoucher(slug: string): { catalogue: Catalogue; voucher: V
 export const money = (v: number | null | undefined, c: Currency) => (v == null ? '' : `${c === 'INR' ? '₹' : '$'}${v.toLocaleString(c === 'INR' ? 'en-IN' : 'en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 })}`);
 
 // The price to show for a currency, falling back to the other currency when the voucher has no price in it.
+// "₹8,075", or "≈ $95" for an estimate.
+export const priceText = (p: VoucherPrice, v: number | null = p.selling) => `${p.approx ? '≈ ' : ''}${money(v, p.currency)}`;
+
 export const priceFor = (v: Voucher, c: Currency): VoucherPrice | null => v.prices.find((p) => p.currency === c) || v.prices[0] || null;
 
 export const examLabel = (v: Voucher) => `${v.name}${v.examCode ? ` (${v.examCode})` : ''}`;
@@ -140,7 +166,7 @@ export function whatsappUrl(number: string, o: { voucher?: Voucher | null; curre
   if (o.voucher) {
     lines.push(`I am interested in the ${examLabel(o.voucher)} voucher.`);
     const p = priceFor(o.voucher, o.currency || 'INR');
-    if (p) lines.push(`Price shown on your website: ${money(p.selling, p.currency)}.`);
+    if (p) lines.push(`Price shown on your website: ${priceText(p)}${p.approx ? ' (approx. USD)' : ''}.`);
   } else lines.push(o.note || 'I am interested in an IT certification exam voucher.');
   if (o.service) lines.push(`Support needed: ${SERVICE_LABEL[o.service]}.`);
   if (o.callback) lines.push('Please call me back on this number.');
@@ -162,7 +188,7 @@ export function productSchema(v: Voucher, url: string) {
     category: v.category?.name || 'IT certification exam voucher',
     ...(v.imageUrl ? { image: v.imageUrl } : {}),
     url,
-    offers: v.prices.map((x) => ({
+    offers: v.prices.filter((x) => !x.approx).map((x) => ({
       '@type': 'Offer', url, priceCurrency: x.currency, price: x.selling.toFixed(2),
       ...(x.validUntil ? { priceValidUntil: x.validUntil } : {}),
       ...(availability ? { availability } : {}),
