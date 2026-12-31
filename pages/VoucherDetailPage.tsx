@@ -5,9 +5,9 @@ import SEOHead from '../components/SEOHead';
 import FAQSection from '../components/FAQSection';
 import NotFoundPage from '../components/NotFoundPage';
 import { siteLinkGroups } from '../data/siteLinks';
-import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, money, priceFor, productSchema, useLiveVoucher, voucherDescription, voucherTitle, whatsappUrl } from '../data/vouchers';
+import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, money, priceFor, productSchema, useLiveVoucher, voucherDescription, voucherTitle } from '../data/vouchers';
 import { AvailabilityChip, CurrencyToggle, DiscountBadge, PriceBlock, ProviderBadge, VoucherCard, WhatsAppIcon, useCurrency } from '../components/vouchers/VoucherUI';
-import { EnquiryProvider, useEnquiry } from '../components/vouchers/Enquiry';
+import { EnquireLink, EnquiryProvider } from '../components/vouchers/Enquiry';
 
 const BASE = 'https://cloudopsdesk.in';
 
@@ -26,8 +26,8 @@ function faqsFor(v: Voucher, currency: Currency) {
   const p = priceFor(v, currency);
   const label = examLabel(v);
   return [
-    { question: `What is the price of the ${label} exam voucher?`, answer: p ? `The listed CloudOpsDesk price is ${money(p.selling, p.currency)}${p.original != null && p.original > p.selling ? `, against an original price of ${money(p.original, p.currency)}` : ''}. ${DISCLAIMER}` : `Send an enquiry or message us on WhatsApp and we will share the current price. ${DISCLAIMER}` },
-    { question: 'How do I pay and receive the voucher?', answer: 'There is no online payment on this website. After you enquire, our team confirms the price and availability with you on WhatsApp or by phone and shares the payment details. The voucher is delivered after our supplier confirms it' + (v.delivery ? ` (expected: ${v.delivery})` : '') + '.' },
+    { question: `What is the price of the ${label} exam voucher?`, answer: p ? `The listed CloudOpsDesk price is ${money(p.selling, p.currency)}${p.original != null && p.original > p.selling ? `, against an original price of ${money(p.original, p.currency)}` : ''}. ${DISCLAIMER}` : `Message us on WhatsApp and we will share the current price. ${DISCLAIMER}` },
+    { question: 'How do I pay and receive the voucher?', answer: 'There is no online payment on this website. After you message us on WhatsApp, our team confirms the price and availability with you on WhatsApp or by phone and shares the payment details. The voucher is delivered after our supplier confirms it' + (v.delivery ? ` (expected: ${v.delivery})` : '') + '.' },
     { question: 'Where can I use this voucher?', answer: v.region ? `Region: ${v.region}. We confirm regional restrictions with you before you pay.` : 'Some vouchers are limited to certain countries. We confirm the applicable region with you before you pay.' },
     { question: 'How long is the voucher valid?', answer: v.validity ? `${v.validity}. Validity is set by the certification provider or supplier and confirmed when the voucher is issued.` : 'Validity is set by the certification provider or supplier. We confirm it with you before you pay.' },
     { question: 'Can you help me prepare for the exam?', answer: 'Yes, optionally: a study plan, mentor sessions, hands-on labs, mock exams and doubt clearing. We do not promise results, and all help follows the provider\'s exam rules.' },
@@ -35,11 +35,9 @@ function faqsFor(v: Voucher, currency: Currency) {
 }
 
 function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue: Catalogue; currency: Currency; setCurrency: (c: Currency) => void }) {
-  const { open } = useEnquiry();
   const related = catalogue.vouchers.filter((x) => x.slug !== v.slug);
   const prep = prepPage(v);
   const hasBoth = v.prices.length > 1;
-  const wa = whatsappUrl(catalogue.settings.whatsapp, { voucher: v, currency });
   const facts: [React.ElementType, string, React.ReactNode][] = [
     [Tag, 'Exam code', v.examCode || '–'],
     [BadgeCheck, 'Provider', v.provider.name],
@@ -91,9 +89,8 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
               </div>
               <div className="mt-3 flex items-start justify-between gap-3"><PriceBlock v={v} currency={currency} large /><DiscountBadge v={v} currency={currency} /></div>
               <div className="mt-6 space-y-3">
-                <button type="button" onClick={() => open({ voucher: v, source: `/vouchers/${v.slug}` })} className="w-full rounded-full bg-sky-700 hover:bg-sky-800 py-3.5 font-black text-white shadow-lg shadow-sky-700/25">Get Best Price</button>
-                <button type="button" onClick={() => open({ voucher: v, source: `/vouchers/${v.slug} (callback)` })} className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 dark:border-white/15 py-3 font-black text-slate-800 dark:text-white hover:border-sky-400"><PhoneCall className="w-4 h-4" aria-hidden="true" />Request a Callback</button>
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-green-700 hover:bg-green-800 py-3 font-black text-white"><WhatsAppIcon />Enquire on WhatsApp</a>
+                <EnquireLink voucher={v} className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-green-700 hover:bg-green-800 py-3.5 font-black text-white shadow-lg shadow-green-700/25"><WhatsAppIcon />Get Best Price on WhatsApp</EnquireLink>
+                <EnquireLink voucher={v} callback className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 dark:border-white/15 py-3 font-black text-slate-800 dark:text-white hover:border-sky-400"><PhoneCall className="w-4 h-4" aria-hidden="true" />Request a Callback</EnquireLink>
               </div>
               <p className="mt-4 flex gap-2 text-xs text-slate-500 dark:text-slate-400"><ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true" />No online payment. We confirm price and availability with you first.</p>
               <p className="mt-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{DISCLAIMER}</p>
@@ -116,7 +113,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
             <h2 id="delivery-h" className={sectionH}>How delivery and redemption work</h2>
             <ol className="mt-5 space-y-4">
               {[
-                ['Enquire', 'Send an enquiry or WhatsApp message. You get a reference number straight away.'],
+                ['Message us', 'Tap Get Best Price to open WhatsApp with this voucher and price already in the message. Just press send.'],
                 ['Confirm', 'Our team confirms the price, availability, region and validity with you on WhatsApp or phone.'],
                 ['Pay our team', 'Payment is arranged directly with our team. Nothing is charged on this website.'],
                 ['Receive the voucher', `We deliver the voucher once our supplier confirms it${v.delivery ? ` (expected: ${v.delivery})` : ''}.`],
@@ -148,7 +145,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
                   {p.summary && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.summary}</p>}
                   <ul className="mt-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">{p.inclusions.slice(0, 5).map((i) => <li key={i} className="flex gap-2"><BadgeCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />{i}</li>)}</ul>
                   {p.priceNote && <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{p.priceNote}</p>}
-                  <button type="button" onClick={() => open({ voucher: v, service: p.service, source: `/vouchers/${v.slug} (${p.slug})` })} className="mt-4 text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name} →</button>
+                  <EnquireLink voucher={v} service={p.service} className="mt-4 inline-block text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name} →</EnquireLink>
                 </div>
               ))}
             </div>
@@ -167,7 +164,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
               <h2 id="related-h" className={sectionH}>Related certification vouchers</h2>
               <Link to="/vouchers" className="text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">All vouchers →</Link>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <VoucherCard key={r.slug} v={r} currency={currency} whatsapp={catalogue.settings.whatsapp} source={`/vouchers/${v.slug} (related)`} />)}</div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <VoucherCard key={r.slug} v={r} currency={currency} />)}</div>
           </div>
         </section>
       )}
@@ -186,7 +183,7 @@ const VoucherDetailPage: React.FC = () => {
   );
   const url = `${BASE}/vouchers/${voucher.slug}`;
   return (
-    <EnquiryProvider catalogue={catalogue} currency={currency} choices={all || undefined}>
+    <EnquiryProvider catalogue={catalogue} currency={currency}>
       <SEOHead
         title={voucherTitle(voucher)}
         description={voucherDescription(voucher)}

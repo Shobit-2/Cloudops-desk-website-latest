@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BadgePercent, Clock, Globe2, MessageCircle } from 'lucide-react';
-import { AVAILABILITY_LABEL, type Currency, type Voucher, money, priceFor, whatsappUrl } from '../../data/vouchers';
-import { useEnquiry } from './Enquiry';
+import { AVAILABILITY_LABEL, type Currency, type Voucher, money, priceFor } from '../../data/vouchers';
+import { EnquireLink } from './Enquiry';
 
 // Provider monogram instead of logos: provider logos are their owners' trademarks.
 const HUES = ['from-sky-500 to-indigo-600', 'from-orange-500 to-amber-600', 'from-emerald-500 to-teal-600', 'from-fuchsia-500 to-purple-600', 'from-rose-500 to-red-600', 'from-cyan-500 to-blue-600', 'from-lime-500 to-green-600', 'from-violet-500 to-indigo-700'];
@@ -53,8 +53,7 @@ export const DiscountBadge: React.FC<{ v: Voucher; currency: Currency; className
 
 export const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => <MessageCircle className={className} aria-hidden="true" />;
 
-export const VoucherCard: React.FC<{ v: Voucher; currency: Currency; whatsapp: string; source: string }> = ({ v, currency, whatsapp, source }) => {
-  const { open } = useEnquiry();
+export const VoucherCard: React.FC<{ v: Voucher; currency: Currency }> = ({ v, currency }) => {
   return (
     <article className="group relative flex flex-col rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-sky-300 dark:hover:border-sky-700 transition-all">
       <DiscountBadge v={v} currency={currency} className="absolute -top-2.5 right-4" />
@@ -79,15 +78,11 @@ export const VoucherCard: React.FC<{ v: Voucher; currency: Currency; whatsapp: s
         {v.delivery && <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden="true" />{v.delivery}</span>}
       </div>
       <div className="mt-auto pt-4"><PriceBlock v={v} currency={currency} /></div>
-      <div className="relative z-10 mt-4 flex gap-2">
-        <button type="button" onClick={() => open({ voucher: v, source })}
-          className="flex-1 rounded-full bg-sky-700 hover:bg-sky-800 text-white text-sm font-black py-2.5 px-4 shadow-[0_0_18px_rgba(3,105,161,0.25)] transition-colors">
-          Get Best Price
-        </button>
-        <a href={whatsappUrl(whatsapp, { voucher: v, currency })} target="_blank" rel="noopener noreferrer" aria-label={`Enquire about ${v.name} on WhatsApp`}
-          className="inline-flex items-center justify-center rounded-full border border-green-600/30 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/40 px-3.5 transition-colors">
-          <WhatsAppIcon />
-        </a>
+      <div className="relative z-10 mt-4">
+        <EnquireLink voucher={v} label={`Get the best price for ${v.name} on WhatsApp`}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-green-700 hover:bg-green-800 text-white text-sm font-black py-2.5 px-4 shadow-[0_0_18px_rgba(21,128,61,0.25)] transition-colors">
+          <WhatsAppIcon className="w-4 h-4" />Get Best Price
+        </EnquireLink>
       </div>
     </article>
   );

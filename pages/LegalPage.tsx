@@ -36,8 +36,7 @@ export const PrivacyPolicyPage: React.FC = () => (
     <Shell h1="Privacy Policy">
       <Section title="What we collect">
         <p>When you contact us (WhatsApp, email or the enquiry form), we receive the details you choose to share: usually your name, phone number or email address, and a description of what you need help with.</p>
-        <p>The quote form on the home page does not store anything on our servers. It opens WhatsApp with your message pre-filled, and nothing is sent until you press send in WhatsApp.</p>
-        <p>The exam voucher enquiry form (on /vouchers pages) is different: when you submit it, we store your name, phone number, optional email, the certification and service you chose, the page you sent it from, and the time you gave consent, so our team can contact you about voucher pricing and certification support. We also keep a one-way hash of your network address, used only to limit spam; we do not store the address itself. These records are kept only for following up your enquiry and are never sold. To have them deleted, contact us using the details below. There is no online payment on this website.</p>
+        <p>The quote form on the home page and the Get Best Price and callback buttons on the exam voucher pages do not store anything on our servers. They open WhatsApp with your message pre-filled, and nothing is sent until you press send in WhatsApp.</p>
       </Section>
       <Section title="How we use it">
         <p>Personal information is used only to respond to your enquiry and deliver the services you ask for.</p>
