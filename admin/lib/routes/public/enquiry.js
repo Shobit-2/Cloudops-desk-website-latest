@@ -1,5 +1,7 @@
-// POST /api/public/enquiry from the website's enquiry popup. Saves the enquiry for the team; no payment, no account.
-// Guards: site origin only, small JSON body, a hidden honeypot field, and rate limits (lib/enquiries.js).
+// POST /api/public/enquiry: switched OFF (410 Gone). The website sends every enquiry to WhatsApp instead, so leaving
+// this open would only let spam into the CRM. Existing enquiries stay in the admin (Enquiries & CRM).
+// To turn it back on, set PUBLIC_ENQUIRY_ENABLED=1 in the admin project's environment and redeploy.
+// When on: site origin only, small JSON body, a hidden honeypot field, and rate limits (lib/enquiries.js).
 import { ipBucket } from '../../auth.js';
 import { db, ensureSchema } from '../../db.js';
 import { cleanPublicEnquiry, createEnquiry } from '../../enquiries.js';
@@ -9,6 +11,7 @@ import { corsHeaders, originAllowed, preflight } from './cors.js';
 export async function POST(request) {
   const headers = { ...corsHeaders(request, 'POST'), 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
   const out = (status, body) => new Response(JSON.stringify(body), { status, headers });
+  if (process.env.PUBLIC_ENQUIRY_ENABLED !== '1') return out(410, { error: 'Enquiries are taken on WhatsApp: https://wa.me/919509100704' });
   if (!originAllowed(request)) return out(403, { error: 'Not allowed.' });
   let body;
   try {
