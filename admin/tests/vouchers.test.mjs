@@ -162,7 +162,15 @@ test('public catalogue: CORS for the site only, active vouchers, current prices,
   assert.equal(pre.status, 204); assert.match(pre.headers.get('access-control-allow-methods'), /POST/);
 });
 
-test('public enquiry: validation, consent, honeypot, dedupe, price snapshot, rate limit', async () => {
+test('public enquiry endpoint is off by default: 410 Gone, nothing saved', async () => {
+  delete process.env.PUBLIC_ENQUIRY_ENABLED;
+  const r = await enquire({ name: 'Asha K', phone: '9876543210' });
+  assert.equal(r.status, 410); assert.match(r.body.error, /WhatsApp/);
+  assert.equal((await sql`SELECT count(*)::int AS n FROM enquiries`)[0].n, 0);
+});
+
+test('public enquiry (when re-enabled): validation, consent, honeypot, dedupe, price snapshot, rate limit', async () => {
+  process.env.PUBLIC_ENQUIRY_ENABLED = '1';
   assert.equal((await enquire({ name: 'Asha', phone: '9876543210' }, { origin: 'https://evil.example' })).status, 403);
   const cases = [
     [{ name: '', phone: '9876543210' }, 'name'], [{ name: 'Asha K', phone: '12345' }, 'phone'], [{ name: 'Asha K', phone: '5876543210' }, 'phone'],
