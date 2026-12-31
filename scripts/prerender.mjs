@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const SITE = 'https://cloudopsdesk.in';
 
-const { render, blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable, voucherImagePath } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
+const { render, blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable, voucherImagePath, careersFrom, isJobIndexable, jobPath, jobPostingSchema } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
 
 // Voucher catalogue from the admin (the only source of vouchers and prices). On Vercel a failed fetch fails the build,
 // so the live site keeps its previous deploy instead of losing every voucher page. Locally (or with
@@ -71,7 +71,7 @@ const staticRoutes = [
   ['/proxy-support', 0.6, 'monthly'],
   // Prerendered but left out of the sitemap: the page is noindex until it has real content.
   // Openings come from the admin with the catalogue; the page embeds them so the browser starts from the same list.
-  ['/careers', 0.4, 'monthly', { sitemap: false, voucherData: true }],
+  ['/careers', 0.6, 'weekly', { voucherData: true }],
 ];
 const routes = [
   ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true, voucherData: opts?.voucherData ?? false })),
@@ -81,6 +81,8 @@ const routes = [
   // /vouchers is indexed once it lists vouchers; a voucher page once it has a full description (see data/vouchers.ts).
   { path: '/vouchers', priority: 0.8, changefreq: 'daily', sitemap: catalogue.vouchers.length > 0, voucherData: true },
   ...catalogue.vouchers.map((v) => ({ path: `/vouchers/${v.slug}`, priority: 0.7, changefreq: 'weekly', lastmod: String(v.updatedAt).slice(0, 10), sitemap: isIndexable(v), voucherData: true })),
+  // One page per open role (admin → Careers). Filled roles disappear at the next publish.
+  ...careersFrom(catalogue).jobs.map((j) => ({ path: jobPath(j), priority: 0.6, changefreq: 'weekly', ...(j.posted ? { lastmod: j.posted } : {}), sitemap: isJobIndexable(j), voucherData: true })),
 ];
 
 // React 19 emits hoistable <title>/<meta>/<link> at the start of the output for non-document roots.
@@ -191,7 +193,8 @@ if (fs.existsSync(llmsFile)) {
   fs.appendFileSync(llmsFile, lines.join('\n') + '\n');
 }
 
-console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written (${catalogue.vouchers.length} voucher pages, ${catalogue.vouchers.filter(isIndexable).length} indexable, ${voucherImages.length} images).`);
+const jobs = careersFrom(catalogue).jobs;
+console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written (${catalogue.vouchers.length} voucher pages, ${catalogue.vouchers.filter(isIndexable).length} indexable, ${voucherImages.length} images; ${jobs.length} job pages, ${jobs.filter(isJobIndexable).length} indexable, ${jobs.filter((j) => jobPostingSchema(j)).length} with Google job data).`);
 if (warnings.length) console.warn('SEO warnings:\n  ' + warnings.join('\n  '));
 if (problems.length) {
   console.error('SEO check failed:\n  ' + problems.join('\n  '));

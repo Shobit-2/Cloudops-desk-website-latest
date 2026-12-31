@@ -1,15 +1,16 @@
 import React from 'react';
-import { Briefcase, MapPin, Clock, Mail, MessageCircle, GraduationCap, ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Briefcase, MapPin, Clock, Mail, MessageCircle, GraduationCap, ArrowRight } from 'lucide-react';
 import GlassCard from './ui/GlassCard';
 import SEOHead from './SEOHead';
-import { applyMailto, applyWhatsappUrl, useLiveCareers, type Job } from '../data/careers';
+import { WORKPLACE_LABEL, applyMailto, applyWhatsappUrl, jobPath, useLiveCareers, workplaceOf, type Job } from '../data/careers';
 
 // Openings are managed in the admin (admin.cloudopsdesk.in → Careers / job openings).
 // Apply buttons are plain links: WhatsApp with the job in the message, or the visitor's email app. Nothing is collected here.
 const btn = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors';
 
-const JobCard: React.FC<{ job: Job; whatsapp: string; email: string }> = ({ job, whatsapp, email }) => {
-  const details = job.responsibilities.length > 0 || job.requirements.length > 0;
+// hasPage: false for an opening added in the admin since the last publish (its page is created by Publish).
+const JobCard: React.FC<{ job: Job; whatsapp: string; email: string; hasPage: boolean }> = ({ job, whatsapp, email, hasPage }) => {
   return (
     <GlassCard className="p-6 sm:p-8 flex flex-col group hover:border-sky-500/50 transition-all" hoverEffect>
       <div className="flex justify-between items-start mb-5">
@@ -21,32 +22,21 @@ const JobCard: React.FC<{ job: Job; whatsapp: string; email: string }> = ({ job,
         </span>
       </div>
 
-      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">{job.title}</h2>
+      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 break-words">
+        {hasPage ? <Link to={jobPath(job)} className="hover:text-sky-700 dark:hover:text-sky-400">{job.title}</Link> : job.title}
+      </h2>
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 mb-5 text-sm text-slate-500 dark:text-slate-400">
-        <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {job.location}</span>
+        <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {job.location}{workplaceOf(job) === 'hybrid' && !/hybrid/i.test(job.location) ? ` (${WORKPLACE_LABEL.hybrid})` : ''}</span>
         {job.duration && <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {job.duration}</span>}
         {job.experience && <span className="flex items-center gap-1"><GraduationCap className="w-4 h-4" /> {job.experience}</span>}
       </div>
 
       <p className="text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">{job.summary}</p>
 
-      {details && (
-        <details className="group/d mb-6 rounded-xl border border-slate-200 dark:border-white/10 px-4 py-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-slate-800 dark:text-slate-200">
-            Role details
-            <ChevronDown className="w-4 h-4 transition-transform group-open/d:rotate-180" aria-hidden="true" />
-          </summary>
-          {job.responsibilities.length > 0 && <>
-            <h3 className="mt-4 mb-2 text-xs font-black uppercase tracking-widest text-slate-500">What you will do</h3>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-600 dark:text-slate-400">{job.responsibilities.map((x) => <li key={x}>{x}</li>)}</ul>
-          </>}
-          {job.requirements.length > 0 && <>
-            <h3 className="mt-4 mb-2 text-xs font-black uppercase tracking-widest text-slate-500">What we look for</h3>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-600 dark:text-slate-400">{job.requirements.map((x) => <li key={x}>{x}</li>)}</ul>
-          </>}
-        </details>
-      )}
+      {hasPage && <Link to={jobPath(job)} className="mb-6 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 dark:text-sky-400 hover:underline">
+        Read the full job description <ArrowRight className="w-4 h-4" />
+      </Link>}
 
       <div className="mt-auto grid gap-3 sm:grid-cols-2">
         <a href={applyWhatsappUrl(whatsapp, job)} target="_blank" rel="noopener noreferrer"
@@ -63,16 +53,18 @@ const JobCard: React.FC<{ job: Job; whatsapp: string; email: string }> = ({ job,
 };
 
 const Careers: React.FC = () => {
-  const { careers, whatsapp } = useLiveCareers();
+  const { careers, whatsapp, built } = useLiveCareers();
   const email = careers.applyEmail;
+  const titles = careers.jobs.map((j) => j.title);
+  const description = titles.length
+    ? `Open roles at CloudOpsDesk: ${titles.slice(0, 3).join(', ')}${titles.length > 3 ? ` and ${titles.length - 3} more` : ''}. Apply on WhatsApp or email your resume.`
+    : 'Careers at CloudOpsDesk, an IT career services team for DevOps, cloud and data engineers. See current openings or send us your resume.';
   return (
     <>
     <SEOHead
       title="Careers at CloudOpsDesk | DevOps & Cloud Jobs"
-      description="Join CloudOpsDesk: remote DevOps internships and cloud infrastructure roles working on real CI/CD, Terraform and AWS projects."
+      description={description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description}
       canonical="/careers"
-      // Kept out of the index for now; openings are managed in the admin and may be few or none.
-      noindex
     />
     <section className="pt-28 sm:pt-32 pb-20 sm:pb-24 min-h-screen relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -87,7 +79,7 @@ const Careers: React.FC = () => {
 
         {careers.jobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-16">
-            {careers.jobs.map((job) => <JobCard key={job.slug} job={job} whatsapp={whatsapp} email={email} />)}
+            {careers.jobs.map((job) => <JobCard key={job.slug} job={job} whatsapp={whatsapp} email={email} hasPage={built.has(job.slug)} />)}
           </div>
         ) : (
           <GlassCard className="p-8 sm:p-10 text-center mb-16">

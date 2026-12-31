@@ -92,6 +92,37 @@ test('India date: just after midnight IST is already the next day', async () => 
   assert.equal(todayIst(new Date('2026-12-31T18:00:00Z')), '2026-12-31');
 });
 
+test('full job description: workplace, pasted bullets, paragraphs, long-title slug, Google job readiness', async () => {
+  const { cleanJob, shortSlug, googleJobsGaps, workplaceOf } = await import('../lib/careers.js');
+  assert.equal(cleanJob({ title: 'X', type: 'Full-time', location: 'Pune', summary: 'S', workplace: 'moon' }).error, 'Workplace must be Remote, Hybrid or On-site.');
+  assert.match(cleanJob({ title: 'X', type: 'Full-time', location: 'Pune', summary: 'S', country: 'India' }).error, /2-letter/);
+  const c = cleanJob({ title: 'Senior Site Reliability Engineer – Kubernetes, Terraform & Multi-Cloud Platform Operations', type: 'Full-time', location: 'Hybrid – Jaipur', workplace: 'hybrid', country: 'in', summary: 'S',
+    description: 'Para one   with  spaces.\r\n\r\n\r\n\r\nPara two\nsame paragraph.',
+    responsibilities: '- dash\n• dot\n* star\n1. one\n2) two\n   \n  - indented', benefits: ['- remote', ''] }).value;
+  assert.equal(c.slug, 'senior-site-reliability-engineer-kubernetes-terraform-and', 'auto slug ends on a whole word');
+  assert.ok(c.slug.length <= 60);
+  assert.equal(c.country, 'IN');
+  assert.equal(c.description, 'Para one with spaces.\n\nPara two\nsame paragraph.');
+  assert.deepEqual(c.responsibilities, ['dash', 'dot', 'star', 'one', 'two', 'indented']);
+  assert.deepEqual(c.benefits, ['remote']);
+  assert.equal(shortSlug('a-b'), 'a-b');
+  // Older saved openings have no workplace: guessed from the location.
+  assert.equal(workplaceOf({ location: 'Remote / Hybrid' }), 'remote');
+  assert.equal(workplaceOf({ location: 'Jaipur office' }), 'onsite');
+  assert.deepEqual(googleJobsGaps({ location: 'Remote', posted: '2027-01-01', responsibilities: ['a', 'b'], requirements: ['c', 'd'] }), []);
+  assert.deepEqual(googleJobsGaps({ location: 'Office', workplace: 'onsite', posted: null, description: 'x'.repeat(200) }), ['posted date', 'city']);
+  assert.match(googleJobsGaps({ location: 'Remote', posted: '2027-01-01', description: 'short' })[0], /full description/);
+
+  const r = await admin('save_job', { job: { title: 'Test Platform Engineer', type: 'Full-time', workplace: 'onsite', location: 'Jaipur', city: 'Jaipur', summary: 'S', description: 'Long text. '.repeat(20).trim(), niceToHave: 'K8s', salary: '₹6–9 LPA' } });
+  assert.equal(r.status, 200);
+  const L = await list();
+  assert.deepEqual(L.jobs.find((x) => x.slug === 'test-platform-engineer').googleGaps, []);
+  assert.deepEqual(L.options.workplaces, { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' });
+  const pub = (await site()).jobs.find((x) => x.slug === 'test-platform-engineer');
+  assert.deepEqual([pub.workplace, pub.city, pub.country, pub.salary, pub.description, pub.niceToHave, pub.benefits], ['onsite', 'Jaipur', 'IN', '₹6–9 LPA', 'Long text. '.repeat(20).trim(), ['K8s'], []]);
+  await admin('delete_job', { id: 'test-platform-engineer' });
+});
+
 test('application email is validated; one voucher\'s page response carries no careers', async () => {
   assert.equal((await admin('save_settings', { applyEmail: 'not-an-email' })).status, 400);
   assert.equal((await admin('save_settings', { applyEmail: 'jobs@example.com' })).status, 200);

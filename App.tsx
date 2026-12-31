@@ -47,6 +47,7 @@ const InterviewPreparationPage = lazy(() => import('./pages/InterviewPreparation
 const ProxyJobSupportPage = lazy(() => import('./pages/ProxySupportPage').then((m) => ({ default: m.ProxyJobSupportPage })));
 const VouchersPage = lazy(() => import('./pages/VouchersPage'));
 const VoucherDetailPage = lazy(() => import('./pages/VoucherDetailPage'));
+const CareerDetailPage = lazy(() => import('./pages/CareerDetailPage'));
 const ProxySupportPage = lazy(() => import('./pages/ProxySupportPage').then((m) => ({ default: m.ProxySupportPage })));
 
 // Scroll to top on route change
@@ -95,6 +96,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/careers" element={<Careers />} />
+            <Route path="/careers/:slug" element={<CareerDetailPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/testimonials" element={<TestimonialsPage />} />
