@@ -27,6 +27,10 @@ import * as dataKeywords from '../lib/routes/data/keywords.js';
 import * as dataReport from '../lib/routes/data/report.js';
 import * as dataCompetitors from '../lib/routes/data/competitors.js';
 import * as dataBing from '../lib/routes/data/bing.js';
+import * as dataVouchers from '../lib/routes/data/vouchers.js';
+import * as dataEnquiries from '../lib/routes/data/enquiries.js';
+import * as publicCatalogue from '../lib/routes/public/catalogue.js';
+import * as publicEnquiry from '../lib/routes/public/enquiry.js';
 import * as googleCallback from '../lib/routes/google/callback.js';
 import * as googleConnect from '../lib/routes/google/connect.js';
 import * as googleDisconnect from '../lib/routes/google/disconnect.js';
@@ -39,7 +43,9 @@ export const ROUTES = {
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
   'cron/sync': cronSync, 'cron/audit': cronAudit, 'cron/inspection': cronInspection, 'cron/inspection-catch-up': cronInspectionCatchUp, 'cron/pagespeed': cronPagespeed,
-  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing,
+  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing, 'data/vouchers': dataVouchers, 'data/enquiries': dataEnquiries,
+  // Called by the public website (cloudopsdesk.in); CORS limited to the site's origins.
+  'public/catalogue': publicCatalogue, 'public/enquiry': publicEnquiry,
   integrations, sync,
 };
 
@@ -59,7 +65,7 @@ async function handle(request) {
   if (!mod) return reply(404, 'Not found.');
   const fn = mod[request.method];
   if (typeof fn !== 'function') {
-    const allow = ['GET', 'POST'].filter((m) => typeof mod[m] === 'function').join(', ');
+    const allow = ['GET', 'POST', 'OPTIONS'].filter((m) => typeof mod[m] === 'function').join(', ');
     return reply(405, 'Method not allowed.', { allow });
   }
   return fn(request);
@@ -70,3 +76,4 @@ export const POST = handle;
 export const PUT = handle;
 export const PATCH = handle;
 export const DELETE = handle;
+export const OPTIONS = handle;
