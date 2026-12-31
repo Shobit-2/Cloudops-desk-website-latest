@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BadgePercent, Clock, Globe2, MessageCircle } from 'lucide-react';
-import { AVAILABILITY_LABEL, type Currency, type Voucher, money, priceFor } from '../../data/vouchers';
+import { AVAILABILITY_LABEL, type Currency, type Voucher, money, priceFor, priceText } from '../../data/vouchers';
 import { EnquireLink } from './Enquiry';
 
 // Provider monogram instead of logos: provider logos are their owners' trademarks.
@@ -32,13 +32,14 @@ export const PriceBlock: React.FC<{ v: Voucher; currency: Currency; large?: bool
   return (
     <div>
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className={`${large ? 'text-4xl' : 'text-2xl'} font-black text-slate-900 dark:text-white tracking-tight`}>{money(p.selling, p.currency)}</span>
+        <span className={`${large ? 'text-4xl' : 'text-2xl'} font-black text-slate-900 dark:text-white tracking-tight`}>{priceText(p)}</span>
         {p.original != null && p.original > p.selling && <s className="text-slate-500 dark:text-slate-400 font-semibold" aria-label={`Original price ${money(p.original, p.currency)}`}>{money(p.original, p.currency)}</s>}
         {p.currency !== currency && <span className="text-xs text-slate-500">({p.currency} only)</span>}
+        {p.approx && <span className="text-xs text-slate-500" title="Estimated from the INR price. Final USD quote confirmed on WhatsApp.">(approx.)</span>}
       </div>
       {p.savings != null && (
         <div className="mt-1 text-sm font-bold text-emerald-700 dark:text-emerald-400">
-          You save {money(p.savings, p.currency)}{p.discountPct ? ` (${p.discountPct}%)` : ''}
+          You save {priceText(p, p.savings)}{p.discountPct ? ` (${p.discountPct}%)` : ''}
         </div>
       )}
     </div>

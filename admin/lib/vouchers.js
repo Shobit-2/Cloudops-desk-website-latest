@@ -153,7 +153,8 @@ export const touchCatalogue = (sql) => sql`INSERT INTO app_state (key, value, up
   ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
 
 // ---- settings shown on the website (WhatsApp number, enquiry popup) ----
-export const SETTINGS_DEFAULT = { whatsapp: '919509100704', popupDelaySeconds: 0, team: [] };
+// inrPerUsd: rupees per US dollar for the approximate USD prices the site shows when a voucher has no USD price (0 = off).
+export const SETTINGS_DEFAULT = { whatsapp: '919509100704', popupDelaySeconds: 0, inrPerUsd: 85, team: [] };
 export async function getSettings(sql = db()) {
   const [row] = await sql`SELECT value FROM app_state WHERE key = 'voucher_settings'`;
   return { ...SETTINGS_DEFAULT, ...(row?.value || {}) };
@@ -170,6 +171,11 @@ export function cleanSettings(s) {
     const n = Number(s.popupDelaySeconds);
     if (!Number.isInteger(n) || n < 0 || n > 600) return { error: 'Popup delay: 0 (off) to 600 seconds.' };
     out.popupDelaySeconds = n;
+  }
+  if ('inrPerUsd' in s) {
+    const n = Number(s.inrPerUsd);
+    if (!Number.isFinite(n) || (n !== 0 && (n < 10 || n > 500))) return { error: 'Rupees per US dollar: 0 (off) or between 10 and 500.' };
+    out.inrPerUsd = Math.round(n * 100) / 100;
   }
   if ('team' in s) {
     if (!Array.isArray(s.team) || s.team.length > 50) return { error: 'Team: up to 50 names.' };
@@ -222,7 +228,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
   }));
   return {
     generatedAt: new Date().toISOString(),
-    settings: { whatsapp: settings.whatsapp, popupDelaySeconds: settings.popupDelaySeconds },
+    settings: { whatsapp: settings.whatsapp, popupDelaySeconds: settings.popupDelaySeconds, inrPerUsd: settings.inrPerUsd },
     categories, providers: providers.map((p) => ({ slug: p.slug, name: p.name, websiteUrl: p.website_url })),
     packages: packages.map((p) => ({ slug: p.slug, name: p.name, service: p.service, summary: p.summary, inclusions: p.inclusions, priceNote: p.price_note })),
     vouchers: out,
