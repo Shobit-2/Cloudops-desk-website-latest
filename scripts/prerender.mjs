@@ -9,7 +9,31 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const SITE = 'https://cloudopsdesk.in';
 
-const { render, blogPosts, landingPages, siteLinkGroups } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
+const { render, blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
+
+// Voucher catalogue from the admin (the only source of vouchers and prices). On Vercel a failed fetch fails the build,
+// so the live site keeps its previous deploy instead of losing every voucher page. Locally (or with
+// VOUCHERS_OPTIONAL=1) the build carries on with an empty catalogue.
+const CATALOGUE_URL = process.env.CATALOGUE_URL || 'https://admin.cloudopsdesk.in/api/public/catalogue?full=1';
+async function loadCatalogue() {
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(CATALOGUE_URL, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const c = await r.json();
+      if (!Array.isArray(c.vouchers) || !c.settings) throw new Error('unexpected response');
+      return c;
+    } catch (e) { last = e; await new Promise((res) => setTimeout(res, 2000 * (i + 1))); }
+  }
+  const msg = `voucher catalogue unavailable from ${CATALOGUE_URL}: ${last?.message}`;
+  if (process.env.VERCEL && !process.env.VOUCHERS_OPTIONAL) { console.error(`Build stopped: ${msg}`); process.exit(1); }
+  console.warn(`WARNING: ${msg}. Building /vouchers with an empty catalogue.`);
+  return { generatedAt: '', settings: { whatsapp: '919509100704', popupDelaySeconds: 0 }, categories: [], providers: [], packages: [], vouchers: [] };
+}
+const catalogue = await loadCatalogue();
+globalThis.__COD_CATALOGUE__ = catalogue; // read by data/vouchers.ts during server rendering
+
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 // Keep in sync with <Routes> in App.tsx. [path, sitemap priority, changefreq]
@@ -48,6 +72,9 @@ const routes = [
   ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true })),
   ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly' })),
   ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.updated ?? p.date })),
+  // /vouchers is indexed once it lists vouchers; a voucher page once it has a full description (see data/vouchers.ts).
+  { path: '/vouchers', priority: 0.8, changefreq: 'daily', sitemap: catalogue.vouchers.length > 0, voucherData: true },
+  ...catalogue.vouchers.map((v) => ({ path: `/vouchers/${v.slug}`, priority: 0.7, changefreq: 'weekly', lastmod: String(v.updatedAt).slice(0, 10), sitemap: isIndexable(v), voucherData: true })),
 ];
 
 // React 19 emits hoistable <title>/<meta>/<link> at the start of the output for non-document roots.
@@ -71,9 +98,12 @@ const warnings = [];
 const seenTitle = new Map();
 const seenDesc = new Map();
 const linkedFrom = new Map(); // internal href -> first page linking to it
-async function renderTo(url, outFile) {
+// Voucher pages carry the catalogue data they were rendered from, so the browser hydrates from the same data.
+const embed = (url) => `<script id="cod-catalogue" type="application/json">${JSON.stringify(catalogueFor(url, catalogue)).replace(/</g, '\\u003c')}</script>`;
+async function renderTo(url, outFile, voucherData = false) {
   const { head, body } = splitHead(await render(url));
-  const page = template.replace('<!--app-head-->', head.trim()).replace('<!--app-html-->', body);
+  let page = template.replace('<!--app-head-->', head.trim()).replace('<!--app-html-->', body);
+  if (voucherData) page = page.replace('</body>', () => `${embed(url)}\n</body>`); // function: JSON may contain $ patterns
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, page);
   return page;
@@ -82,7 +112,7 @@ async function renderTo(url, outFile) {
 for (const r of routes) {
   // /foo -> dist/foo.html (served at /foo via Vercel cleanUrls / nginx try_files)
   const file = r.path === '/' ? path.join(dist, 'index.html') : path.join(dist, `${r.path.slice(1)}.html`);
-  const page = await renderTo(r.path, file);
+  const page = await renderTo(r.path, file, r.voucherData);
   const expected = `${SITE}${r.path === '/' ? '/' : r.path}`;
   const canon = [...page.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
   const titles = page.match(/<title>/g) || [];
@@ -96,8 +126,10 @@ for (const r of routes) {
   const dLen = desc.replace(/&amp;/g, '&').length;
   if (tLen > 65) warnings.push(`${r.path}: title ${tLen} chars (Google truncates ~60)`);
   if (dLen < 110 || dLen > 170) warnings.push(`${r.path}: description ${dLen} chars (aim 140-160)`);
-  if (seenTitle.has(title)) problems.push(`${r.path}: duplicate title of ${seenTitle.get(title)}`); else seenTitle.set(title, r.path);
-  if (seenDesc.has(desc)) problems.push(`${r.path}: duplicate description of ${seenDesc.get(desc)}`); else seenDesc.set(desc, r.path);
+  // Voucher pages come from the admin catalogue: a duplicate there is reported but must not block every site deploy.
+  const dupList = r.voucherData ? warnings : problems;
+  if (seenTitle.has(title)) dupList.push(`${r.path}: duplicate title of ${seenTitle.get(title)}`); else seenTitle.set(title, r.path);
+  if (seenDesc.has(desc)) dupList.push(`${r.path}: duplicate description of ${seenDesc.get(desc)}`); else seenDesc.set(desc, r.path);
   if (!/<h1[\s>]/.test(page)) problems.push(`${r.path}: no <h1>`);
   for (const m of page.matchAll(/href="(\/[^"#?]*)/g)) {
     const href = m[1].replace(/\/$/, '') || '/';
@@ -145,7 +177,7 @@ if (fs.existsSync(llmsFile)) {
   fs.appendFileSync(llmsFile, lines.join('\n') + '\n');
 }
 
-console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written.`);
+console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written (${catalogue.vouchers.length} voucher pages, ${catalogue.vouchers.filter(isIndexable).length} indexable).`);
 if (warnings.length) console.warn('SEO warnings:\n  ' + warnings.join('\n  '));
 if (problems.length) {
   console.error('SEO check failed:\n  ' + problems.join('\n  '));

@@ -186,6 +186,10 @@ const Navbar: React.FC = () => {
             </div>
           </div>
 
+          <Link to="/vouchers"
+            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            Vouchers
+          </Link>
           <Link to="/about"
             className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             About
@@ -270,6 +274,10 @@ const Navbar: React.FC = () => {
             </div>
           </div>
 
+          <Link to="/vouchers" onClick={() => setIsMobileMenuOpen(false)}
+            className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
+            Exam Vouchers
+          </Link>
           <Link to="/about" onClick={() => setIsMobileMenuOpen(false)}
             className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
             About
