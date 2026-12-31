@@ -70,10 +70,11 @@ const staticRoutes = [
   ['/proxy-job-support', 0.6, 'monthly'],
   ['/proxy-support', 0.6, 'monthly'],
   // Prerendered but left out of the sitemap: the page is noindex until it has real content.
-  ['/careers', 0.4, 'monthly', { sitemap: false }],
+  // Openings come from the admin with the catalogue; the page embeds them so the browser starts from the same list.
+  ['/careers', 0.4, 'monthly', { sitemap: false, voucherData: true }],
 ];
 const routes = [
-  ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true })),
+  ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true, voucherData: opts?.voucherData ?? false })),
   // Certification pages that match a voucher embed it, for the "Book the exam with a voucher" link box.
   ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly', voucherData: catalogueFor(p.path, catalogue).vouchers.length > 0 })),
   ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.updated ?? p.date })),
