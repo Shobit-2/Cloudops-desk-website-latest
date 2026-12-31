@@ -5,7 +5,7 @@ import SEOHead from '../components/SEOHead';
 import FAQSection from '../components/FAQSection';
 import { type Availability, type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, SERVICE_LABEL, priceFor, useLiveCatalogue, whatsappUrl } from '../data/vouchers';
 import { CurrencyToggle, VoucherCard, WhatsAppIcon, useCurrency } from '../components/vouchers/VoucherUI';
-import { EnquiryProvider, useEnquiry } from '../components/vouchers/Enquiry';
+import { EnquireLink, EnquiryProvider } from '../components/vouchers/Enquiry';
 
 const PAGE = 24;
 const SORTS = { discount: 'Highest discount', price_asc: 'Lowest price', price_desc: 'Highest price', popular: 'Most popular', recent: 'Recently added', name: 'Alphabetical' } as const;
@@ -62,7 +62,7 @@ function apply(vs: Voucher[], f: Filters, currency: Currency) {
 }
 
 const FAQS = [
-  { question: 'How do I buy an exam voucher from CloudOpsDesk?', answer: 'Choose a certification and send an enquiry (or message us on WhatsApp). Our team confirms the current price, availability and regional terms with you on WhatsApp or by phone. Payment is arranged directly with our team; there is no online checkout on this website.' },
+  { question: 'How do I buy an exam voucher from CloudOpsDesk?', answer: 'Choose a certification and tap Get Best Price: WhatsApp opens with the voucher and price already in the message. Our team confirms the current price, availability and regional terms with you on WhatsApp or by phone. Payment is arranged directly with our team; there is no online checkout on this website.' },
   { question: 'Are the prices shown final?', answer: DISCLAIMER },
   { question: 'How is the voucher delivered?', answer: 'After payment, the voucher is delivered once our supplier confirms it, usually by email or WhatsApp. Each voucher page shows the expected delivery timeline where we have one. We also guide you through redeeming the voucher and booking the exam.' },
   { question: 'Can I use the voucher in any country?', answer: 'Not always. Some vouchers are limited to a country or region. Each voucher shows the applicable region where known, and we confirm it with you before you pay.' },
@@ -73,14 +73,13 @@ const FAQS = [
 
 const STEPS = [
   { icon: Search, title: 'Pick your certification', text: 'Search by name, exam code or provider and compare the prices shown.' },
-  { icon: MessageSquareText, title: 'Send an enquiry', text: 'Use Get Best Price or WhatsApp. It takes under a minute.' },
+  { icon: MessageSquareText, title: 'Message us on WhatsApp', text: 'Tap Get Best Price. The voucher and price are already in the message; just press send.' },
   { icon: Headphones, title: 'We confirm the price', text: 'Our team checks availability and region and shares the final quote on WhatsApp or phone.' },
   { icon: Ticket, title: 'Receive your voucher', text: 'Pay our team directly. The voucher is delivered after supplier confirmation, with booking help.' },
 ];
 
 function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogue; currency: Currency; setCurrency: (c: Currency) => void }) {
   const location = useLocation();
-  const { open } = useEnquiry();
   // Start from the defaults (what the prerendered HTML shows), then apply the query string after hydration.
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [showFilters, setShowFilters] = useState(false);
@@ -120,7 +119,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
               <input type="search" value={f.q} onChange={(e) => update({ q: e.target.value })} placeholder="Search certification, exam code, provider"
                 className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 pl-12 pr-4 py-4 text-base text-slate-900 dark:text-white shadow-lg shadow-slate-900/5 focus:outline-none focus:ring-4 focus:ring-sky-500/20" />
             </label>
-            <button type="button" onClick={() => open({ source: '/vouchers (hero)' })} className="rounded-2xl bg-sky-700 hover:bg-sky-800 px-6 py-4 font-black text-white shadow-lg shadow-sky-700/20">Request a Callback</button>
+            <EnquireLink callback className="inline-flex items-center justify-center rounded-2xl bg-sky-700 hover:bg-sky-800 px-6 py-4 font-black text-white shadow-lg shadow-sky-700/20">Request a Callback</EnquireLink>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-600 dark:text-slate-400">
             {vouchers.length > 0 && <span className="inline-flex items-center gap-1.5"><Ticket className="w-4 h-4 text-sky-600" aria-hidden="true" />{vouchers.length} certification voucher{vouchers.length === 1 ? '' : 's'}</span>}
@@ -151,7 +150,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
         <section className="px-4 pb-8" aria-labelledby="featured-h">
           <div className="max-w-6xl mx-auto">
             <h2 id="featured-h" className="text-2xl font-black text-slate-900 dark:text-white mb-4">Featured vouchers</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((v) => <VoucherCard key={v.slug} v={v} currency={currency} whatsapp={settings.whatsapp} source="/vouchers (featured)" />)}</div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((v) => <VoucherCard key={v.slug} v={v} currency={currency} />)}</div>
           </div>
         </section>
       )}
@@ -208,13 +207,12 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
                   <p className="text-lg font-black text-slate-900 dark:text-white">{vouchers.length ? 'No voucher matches these filters.' : 'Our voucher catalogue is being updated.'}</p>
                   <p className="mt-2 text-slate-600 dark:text-slate-400">Tell us which certification you are taking and we will check the best price for you.</p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
-                    <button type="button" onClick={() => open({ source: '/vouchers (no results)' })} className="rounded-full bg-sky-700 hover:bg-sky-800 px-6 py-3 font-black text-white">Get Best Price</button>
                     <a href={whatsappUrl(settings.whatsapp, { note: f.q ? `I am looking for a voucher for: ${f.q}.` : undefined })} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-green-700 hover:bg-green-800 px-6 py-3 font-black text-white"><WhatsAppIcon />WhatsApp us</a>
                   </div>
                 </div>
               ) : (
                 <>
-                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shown.map((v) => <VoucherCard key={v.slug} v={v} currency={currency} whatsapp={settings.whatsapp} source="/vouchers" />)}</div>
+                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shown.map((v) => <VoucherCard key={v.slug} v={v} currency={currency} />)}</div>
                   {shown.length < results.length && (
                     <div className="mt-8 text-center">
                       <button type="button" onClick={() => update({ page: f.page + 1 })} className="rounded-full border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 px-6 py-3 font-black text-slate-800 dark:text-white hover:border-sky-400">
@@ -247,9 +245,9 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
                   {p.inclusions.map((i) => <li key={i} className="flex gap-2"><BadgeCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />{i}</li>)}
                 </ul>
                 {p.priceNote && <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">{p.priceNote}</p>}
-                <button type="button" onClick={() => open({ service: p.service, source: `/vouchers (${p.slug})` })} className="mt-auto pt-5 text-left">
+                <EnquireLink service={p.service} className="mt-auto pt-5 text-left">
                   <span className="inline-flex rounded-full border border-sky-600/30 bg-sky-50 dark:bg-sky-900/30 px-5 py-2.5 text-sm font-black text-sky-800 dark:text-sky-300 hover:bg-sky-100">Enquire Now</span>
-                </button>
+                </EnquireLink>
               </div>
             ))}
           </div>
@@ -289,8 +287,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
             ))}
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
-            <button type="button" onClick={() => open({ source: '/vouchers (why)' })} className="rounded-full bg-white text-slate-900 px-6 py-3 font-black hover:bg-sky-50">Get Best Price</button>
-            <a href={whatsappUrl(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-green-600 hover:bg-green-700 px-6 py-3 font-black text-white"><WhatsAppIcon />Enquire on WhatsApp</a>
+            <a href={whatsappUrl(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-green-600 hover:bg-green-700 px-6 py-3 font-black text-white"><WhatsAppIcon />Get Best Price on WhatsApp</a>
           </div>
         </div>
       </section>
@@ -313,7 +310,7 @@ const VouchersPage: React.FC = () => {
     <EnquiryProvider catalogue={catalogue} currency={currency}>
       <SEOHead
         title="IT Certification Exam Vouchers at Discounted Prices"
-        description="Discounted exam vouchers for AWS, Azure, Google Cloud, Kubernetes, CompTIA and more. Compare prices, enquire in a minute and get booking and prep support."
+        description="Discounted exam vouchers for AWS, Azure, Google Cloud, Kubernetes, CompTIA and more. Compare prices, enquire on WhatsApp and get booking and prep support."
         canonical="/vouchers"
         pageType="CollectionPage"
         schema={schema}

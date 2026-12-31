@@ -135,17 +135,16 @@ export function voucherDescription(v: Voucher) {
 }
 
 // WhatsApp click-to-chat (official wa.me link). The visitor reviews the message and sends it themselves.
-export function whatsappUrl(number: string, o: { voucher?: Voucher | null; currency?: Currency; service?: Service | null; name?: string; ref?: string | null; note?: string } = {}) {
+export function whatsappUrl(number: string, o: { voucher?: Voucher | null; currency?: Currency; service?: Service | null; callback?: boolean; note?: string } = {}) {
   const lines = ['Hello CloudOpsDesk,', ''];
-  if (o.name) lines.push(`My name is ${o.name}.`);
   if (o.voucher) {
     lines.push(`I am interested in the ${examLabel(o.voucher)} voucher.`);
     const p = priceFor(o.voucher, o.currency || 'INR');
     if (p) lines.push(`Price shown on your website: ${money(p.selling, p.currency)}.`);
   } else lines.push(o.note || 'I am interested in an IT certification exam voucher.');
   if (o.service) lines.push(`Support needed: ${SERVICE_LABEL[o.service]}.`);
+  if (o.callback) lines.push('Please call me back on this number.');
   lines.push('', 'Please share the latest discounted price, availability and certification support details.');
-  if (o.ref) lines.push('', `Enquiry Reference: ${o.ref}`);
   return `https://wa.me/${number || DEFAULT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
@@ -170,17 +169,4 @@ export function productSchema(v: Voucher, url: string) {
       seller: { '@type': 'Organization', name: 'CloudOpsDesk', url: 'https://cloudopsdesk.in' },
     })),
   };
-}
-
-// Enquiry form -> admin API. Resolves { ref } or throws Error(message) with .field for validation errors.
-export async function sendEnquiry(body: Record<string, unknown>): Promise<{ ref: string | null; duplicate?: boolean }> {
-  let r: Response;
-  try {
-    r = await fetch(`${VOUCHER_API}/enquiry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  } catch {
-    throw new Error('Could not reach our server. Check your connection, or message us on WhatsApp.');
-  }
-  const j = await r.json().catch(() => ({} as Record<string, unknown>));
-  if (!r.ok) throw Object.assign(new Error((j.error as string) || 'Something went wrong. Please message us on WhatsApp.'), { field: j.field });
-  return { ref: (j.ref as string) ?? null, duplicate: Boolean(j.duplicate) };
 }
