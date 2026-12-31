@@ -224,12 +224,46 @@ test('CRM: metrics, status/assign/follow-up/progress/notes with history; convert
   assert.equal((await crm('customer_notes', { id: cust.id, notes: 'Prefers evening calls.' })).status, 200);
   const pub = (await call('public/catalogue', 'GET', { origin: SITE })).body;
   assert.equal(pub.settings.whatsapp, '919509100704'); assert.equal(pub.settings.popupDelaySeconds, 20);
-  assert.equal(pub.settings.inrPerUsd, 85, 'default exchange rate for approximate USD prices');
+});
+
+test('USD from INR: live rate by default (cached, fallback source, last good rate), fixed rate, or entered per voucher', async () => {
+  const { mockState } = await import('./mocks.mjs');
+  const pubCat = async () => (await call('public/catalogue', 'GET', { origin: SITE })).body;
+  // Live (default): today's rate, stored USD prices left out for vouchers with an INR price (the site converts).
+  let pub = await pubCat();
+  assert.equal(pub.settings.inrPerUsd, 93.53); assert.equal(pub.settings.usdConverted, true);
+  const tc = pub.vouchers.find((v) => v.examCode === 'TST-C01');
+  assert.deepEqual(tc.prices.map((p) => p.currency), ['INR'], 'stored USD price ignored while USD is calculated');
+  // Cached for 6 hours: no second fetch.
+  const calls = mockState.fxCalls.length;
+  await pubCat(); assert.equal(mockState.fxCalls.length, calls);
+  // Forced refresh with the first source down: second source used.
+  mockState.fx.frankfurter = 'error';
+  const r = await admin('refresh_fx');
+  assert.equal(r.status, 200); assert.equal(r.body.fx.rate, 93.77); assert.equal(r.body.fx.source, 'ExchangeRate-API');
+  // Both down: refresh reports it, the last good rate stays in use.
+  mockState.fx.erapi = 'error';
+  assert.equal((await admin('refresh_fx')).status, 502);
+  assert.equal((await pubCat()).settings.inrPerUsd, 93.77);
+  const L = (await call('data/vouchers', 'GET', { cookie })).body;
+  assert.equal(L.fx.rate, 93.77); assert.equal(L.settings.usdMode, 'live');
+  // A silly rate from a source is rejected.
+  mockState.fx.frankfurter = 9999; mockState.fx.erapi = 'error';
+  assert.equal((await admin('refresh_fx')).status, 502);
+  mockState.fx.frankfurter = 93.53; mockState.fx.erapi = 93.77;
+  // Fixed rate.
   assert.equal((await admin('save_settings', { settings: { inrPerUsd: 5 } })).status, 400);
   assert.equal((await admin('save_settings', { settings: { inrPerUsd: 'abc' } })).status, 400);
-  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 0 } })).status, 200);
-  assert.equal((await admin('save_settings', { settings: { inrPerUsd: 86.456 } })).status, 200);
-  assert.equal((await call('public/catalogue', 'GET', { origin: SITE })).body.settings.inrPerUsd, 86.46);
+  assert.equal((await admin('save_settings', { settings: { usdMode: 'crypto' } })).status, 400);
+  assert.equal((await admin('save_settings', { settings: { usdMode: 'fixed', inrPerUsd: 86.456 } })).status, 200);
+  pub = await pubCat();
+  assert.equal(pub.settings.inrPerUsd, 86.46); assert.equal(pub.settings.usdConverted, true);
+  // Entered per voucher: stored USD prices published, rate only for gaps.
+  assert.equal((await admin('save_settings', { settings: { usdMode: 'manual', inrPerUsd: 0 } })).status, 200);
+  pub = await pubCat();
+  assert.equal(pub.settings.usdConverted, false); assert.equal(pub.settings.inrPerUsd, 0);
+  assert.deepEqual(pub.vouchers.find((v) => v.examCode === 'TST-C01').prices.map((p) => p.currency), ['INR', 'USD']);
+  await admin('save_settings', { settings: { usdMode: 'live', inrPerUsd: 85 } });
   assert.equal(pub.vouchers.find((v) => v.slug === 'test-cloud-associate').popularRank, 1);
 });
 

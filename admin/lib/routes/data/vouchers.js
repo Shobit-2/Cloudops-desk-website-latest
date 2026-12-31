@@ -1,6 +1,7 @@
 // Voucher catalogue admin. GET: vouchers (active and inactive) with prices, providers, categories, packages, settings
 // and publish state. POST { action, ... }: see the handlers below. Every change marks the catalogue as changed; the
 // website picks up prices within a minute, and "publish" rebuilds it so new pages and structured data follow.
+import { usdInrRate } from '../../fx.js';
 import { requireSession } from '../../auth.js';
 import { db, ensureSchema } from '../../db.js';
 import { fail, json, readJson, safe } from '../../http.js';
@@ -34,6 +35,7 @@ async function listing(sql) {
   return {
     vouchers: vouchers.map((v) => ({ ...v, prices: pr.get(v.id) || [], enquiries: enq.get(v.id) || 0 })),
     providers, categories, packages, settings,
+    fx: await usdInrRate(sql).catch(() => null),
     publish: { changedAt: st.catalogue_changed || null, publishedAt: st.catalogue_published || null, hookConfigured: Boolean(process.env.SITE_DEPLOY_HOOK_URL) },
     options: { availability: AVAILABILITY, currencies: CURRENCIES, services: SERVICES, importColumns: COLUMNS.map(([field, header]) => ({ field, header })) },
   };
@@ -215,6 +217,12 @@ const ACTIONS = {
     const next = { ...(await getSettings(sql)), ...c.value };
     await sql`INSERT INTO app_state (key, value, updated_at) VALUES ('voucher_settings', ${sql.json(next)}, now()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
     return json({ ok: true, settings: next });
+  },
+  // Fetch today's dollar rate now instead of waiting for the 6-hourly refresh.
+  async refresh_fx(sql) {
+    const fx = await usdInrRate(sql, { force: true });
+    if (!fx || fx.stale) return fail(502, 'Could not fetch the exchange rate right now; the last good rate stays in use.');
+    return json({ ok: true, fx });
   },
   // Rebuilds the website through its Vercel deploy hook (SITE_DEPLOY_HOOK_URL), so new voucher pages are created,
   // removed ones disappear and structured-data prices match. The URL stays on the server.

@@ -19,7 +19,7 @@ const GA_DIM_ROWS = {
   'customEvent:method': [['whatsapp', 0, 0, 0, 1]],
   'customEvent:service': [['devops-job-support', 0, 0, 0, 1]],
 };
-export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, inspection429: 0, inspectionDelayMs: 0, inspectionCalls: [], inspectionLog: [], gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null, sitemap: null, external: {}, externalCalls: [], indexnowStatus: 200, indexnowCalls: [], indexnowKeyMissing: false };
+export const mockState = { oauth: { revoked: false, scope: null, calls: [] }, permissionDenied: false, ai: {}, aiCalls: [], psi: 'ok', psiCalls: 0, gscDropQuery: null, inspectionQuota: false, inspection429: 0, inspectionDelayMs: 0, inspectionCalls: [], inspectionLog: [], gaOrphanLead: false, gaNoCustomDims: false, bingBadKey: false, bingWeekAhead: false, bingCalls: [], competitorSites: {}, aiRecs: null, aiContent: null, aiNoUsage: false, aiDelayMs: 0, aiError: null, sitemap: null, external: {}, externalCalls: [], indexnowStatus: 200, indexnowCalls: [], indexnowKeyMissing: false, fx: { frankfurter: 93.53, erapi: 93.77 }, fxCalls: [] };
 
 // A small fake cloudopsdesk.in with deliberate SEO problems, for the crawler tests.
 const S = 'https://cloudopsdesk.in';
@@ -137,6 +137,14 @@ globalThis.fetch = async (url, opt = {}) => {
   }
   const ext = externalMock(url, opt);
   if (ext) return ext;
+  // Exchange-rate sources (lib/fx.js). mockState.fx.<source> = rate | 'error'.
+  if (url.startsWith('https://api.frankfurter.dev/') || url.startsWith('https://open.er-api.com/')) {
+    const src = url.includes('frankfurter') ? 'frankfurter' : 'erapi';
+    mockState.fxCalls.push(src);
+    const v = mockState.fx[src];
+    if (v === 'error') return Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }));
+    return Response.json(src === 'frankfurter' ? { amount: 1, base: 'USD', date: '2026-12-31', rates: { INR: v } } : { result: 'success', time_last_update_utc: 'Thu, 31 Dec 2026 00:02:31 +0000', rates: { INR: v } });
+  }
   if (url.includes('oauth2.googleapis.com')) {
     const f = new URLSearchParams(String(opt.body || ''));
     const grant = url.endsWith('/revoke') ? 'revoke' : f.get('grant_type');
