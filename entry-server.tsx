@@ -7,9 +7,9 @@ import App from './App';
 import { blogPosts } from './data/blogPosts';
 import { landingPages } from './data/landing';
 import { siteLinkGroups } from './data/siteLinks';
-import { catalogueFor, isIndexable, MIN_INDEX_DESCRIPTION } from './data/vouchers';
+import { catalogueFor, isIndexable, MIN_INDEX_DESCRIPTION, voucherImagePath } from './data/vouchers';
 
-export { blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable, MIN_INDEX_DESCRIPTION };
+export { blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable, MIN_INDEX_DESCRIPTION, voucherImagePath };
 
 export async function render(url: string): Promise<string> {
   // prerenderToNodeStream waits for every lazy() page and Suspense boundary to resolve.
