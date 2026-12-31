@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Users, Target, TrendingUp } from 'lucide-react';
+import { Award, Briefcase, Users, Target, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from './ui/Button';
 
@@ -25,7 +25,7 @@ const Hero: React.FC = () => {
         <div className="space-y-10 z-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
-            Job Support · Training · Interview Prep
+            Job Support · Training · Interview Prep · Certifications
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[0.95]">
@@ -78,8 +78,9 @@ const Hero: React.FC = () => {
                 { icon: <Target className="w-5 h-5" />, label: 'Interview Prep', sub: 'Mock Interviews · Interview Day Prep', color: 'text-amber-400', bg: 'bg-amber-500/10', slug: 'interview-support' },
                 { icon: <Users className="w-5 h-5" />, label: 'Corporate Training', sub: 'Career Switch · Tech Upskilling', color: 'text-emerald-400', bg: 'bg-emerald-500/10', slug: 'corporate-training' },
                 { icon: <TrendingUp className="w-5 h-5" />, label: 'On-Job Support', sub: 'Real-time Help, IST/US/UK Shifts', color: 'text-purple-400', bg: 'bg-purple-500/10', slug: 'job-support' },
+                { icon: <Award className="w-5 h-5" />, label: 'Certification Support', sub: 'Exam Vouchers · Prep · Booking', color: 'text-sky-400', bg: 'bg-sky-500/10', slug: 'certification-support', to: '/certification-support' },
               ].map((item, i) => (
-                <Link key={i} to={`/services#${item.slug}`} className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer">
+                <Link key={i} to={item.to ?? `/services#${item.slug}`} className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer">
                   <div className={`p-2 ${item.bg} rounded-lg ${item.color}`}>{item.icon}</div>
                   <div>
                     <div className="text-sm font-bold text-white">{item.label}</div>
