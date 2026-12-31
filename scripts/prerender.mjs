@@ -2,6 +2,7 @@
 // get the real title, description, canonical and content without running JavaScript.
 // Run after `vite build` (client) and `vite build --ssr entry-server.tsx` (server).
 import fs from 'node:fs';
+import { writeVoucherImages } from './voucher-images.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -9,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const SITE = 'https://cloudopsdesk.in';
 
-const { render, blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
+const { render, blogPosts, landingPages, siteLinkGroups, catalogueFor, isIndexable, voucherImagePath } = await import(pathToFileURL(path.join(root, 'dist-server', 'entry-server.js')).href);
 
 // Voucher catalogue from the admin (the only source of vouchers and prices). On Vercel a failed fetch fails the build,
 // so the live site keeps its previous deploy instead of losing every voucher page. Locally (or with
@@ -73,7 +74,8 @@ const staticRoutes = [
 ];
 const routes = [
   ...staticRoutes.map(([p, priority, changefreq, opts]) => ({ path: p, priority, changefreq, sitemap: opts?.sitemap ?? true })),
-  ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly' })),
+  // Certification pages that match a voucher embed it, for the "Book the exam with a voucher" link box.
+  ...landingPages.map((p) => ({ path: p.path, priority: p.path === '/training' ? 0.9 : 0.8, changefreq: 'monthly', voucherData: catalogueFor(p.path, catalogue).vouchers.length > 0 })),
   ...blogPosts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changefreq: 'monthly', lastmod: p.updated ?? p.date })),
   // /vouchers is indexed once it lists vouchers; a voucher page once it has a full description (see data/vouchers.ts).
   { path: '/vouchers', priority: 0.8, changefreq: 'daily', sitemap: catalogue.vouchers.length > 0, voucherData: true },
@@ -148,6 +150,14 @@ for (const m of template.matchAll(/(?:href|content)="(?:https:\/\/cloudopsdesk\.
 if (!fs.existsSync(path.join(dist, 'og-image.png'))) problems.push('missing /og-image.png (default social preview image)');
 await renderTo('/__not-found__', path.join(dist, '404.html'));
 
+// Voucher images (social previews and Product structured data). Every voucher page's og:image must exist.
+const voucherImages = writeVoucherImages(catalogue.vouchers, { dist, imagePath: voucherImagePath, logoFile: path.join(dist, 'icon-512.png') });
+for (const v of catalogue.vouchers) {
+  const html = fs.readFileSync(path.join(dist, `vouchers/${v.slug}.html`), 'utf8');
+  const og = (html.match(/<meta property="og:image" content="https:\/\/cloudopsdesk\.in(\/[^"]+)"/) || [])[1];
+  if (og && !fs.existsSync(path.join(dist, og))) problems.push(`/vouchers/${v.slug}: og:image ${og} was not generated`);
+}
+
 // lastmod only where the real modification date is known (blog posts). Using the build date for every page tells
 // Google everything changed on each deploy, and Google then stops trusting lastmod for the whole site.
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -180,7 +190,7 @@ if (fs.existsSync(llmsFile)) {
   fs.appendFileSync(llmsFile, lines.join('\n') + '\n');
 }
 
-console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written (${catalogue.vouchers.length} voucher pages, ${catalogue.vouchers.filter(isIndexable).length} indexable).`);
+console.log(`Prerendered ${routes.length} pages + 404.html, sitemap.xml written (${catalogue.vouchers.length} voucher pages, ${catalogue.vouchers.filter(isIndexable).length} indexable, ${voucherImages.length} images).`);
 if (warnings.length) console.warn('SEO warnings:\n  ' + warnings.join('\n  '));
 if (problems.length) {
   console.error('SEO check failed:\n  ' + problems.join('\n  '));

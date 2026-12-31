@@ -4,6 +4,7 @@
 // - in the browser the pages then fetch the live catalogue, so a price change shows within about a minute.
 // Nothing here invents a price, discount or availability.
 import { useEffect, useState } from 'react';
+import { siteLinkGroups } from './siteLinks';
 
 export type Currency = 'INR' | 'USD';
 export type Availability = 'available' | 'limited' | 'on_request' | 'unavailable';
@@ -87,11 +88,34 @@ export function relatedVouchers(v: Voucher, all: Voucher[], n = 6): Voucher[] {
     .slice(0, n);
 }
 
+// Our own certification preparation page for a voucher, if there is one (matched on exam code or all words of its
+// name), from the Certifications links in data/siteLinks.ts. Voucher pages link to it; it links back to the voucher.
+const STOP = new Set(['certification', 'training', 'the', 'and', 'of', 'kubernetes']);
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w));
+export function prepPageFor(v: Voucher): { label: string; path: string } | null {
+  const name = new Set(words(`${v.name} ${v.examCode || ''}`));
+  const certs = (siteLinkGroups.find((g) => g.hub === '/certification-guidance')?.links || []).filter((l) => !['/certification-guidance', '/vouchers'].includes(l.path));
+  return certs.find((l) => (v.examCode && l.label.toUpperCase().includes(v.examCode.toUpperCase())) || words(l.label).every((w) => name.has(w))) || null;
+}
+
+// Social preview and product image for a voucher, generated at build time by scripts/voucher-images.mjs.
+// The file name carries a hash of what the image shows, so a renamed voucher gets a fresh image (and fresh caches).
+// No price on the image: prices change without a rebuild, the image would go stale.
+export const VOUCHER_IMAGE_VERSION = 1;
+export function voucherImagePath(v: Pick<Voucher, 'slug' | 'name' | 'examCode' | 'provider' | 'category'>) {
+  const key = JSON.stringify([VOUCHER_IMAGE_VERSION, v.name, v.examCode, v.provider.name, v.category?.name || null]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `/vouchers/img/${v.slug}-${h.toString(16).padStart(8, '0')}.png`;
+}
+
 // What prerender embeds for a route: the listing for /vouchers; the voucher, its related vouchers and the packages
-// for a voucher page. Long texts are left out of the listing.
+// for a voucher page; for a certification preparation page, the vouchers that match it (shown as a link box).
+// Long texts are left out except for the voucher page's own voucher.
 export function catalogueFor(path: string, full: Catalogue): Catalogue {
   const strip = ({ description, terms, refund, seoTitle, seoDescription, ...rest }: Voucher) => rest as Voucher; // eslint-disable-line @typescript-eslint/no-unused-vars
   if (path === '/vouchers') return withApproxUsd({ ...full, vouchers: full.vouchers.map(strip) });
+  if (!path.startsWith('/vouchers/')) return withApproxUsd({ ...full, packages: [], vouchers: full.vouchers.filter((v) => prepPageFor(v)?.path === path).map(strip) });
   const slug = path.replace(/^\/vouchers\//, '');
   const v = full.vouchers.find((x) => x.slug === slug);
   if (!v) return { ...full, vouchers: [] };
@@ -184,12 +208,12 @@ export function productSchema(v: Voucher, url: string) {
   const availability = { available: 'https://schema.org/InStock', limited: 'https://schema.org/LimitedAvailability', unavailable: 'https://schema.org/OutOfStock' }[v.availability as 'available' | 'limited' | 'unavailable'];
   return {
     '@context': 'https://schema.org', '@type': 'Product',
+    image: v.imageUrl || `https://cloudopsdesk.in${voucherImagePath(v)}`,
     name: `${examLabel(v)} Exam Voucher`,
     description: v.shortDescription || voucherDescription(v),
     ...(v.examCode ? { sku: v.examCode, mpn: v.examCode } : {}),
     brand: { '@type': 'Brand', name: v.provider.name },
     category: v.category?.name || 'IT certification exam voucher',
-    ...(v.imageUrl ? { image: v.imageUrl } : {}),
     url,
     offers: v.prices.filter((x) => !x.approx && !x.converted).map((x) => ({
       '@type': 'Offer', url, priceCurrency: x.currency, price: x.selling.toFixed(2),

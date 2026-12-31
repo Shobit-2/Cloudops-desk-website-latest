@@ -4,21 +4,11 @@ import { BadgeCheck, CalendarClock, ExternalLink, Globe2, Loader2, PackageCheck,
 import SEOHead from '../components/SEOHead';
 import FAQSection from '../components/FAQSection';
 import NotFoundPage from '../components/NotFoundPage';
-import { siteLinkGroups } from '../data/siteLinks';
-import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, priceFor, priceText, productSchema, useLiveVoucher, voucherDescription, voucherTitle } from '../data/vouchers';
+import { type Catalogue, type Currency, type Voucher, AVAILABILITY_LABEL, DISCLAIMER, examLabel, isIndexable, priceFor, priceText, prepPageFor, productSchema, useLiveVoucher, voucherDescription, voucherImagePath, voucherTitle } from '../data/vouchers';
 import { AvailabilityChip, CurrencyToggle, DiscountBadge, PriceBlock, ProviderBadge, VoucherCard, WhatsAppIcon, useCurrency } from '../components/vouchers/VoucherUI';
 import { EnquireLink, EnquiryProvider } from '../components/vouchers/Enquiry';
 
 const BASE = 'https://cloudopsdesk.in';
-
-// Our own preparation page for this certification, if there is one (matched on exam code or all words of its name).
-const STOP = new Set(['certification', 'training', 'the', 'and', 'of', 'kubernetes']);
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w));
-function prepPage(v: Voucher) {
-  const name = new Set(words(`${v.name} ${v.examCode || ''}`));
-  const certs = (siteLinkGroups.find((g) => g.hub === '/certification-guidance')?.links || []).filter((l) => !['/certification-guidance', '/vouchers'].includes(l.path));
-  return certs.find((l) => (v.examCode && l.label.toUpperCase().includes(v.examCode.toUpperCase())) || words(l.label).every((w) => name.has(w))) || null;
-}
 
 const paras = (t?: string | null) => (t || '').split(/\n{2,}|\r?\n/).map((s) => s.trim()).filter(Boolean);
 
@@ -36,7 +26,7 @@ function faqsFor(v: Voucher, currency: Currency) {
 
 function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue: Catalogue; currency: Currency; setCurrency: (c: Currency) => void }) {
   const related = catalogue.vouchers.filter((x) => x.slug !== v.slug);
-  const prep = prepPage(v);
+  const prep = prepPageFor(v);
   const hasBoth = v.prices.length > 1;
   const facts: [React.ElementType, string, React.ReactNode][] = [
     [Tag, 'Exam code', v.examCode || '–'],
@@ -190,7 +180,7 @@ const VoucherDetailPage: React.FC = () => {
         canonical={`/vouchers/${voucher.slug}`}
         parents={[{ name: 'Vouchers', path: '/vouchers' }]}
         pageType="ItemPage"
-        image={voucher.imageUrl || undefined}
+        image={voucher.imageUrl || voucherImagePath(voucher)}
         schema={productSchema(voucher, url) || undefined}
         // Thin pages (no real description yet) are shown to visitors but kept out of search engines.
         noindex={!isIndexable(voucher)}

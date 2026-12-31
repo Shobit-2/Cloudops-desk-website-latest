@@ -9,6 +9,7 @@ import RichText from '../components/RichText';
 import NotFoundPage from '../components/NotFoundPage';
 import { getLandingPage } from '../data/landing';
 import { siteLinkGroups } from '../data/siteLinks';
+import { catalogueFor, examLabel, initialCatalogue, money, priceFor } from '../data/vouchers';
 
 const BASE_URL = 'https://cloudopsdesk.in';
 const labelFor = (path: string) =>
@@ -22,6 +23,8 @@ const LandingPage: React.FC = () => {
   if (!page) return <NotFoundPage />;
 
   const hub = siteLinkGroups.find((g) => g.links.some((l) => l.path === page.path));
+  // Certification pages link to the matching exam voucher page (data embedded at build time; same on server and client).
+  const vouchers = page.cluster === 'certification' ? catalogueFor(page.path, initialCatalogue()).vouchers : [];
   // Technology job-support pages link to the hub once in their text. Pages whose copy already
   // links to it keep that link; the rest get one sentence under the intro.
   const linksToHubInText =
@@ -98,6 +101,28 @@ const LandingPage: React.FC = () => {
             Request a free consultation
           </a>
         </div>
+
+        {vouchers.map((v) => {
+          const p = priceFor(v, 'INR');
+          return (
+            <div key={v.slug} className="mb-8 flex flex-col sm:flex-row sm:items-center gap-4 justify-between rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-900/20 p-5 sm:p-6">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Exam voucher</p>
+                <p className="mt-1 text-lg font-black text-slate-900 dark:text-white">Book the {examLabel(v)} exam with a discounted voucher</p>
+                {p && (
+                  <p className="mt-1 text-slate-700 dark:text-slate-300">
+                    {money(p.selling, 'INR')}
+                    {p.original != null && p.original > p.selling && <> <s className="text-slate-500">{money(p.original, 'INR')}</s></>}
+                    {p.discountPct ? ` · save ${p.discountPct}%` : ''} · price confirmed on WhatsApp before you pay
+                  </p>
+                )}
+              </div>
+              <Link to={`/vouchers/${v.slug}`} className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors">
+                View {v.examCode || 'exam'} voucher <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          );
+        })}
 
         {page.sections.map((s) => (
           <div key={s.heading} className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-6">
