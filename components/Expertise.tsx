@@ -76,7 +76,7 @@ const Expertise: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-fr">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:auto-rows-fr">
           <GlassCard className="md:col-span-8 group relative flex flex-col justify-center overflow-hidden" hoverEffect>
             <div className="flex items-start justify-between mb-8">
               <div className="p-4 bg-primary-500/10 rounded-2xl text-primary-500 transition-transform group-hover:scale-110">

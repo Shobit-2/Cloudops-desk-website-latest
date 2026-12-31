@@ -79,7 +79,7 @@ const BlogPage: React.FC = () => {
                     Read Article <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="relative h-64 lg:h-full min-h-[250px] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/5">
+                <div className="relative aspect-[1200/630] lg:aspect-auto lg:h-full lg:min-h-[250px] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/5">
                   <img
                     src={thumbOf(featuredPost.image)}
                     alt={featuredPost.title}

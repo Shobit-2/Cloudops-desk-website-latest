@@ -135,7 +135,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
                   {p.summary && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.summary}</p>}
                   <ul className="mt-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">{p.inclusions.slice(0, 5).map((i) => <li key={i} className="flex gap-2"><BadgeCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />{i}</li>)}</ul>
                   {p.priceNote && <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{p.priceNote}</p>}
-                  <EnquireLink voucher={v} service={p.service} className="mt-4 inline-block text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name} →</EnquireLink>
+                  <EnquireLink voucher={v} service={p.service} className="mt-4 inline-block text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name}&nbsp;→</EnquireLink>
                 </div>
               ))}
             </div>

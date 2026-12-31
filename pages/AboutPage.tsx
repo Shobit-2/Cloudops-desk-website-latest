@@ -64,7 +64,7 @@ const AboutPage: React.FC = () => {
 
           <div className="relative">
             <div className="absolute -inset-4 bg-primary-500/10 rounded-[2.5rem] blur-3xl -z-10" />
-            <div className="bg-slate-950/95 backdrop-blur-2xl rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] p-8 space-y-6">
+            <div className="bg-slate-950/95 backdrop-blur-2xl rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] p-6 sm:p-8 space-y-6">
               <div className="flex items-center gap-3 mb-6">
                 <img src="/favicon.svg" alt="" width={40} height={40} className="w-10 h-10 rounded-xl" />
                 <span className="text-xl font-black text-white">CloudOpsDesk</span>
@@ -72,11 +72,11 @@ const AboutPage: React.FC = () => {
               <p className="text-slate-400 leading-relaxed">
                 We're not just a training company — we're your complete career partner. From the first resume draft to your first production deployment in a new role, we're there at every step.
               </p>
-              <div className="grid grid-cols-2 gap-4 pt-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-4">
                 {stats.slice(0, 4).map((stat, i) => (
-                  <div key={i} className="p-4 bg-white/5 rounded-xl border border-white/5">
-                    <div className="text-2xl font-black text-white">{stat.value}</div>
-                    <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">{stat.label}</div>
+                  <div key={i} className="p-3 sm:p-4 bg-white/5 rounded-xl border border-white/5">
+                    <div className="text-xl sm:text-2xl font-black text-white whitespace-nowrap">{stat.value}</div>
+                    <div className="text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-slate-400 font-bold">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -126,8 +126,8 @@ const AboutPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
             {stats.map((stat, i) => (
-              <GlassCard key={i} className="!p-6 text-center" hoverEffect>
-                <div className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</div>
+              <GlassCard key={i} className="!p-4 sm:!p-6 text-center" hoverEffect>
+                <div className="text-2xl sm:text-3xl whitespace-nowrap font-black text-slate-900 dark:text-white mb-1">{stat.value}</div>
                 <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
               </GlassCard>
             ))}

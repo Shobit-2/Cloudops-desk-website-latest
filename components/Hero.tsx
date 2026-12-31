@@ -23,7 +23,7 @@ const Hero: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-10 z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-xs font-bold tracking-[0.2em] uppercase">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-700 dark:text-primary-400 text-[11px] sm:text-xs font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
             Job Support · Training · Interview Prep · Certifications
           </div>

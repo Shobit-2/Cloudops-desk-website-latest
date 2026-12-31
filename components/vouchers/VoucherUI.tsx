@@ -93,7 +93,7 @@ export const CurrencyToggle: React.FC<{ value: Currency; onChange: (c: Currency)
   <div role="group" aria-label="Currency" className="inline-flex rounded-full border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 p-1">
     {(['INR', 'USD'] as Currency[]).map((c) => (
       <button key={c} type="button" aria-pressed={value === c} onClick={() => onChange(c)}
-        className={`rounded-full px-3.5 py-1.5 text-xs font-black transition-colors ${value === c ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>
+        className={`rounded-full px-3.5 py-2 min-h-[34px] text-xs font-black transition-colors ${value === c ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>
         {c === 'INR' ? '₹ INR' : '$ USD'}
       </button>
     ))}
