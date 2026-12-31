@@ -1,0 +1,186 @@
+// Certification voucher catalogue. The admin (admin.cloudopsdesk.in) is the only source of vouchers and prices:
+// - at build time scripts/prerender.mjs fetches the catalogue, renders /vouchers and every voucher page from it and
+//   embeds the data the page needs (<script id="cod-catalogue">) so the browser starts from the same data;
+// - in the browser the pages then fetch the live catalogue, so a price change shows within about a minute.
+// Nothing here invents a price, discount or availability.
+import { useEffect, useState } from 'react';
+
+export type Currency = 'INR' | 'USD';
+export type Availability = 'available' | 'limited' | 'on_request' | 'unavailable';
+export type Service = 'voucher' | 'preparation' | 'bundle' | 'custom';
+
+export interface VoucherPrice { currency: Currency; original: number | null; selling: number; savings: number | null; discountPct: number | null; validUntil: string | null }
+export interface Voucher {
+  slug: string; name: string; examCode: string | null;
+  provider: { slug: string; name: string }; category: { slug: string; name: string } | null;
+  shortDescription: string | null; region: string | null; validity: string | null; delivery: string | null;
+  availability: Availability; featured: boolean; imageUrl: string | null; officialUrl: string | null;
+  prices: VoucherPrice[]; popularRank: number | null; createdAt: string; updatedAt: string;
+  description?: string | null; terms?: string | null; refund?: string | null; seoTitle?: string | null; seoDescription?: string | null;
+}
+export interface SupportPackage { slug: string; name: string; service: Service; summary: string | null; inclusions: string[]; priceNote: string | null }
+export interface Catalogue {
+  generatedAt: string;
+  settings: { whatsapp: string; popupDelaySeconds: number };
+  categories: { slug: string; name: string }[];
+  providers: { slug: string; name: string; websiteUrl: string | null }[];
+  packages: SupportPackage[];
+  vouchers: Voucher[];
+}
+
+export const VOUCHER_API = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_VOUCHER_API || 'https://admin.cloudopsdesk.in/api/public';
+export const DEFAULT_WHATSAPP = '919509100704';
+export const AVAILABILITY_LABEL: Record<Availability, string> = { available: 'Available', limited: 'Limited Availability', on_request: 'On Request', unavailable: 'Temporarily Unavailable' };
+export const SERVICE_LABEL: Record<Service, string> = { voucher: 'Exam Voucher Only', preparation: 'Certification Preparation', bundle: 'Voucher + Preparation Support', custom: 'Customized Support' };
+export const DISCLAIMER = 'Displayed prices and discounts are indicative and subject to voucher availability, regional applicability, certification-provider terms and final confirmation by CloudOpsDesk. Contact our team for the latest quotation.';
+// A voucher page goes to search engines only with a real description; shorter ones are shown but noindex.
+export const MIN_INDEX_DESCRIPTION = 400;
+
+export const EMPTY_CATALOGUE: Catalogue = { generatedAt: '', settings: { whatsapp: DEFAULT_WHATSAPP, popupDelaySeconds: 0 }, categories: [], providers: [], packages: [], vouchers: [] };
+
+// Server (prerender): the full catalogue set on globalThis. Browser: the subset embedded in the page.
+export function initialCatalogue(): Catalogue {
+  const g = globalThis as unknown as { __COD_CATALOGUE__?: Catalogue };
+  if (g.__COD_CATALOGUE__) return g.__COD_CATALOGUE__;
+  if (typeof document !== 'undefined') {
+    const el = document.getElementById('cod-catalogue');
+    if (el?.textContent) {
+      try { g.__COD_CATALOGUE__ = JSON.parse(el.textContent) as Catalogue; return g.__COD_CATALOGUE__; } catch { /* fall through */ }
+    }
+  }
+  return EMPTY_CATALOGUE;
+}
+
+export const isIndexable = (v: Voucher) => (v.description || '').trim().length >= MIN_INDEX_DESCRIPTION;
+
+// Related: same category first, then same provider; featured and popular ahead; stable order by name.
+export function relatedVouchers(v: Voucher, all: Voucher[], n = 6): Voucher[] {
+  const score = (x: Voucher) => (x.category?.slug && x.category.slug === v.category?.slug ? 2 : 0) + (x.provider.slug === v.provider.slug ? 1 : 0);
+  return all.filter((x) => x.slug !== v.slug && score(x) > 0)
+    .sort((a, b) => score(b) - score(a) || Number(b.featured) - Number(a.featured) || (a.popularRank ?? 1e9) - (b.popularRank ?? 1e9) || a.name.localeCompare(b.name))
+    .slice(0, n);
+}
+
+// What prerender embeds for a route: the listing for /vouchers; the voucher, its related vouchers and the packages
+// for a voucher page. Long texts are left out of the listing.
+export function catalogueFor(path: string, full: Catalogue): Catalogue {
+  const strip = ({ description, terms, refund, seoTitle, seoDescription, ...rest }: Voucher) => rest as Voucher; // eslint-disable-line @typescript-eslint/no-unused-vars
+  if (path === '/vouchers') return { ...full, vouchers: full.vouchers.map(strip) };
+  const slug = path.replace(/^\/vouchers\//, '');
+  const v = full.vouchers.find((x) => x.slug === slug);
+  if (!v) return { ...full, vouchers: [] };
+  return { ...full, vouchers: [v, ...relatedVouchers(v, full.vouchers).map(strip)] };
+}
+
+// ---- live data ----
+async function fetchJson<T>(url: string): Promise<T> {
+  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+  return r.json() as Promise<T>;
+}
+
+// Starts from the embedded data, then replaces it with the live catalogue. A failed refresh keeps the embedded data.
+export function useLiveCatalogue(): { catalogue: Catalogue; live: boolean } {
+  // catalogueFor: the server holds the full catalogue, the browser the embedded subset; both render the same subset.
+  const [state, setState] = useState(() => ({ catalogue: catalogueFor('/vouchers', initialCatalogue()), live: false }));
+  useEffect(() => {
+    let off = false;
+    fetchJson<Catalogue>(`${VOUCHER_API}/catalogue`).then((c) => { if (!off) setState({ catalogue: c, live: true }); }, () => {});
+    return () => { off = true; };
+  }, []);
+  return state;
+}
+
+// One voucher with its long texts, live. status: 'ok' | 'loading' | 'missing'.
+// all: every voucher (for the enquiry form's certification list) once the live listing has loaded.
+export function useLiveVoucher(slug: string): { catalogue: Catalogue; voucher: Voucher | null; all: Voucher[] | null; status: 'ok' | 'loading' | 'missing' } {
+  const [state, setState] = useState(() => {
+    const c = catalogueFor(`/vouchers/${slug}`, initialCatalogue());
+    const v = c.vouchers.find((x) => x.slug === slug) || null;
+    return { catalogue: c, voucher: v, all: null as Voucher[] | null, status: (v ? 'ok' : 'loading') as 'ok' | 'loading' | 'missing' };
+  });
+  useEffect(() => {
+    let off = false;
+    const base = initialCatalogue();
+    Promise.all([fetchJson<Catalogue>(`${VOUCHER_API}/catalogue?slug=${encodeURIComponent(slug)}`), fetchJson<Catalogue>(`${VOUCHER_API}/catalogue`).catch(() => null)]).then(([one, list]) => {
+      if (off) return;
+      const v = one.vouchers[0] || null;
+      const all = list?.vouchers || base.vouchers;
+      setState({ catalogue: { ...(list || one), vouchers: v ? [v, ...relatedVouchers(v, all)] : [] }, voucher: v, all: list?.vouchers || null, status: v ? 'ok' : 'missing' });
+    }, (e: { status?: number }) => { if (!off) setState((s) => (e.status === 404 ? { ...s, voucher: null, status: 'missing' } : s.voucher ? s : { ...s, status: 'missing' })); });
+    return () => { off = true; };
+  }, [slug]);
+  return state;
+}
+
+// ---- formatting and pricing ----
+export const money = (v: number | null | undefined, c: Currency) => (v == null ? '' : `${c === 'INR' ? '₹' : '$'}${v.toLocaleString(c === 'INR' ? 'en-IN' : 'en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 })}`);
+
+// The price to show for a currency, falling back to the other currency when the voucher has no price in it.
+export const priceFor = (v: Voucher, c: Currency): VoucherPrice | null => v.prices.find((p) => p.currency === c) || v.prices[0] || null;
+
+export const examLabel = (v: Voucher) => `${v.name}${v.examCode ? ` (${v.examCode})` : ''}`;
+
+export function voucherTitle(v: Voucher) {
+  if (v.seoTitle) return v.seoTitle;
+  const tries = [`${examLabel(v)} Exam Voucher | CloudOpsDesk`, `${examLabel(v)} Exam Voucher`, `${v.name} Exam Voucher`, `${v.name} Voucher`];
+  return tries.find((t) => t.length <= 60) || tries[tries.length - 1].slice(0, 60);
+}
+export function voucherDescription(v: Voucher) {
+  if (v.seoDescription) return v.seoDescription;
+  const d = `Get the ${examLabel(v)} exam voucher at a discounted price from CloudOpsDesk, with help booking your exam and optional preparation support. Ask for today's price.`;
+  if (d.length <= 160) return d;
+  const s = `Get the ${examLabel(v)} exam voucher at a discounted price from CloudOpsDesk, with exam booking help.`;
+  return s.length <= 160 ? s : `${s.slice(0, 157)}…`;
+}
+
+// WhatsApp click-to-chat (official wa.me link). The visitor reviews the message and sends it themselves.
+export function whatsappUrl(number: string, o: { voucher?: Voucher | null; currency?: Currency; service?: Service | null; name?: string; ref?: string | null; note?: string } = {}) {
+  const lines = ['Hello CloudOpsDesk,', ''];
+  if (o.name) lines.push(`My name is ${o.name}.`);
+  if (o.voucher) {
+    lines.push(`I am interested in the ${examLabel(o.voucher)} voucher.`);
+    const p = priceFor(o.voucher, o.currency || 'INR');
+    if (p) lines.push(`Price shown on your website: ${money(p.selling, p.currency)}.`);
+  } else lines.push(o.note || 'I am interested in an IT certification exam voucher.');
+  if (o.service) lines.push(`Support needed: ${SERVICE_LABEL[o.service]}.`);
+  lines.push('', 'Please share the latest discounted price, availability and certification support details.');
+  if (o.ref) lines.push('', `Enquiry Reference: ${o.ref}`);
+  return `https://wa.me/${number || DEFAULT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+// Product structured data only when there is a real selling price; availability only when it is a firm state.
+export function productSchema(v: Voucher, url: string) {
+  const p = priceFor(v, 'INR');
+  if (!p) return null;
+  const availability = { available: 'https://schema.org/InStock', limited: 'https://schema.org/LimitedAvailability', unavailable: 'https://schema.org/OutOfStock' }[v.availability as 'available' | 'limited' | 'unavailable'];
+  return {
+    '@context': 'https://schema.org', '@type': 'Product',
+    name: `${examLabel(v)} Exam Voucher`,
+    description: v.shortDescription || voucherDescription(v),
+    ...(v.examCode ? { sku: v.examCode, mpn: v.examCode } : {}),
+    brand: { '@type': 'Brand', name: v.provider.name },
+    category: v.category?.name || 'IT certification exam voucher',
+    ...(v.imageUrl ? { image: v.imageUrl } : {}),
+    url,
+    offers: v.prices.map((x) => ({
+      '@type': 'Offer', url, priceCurrency: x.currency, price: x.selling.toFixed(2),
+      ...(x.validUntil ? { priceValidUntil: x.validUntil } : {}),
+      ...(availability ? { availability } : {}),
+      seller: { '@type': 'Organization', name: 'CloudOpsDesk', url: 'https://cloudopsdesk.in' },
+    })),
+  };
+}
+
+// Enquiry form -> admin API. Resolves { ref } or throws Error(message) with .field for validation errors.
+export async function sendEnquiry(body: Record<string, unknown>): Promise<{ ref: string | null; duplicate?: boolean }> {
+  let r: Response;
+  try {
+    r = await fetch(`${VOUCHER_API}/enquiry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error('Could not reach our server. Check your connection, or message us on WhatsApp.');
+  }
+  const j = await r.json().catch(() => ({} as Record<string, unknown>));
+  if (!r.ok) throw Object.assign(new Error((j.error as string) || 'Something went wrong. Please message us on WhatsApp.'), { field: j.field });
+  return { ref: (j.ref as string) ?? null, duplicate: Boolean(j.duplicate) };
+}
