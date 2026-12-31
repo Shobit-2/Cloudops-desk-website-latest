@@ -140,14 +140,14 @@ const Navbar: React.FC = () => {
 
         <div className="hidden lg:flex items-center bg-slate-100/50 dark:bg-white/5 p-1.5 rounded-2xl border border-slate-200 dark:border-white/5 backdrop-blur-md">
           <Link to="/" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             Home
           </Link>
 
           {/* Services Dropdown */}
           <div ref={servicesRef} className="relative">
             <button
-              className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm flex items-center gap-1"
+              className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm flex items-center gap-1"
               onClick={() => setIsServicesOpen(!isServicesOpen)}
               onMouseEnter={() => setIsServicesOpen(true)}
               aria-expanded={isServicesOpen}
@@ -198,23 +198,27 @@ const Navbar: React.FC = () => {
           </div>
 
           <Link to="/vouchers"
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             Vouchers
           </Link>
           <Link to="/about"
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             About
           </Link>
           <Link to="/testimonials"
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             Testimonials
           </Link>
           <Link to="/blog"
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             Blog
           </Link>
+          <Link to="/careers"
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            Careers
+          </Link>
           <Link to="/contact"
-            className="px-5 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
+            className="px-2.5 xl:px-5 py-2 whitespace-nowrap text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-primary-500 dark:hover:text-white transition-all rounded-xl hover:bg-white dark:hover:bg-white/10 hover:shadow-sm">
             Contact Us
           </Link>
         </div>
@@ -225,7 +229,7 @@ const Navbar: React.FC = () => {
             aria-label="Toggle Theme">
             {theme === Theme.DARK ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
-          <div className="hidden md:block">
+          <div className="hidden md:block lg:hidden xl:block">
             <Link to="/contact">
               <Button as="span" variant="primary" className="!px-6 !py-3 text-sm font-black shadow-lg shadow-primary-500/20">
                 Get Started
@@ -300,6 +304,10 @@ const Navbar: React.FC = () => {
           <Link to="/blog" onClick={() => setIsMobileMenuOpen(false)}
             className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
             Blog
+          </Link>
+          <Link to="/careers" onClick={() => setIsMobileMenuOpen(false)}
+            className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
+            Careers
           </Link>
           <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}
             className="block text-xl sm:text-2xl font-black text-slate-900 dark:text-white hover:text-primary-500 transition-colors">
