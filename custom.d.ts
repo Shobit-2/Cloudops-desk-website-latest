@@ -23,3 +23,6 @@ interface Window {
     dataLayer: any[];
     fbq: (...args: any[]) => void;
 }
+
+// Set by vite.config.ts (define): the year the site was built, India time.
+declare const __BUILD_YEAR__: string;

@@ -1,9 +1,11 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig(({ mode, isSsrBuild }) => {
-    const env = loadEnv(mode, '.', '');
+// Computed once per `vite` process; the browser and SSR builds run seconds apart.
+const BUILD_YEAR = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 4);
+
+export default defineConfig(({ isSsrBuild }) => {
     return {
       server: {
         port: 3000,
@@ -11,8 +13,9 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       },
       plugins: [react()],
       define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+        // The year for the footer, fixed when the site is built (India time) so the prerendered HTML and the
+        // browser render the same text. new Date() in the component made them differ around New Year (React #418).
+        __BUILD_YEAR__: JSON.stringify(BUILD_YEAR),
       },
       resolve: {
         alias: {

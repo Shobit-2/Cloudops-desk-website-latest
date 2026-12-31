@@ -122,7 +122,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div className="mt-8 md:mt-0">
-            &copy; {new Date().getFullYear()} CloudOpsDesk
+            &copy; {__BUILD_YEAR__} CloudOpsDesk
           </div>
         </div>
 
