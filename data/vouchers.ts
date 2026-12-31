@@ -132,7 +132,9 @@ export function useLiveVoucher(slug: string): { catalogue: Catalogue; voucher: V
       if (off) return;
       const v = one.vouchers[0] || null;
       const all = list?.vouchers || base.vouchers;
-      setState({ catalogue: withApproxUsd({ ...(list || one), vouchers: v ? [v, ...relatedVouchers(v, all)] : [] }), voucher: v, all: list?.vouchers || null, status: v ? 'ok' : 'missing' });
+      // The voucher shown comes from the converted catalogue, so it carries the calculated USD price.
+      const cat = withApproxUsd({ ...(list || one), vouchers: v ? [v, ...relatedVouchers(v, all)] : [] });
+      setState({ catalogue: cat, voucher: v ? cat.vouchers[0] : null, all: list?.vouchers || null, status: v ? 'ok' : 'missing' });
     }, (e: { status?: number }) => { if (!off) setState((s) => (e.status === 404 ? { ...s, voucher: null, status: 'missing' } : s.voucher ? s : { ...s, status: 'missing' })); });
     return () => { off = true; };
   }, [slug]);
