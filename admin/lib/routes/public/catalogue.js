@@ -15,8 +15,10 @@ export async function GET(request) {
   try {
     const data = await publicCatalogue({ full: q.get('full') === '1', slug });
     if (slug && !data.vouchers.length) return new Response(JSON.stringify({ error: 'Unknown voucher.' }), { status: 404, headers: { ...headers, 'cache-control': 'public, max-age=30' } });
-    // Short cache: a price change shows on the site within about a minute.
-    return new Response(JSON.stringify(data), { status: 200, headers: { ...headers, 'cache-control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300' } });
+    // full=1 is the website build: never cached, so a Publish right after a change builds from current data.
+    // The browser listing keeps a short cache: a price change shows on the site within about a minute.
+    const cache = q.get('full') === '1' ? 'no-store' : 'public, max-age=30, s-maxage=60, stale-while-revalidate=300';
+    return new Response(JSON.stringify(data), { status: 200, headers: { ...headers, 'cache-control': cache } });
   } catch (e) {
     console.error(`[admin] public/catalogue: ${e.message}`);
     return new Response(JSON.stringify({ error: 'Catalogue unavailable.' }), { status: 503, headers: { ...headers, 'cache-control': 'no-store' } });

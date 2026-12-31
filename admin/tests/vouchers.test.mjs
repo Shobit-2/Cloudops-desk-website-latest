@@ -154,6 +154,10 @@ test('public catalogue: CORS for the site only, active vouchers, current prices,
   assert.equal(one.body.vouchers.length, 1); assert.equal(one.body.vouchers[0].description, 'Test voucher.');
   assert.equal((await call('public/catalogue', 'GET', { origin: SITE, query: '?slug=test-cloud-associate-tst-c02' })).status, 404);
   assert.equal((await call('public/catalogue', 'GET', { origin: SITE, query: '?slug=../x' })).status, 404);
+  const build = await call('public/catalogue', 'GET', { query: '?full=1&fresh=123' });
+  assert.equal(build.status, 200);
+  assert.equal(build.headers.get('cache-control'), 'no-store', 'website build data is never cached, so Publish sees the latest change');
+  assert.equal(build.body.vouchers.find((v) => v.examCode === 'IMP-001').terms !== undefined, true, 'full data carries long texts');
   const pre = await call('public/enquiry', 'OPTIONS', { origin: SITE });
   assert.equal(pre.status, 204); assert.match(pre.headers.get('access-control-allow-methods'), /POST/);
 });
