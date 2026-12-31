@@ -2,6 +2,79 @@ import type { LandingPageData } from './types';
 
 const pages: LandingPageData[] = [
   // ---------------------------------------------------------------------------
+  // Certification support (hub for "certification support" searches)
+  // ---------------------------------------------------------------------------
+  {
+    path: '/certification-support',
+    cluster: 'certification',
+    navLabel: 'Certification Support',
+    title: 'IT Certification Support | Exam Vouchers, Prep & Booking',
+    description:
+      'IT certification support from study plan to exam day: discounted exam vouchers, booking help, hands-on prep and retake planning for AWS, Azure, GCP and more.',
+    h1: 'IT Certification Support, From Study Plan to Exam Day',
+    intro: [
+      "CloudOpsDesk certification support covers everything around an IT certification, not only the studying. We help you pick the right exam, build a study plan from the official exam guide, get the exam voucher at a [discounted price](/vouchers), book the exam, prepare with hands-on labs and practice reviews, and get ready for exam day.",
+      "You can use one part or all of it. Some people only want the voucher and booking help; others want a mentor through every week of preparation. Everything is arranged with our team on WhatsApp or by phone, in IST, US or UK hours. There is no online payment on this website.",
+    ],
+    highlights: ['Discounted exam vouchers', 'Exam booking help', 'Study plan from the official guide', 'Hands-on labs & practice reviews', 'No exam dumps'],
+    sections: [
+      {
+        heading: 'What our certification support covers',
+        bullets: [
+          "**Choosing the right certification**: which exam fits your role, experience and the jobs you are applying for, and in what order to take them.",
+          "**Readiness check and study plan**: a week-by-week plan built from the provider's official exam guide and your available hours, with the weak areas you need to cover first.",
+          "**Exam voucher**: the voucher for your exam at a discounted price, with the price, region and validity confirmed with you on WhatsApp before you pay. See [all certification exam vouchers](/vouchers).",
+          "**Booking and scheduling**: help choosing online-proctored or test-centre delivery, creating the exam account, picking a slot that suits your time zone, and checking the ID and system requirements.",
+          "**Preparation**: one-to-one or small-group sessions, hands-on labs in real cloud accounts and clusters, and reviews of timed practice so you understand why an answer is right.",
+          "**Exam day and after**: a check-in checklist, what to do if something goes wrong during an online exam, sharing your badge on LinkedIn, and a focused retake plan if you need one.",
+        ],
+      },
+      {
+        heading: 'How it works',
+        steps: [
+          "Message us on WhatsApp with the certification you want, your target date and your current experience.",
+          "We suggest a support option and, if you want a voucher, confirm its current price, availability and regional terms.",
+          "You pay our team directly. For a voucher, we deliver it once our supplier confirms it and help you redeem it and book the exam.",
+          "Your preparation starts: study plan, sessions, labs and practice reviews, scheduled around your job.",
+          "Before the exam we run a final readiness review and go through the exam-day checklist with you.",
+        ],
+      },
+      {
+        heading: 'Certifications we support',
+        paragraphs: [
+          "We support cloud, DevOps, Kubernetes, security and project management certifications. Detailed preparation guides are available for [AWS Solutions Architect Associate](/aws-solutions-architect-associate-certification), [AWS DevOps Engineer Professional](/aws-devops-engineer-professional-certification), [CKA](/cka-certification-training), [Azure AZ-104](/azure-az-104-certification), [Azure DevOps AZ-400](/azure-az-400-certification), [Terraform Associate](/terraform-associate-certification) and [Google Cloud Associate Cloud Engineer](/gcp-associate-cloud-engineer-certification).",
+          "Discounted vouchers are listed on our [exam voucher page](/vouchers), with current prices in INR and USD. If your certification is not listed, message us and we will check whether we can help.",
+        ],
+      },
+      {
+        heading: 'Support options',
+        bullets: [
+          "**Exam voucher only**: the voucher at our quoted price, with help redeeming it and booking the exam.",
+          "**Certification preparation**: a mentor, study plan, labs and practice reviews for the exam you are taking.",
+          "**Voucher + preparation**: both, from the first study session to exam day.",
+          "**Customised support**: for teams, several certifications, or a specific part you need help with. Corporate teams can also see our [corporate training](/corporate-training).",
+        ],
+      },
+      {
+        heading: 'What we never do',
+        paragraphs: [
+          "Certification support has to stay within the certification provider's rules, or the certificate is worthless. We do not use or share exam dumps or leaked questions, we never take an exam for someone else or help anyone cheat during an exam, and we do not promise a pass. What we offer is preparation that makes you able to pass on your own, and practical help with everything around the exam.",
+        ],
+      },
+    ],
+    faqs: [
+      { question: 'What is certification support?', answer: "Help with everything around an IT certification: choosing the exam, a study plan, the exam voucher, booking, preparation and exam-day readiness. You can take one part, such as the voucher and booking help, or the whole package." },
+      { question: 'Can I buy only the exam voucher?', answer: 'Yes. Choose the voucher on our exam voucher page and message us on WhatsApp. We confirm the current price, availability and regional terms before you pay, then help you redeem it and book the exam.' },
+      { question: 'Do you guarantee that I will pass?', answer: 'No. Nobody can honestly guarantee a pass. We prepare you properly with a plan from the official exam guide, hands-on labs and practice reviews, and if you do not pass we help you build a focused retake plan.' },
+      { question: 'Do you provide exam dumps or take the exam for me?', answer: 'No. Using dumps or a proxy breaks the certification provider’s rules and can get a certificate revoked. Our support is preparation and practical help only.' },
+      { question: 'Is the support online?', answer: 'Yes. Sessions run online, one-to-one or in small groups, in IST, US and UK hours. Everything else is arranged on WhatsApp or by phone.' },
+      { question: 'How do I pay?', answer: 'There is no online payment on this website. Our team confirms the price with you on WhatsApp or by phone and shares the payment details directly.' },
+      { question: 'Which certifications do you support?', answer: 'Cloud (AWS, Azure, Google Cloud), DevOps and Kubernetes (CKA, Terraform), security and project management certifications. If yours is not listed on our site, message us and we will tell you honestly whether we can help.' },
+    ],
+    related: ['/vouchers', '/certification-guidance', '/aws-solutions-architect-associate-certification', '/cka-certification-training', '/azure-az-104-certification', '/training'],
+    schema: { type: 'Service', name: 'IT Certification Support' },
+  },
+  // ---------------------------------------------------------------------------
   // AWS Solutions Architect Associate (SAA-C03)
   // ---------------------------------------------------------------------------
   {
@@ -113,7 +186,7 @@ const pages: LandingPageData[] = [
           "We cannot guarantee a result, and no honest provider can. What we do is make sure you understand each domain, practise under time pressure, and fix weak areas before you book.",
       },
     ],
-    related: ['/aws-training', '/aws-job-support', '/aws-devops-engineer-professional-certification', '/certification-guidance', '/blog/aws-interview-questions'],
+    related: ['/aws-training', '/aws-job-support', '/aws-devops-engineer-professional-certification', '/certification-guidance', '/certification-support', '/blog/aws-interview-questions'],
     schema: { type: 'Course', name: 'AWS Solutions Architect Associate (SAA-C03) Preparation' },
   },
 
@@ -231,7 +304,7 @@ const pages: LandingPageData[] = [
           "On the official AWS Certification page for the DevOps Engineer – Professional exam. These details can change, so we do not publish them here.",
       },
     ],
-    related: ['/devops-training', '/aws-job-support', '/devops-mock-interview', '/aws-solutions-architect-associate-certification', '/certification-guidance'],
+    related: ['/devops-training', '/aws-job-support', '/devops-mock-interview', '/aws-solutions-architect-associate-certification', '/certification-guidance', '/certification-support'],
     schema: { type: 'Course', name: 'AWS DevOps Engineer Professional (DOP-C02) Preparation' },
   },
 
@@ -354,7 +427,7 @@ const pages: LandingPageData[] = [
           "The validity period and renewal rules are set by the Linux Foundation and have changed before. Check the official CKA page for the current policy.",
       },
     ],
-    related: ['/kubernetes-training', '/kubernetes-job-support', '/blog/kubernetes-production-troubleshooting', '/devops-mock-interview', '/certification-guidance', '/gcp-associate-cloud-engineer-certification', '/terraform-associate-certification'],
+    related: ['/kubernetes-training', '/kubernetes-job-support', '/blog/kubernetes-production-troubleshooting', '/devops-mock-interview', '/certification-guidance', '/certification-support', '/gcp-associate-cloud-engineer-certification', '/terraform-associate-certification'],
     schema: { type: 'Course', name: 'CKA Certification Training and Exam Preparation' },
   },
 
@@ -477,7 +550,7 @@ const pages: LandingPageData[] = [
           "It depends on the format (one-to-one or group) and how many sessions you need. Contact us on WhatsApp for current pricing and schedules.",
       },
     ],
-    related: ['/azure-training', '/azure-job-support', '/cloud-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance', '/gcp-associate-cloud-engineer-certification'],
+    related: ['/azure-training', '/azure-job-support', '/cloud-job-support', '/azure-az-400-certification', '/blog/azure-interview-questions', '/certification-guidance', '/certification-support', '/gcp-associate-cloud-engineer-certification'],
     schema: { type: 'Course', name: 'AZ-104 Azure Administrator Certification Training' },
   },
 
@@ -654,7 +727,7 @@ const pages: LandingPageData[] = [
           "An Azure subscription, a free Azure DevOps organisation and a GitHub account. We help you set budgets so lab resources do not run up costs, and show you how to clean up after each session.",
       },
     ],
-    related: ['/azure-az-104-certification', '/devops-training', '/azure-job-support', '/devops-mock-interview', '/certification-guidance', '/blog/azure-interview-questions'],
+    related: ['/azure-az-104-certification', '/devops-training', '/azure-job-support', '/devops-mock-interview', '/certification-guidance', '/certification-support', '/blog/azure-interview-questions'],
     schema: { type: 'Course', name: 'Azure DevOps Training and AZ-400 / AZ-401 Certification Preparation' },
   },
 
@@ -780,7 +853,7 @@ const pages: LandingPageData[] = [
           "Yes. Many candidates pair it with AWS, Azure or GCP preparation. We can build a combined plan so the labs support both exams.",
       },
     ],
-    related: ['/terraform-training', '/blog/terraform-state-lock-errors', '/blog/terraform-interview-questions', '/devops-job-support', '/certification-guidance', '/gcp-associate-cloud-engineer-certification'],
+    related: ['/terraform-training', '/blog/terraform-state-lock-errors', '/blog/terraform-interview-questions', '/devops-job-support', '/certification-guidance', '/certification-support', '/gcp-associate-cloud-engineer-certification'],
     schema: { type: 'Course', name: 'HashiCorp Terraform Associate Certification Preparation' },
   },
 
@@ -951,7 +1024,7 @@ const pages: LandingPageData[] = [
           "Common next steps are Professional Cloud Architect, Professional Cloud DevOps Engineer or Professional Data Engineer, depending on your role. We can help you plan the order.",
       },
     ],
-    related: ['/cloud-job-support', '/cka-certification-training', '/terraform-associate-certification', '/mock-interview-preparation', '/certification-guidance'],
+    related: ['/cloud-job-support', '/cka-certification-training', '/terraform-associate-certification', '/mock-interview-preparation', '/certification-guidance', '/certification-support'],
     schema: { type: 'Course', name: 'Google Cloud Associate Cloud Engineer Certification Preparation' },
   },
 ];

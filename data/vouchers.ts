@@ -94,7 +94,7 @@ const STOP = new Set(['certification', 'training', 'the', 'and', 'of', 'kubernet
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w));
 export function prepPageFor(v: Voucher): { label: string; path: string } | null {
   const name = new Set(words(`${v.name} ${v.examCode || ''}`));
-  const certs = (siteLinkGroups.find((g) => g.hub === '/certification-guidance')?.links || []).filter((l) => !['/certification-guidance', '/vouchers'].includes(l.path));
+  const certs = (siteLinkGroups.find((g) => g.hub === '/certification-guidance')?.links || []).filter((l) => !['/certification-guidance', '/certification-support', '/vouchers'].includes(l.path));
   return certs.find((l) => (v.examCode && l.label.toUpperCase().includes(v.examCode.toUpperCase())) || words(l.label).every((w) => name.has(w))) || null;
 }
 

@@ -251,7 +251,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
               </div>
             ))}
           </div>
-          <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">Want a study plan first? See our <Link to="/certification-guidance" className="font-bold text-sky-700 dark:text-sky-400 underline underline-offset-2">certification guidance</Link> and <Link to="/training" className="font-bold text-sky-700 dark:text-sky-400 underline underline-offset-2">training programs</Link>.</p>
+          <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">Want help from study plan to exam day? See our <Link to="/certification-support" className="font-bold text-sky-700 dark:text-sky-400 underline underline-offset-2">certification support</Link>, <Link to="/certification-guidance" className="font-bold text-sky-700 dark:text-sky-400 underline underline-offset-2">certification guidance</Link> and <Link to="/training" className="font-bold text-sky-700 dark:text-sky-400 underline underline-offset-2">training programs</Link>.</p>
         </div>
       </section>
 

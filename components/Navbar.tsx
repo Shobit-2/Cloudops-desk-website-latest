@@ -47,6 +47,7 @@ const serviceCategories = [
       { label: 'DevOps Training', path: '/devops-training' },
       { label: 'AWS Training', path: '/aws-training' },
       { label: 'Certification Guidance', path: '/certification-guidance' },
+      { label: 'Certification Support', path: '/certification-support' },
       { label: 'Corporate Training', path: '/corporate-training' },
     ],
   },

@@ -62,6 +62,7 @@ export const siteLinkGroups: SiteLinkGroup[] = [
     hub: '/certification-guidance',
     links: [
       { label: 'Certification Guidance', path: '/certification-guidance' },
+      { label: 'Certification Support', path: '/certification-support' },
       { label: 'Certification Exam Vouchers', path: '/vouchers' },
       { label: 'AWS Solutions Architect Associate', path: '/aws-solutions-architect-associate-certification' },
       { label: 'AWS DevOps Engineer Professional', path: '/aws-devops-engineer-professional-certification' },

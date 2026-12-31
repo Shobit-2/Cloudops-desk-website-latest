@@ -31,6 +31,9 @@ const CertificationGuidancePage: React.FC = () => {
         <p className="text-lg text-slate-600 dark:text-slate-300 mb-4 max-w-3xl">
           Get personalized certification roadmaps, study materials, exam strategies, and hands-on lab practice to prepare properly for your cloud and DevOps certifications.
         </p>
+        <p className="text-slate-600 dark:text-slate-300 mb-4 max-w-3xl">
+          Need more than a study plan? Our <Link to="/certification-support" className="font-semibold text-primary-700 dark:text-primary-400 underline underline-offset-2">certification support</Link> also covers the discounted exam voucher, booking the exam and exam-day readiness.
+        </p>
         <div className="flex flex-wrap gap-3 mb-10">
           <span className="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-sm font-medium">Personalized Study Plan</span>
           <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm font-medium">Exam-Focused Practice</span>
