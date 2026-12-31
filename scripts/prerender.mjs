@@ -19,7 +19,10 @@ async function loadCatalogue() {
   let last;
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(CATALOGUE_URL, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/json' } });
+      // Unique query + no-store: skips any CDN or HTTP cache, so Publish always builds from current data.
+      const url = new URL(CATALOGUE_URL);
+      url.searchParams.set('fresh', String(Date.now()));
+      const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000), headers: { accept: 'application/json', 'cache-control': 'no-cache' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const c = await r.json();
       if (!Array.isArray(c.vouchers) || !c.settings) throw new Error('unexpected response');
