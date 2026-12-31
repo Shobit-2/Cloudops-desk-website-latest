@@ -3,6 +3,7 @@
 // valid and the selling price is below the original; nothing is estimated.
 import { usdRateFor } from './fx.js';
 import { db, ensureSchema } from './db.js';
+import { getCareers, publicCareers } from './careers.js';
 
 export const CURRENCIES = ['INR', 'USD'];
 export const AVAILABILITY = { available: 'Available', limited: 'Limited Availability', on_request: 'On Request', unavailable: 'Temporarily Unavailable' };
@@ -206,7 +207,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
   await ensureSchema();
   const sql = db();
   const today = new Date().toISOString().slice(0, 10);
-  const [categories, providers, vouchers, prices, popular, packages, settings] = await Promise.all([
+  const [categories, providers, vouchers, prices, popular, packages, settings, careers] = await Promise.all([
     sql`SELECT slug, name FROM cert_categories WHERE active ORDER BY sort, name`,
     sql`SELECT slug, name, website_url FROM cert_providers WHERE active ORDER BY sort, name`,
     sql`SELECT v.*, p.slug AS provider_slug, p.name AS provider_name, c.slug AS category_slug, c.name AS category_name
@@ -218,6 +219,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
     sql`SELECT voucher_id, count(*)::int AS n FROM enquiries WHERE voucher_id IS NOT NULL AND created_at > now() - interval '90 days' GROUP BY voucher_id`,
     sql`SELECT slug, name, service, summary, inclusions, price_note FROM support_packages WHERE active ORDER BY sort, name`,
     getSettings(sql),
+    slug ? null : getCareers(sql),
   ]);
   // live/fixed: USD is always INR / rate (worked out on the website), so stored USD prices are left out for vouchers
   // that have an INR price. manual: stored USD prices are published as entered.
@@ -248,5 +250,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
     categories, providers: providers.map((p) => ({ slug: p.slug, name: p.name, websiteUrl: p.website_url })),
     packages: packages.map((p) => ({ slug: p.slug, name: p.name, service: p.service, summary: p.summary, inclusions: p.inclusions, priceNote: p.price_note })),
     vouchers: out,
+    // Job openings for /careers (the listing and the build; one voucher's page doesn't need them).
+    ...(careers ? { careers: publicCareers(careers) } : {}),
   };
 }

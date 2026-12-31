@@ -28,6 +28,7 @@ import * as dataReport from '../lib/routes/data/report.js';
 import * as dataCompetitors from '../lib/routes/data/competitors.js';
 import * as dataBing from '../lib/routes/data/bing.js';
 import * as dataVouchers from '../lib/routes/data/vouchers.js';
+import * as dataCareers from '../lib/routes/data/careers.js';
 import * as dataEnquiries from '../lib/routes/data/enquiries.js';
 import * as publicCatalogue from '../lib/routes/public/catalogue.js';
 import * as publicEnquiry from '../lib/routes/public/enquiry.js';
@@ -43,7 +44,7 @@ export const ROUTES = {
   'ai/keys': aiKeys, 'ai/run': aiRun, 'ai/settings': aiSettings, 'ai/test': aiTest, 'ai/usage': aiUsage,
   'auth/login': authLogin, 'auth/logout': authLogout, 'auth/me': authMe,
   'cron/sync': cronSync, 'cron/audit': cronAudit, 'cron/inspection': cronInspection, 'cron/inspection-catch-up': cronInspectionCatchUp, 'cron/pagespeed': cronPagespeed,
-  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing, 'data/vouchers': dataVouchers, 'data/enquiries': dataEnquiries,
+  'data/audit': dataAudit, 'data/content': dataContent, 'data/tasks': dataTasks, 'data/devto': dataDevto, 'data/indexing': dataIndexing, 'data/opportunities': dataOpportunities, 'data/search': dataSearch, 'data/traffic': dataTraffic, 'data/traffic-more': dataTrafficMore, 'data/keywords': dataKeywords, 'data/report': dataReport, 'data/competitors': dataCompetitors, 'data/bing': dataBing, 'data/vouchers': dataVouchers, 'data/careers': dataCareers, 'data/enquiries': dataEnquiries,
   // Called by the public website (cloudopsdesk.in); CORS limited to the site's origins.
   'public/catalogue': publicCatalogue, 'public/enquiry': publicEnquiry,
   integrations, sync,

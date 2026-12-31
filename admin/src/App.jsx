@@ -20,6 +20,7 @@ import Backlinks from './pages/Backlinks.jsx';
 import Competitors from './pages/Competitors.jsx';
 import Vouchers from './pages/Vouchers.jsx';
 import Enquiries from './pages/Enquiries.jsx';
+import Careers from './pages/Careers.jsx';
 
 // Catches a render error in one page so the rest of the app keeps working (audit COD-031).
 class PageBoundary extends Component {
@@ -62,6 +63,9 @@ const NAV = [
   { group: 'Vouchers', items: [
     { id: 'vouchers', label: 'Voucher catalogue', title: 'Certification vouchers' },
     { id: 'enquiries', label: 'Enquiries & CRM', title: 'Enquiries and customers' },
+  ] },
+  { group: 'Website', items: [
+    { id: 'careers', label: 'Careers / job openings', title: 'Careers: job openings on the website' },
   ] },
   { group: 'AI', items: [
     { id: 'assistant', label: 'AI assistant', title: 'AI assistant' },
@@ -163,7 +167,7 @@ export default function App() {
   };
   const showPeriod = !!current?.period; // every page that reads `days` sets period: true in NAV
   const pageDays = days === 1 && !HOURLY_PAGES.includes(route.page) ? 7 : days;
-  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors, vouchers: Vouchers, enquiries: Enquiries }[route.page];
+  const Page = { overview: Overview, search: Search, indexing: Indexing, traffic: Traffic, devto: DevTo, integrations: Integrations, assistant: Assistant, 'ai-settings': AiSettings, 'ai-usage': AiUsage, audit: Audit, opportunities: Opportunities, tasks: Tasks, content: Content, keywords: Keywords, reports: Reports, bing: Bing, backlinks: Backlinks, competitors: Competitors, vouchers: Vouchers, enquiries: Enquiries, careers: Careers }[route.page];
 
   return (
     <div className="app">

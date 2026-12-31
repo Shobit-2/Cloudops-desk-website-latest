@@ -24,7 +24,7 @@ export function discountOf(original, selling) {
 // "31 Dec 2026, 9:52 pm IST (just now)": the full date and time in India time, plus how long ago.
 const stamp = (v) => `${new Date(v).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })} IST (${ago(v)})`;
 
-function PublishBar({ publish, onDone }) {
+export function PublishBar({ publish, onDone, children }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useFlash(20000);
   const pending = publish.changedAt && (!publish.publishedAt || new Date(publish.changedAt) > new Date(publish.publishedAt));
@@ -35,8 +35,8 @@ function PublishBar({ publish, onDone }) {
   return (
     <div className={`note ${pending ? 'warn' : ''}`} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
       <span style={{ flex: 1 }}>
-        Prices, availability and packages show on the website within about a minute. New or renamed vouchers get their own page,
-        and search engines see the new prices, after <b>Publish to website</b> (rebuilds the site, about 2 minutes).
+        {children || <>Prices, availability and packages show on the website within about a minute. New or renamed vouchers get their own page,
+        and search engines see the new prices, after <b>Publish to website</b> (rebuilds the site, about 2 minutes).</>}
         {' '}{pending ? <b>Catalogue changed {stamp(publish.changedAt)}; not yet published.</b> : publish.publishedAt ? <>Last published <b>{stamp(publish.publishedAt)}</b>.</> : <>Not published yet.</>}
         {!publish.hookConfigured && <> Publishing needs SITE_DEPLOY_HOOK_URL set in this admin project.</>}
       </span>
