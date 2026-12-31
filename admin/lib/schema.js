@@ -225,4 +225,118 @@ CREATE TABLE IF NOT EXISTS bing_crawl_daily (
   date date PRIMARY KEY, crawled integer, errors integer, in_index integer, in_links integer, code_4xx integer, code_5xx integer, blocked_robots integer
 );
 CREATE TABLE IF NOT EXISTS bing_links (url text PRIMARY KEY, count integer NOT NULL, synced_at timestamptz NOT NULL DEFAULT now());
+
+-- Certification voucher marketplace (cloudopsdesk.in/vouchers). No payments: the site collects enquiries and the
+-- team sells by WhatsApp/phone. Categories and providers are seeded once (below); prices only ever come from the admin.
+CREATE TABLE IF NOT EXISTS cert_categories (
+  id serial PRIMARY KEY, slug text NOT NULL UNIQUE, name text NOT NULL, sort integer NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS cert_providers (
+  id serial PRIMARY KEY, slug text NOT NULL UNIQUE, name text NOT NULL, website_url text, sort integer NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS vouchers (
+  id serial PRIMARY KEY,
+  slug text NOT NULL UNIQUE,
+  provider_id integer NOT NULL REFERENCES cert_providers(id) ON DELETE RESTRICT,
+  category_id integer REFERENCES cert_categories(id) ON DELETE SET NULL,
+  name text NOT NULL, exam_code text,
+  short_description text, description text,
+  region text,                               -- country / region applicability, e.g. "India", "Global"
+  validity text, delivery text,
+  availability text NOT NULL DEFAULT 'on_request' CHECK (availability IN ('available', 'limited', 'on_request', 'unavailable')),
+  terms text, refund text, official_url text, image_url text,
+  seo_title text, seo_description text,
+  featured boolean NOT NULL DEFAULT false, active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS vouchers_provider_code ON vouchers (provider_id, lower(exam_code)) WHERE exam_code IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vouchers_category ON vouchers (category_id);
+-- One price per voucher and currency. No row = "Request price". The original price is optional: without it no discount
+-- is shown. A price past valid_until is not shown.
+CREATE TABLE IF NOT EXISTS voucher_prices (
+  voucher_id integer NOT NULL REFERENCES vouchers(id) ON DELETE CASCADE,
+  currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
+  original numeric(12,2) CHECK (original IS NULL OR original > 0),
+  selling numeric(12,2) NOT NULL CHECK (selling > 0),
+  valid_until date,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (voucher_id, currency),
+  CHECK (original IS NULL OR selling <= original)
+);
+CREATE TABLE IF NOT EXISTS support_packages (
+  id serial PRIMARY KEY, slug text NOT NULL UNIQUE, name text NOT NULL,
+  service text NOT NULL CHECK (service IN ('voucher', 'preparation', 'bundle', 'custom')),
+  summary text, inclusions text[] NOT NULL DEFAULT '{}', price_note text,
+  sort integer NOT NULL DEFAULT 0, active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Enquiry CRM. A customer is one phone number (digits with country code).
+CREATE TABLE IF NOT EXISTS customers (
+  id serial PRIMARY KEY, phone text NOT NULL UNIQUE, name text NOT NULL, email text, notes text,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS enquiries (
+  id bigserial PRIMARY KEY,
+  ref text NOT NULL UNIQUE,                  -- COD-XXXXXX, shown to the customer and used in WhatsApp messages
+  customer_id integer NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  name text NOT NULL, phone text NOT NULL, email text,
+  voucher_id integer REFERENCES vouchers(id) ON DELETE SET NULL,
+  certification text, exam_code text,        -- as chosen or typed, kept even if the voucher is later deleted
+  service text CHECK (service IS NULL OR service IN ('voucher', 'preparation', 'bundle', 'custom')),
+  shown_price text,                          -- the price the page displayed when the enquiry was sent
+  message text, source_page text,
+  consent_text text NOT NULL, consent_at timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'follow_up', 'interested', 'quote_shared', 'negotiation', 'converted', 'not_interested', 'closed')),
+  assigned_to text, follow_up_on date,
+  progress integer CHECK (progress IS NULL OR progress BETWEEN 1 AND 11),
+  ip_hash text,                              -- salted hash, for rate limiting only; the address itself is not stored
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS enquiries_created ON enquiries (created_at DESC);
+CREATE INDEX IF NOT EXISTS enquiries_customer ON enquiries (customer_id);
+CREATE INDEX IF NOT EXISTS enquiries_status ON enquiries (status);
+CREATE INDEX IF NOT EXISTS enquiries_ip ON enquiries (ip_hash, created_at);
+-- History of every change: notes, status, assignment, follow-up date and progress.
+CREATE TABLE IF NOT EXISTS enquiry_events (
+  id bigserial PRIMARY KEY,
+  enquiry_id bigint NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+  kind text NOT NULL,                        -- created | note | status | assigned | follow_up | progress
+  detail text, at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS enquiry_events_enquiry ON enquiry_events (enquiry_id, at);
+
+-- Seed categories, providers and the four support packages once. Deleting one later does not bring it back.
+DO $seed$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM app_state WHERE key = 'voucher_seed_v1') THEN
+    INSERT INTO cert_categories (slug, name, sort) VALUES
+      ('cloud', 'Cloud Computing', 1), ('devops', 'DevOps and Infrastructure', 2), ('ai', 'AI and Generative AI', 3),
+      ('security', 'Cybersecurity', 4), ('data', 'Data and Analytics', 5), ('project-management', 'Project Management', 6),
+      ('enterprise', 'Enterprise Certifications', 7)
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO cert_providers (slug, name, sort) VALUES
+      ('aws', 'AWS', 1), ('microsoft', 'Microsoft', 2), ('google-cloud', 'Google Cloud', 3), ('oracle', 'Oracle', 4),
+      ('cncf', 'CNCF (Kubernetes)', 5), ('linux-foundation', 'Linux Foundation', 6), ('hashicorp', 'HashiCorp', 7),
+      ('docker', 'Docker', 8), ('red-hat', 'Red Hat', 9), ('vmware', 'VMware', 10), ('databricks', 'Databricks', 11),
+      ('comptia', 'CompTIA', 12), ('cisco', 'Cisco', 13), ('fortinet', 'Fortinet', 14), ('isc2', 'ISC2', 15),
+      ('isaca', 'ISACA', 16), ('ec-council', 'EC-Council', 17), ('iapp', 'IAPP', 18), ('snowflake', 'Snowflake', 19),
+      ('pmi', 'PMI', 20), ('scrum', 'Scrum', 21), ('prince2', 'PRINCE2', 22), ('salesforce', 'Salesforce', 23),
+      ('servicenow', 'ServiceNow', 24), ('sap', 'SAP', 25), ('itil', 'ITIL', 26)
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO support_packages (slug, name, service, summary, inclusions, sort) VALUES
+      ('voucher-only', 'Exam Voucher Only', 'voucher', 'The exam voucher at our quoted price, with help redeeming it and booking your exam.',
+        ARRAY['Voucher redemption guidance', 'Exam registration assistance', 'Exam scheduling assistance'], 1),
+      ('preparation', 'Certification Preparation', 'preparation', 'Structured preparation with a mentor for the exam you are taking.',
+        ARRAY['Certification roadmap', 'One-to-one mentor guidance', 'Study planning', 'Syllabus walkthrough', 'Hands-on practical labs', 'Mock examinations', 'Practice assessments', 'Doubt-clearing sessions'], 2),
+      ('voucher-preparation', 'Voucher + Preparation Support', 'bundle', 'The voucher plus preparation support, from study plan to exam day.',
+        ARRAY['Everything in Exam Voucher Only', 'Everything in Certification Preparation', 'Career guidance after the exam'], 3),
+      ('custom', 'Customized Support', 'custom', 'Tell us what you need, for one person or a team, and we will put a plan together.',
+        ARRAY['Pick the services you need', 'Team and corporate enquiries'], 4)
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO app_state (key, value) VALUES ('voucher_seed_v1', 'true') ON CONFLICT (key) DO NOTHING;
+  END IF;
+END $seed$;
 `;
