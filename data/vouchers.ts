@@ -9,8 +9,9 @@ export type Currency = 'INR' | 'USD';
 export type Availability = 'available' | 'limited' | 'on_request' | 'unavailable';
 export type Service = 'voucher' | 'preparation' | 'bundle' | 'custom';
 
-// approx: a USD estimate made here from the INR price (see withApproxUsd); never sent to search engines.
-export interface VoucherPrice { currency: Currency; original: number | null; selling: number; savings: number | null; discountPct: number | null; validUntil: string | null; approx?: boolean }
+// converted: a USD price worked out here from the INR price (see withApproxUsd); approx: the same, but shown as an
+// estimate ("≈") because the admin uses per-voucher USD prices. Neither is sent to search engines.
+export interface VoucherPrice { currency: Currency; original: number | null; selling: number; savings: number | null; discountPct: number | null; validUntil: string | null; approx?: boolean; converted?: boolean }
 export interface Voucher {
   slug: string; name: string; examCode: string | null;
   provider: { slug: string; name: string }; category: { slug: string; name: string } | null;
@@ -22,7 +23,7 @@ export interface Voucher {
 export interface SupportPackage { slug: string; name: string; service: Service; summary: string | null; inclusions: string[]; priceNote: string | null }
 export interface Catalogue {
   generatedAt: string;
-  settings: { whatsapp: string; popupDelaySeconds: number; inrPerUsd?: number };
+  settings: { whatsapp: string; popupDelaySeconds: number; inrPerUsd?: number; usdConverted?: boolean };
   categories: { slug: string; name: string }[];
   providers: { slug: string; name: string; websiteUrl: string | null }[];
   packages: SupportPackage[];
@@ -52,8 +53,10 @@ export function initialCatalogue(): Catalogue {
   return EMPTY_CATALOGUE;
 }
 
-// Approximate USD prices for vouchers that only have an INR price: INR / the admin's rupees-per-dollar rate,
-// rounded to whole dollars and flagged approx. The discount % stays the INR one (the exact formula on real prices).
+// USD prices for vouchers that only have an INR price: INR / the rupees-per-dollar rate from the admin (today's
+// exchange rate, or a fixed one), rounded to whole dollars. When the admin calculates all USD prices this way
+// (usdConverted) they are shown as normal prices; otherwise they are estimates marked "≈ … (approx.)".
+// The discount % stays the INR one (the exact formula on real prices).
 // Idempotent: vouchers that already have a USD price (real or estimated) are left alone. Rate 0 turns it off.
 export const DEFAULT_INR_PER_USD = 85;
 export function withApproxUsd(c: Catalogue): Catalogue {
@@ -68,7 +71,7 @@ export function withApproxUsd(c: Catalogue): Catalogue {
       const selling = conv(inr.selling);
       const original = inr.original != null && inr.original > inr.selling ? conv(inr.original) : null;
       const savings = original != null && original > selling ? original - selling : null;
-      const usd: VoucherPrice = { currency: 'USD', original: savings != null ? original : null, selling, savings, discountPct: savings != null ? inr.discountPct : null, validUntil: inr.validUntil, approx: true };
+      const usd: VoucherPrice = { currency: 'USD', original: savings != null ? original : null, selling, savings, discountPct: savings != null ? inr.discountPct : null, validUntil: inr.validUntil, converted: true, ...(c.settings?.usdConverted ? {} : { approx: true }) };
       return { ...v, prices: [...v.prices, usd] };
     }),
   };
@@ -188,7 +191,7 @@ export function productSchema(v: Voucher, url: string) {
     category: v.category?.name || 'IT certification exam voucher',
     ...(v.imageUrl ? { image: v.imageUrl } : {}),
     url,
-    offers: v.prices.filter((x) => !x.approx).map((x) => ({
+    offers: v.prices.filter((x) => !x.approx && !x.converted).map((x) => ({
       '@type': 'Offer', url, priceCurrency: x.currency, price: x.selling.toFixed(2),
       ...(x.validUntil ? { priceValidUntil: x.validUntil } : {}),
       ...(availability ? { availability } : {}),

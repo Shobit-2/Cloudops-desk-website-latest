@@ -92,7 +92,7 @@ function VoucherForm({ data, voucher, onClose, onSaved }) {
         {field('official_url', 'Official certification URL', { type: 'url', maxLength: 500 })}
         {field('image_url', 'Image URL (optional)', { type: 'url', maxLength: 500 })}
         <fieldset className="vf full prices">
-          <legend>Prices (leave a currency empty for "Request price")</legend>
+          <legend>Prices (leave a currency empty for "Request price"){data.settings.usdMode !== 'manual' && <> · USD is calculated from INR (Website settings), so the USD row here is not used</>}</legend>
           {cur.map((c) => {
             const d = discountOf(prices[c].original, prices[c].selling);
             const expired = prices[c].valid_until && prices[c].valid_until < new Date().toISOString().slice(0, 10);
@@ -393,22 +393,45 @@ function Packages({ data, reload }) {
   );
 }
 
+const USD_MODE_LABEL = {
+  live: "Calculated from INR at today's exchange rate (updates automatically)",
+  fixed: 'Calculated from INR at a fixed rate I set',
+  manual: 'Entered per voucher (fixed rate only fills vouchers with no USD price, marked approx.)',
+};
+
 function Settings({ data, reload }) {
-  const [s, setS] = useState({ whatsapp: data.settings.whatsapp, inrPerUsd: data.settings.inrPerUsd, team: data.settings.team.join('\n') });
+  const [s, setS] = useState({ whatsapp: data.settings.whatsapp, usdMode: data.settings.usdMode || 'live', inrPerUsd: data.settings.inrPerUsd, team: data.settings.team.join('\n') });
   const [msg, setMsg] = useFlash();
+  const [busy, setBusy] = useState(false);
   const save = async (e) => {
     e.preventDefault();
-    try { await post('save_settings', { settings: { whatsapp: s.whatsapp, inrPerUsd: Number(s.inrPerUsd), team: s.team.split('\n') } }); setMsg('Saved. The website uses the new settings within a minute.'); reload(); }
+    try { await post('save_settings', { settings: { whatsapp: s.whatsapp, usdMode: s.usdMode, inrPerUsd: Number(s.inrPerUsd), team: s.team.split('\n') } }); setMsg('Saved. The website uses the new settings within a minute; press Publish to website to update the pre-built pages.'); reload(); }
     catch (x) { setMsg(x.message); }
   };
+  const refresh = async () => {
+    setBusy(true);
+    try { await post('refresh_fx'); setMsg('Exchange rate updated.'); reload(); } catch (x) { setMsg(x.message); } finally { setBusy(false); }
+  };
+  const fx = data.fx;
   return (
     <Panel title="Website settings">
       <form className="vform" onSubmit={save}>
         <label className="vf">Business WhatsApp number (digits with country code)<input className="input" value={s.whatsapp} onChange={(e) => setS({ ...s, whatsapp: e.target.value })} required /></label>
-        <label className="vf">Exchange rate for approximate USD prices: rupees per $1 (0 = off)
+        <label className="vf">USD prices on the website
+          <select className="input" value={s.usdMode} onChange={(e) => setS({ ...s, usdMode: e.target.value })}>
+            {Object.entries(USD_MODE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select></label>
+        <div className="vf full note">
+          {fx
+            ? <>Today&apos;s rate: <b>₹{fx.rate} per $1</b> ({fx.source}{fx.date ? `, ${fx.date}` : ''}; checked {ago(fx.fetchedAt)}{fx.stale ? '; sources unreachable, using the last good rate' : ''}).</>
+            : <>Today&apos;s rate has not been fetched yet.</>}
+          {' '}<button type="button" className="btn small" disabled={busy} onClick={refresh}>{busy ? 'Checking…' : 'Check rate now'}</button>
+          {s.usdMode === 'live' && <> Every USD price = INR price ÷ this rate, rounded to whole dollars, refreshed every 6 hours. You only edit INR prices.</>}
+        </div>
+        <label className="vf">{s.usdMode === 'fixed' ? 'Fixed rate: rupees per $1' : 'Fallback rate: rupees per $1 (used if today\'s rate is unavailable; 0 = off)'}
           <input className="input" type="number" min={0} max={500} step="0.01" value={s.inrPerUsd} onChange={(e) => setS({ ...s, inrPerUsd: e.target.value })} /></label>
         <label className="vf full">Team members who can be assigned enquiries (one per line)<textarea className="input" rows={4} value={s.team} onChange={(e) => setS({ ...s, team: e.target.value })} /></label>
-        <p className="note vf full">When a voucher has no USD price, the website's USD view shows its INR prices divided by this rate, rounded to whole dollars and marked "approx." A USD price you enter on a voucher always replaces the estimate. Estimates are never sent to Google; only real prices are.</p>
+        <p className="note vf full">Calculated USD prices are shown on the website as normal prices; the discount % is the INR one. They are not sent to Google, because the rate changes daily; Google gets the INR price. While USD is calculated, USD prices entered on vouchers are ignored.</p>
         <div className="vf full"><button className="btn small primary">Save settings</button> {msg && <span className="note" role="status">{msg}</span>}</div>
       </form>
     </Panel>

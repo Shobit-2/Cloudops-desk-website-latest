@@ -1,6 +1,7 @@
 // Voucher marketplace: validation, pricing and the catalogue the public site reads.
 // Prices only ever come from the admin (form, bulk edit or import). A discount is shown only when both prices are
 // valid and the selling price is below the original; nothing is estimated.
+import { usdRateFor } from './fx.js';
 import { db, ensureSchema } from './db.js';
 
 export const CURRENCIES = ['INR', 'USD'];
@@ -153,8 +154,10 @@ export const touchCatalogue = (sql) => sql`INSERT INTO app_state (key, value, up
   ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
 
 // ---- settings shown on the website (WhatsApp number, enquiry popup) ----
-// inrPerUsd: rupees per US dollar for the approximate USD prices the site shows when a voucher has no USD price (0 = off).
-export const SETTINGS_DEFAULT = { whatsapp: '919509100704', popupDelaySeconds: 0, inrPerUsd: 85, team: [] };
+// usdMode: how USD prices are made. live = INR / today's exchange rate (lib/fx.js); fixed = INR / inrPerUsd;
+// manual = USD prices entered per voucher (inrPerUsd only fills vouchers that have none, marked approx.; 0 = off).
+export const USD_MODES = ['live', 'fixed', 'manual'];
+export const SETTINGS_DEFAULT = { whatsapp: '919509100704', popupDelaySeconds: 0, usdMode: 'live', inrPerUsd: 85, team: [] };
 export async function getSettings(sql = db()) {
   const [row] = await sql`SELECT value FROM app_state WHERE key = 'voucher_settings'`;
   return { ...SETTINGS_DEFAULT, ...(row?.value || {}) };
@@ -171,6 +174,10 @@ export function cleanSettings(s) {
     const n = Number(s.popupDelaySeconds);
     if (!Number.isInteger(n) || n < 0 || n > 600) return { error: 'Popup delay: 0 (off) to 600 seconds.' };
     out.popupDelaySeconds = n;
+  }
+  if ('usdMode' in s) {
+    if (!USD_MODES.includes(s.usdMode)) return { error: 'USD prices: live, fixed or manual.' };
+    out.usdMode = s.usdMode;
   }
   if ('inrPerUsd' in s) {
     const n = Number(s.inrPerUsd);
@@ -212,8 +219,17 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
     sql`SELECT slug, name, service, summary, inclusions, price_note FROM support_packages WHERE active ORDER BY sort, name`,
     getSettings(sql),
   ]);
+  // live/fixed: USD is always INR / rate (worked out on the website), so stored USD prices are left out for vouchers
+  // that have an INR price. manual: stored USD prices are published as entered.
+  const { rate } = await usdRateFor(settings, sql);
+  const converted = settings.usdMode !== 'manual';
+  const withInr = new Set(prices.filter((p) => p.currency === 'INR').map((p) => p.voucher_id));
   const byVoucher = new Map();
-  for (const p of prices) { if (!byVoucher.has(p.voucher_id)) byVoucher.set(p.voucher_id, []); byVoucher.get(p.voucher_id).push(priceOut(p)); }
+  for (const p of prices) {
+    if (converted && p.currency === 'USD' && withInr.has(p.voucher_id)) continue;
+    if (!byVoucher.has(p.voucher_id)) byVoucher.set(p.voucher_id, []);
+    byVoucher.get(p.voucher_id).push(priceOut(p));
+  }
   const rank = new Map([...popular].sort((a, b) => b.n - a.n).map((r, i) => [r.voucher_id, i + 1]));
   const out = vouchers.map((v) => ({
     slug: v.slug, name: v.name, examCode: v.exam_code,
@@ -228,7 +244,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
   }));
   return {
     generatedAt: new Date().toISOString(),
-    settings: { whatsapp: settings.whatsapp, popupDelaySeconds: settings.popupDelaySeconds, inrPerUsd: settings.inrPerUsd },
+    settings: { whatsapp: settings.whatsapp, popupDelaySeconds: settings.popupDelaySeconds, inrPerUsd: rate, usdConverted: converted },
     categories, providers: providers.map((p) => ({ slug: p.slug, name: p.name, websiteUrl: p.website_url })),
     packages: packages.map((p) => ({ slug: p.slug, name: p.name, service: p.service, summary: p.summary, inclusions: p.inclusions, priceNote: p.price_note })),
     vouchers: out,
