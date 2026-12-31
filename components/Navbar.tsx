@@ -46,9 +46,19 @@ const serviceCategories = [
       { label: 'All Training Programs', path: '/training' },
       { label: 'DevOps Training', path: '/devops-training' },
       { label: 'AWS Training', path: '/aws-training' },
-      { label: 'Certification Guidance', path: '/certification-guidance' },
-      { label: 'Certification Support', path: '/certification-support' },
       { label: 'Corporate Training', path: '/corporate-training' },
+    ],
+  },
+  {
+    label: 'Certifications',
+    path: '/certification-support',
+    subItems: [
+      { label: 'Certification Support', path: '/certification-support' },
+      { label: 'Exam Vouchers', path: '/vouchers' },
+      { label: 'Certification Guidance', path: '/certification-guidance' },
+      { label: 'AWS Solutions Architect', path: '/aws-solutions-architect-associate-certification' },
+      { label: 'CKA Kubernetes', path: '/cka-certification-training' },
+      { label: 'Azure AZ-104', path: '/azure-az-104-certification' },
     ],
   },
 ];
@@ -147,7 +157,7 @@ const Navbar: React.FC = () => {
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isServicesOpen ? 'rotate-180' : ''}`} />
             </button>
             <div
-              className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 ${isServicesOpen ? 'opacity-100 translate-y-0 pointer-events-auto visible' : 'opacity-0 -translate-y-2 pointer-events-none invisible'}`}
+              className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[600px] xl:w-[840px] max-h-[calc(100vh-7rem)] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl transition-all duration-300 ${isServicesOpen ? 'opacity-100 translate-y-0 pointer-events-auto visible' : 'opacity-0 -translate-y-2 pointer-events-none invisible'}`}
               onMouseLeave={() => setIsServicesOpen(false)}
             >
               <div className="p-4">
@@ -158,7 +168,7 @@ const Navbar: React.FC = () => {
                 >
                   All Services
                 </Link>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-5">
                   {serviceCategories.map((category) => (
                     <div key={category.label}>
                       <Link

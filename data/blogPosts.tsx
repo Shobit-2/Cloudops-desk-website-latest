@@ -933,7 +933,8 @@ Scripting: Bash, Python`}</Code>
           2024), and the Terraform Associate for two years. Leave out expired ones unless you are renewing them, and do not
           list exams you have not passed yet as if they were complete; "in progress" with a target month is fine. If you are
           choosing which one to take next, our <A to="/certification-guidance">certification guidance</A> can help you pick
-          one that fits the roles you want.
+          one that fits the roles you want, and our <A to="/certification-support">certification support</A> covers the
+          exam voucher, booking and preparation.
         </P>
 
         <H2>A simple routine for tailoring each application</H2>

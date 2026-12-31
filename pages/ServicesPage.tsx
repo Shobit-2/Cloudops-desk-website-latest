@@ -95,6 +95,28 @@ const services = [
       { icon: <Award className="w-5 h-5" />, text: 'Progress Tracking & Reports', desc: 'Weekly progress reports and skill assessments to measure your growth.' },
     ],
   },
+  {
+    id: 'certification-support',
+    more: { to: '/certification-support', label: 'certification support' },
+    icon: <ShieldCheck className="w-10 h-10" />,
+    iconBg: 'bg-amber-500/10',
+    iconColor: 'text-amber-500',
+    accentColor: 'text-amber-700 dark:text-amber-500',
+    title: 'Certification Support',
+    tagline: 'From study plan to exam day.',
+    description:
+      'Help with everything around an IT certification: choosing the exam, a study plan from the official exam guide, the exam voucher at a discounted price, booking the exam, preparation and exam-day readiness.',
+    longDescription:
+      'A certification is more than studying. We help you pick the exam that fits your role, plan your preparation from the provider\'s official exam guide, get the voucher at a discounted price, book a slot that suits your time zone and walk into the exam prepared. Everything is arranged with our team on WhatsApp or by phone. We never use exam dumps, never take exams for anyone and never promise a pass.',
+    features: [
+      { icon: <Award className="w-5 h-5" />, text: 'Discounted Exam Vouchers', desc: 'Vouchers for AWS, Azure, Google Cloud, Kubernetes, CompTIA, Cisco, PMI and more, with the price confirmed on WhatsApp before you pay.' },
+      { icon: <Target className="w-5 h-5" />, text: 'Choosing the Right Exam', desc: 'Which certification fits your role and experience, and in what order to take them.' },
+      { icon: <BookOpen className="w-5 h-5" />, text: 'Study Plan & Preparation', desc: 'A week-by-week plan from the official exam guide, one-to-one or small-group sessions and hands-on labs.' },
+      { icon: <CheckCircle className="w-5 h-5" />, text: 'Booking & Scheduling Help', desc: 'Online-proctored or test-centre delivery, exam account, ID and system checks, and a slot in your time zone.' },
+      { icon: <Headphones className="w-5 h-5" />, text: 'Exam-Day Readiness', desc: 'A final readiness review and check-in checklist, and a focused retake plan if you need one.' },
+      { icon: <ShieldCheck className="w-5 h-5" />, text: 'No Dumps, No Shortcuts', desc: 'Preparation within the certification provider\'s rules: no dumps, no proxy exams, no pass guarantees.' },
+    ],
+  },
 ];
 
 const ServicesPage: React.FC = () => {
@@ -120,7 +142,7 @@ const ServicesPage: React.FC = () => {
     <>
       <SEOHead
         title="IT Career Services | Job Support & Training India"
-        description="Explore CloudOpsDesk services: IT job support, resume writing, mock interviews, profile marketing, certification guidance & corporate training."
+        description="Explore CloudOpsDesk services: IT job support, resume writing, mock interviews, profile marketing, certification support & corporate training."
         canonical="/services"
       />
       <div className="pt-20 sm:pt-24 md:pt-32 pb-10 sm:pb-20">

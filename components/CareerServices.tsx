@@ -91,6 +91,27 @@ const CareerServices: React.FC = () => {
       ],
       span: 'md:col-span-5',
     },
+    {
+      id: 5,
+      slug: 'certification-support',
+      to: '/certification-support',
+      icon: <Shield className="w-9 h-9" />,
+      badge: 'Exam Ready',
+      badgeColor: 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400',
+      iconBg: 'bg-amber-500/10',
+      iconColor: 'text-amber-500',
+      accentColor: 'text-amber-700 dark:text-amber-500',
+      title: 'Certification Support',
+      tagline: 'From study plan to exam day.',
+      description: 'Pick the right certification, get the exam voucher at a discounted price, book the exam and prepare with a plan from the official exam guide. No dumps, no shortcuts.',
+      features: [
+        { icon: <CheckCircle className="w-4 h-4" />, text: 'Discounted Exam Vouchers' },
+        { icon: <BookOpen className="w-4 h-4" />, text: 'Study Plan & Hands-on Labs' },
+        { icon: <Target className="w-4 h-4" />, text: 'Exam Booking Help' },
+        { icon: <Shield className="w-4 h-4" />, text: 'Exam-Day Readiness' },
+      ],
+      span: 'md:col-span-12',
+    },
   ];
 
   return (
@@ -114,7 +135,7 @@ const CareerServices: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           {services.map((service) => (
-            <Link key={service.id} to={`/services#${service.slug}`} className={`${service.span} no-underline`}>
+            <Link key={service.id} to={'to' in service && service.to ? service.to : `/services#${service.slug}`} className={`${service.span} no-underline`}>
               <GlassCard className="group flex flex-col h-full cursor-pointer" hoverEffect>
                 <div className="flex items-start justify-between mb-6">
                   <div className={`p-4 ${service.iconBg} rounded-2xl ${service.iconColor} transition-transform group-hover:scale-110`}>
