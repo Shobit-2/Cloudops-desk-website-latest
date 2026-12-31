@@ -8,13 +8,14 @@ import { PublishBar } from './Vouchers.jsx';
 
 const SITE = 'https://cloudopsdesk.in';
 const post = (action, body = {}) => api('/api/data/careers', { method: 'POST', body: { action, ...body } });
-const BLANK = { title: '', type: 'Full-time', location: 'Remote', duration: '', experience: '', summary: '', responsibilities: '', requirements: '', posted: '', validThrough: '', sort: 0, active: true, slug: '' };
+const BLANK = { title: '', type: 'Full-time', workplace: 'remote', location: 'Remote', city: '', country: 'IN', duration: '', experience: '', salary: '', summary: '', description: '', responsibilities: '', requirements: '', niceToHave: '', benefits: '', posted: '', validThrough: '', sort: 0, active: true, slug: '' };
+const FORM_KEYS = Object.keys(BLANK);
 // India date (the team works in IST), so a job added after midnight IST is dated today, not yesterday.
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 function JobForm({ data, job, onClose, onSaved }) {
   const [v, setV] = useState(() => (job
-    ? { ...BLANK, ...Object.fromEntries(Object.entries(job).map(([k, x]) => [k, Array.isArray(x) ? x.join('\n') : x ?? ''])) }
+    ? { ...BLANK, ...Object.fromEntries(Object.entries(job).filter(([k]) => FORM_KEYS.includes(k)).map(([k, x]) => [k, Array.isArray(x) ? x.join('\n') : x ?? ''])) }
     : { ...BLANK, posted: today(), sort: data.jobs.length }));
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,15 +38,24 @@ function JobForm({ data, job, onClose, onSaved }) {
         {field('title', 'Job title *', { required: true, maxLength: 120, placeholder: 'e.g. DevOps Engineer' })}
         <label className="vf">Job type *<select className="input" value={v.type} onChange={set('type')}>
           {data.options.types.map((t) => <option key={t}>{t}</option>)}</select></label>
-        {field('location', 'Location *', { required: true, maxLength: 80, placeholder: 'e.g. Remote, Jaipur (on-site), Hybrid' })}
+        <label className="vf">Workplace *<select className="input" value={v.workplace} onChange={set('workplace')}>
+          {Object.entries(data.options.workplaces).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        {field('location', 'Location shown on the website *', { required: true, maxLength: 80, placeholder: 'e.g. Remote (India), Jaipur, Hybrid – Pune' })}
+        {field('city', v.workplace === 'remote' ? 'City (optional for remote)' : 'City * (for Google job results)', { maxLength: 80, placeholder: 'e.g. Jaipur' })}
+        {field('country', v.workplace === 'remote' ? 'Candidates from (country code)' : 'Country code', { maxLength: 2, pattern: '[A-Za-z]{2}', placeholder: 'IN' })}
+        {field('salary', 'Salary / stipend (optional, shown as written)', { maxLength: 80, placeholder: 'e.g. ₹15,000/month stipend, ₹6–9 LPA' })}
         {field('experience', 'Experience', { maxLength: 60, placeholder: 'e.g. 0–1 years, 3+ years' })}
         {field('duration', 'Duration', { maxLength: 60, placeholder: 'e.g. 6 months, Permanent' })}
         {field('posted', 'Posted on', { type: 'date' })}
         {field('validThrough', 'Apply by (optional: hidden from the website after this date)', { type: 'date' })}
         {field('sort', 'Order (lower shows first)', { type: 'number', step: 1 })}
         {area('summary', 'Short description *', 3, 600, 'What the role is about, in 1–3 sentences.')}
-        {area('responsibilities', 'Responsibilities (one per line, optional)', 5, 4000, 'Build and maintain CI/CD pipelines\nManage AWS infrastructure with Terraform')}
-        {area('requirements', 'Requirements (one per line, optional)', 5, 4000, 'Linux and Git basics\nGood written English')}
+        {area('description', 'Full job description (optional; leave a blank line between paragraphs)', 8, 8000, 'About the role, the team, the projects you will work on…')}
+        <p className="note vf full" style={{ margin: 0 }}>Lists below: one item per line. Bullets pasted from a document ("-", "•", "1.") are removed automatically. Up to 30 items each.</p>
+        {area('responsibilities', 'Responsibilities', 6, 6000, 'Build and maintain CI/CD pipelines\nManage AWS infrastructure with Terraform')}
+        {area('requirements', 'Requirements', 6, 6000, 'Linux and Git basics\nGood written English')}
+        {area('niceToHave', 'Nice to have (optional)', 4, 6000, 'Kubernetes experience\nAWS certification')}
+        {area('benefits', 'What we offer (optional)', 4, 6000, 'Work from home\nMentoring from senior engineers')}
         {field('slug', 'Short ID (optional)', { placeholder: 'auto from title', pattern: '[a-z0-9]+(-[a-z0-9]+)*', maxLength: 80 })}
         <label className="vf check"><input type="checkbox" checked={v.active} onChange={set('active')} /> Open (shown on the website)</label>
         <div className="vf full" style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -91,7 +101,8 @@ export default function Careers() {
       <Refreshing loading={loading} error={refreshError} onRetry={reload} />
       <PublishBar publish={data.publish} onDone={reload}>
         Changes to openings show on <a href={`${SITE}/careers`} target="_blank" rel="noopener noreferrer">cloudopsdesk.in/careers</a> within about a minute.
-        <b> Publish to website</b> also updates the pre-built page that search engines read (about 2 minutes).
+        Each opening has its own page (cloudopsdesk.in/careers/…) that Google can list in its job results: new or renamed openings
+        get that page, and Google sees the changes, after <b>Publish to website</b> (about 2 minutes). Hide or delete filled roles, then publish.
       </PublishBar>
       {data.usingDefaults && <div className="note warn" style={{ marginBottom: 12 }}>These are the two openings the website showed before. Check they are still real: edit, hide or delete them. Saving any change makes this list yours.</div>}
       {editing
@@ -109,6 +120,9 @@ export default function Careers() {
                   { key: 'location', label: 'Location' },
                   { key: 'posted', label: 'Posted', render: (j) => j.posted || '–' },
                   { key: 'validThrough', label: 'Apply by', render: (j) => j.validThrough || '–' },
+                  { key: 'google', label: 'Google jobs', sortValue: (j) => j.googleGaps.length, render: (j) => (j.googleGaps.length
+                    ? <span className="pill warn" style={{ whiteSpace: 'normal' }} title="Shown on the website either way; Google indexes the page and lists it in job results only with these filled in">add {j.googleGaps.join(', ')}</span>
+                    : <span className="pill good">ready</span>) },
                   { key: 'status', label: 'On website', sortValue: (j) => (live.has(j.slug) ? 1 : 0), render: (j) => (live.has(j.slug)
                     ? <span className="pill good">shown</span>
                     : <span className="pill neutral">{j.active ? 'apply-by date passed' : 'hidden'}</span>) },

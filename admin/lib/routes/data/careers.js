@@ -4,7 +4,7 @@
 import { requireSession } from '../../auth.js';
 import { db, ensureSchema } from '../../db.js';
 import { fail, json, readJson, safe } from '../../http.js';
-import { JOB_TYPES, MAX_JOBS, cleanApplyEmail, cleanJob, getCareers, publicCareers, saveCareers, todayIst } from '../../careers.js';
+import { JOB_TYPES, MAX_JOBS, WORKPLACES, cleanApplyEmail, cleanJob, getCareers, googleJobsGaps, publicCareers, saveCareers, todayIst, workplaceOf } from '../../careers.js';
 import { touchCatalogue } from '../../vouchers.js';
 
 async function listing(sql) {
@@ -14,11 +14,12 @@ async function listing(sql) {
   ]);
   const st = Object.fromEntries(state.map((s) => [s.key, s.value]));
   return {
-    ...careers,
+    applyEmail: careers.applyEmail,
+    jobs: careers.jobs.map((j) => ({ ...j, workplace: workplaceOf(j), googleGaps: googleJobsGaps(j) })),
     usingDefaults: !st.careers,
     live: publicCareers(careers).jobs.map((j) => j.slug),
     publish: { changedAt: st.catalogue_changed || null, publishedAt: st.catalogue_published || null, hookConfigured: Boolean(process.env.SITE_DEPLOY_HOOK_URL) },
-    options: { types: JOB_TYPES },
+    options: { types: JOB_TYPES, workplaces: WORKPLACES },
   };
 }
 
