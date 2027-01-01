@@ -43,9 +43,9 @@ function JobForm({ data, job, onClose, onSaved }) {
         {field('location', 'Location shown on the website *', { required: true, maxLength: 80, placeholder: 'e.g. Remote (India), Jaipur, Hybrid – Pune' })}
         {field('city', v.workplace === 'remote' ? 'City (optional for remote)' : 'City * (for Google job results)', { maxLength: 80, placeholder: 'e.g. Jaipur' })}
         {field('country', v.workplace === 'remote' ? 'Candidates from (country code)' : 'Country code', { maxLength: 2, pattern: '[A-Za-z]{2}', placeholder: 'IN' })}
-        {field('salary', 'Salary / stipend (optional, shown as written)', { maxLength: 80, placeholder: 'e.g. ₹15,000/month stipend, ₹6–9 LPA' })}
+        {field('salary', 'Salary / stipend / rate (optional, shown as written)', { maxLength: 80, placeholder: 'e.g. ₹6–9 LPA, ₹15,000/month, ₹800/hour' })}
         {field('experience', 'Experience', { maxLength: 60, placeholder: 'e.g. 0–1 years, 3+ years' })}
-        {field('duration', 'Duration', { maxLength: 60, placeholder: 'e.g. 6 months, Permanent' })}
+        {field('duration', 'Duration / hours', { maxLength: 60, placeholder: 'e.g. 6 months, Permanent, 10–20 hours a week' })}
         {field('posted', 'Posted on', { type: 'date' })}
         {field('validThrough', 'Apply by (optional: hidden from the website after this date)', { type: 'date' })}
         {field('sort', 'Order (lower shows first)', { type: 'number', step: 1 })}

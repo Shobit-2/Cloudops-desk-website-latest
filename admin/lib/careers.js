@@ -4,7 +4,8 @@
 import { db } from './db.js';
 import { slugify } from './vouchers.js';
 
-export const JOB_TYPES = ['Full-time', 'Part-time', 'Internship', 'Contract', 'Freelance'];
+// Hourly: paid per hour worked (any hours). Contract: fixed term or project. Freelance: per task / deliverable.
+export const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Hourly', 'Freelance', 'Internship'];
 // remote: anyone in `country` can apply; hybrid / onsite: work from `city`, `country` (needed for Google job results).
 export const WORKPLACES = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' };
 const COUNTRY = /^[A-Z]{2}$/;
