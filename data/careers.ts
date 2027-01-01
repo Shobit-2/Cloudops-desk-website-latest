@@ -76,7 +76,11 @@ export function dateLabel(iso: string | null | undefined) {
   return `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`;
 }
 
-const EMPLOYMENT: Record<string, string> = { 'Full-time': 'FULL_TIME', 'Part-time': 'PART_TIME', Internship: 'INTERN', Contract: 'CONTRACTOR', Freelance: 'CONTRACTOR' };
+// Google's employmentType values; hourly work is contract work paid by the hour.
+const EMPLOYMENT: Record<string, string> = { 'Full-time': 'FULL_TIME', 'Part-time': 'PART_TIME', Internship: 'INTERN', Contract: 'CONTRACTOR', Hourly: 'CONTRACTOR', Freelance: 'CONTRACTOR' };
+
+// Label for the pay box: a salary for employees, a stipend for interns, a rate for contract / hourly / freelance work.
+export const payLabel = (type: string) => (type === 'Internship' ? 'Stipend' : type === 'Full-time' || type === 'Part-time' ? 'Salary' : 'Pay');
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Google job results (JobPosting) need a posted date, and a city for hybrid / on-site roles. Without them the page is

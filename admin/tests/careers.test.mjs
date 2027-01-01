@@ -94,6 +94,8 @@ test('India date: just after midnight IST is already the next day', async () => 
 
 test('full job description: workplace, pasted bullets, paragraphs, long-title slug, Google job readiness', async () => {
   const { cleanJob, shortSlug, googleJobsGaps, workplaceOf } = await import('../lib/careers.js');
+  for (const type of ['Part-time', 'Contract', 'Hourly', 'Freelance']) assert.equal(cleanJob({ title: 'X', type, location: 'Remote', summary: 'S' }).value.type, type);
+  assert.match(cleanJob({ title: 'X', type: 'Weekly', location: 'Remote', summary: 'S' }).error, /Hourly/);
   assert.equal(cleanJob({ title: 'X', type: 'Full-time', location: 'Pune', summary: 'S', workplace: 'moon' }).error, 'Workplace must be Remote, Hybrid or On-site.');
   assert.match(cleanJob({ title: 'X', type: 'Full-time', location: 'Pune', summary: 'S', country: 'India' }).error, /2-letter/);
   const c = cleanJob({ title: 'Senior Site Reliability Engineer – Kubernetes, Terraform & Multi-Cloud Platform Operations', type: 'Full-time', location: 'Hybrid – Jaipur', workplace: 'hybrid', country: 'in', summary: 'S',
