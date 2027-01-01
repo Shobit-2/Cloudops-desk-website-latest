@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Briefcase, Building2, CalendarDays, Clock, GraduationCap, Mail, MapPin, MessageCircle, Wallet } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import NotFoundPage from '../components/NotFoundPage';
-import { WORKPLACE_LABEL, applyMailto, applyWhatsappUrl, dateLabel, isJobIndexable, jobPath, jobPostingSchema, paragraphs, useLiveCareers, workplaceOf, type Job } from '../data/careers';
+import { WORKPLACE_LABEL, applyMailto, applyWhatsappUrl, dateLabel, payLabel, isJobIndexable, jobPath, jobPostingSchema, paragraphs, useLiveCareers, workplaceOf, type Job } from '../data/careers';
 
 // One opening: /careers/<slug>. Comes from the admin (Careers / job openings) like the list page.
 const btn = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors';
@@ -49,7 +49,7 @@ const CareerDetailPage: React.FC = () => {
     { icon: MapPin, label: 'Location', value: job.location },
     job.experience && { icon: GraduationCap, label: 'Experience', value: job.experience },
     job.duration && { icon: Clock, label: 'Duration', value: job.duration },
-    job.salary && { icon: Wallet, label: job.type === 'Internship' ? 'Stipend' : 'Salary', value: job.salary },
+    job.salary && { icon: Wallet, label: payLabel(job.type), value: job.salary },
     job.posted && { icon: CalendarDays, label: 'Posted', value: dateLabel(job.posted) },
     job.validThrough && { icon: CalendarDays, label: 'Apply by', value: dateLabel(job.validThrough) },
   ].filter(Boolean) as { icon: typeof Briefcase; label: string; value: string }[];
