@@ -107,7 +107,8 @@ const CareerDetailPage: React.FC = () => {
               <Section title="Nice to have" items={job.niceToHave} />
               <Section title="What we offer" items={job.benefits} />
 
-              <section className="mt-12 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-6 sm:p-8">
+              {/* Phones and tablets only: on desktop the sticky card beside the text already has the apply buttons. */}
+              <section className="mt-12 lg:hidden rounded-2xl border border-sky-500/20 bg-sky-500/5 p-6 sm:p-8">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">How to apply</h2>
                 <p className="text-slate-600 dark:text-slate-400 mb-5">
                   Message us on WhatsApp with the role name, or email your resume to <a href={applyMailto(careers.applyEmail, job)} className="font-medium text-sky-700 dark:text-sky-400 underline break-words">{careers.applyEmail}</a> with the role in the subject line.
@@ -121,7 +122,8 @@ const CareerDetailPage: React.FC = () => {
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Apply for</p>
                 <p className="mt-1 mb-5 text-lg font-black text-slate-900 dark:text-white leading-snug">{job.title}</p>
                 <ApplyButtons job={job} whatsapp={whatsapp} email={careers.applyEmail} stacked />
-                <p className="mt-4 text-xs text-slate-500">Nothing is collected on this website: WhatsApp or your email app opens with the role filled in.</p>
+                <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Or email your resume to <a href={applyMailto(careers.applyEmail, job)} className="font-medium text-sky-700 dark:text-sky-400 underline break-words">{careers.applyEmail}</a> with the role in the subject line.</p>
+                <p className="mt-3 text-xs text-slate-500">Nothing is collected on this website: WhatsApp or your email app opens with the role filled in.</p>
               </div>
             </aside>
           </div>
