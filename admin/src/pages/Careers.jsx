@@ -8,7 +8,7 @@ import { PublishBar } from './Vouchers.jsx';
 
 const SITE = 'https://cloudopsdesk.in';
 const post = (action, body = {}) => api('/api/data/careers', { method: 'POST', body: { action, ...body } });
-const BLANK = { title: '', type: 'Full-time', workplace: 'remote', location: 'Remote', city: '', country: 'IN', duration: '', experience: '', salary: '', summary: '', description: '', responsibilities: '', requirements: '', niceToHave: '', benefits: '', posted: '', validThrough: '', sort: 0, active: true, slug: '' };
+const BLANK = { title: '', type: 'Full-time', workplace: 'remote', location: 'Remote', city: '', country: 'IN', duration: '', experience: '', summary: '', description: '', responsibilities: '', requirements: '', niceToHave: '', benefits: '', posted: '', validThrough: '', sort: 0, active: true, slug: '' };
 const FORM_KEYS = Object.keys(BLANK);
 // India date (the team works in IST), so a job added after midnight IST is dated today, not yesterday.
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -43,7 +43,6 @@ function JobForm({ data, job, onClose, onSaved }) {
         {field('location', 'Location shown on the website *', { required: true, maxLength: 80, placeholder: 'e.g. Remote (India), Jaipur, Hybrid – Pune' })}
         {field('city', v.workplace === 'remote' ? 'City (optional for remote)' : 'City * (for Google job results)', { maxLength: 80, placeholder: 'e.g. Jaipur' })}
         {field('country', v.workplace === 'remote' ? 'Candidates from (country code)' : 'Country code', { maxLength: 2, pattern: '[A-Za-z]{2}', placeholder: 'IN' })}
-        {field('salary', 'Salary / stipend / rate (optional, shown as written)', { maxLength: 80, placeholder: 'e.g. ₹6–9 LPA, ₹15,000/month, ₹800/hour' })}
         {field('experience', 'Experience', { maxLength: 60, placeholder: 'e.g. 0–1 years, 3+ years' })}
         {field('duration', 'Duration / hours', { maxLength: 60, placeholder: 'e.g. 6 months, Permanent, 10–20 hours a week' })}
         {field('posted', 'Posted on', { type: 'date' })}

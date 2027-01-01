@@ -77,7 +77,7 @@ export function cleanJob(x) {
   return { value: {
     slug, title, type: x.type, location,
     workplace, city: str(x.city, 80), country,
-    duration: str(x.duration, 60), experience: str(x.experience, 60), salary: str(x.salary, 80), summary,
+    duration: str(x.duration, 60), experience: str(x.experience, 60), summary,
     description: longText(x.description, 8000),
     responsibilities: lines(x.responsibilities, 30), requirements: lines(x.requirements, 30),
     niceToHave: lines(x.niceToHave, 30), benefits: lines(x.benefits, 30),
@@ -101,7 +101,7 @@ export function publicCareers(careers, today = todayIst()) {
       .map((j) => ({
         slug: j.slug, title: j.title, type: j.type, location: j.location,
         workplace: workplaceOf(j), city: j.city || null, country: j.country || 'IN',
-        duration: j.duration || null, experience: j.experience || null, salary: j.salary || null,
+        duration: j.duration || null, experience: j.experience || null,
         summary: j.summary, description: j.description || null,
         responsibilities: j.responsibilities || [], requirements: j.requirements || [], niceToHave: j.niceToHave || [], benefits: j.benefits || [],
         posted: j.posted || null, validThrough: j.validThrough || null,

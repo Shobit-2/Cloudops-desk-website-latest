@@ -116,12 +116,15 @@ test('full job description: workplace, pasted bullets, paragraphs, long-title sl
   assert.match(googleJobsGaps({ location: 'Remote', posted: '2027-01-01', description: 'short' })[0], /full description/);
 
   const r = await admin('save_job', { job: { title: 'Test Platform Engineer', type: 'Full-time', workplace: 'onsite', location: 'Jaipur', city: 'Jaipur', summary: 'S', description: 'Long text. '.repeat(20).trim(), niceToHave: 'K8s', salary: '₹6–9 LPA' } });
+  // Pay is never published: no salary field is stored or sent to the website, even if one is posted.
   assert.equal(r.status, 200);
   const L = await list();
   assert.deepEqual(L.jobs.find((x) => x.slug === 'test-platform-engineer').googleGaps, []);
   assert.deepEqual(L.options.workplaces, { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' });
   const pub = (await site()).jobs.find((x) => x.slug === 'test-platform-engineer');
-  assert.deepEqual([pub.workplace, pub.city, pub.country, pub.salary, pub.description, pub.niceToHave, pub.benefits], ['onsite', 'Jaipur', 'IN', '₹6–9 LPA', 'Long text. '.repeat(20).trim(), ['K8s'], []]);
+  assert.equal('salary' in pub, false);
+  assert.equal('salary' in L.jobs.find((x) => x.slug === 'test-platform-engineer'), false);
+  assert.deepEqual([pub.workplace, pub.city, pub.country, pub.description, pub.niceToHave, pub.benefits], ['onsite', 'Jaipur', 'IN', 'Long text. '.repeat(20).trim(), ['K8s'], []]);
   await admin('delete_job', { id: 'test-platform-engineer' });
 });
 
