@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Briefcase, Building2, CalendarDays, Clock, GraduationCap, Mail, MapPin, MessageCircle, Wallet } from 'lucide-react';
+import { ArrowLeft, Briefcase, CalendarDays, Clock, GraduationCap, Mail, MapPin, MessageCircle, Wallet } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import NotFoundPage from '../components/NotFoundPage';
 import { WORKPLACE_LABEL, applyMailto, applyWhatsappUrl, dateLabel, isJobIndexable, jobPath, jobPostingSchema, paragraphs, useLiveCareers, workplaceOf, type Job } from '../data/careers';
@@ -45,8 +45,9 @@ const CareerDetailPage: React.FC = () => {
   const pageTitle = job.title.length > 40 ? `${job.title} | CloudOpsDesk` : `${job.title} | Careers at CloudOpsDesk`;
   const facts = [
     { icon: Briefcase, label: 'Job type', value: job.type },
-    { icon: Building2, label: 'Workplace', value: WORKPLACE_LABEL[wp] },
-    { icon: MapPin, label: 'Location', value: job.location },
+    // One box for where the job is: the location text, plus the workplace when the text doesn't already say it
+    // ("Remote", "Hybrid – Jaipur" stay as written; "Jaipur" on an on-site role shows "On-site – Jaipur").
+    { icon: MapPin, label: 'Location', value: /remote|hybrid|on-?site|office/i.test(job.location) ? job.location : `${WORKPLACE_LABEL[wp]} – ${job.location}` },
     job.experience && { icon: GraduationCap, label: 'Experience', value: job.experience },
     job.duration && { icon: Clock, label: 'Duration', value: job.duration },
     job.salary && { icon: Wallet, label: job.type === 'Internship' ? 'Stipend' : 'Salary', value: job.salary },
