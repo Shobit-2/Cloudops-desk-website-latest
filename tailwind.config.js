@@ -8,6 +8,10 @@ export default {
   ],
   darkMode: 'class',
   theme: {
+    // Breakpoints in em, not px: at the default 16px browser font they are the usual 640/768/1024/1280/1536px, and
+    // when a visitor sets a larger font in the browser (Chrome Settings > Font size) the layouts switch at
+    // proportionally wider screens, so the navbar logo and links never get cut off or wrap.
+    screens: { sm: '40em', md: '48em', lg: '64em', xl: '80em', '2xl': '96em' },
     extend: {
       fontFamily: {
         sans: ['Outfit', 'Outfit Fallback', 'sans-serif'],

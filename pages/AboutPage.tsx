@@ -95,22 +95,22 @@ const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <GlassCard className="p-8 text-center space-y-4" hoverEffect>
+          <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+            <GlassCard className="p-6 lg:p-8 text-center space-y-4" hoverEffect>
               <div className="inline-flex p-4 bg-primary-500/10 rounded-2xl text-primary-500">
                 <Globe className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">Global Reach</h3>
               <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Supporting professionals across India, US, Canada, UK, and the Middle East in growing their careers.</p>
             </GlassCard>
-            <GlassCard className="p-8 text-center space-y-4" hoverEffect>
+            <GlassCard className="p-6 lg:p-8 text-center space-y-4" hoverEffect>
               <div className="inline-flex p-4 bg-emerald-500/10 rounded-2xl text-emerald-500">
                 <Users className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">Expert Network</h3>
               <p className="text-slate-500 dark:text-slate-400 leading-relaxed">Our mentors are working engineers who use the tools they teach every day.</p>
             </GlassCard>
-            <GlassCard className="p-8 text-center space-y-4 md:col-span-2 lg:col-span-1" hoverEffect>
+            <GlassCard className="p-6 lg:p-8 text-center space-y-4" hoverEffect>
               <div className="inline-flex p-4 bg-amber-500/10 rounded-2xl text-amber-500">
                 <Award className="w-8 h-8" />
               </div>
@@ -124,11 +124,11 @@ const AboutPage: React.FC = () => {
       {/* Stats Section */}
       <section className="py-10 sm:py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-6">
             {stats.map((stat, i) => (
-              <GlassCard key={i} className="!p-4 sm:!p-6 text-center" hoverEffect>
+              <GlassCard key={i} className="!p-4 sm:!p-6 text-center flex flex-col justify-center" hoverEffect>
                 <div className="text-2xl sm:text-3xl whitespace-nowrap font-black text-slate-900 dark:text-white mb-1">{stat.value}</div>
-                <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">{stat.label}</div>
+                <div className="text-xs uppercase tracking-wider text-slate-500 font-bold">{stat.label}</div>
               </GlassCard>
             ))}
           </div>
@@ -259,7 +259,7 @@ const AboutPage: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-black text-white mb-2">Ready to talk about your next step?</h2>
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Let's discuss how we can help you achieve your career goals.</p>
           </div>
-          <Link to="/contact">
+          <Link to="/contact" className="shrink-0">
             <Button as="span" variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Contact Us
             </Button>

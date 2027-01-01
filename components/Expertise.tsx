@@ -53,12 +53,13 @@ const techIcons = {
 };
 
 const TechIconRow: React.FC<{ techs: { name: string; icon: string }[] }> = ({ techs }) => (
-  <div className="flex flex-wrap items-center gap-4 mt-6">
+  <div className="flex flex-wrap items-center gap-x-5 gap-y-7 mt-6 pb-2">
     {techs.map((tech) => (
-      <div key={tech.name} className="flex flex-col items-center gap-1.5 group/icon">
+      <div key={tech.name} className="relative group/icon">
         <img src={tech.icon} alt={tech.name} loading="lazy" width="32" height="32"
           className="w-8 h-8 transition-transform duration-500 group-hover/icon:scale-125 group-hover/icon:-rotate-6 grayscale hover:grayscale-0" />
-        <span className="text-xs font-bold uppercase tracking-widest text-slate-500 opacity-0 group-hover/icon:opacity-100 transition-opacity">{tech.name}</span>
+        {/* Name shows on hover under the logo without taking space, so logos are evenly spaced. */}
+        <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-1 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-slate-500 opacity-0 group-hover/icon:opacity-100 transition-opacity">{tech.name}</span>
       </div>
     ))}
   </div>
@@ -76,8 +77,8 @@ const Expertise: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:auto-rows-fr">
-          <GlassCard className="md:col-span-8 group relative flex flex-col justify-center overflow-hidden" hoverEffect>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <GlassCard className="md:col-span-12 lg:col-span-8 group relative flex flex-col justify-start overflow-hidden" hoverEffect>
             <div className="flex items-start justify-between mb-8">
               <div className="p-4 bg-primary-500/10 rounded-2xl text-primary-500 transition-transform group-hover:scale-110">
                 <Cloud className="w-10 h-10" />
@@ -93,7 +94,7 @@ const Expertise: React.FC = () => {
             <TechIconRow techs={techIcons.cloudDevOps} />
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-4 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-accent-500/10 rounded-2xl text-accent-500 w-fit mb-6 group-hover:rotate-12 transition-transform">
               <Box className="w-8 h-8" />
             </div>
@@ -102,7 +103,7 @@ const Expertise: React.FC = () => {
             <TechIconRow techs={techIcons.dataAI} />
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-4 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-pink-500/10 rounded-2xl text-pink-500 w-fit mb-6 group-hover:-rotate-12 transition-transform">
               <Server className="w-8 h-8" />
             </div>
@@ -111,7 +112,7 @@ const Expertise: React.FC = () => {
             <TechIconRow techs={techIcons.fullStack} />
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-4 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-emerald-500/10 rounded-2xl text-emerald-500 w-fit mb-6 group-hover:rotate-12 transition-transform">
               <Workflow className="w-8 h-8" />
             </div>
@@ -120,7 +121,7 @@ const Expertise: React.FC = () => {
             <TechIconRow techs={techIcons.sapOracle} />
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-4 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-orange-500/10 rounded-2xl text-orange-500 w-fit mb-6 group-hover:-rotate-12 transition-transform">
               <Bug className="w-8 h-8" />
             </div>
@@ -130,7 +131,7 @@ const Expertise: React.FC = () => {
 
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-4 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-sky-500/10 rounded-2xl text-sky-500 w-fit mb-6 group-hover:rotate-12 transition-transform">
               <Settings className="w-8 h-8" />
             </div>
@@ -139,7 +140,7 @@ const Expertise: React.FC = () => {
             <TechIconRow techs={techIcons.serviceNow} />
           </GlassCard>
 
-          <GlassCard className="md:col-span-4 group flex flex-col justify-center" hoverEffect>
+          <GlassCard className="md:col-span-6 lg:col-span-8 group flex flex-col justify-start" hoverEffect>
             <div className="p-4 bg-violet-500/10 rounded-2xl text-violet-500 w-fit mb-6 group-hover:-rotate-12 transition-transform">
               <Users className="w-8 h-8" />
             </div>

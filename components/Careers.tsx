@@ -7,7 +7,7 @@ import { WORKPLACE_LABEL, applyMailto, applyWhatsappUrl, jobPath, useLiveCareers
 
 // Openings are managed in the admin (admin.cloudopsdesk.in → Careers / job openings).
 // Apply buttons are plain links: WhatsApp with the job in the message, or the visitor's email app. Nothing is collected here.
-const btn = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors';
+const btn = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-bold transition-colors';
 
 // hasPage: false for an opening added in the admin since the last publish (its page is created by Publish).
 const JobCard: React.FC<{ job: Job; whatsapp: string; email: string; hasPage: boolean }> = ({ job, whatsapp, email, hasPage }) => {
@@ -32,13 +32,15 @@ const JobCard: React.FC<{ job: Job; whatsapp: string; email: string; hasPage: bo
         {job.experience && <span className="flex items-center gap-1"><GraduationCap className="w-4 h-4" /> {job.experience}</span>}
       </div>
 
-      <p className="text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">{job.summary}</p>
+      <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">{job.summary}</p>
 
-      {hasPage && <Link to={jobPath(job)} className="mb-6 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 dark:text-sky-400 hover:underline">
+      {/* Link and buttons are pinned to the bottom, so they line up across cards whatever the summary length. */}
+      <div className="mt-auto">
+      {hasPage && <Link to={jobPath(job)} className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 dark:text-sky-400 hover:underline">
         Read the full job description <ArrowRight className="w-4 h-4" />
       </Link>}
 
-      <div className="mt-auto grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         <a href={applyWhatsappUrl(whatsapp, job)} target="_blank" rel="noopener noreferrer"
           className={`${btn} bg-green-700 text-white hover:bg-green-800`} aria-label={`Apply for ${job.title} on WhatsApp`}>
           <MessageCircle className="w-4 h-4" /> Apply on WhatsApp
@@ -47,6 +49,7 @@ const JobCard: React.FC<{ job: Job; whatsapp: string; email: string; hasPage: bo
           className={`${btn} border border-slate-300 dark:border-white/15 text-slate-800 dark:text-slate-100 hover:border-sky-500 hover:text-sky-700 dark:hover:text-sky-400`} aria-label={`Email your resume for ${job.title}`}>
           <Mail className="w-4 h-4" /> Email your resume
         </a>
+      </div>
       </div>
     </GlassCard>
   );

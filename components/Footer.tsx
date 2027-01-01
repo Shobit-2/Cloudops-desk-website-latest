@@ -63,9 +63,9 @@ const Footer: React.FC = () => {
     <footer id="support" className="bg-slate-50 dark:bg-slate-950 pt-16 sm:pt-24 md:pt-32 pb-10 sm:pb-16 border-t border-slate-200 dark:border-white/5 transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-6">
 
-        <div className="grid lg:grid-cols-2 gap-10 sm:gap-16 md:gap-20 mb-16 sm:mb-24">
+        <div className="grid xl:grid-cols-2 gap-10 sm:gap-12 xl:gap-20 mb-16 sm:mb-24">
           <div className="space-y-6 sm:space-y-8">
-            <p className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-black text-slate-900 dark:text-white tracking-tighter leading-[0.9]">
+            <p className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black text-slate-900 dark:text-white tracking-tighter leading-[0.9]">
               Ready for <br />
               <span className="text-primary-600 dark:text-primary-500">your next</span> <br />
               <span className="text-slate-500 dark:text-slate-600">career move?</span>
@@ -103,8 +103,8 @@ const Footer: React.FC = () => {
           <LinkGroup heading="Resources" links={moreLinks} />
         </nav>
 
-        <div className="flex flex-col md:flex-row items-center justify-between pt-4 md:pt-12 md:border-t border-slate-200 dark:border-white/5 text-slate-500 text-xs font-bold uppercase tracking-widest overflow-hidden">
-          <div className="flex items-center gap-4 mb-8 md:mb-0">
+        <div className="flex flex-col lg:flex-row items-center justify-between pt-4 md:pt-12 md:border-t border-slate-200 dark:border-white/5 text-slate-500 text-xs font-bold uppercase tracking-widest overflow-hidden">
+          <div className="flex items-center gap-4 mb-6 lg:mb-0">
             <img src="/favicon.svg" alt="" width={32} height={32} className="w-8 h-8 rounded-lg" />
             <span className="text-slate-900 dark:text-white">CloudOpsDesk</span>
           </div>
@@ -121,7 +121,7 @@ const Footer: React.FC = () => {
             </button>
           </div>
 
-          <div className="mt-8 md:mt-0">
+          <div className="mt-6 lg:mt-0">
             &copy; {__BUILD_YEAR__} CloudOpsDesk
           </div>
         </div>

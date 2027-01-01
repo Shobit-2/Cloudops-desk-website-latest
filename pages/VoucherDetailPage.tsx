@@ -130,12 +130,12 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
             <p className="mt-3 text-slate-600 dark:text-slate-400">Optional help alongside your voucher. Mentors work from the official exam guide; no result guarantees, and nothing that breaks exam rules.</p>
             <div className="mt-5 grid sm:grid-cols-2 gap-4">
               {catalogue.packages.map((p) => (
-                <div key={p.slug} className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5">
+                <div key={p.slug} className="flex flex-col rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5">
                   <h3 className="font-black text-slate-900 dark:text-white">{p.name}</h3>
                   {p.summary && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.summary}</p>}
                   <ul className="mt-3 space-y-1 text-sm text-slate-700 dark:text-slate-300">{p.inclusions.slice(0, 5).map((i) => <li key={i} className="flex gap-2"><BadgeCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />{i}</li>)}</ul>
                   {p.priceNote && <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{p.priceNote}</p>}
-                  <EnquireLink voucher={v} service={p.service} className="mt-4 inline-block text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name}&nbsp;→</EnquireLink>
+                  <EnquireLink voucher={v} service={p.service} className="mt-auto pt-4 inline-block self-start text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">Enquire about {p.name}&nbsp;→</EnquireLink>
                 </div>
               ))}
             </div>
@@ -152,7 +152,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
           <div className="max-w-6xl mx-auto">
             <div className="flex items-end justify-between gap-4 mb-5">
               <h2 id="related-h" className={sectionH}>Related certification vouchers</h2>
-              <Link to="/vouchers" className="text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">All vouchers →</Link>
+              <Link to="/vouchers" className="shrink-0 whitespace-nowrap text-sm font-black text-sky-700 dark:text-sky-400 hover:underline">All vouchers&nbsp;→</Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <VoucherCard key={r.slug} v={r} currency={currency} />)}</div>
           </div>
