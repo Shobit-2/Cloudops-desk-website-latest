@@ -20,7 +20,7 @@ const Engagement: React.FC = () => {
           <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-base sm:text-lg font-medium">Flexible support packages built for individuals. No corporate contracts — just real help when you need it.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-xl lg:max-w-none mx-auto">
           <GlassCard className="p-5 sm:p-6 md:p-10 flex flex-col group transition-all" hoverEffect>
             <div className="mb-6 sm:mb-8">
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">Starter Session</h3>
@@ -29,7 +29,7 @@ const Engagement: React.FC = () => {
             <ul className="space-y-5 mb-10 flex-grow">
               {['1-on-1 Consultation Call', 'Resume Quick Review', 'Career Roadmap Guidance', 'Pay as you go'].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
-                  <Check className="w-5 h-5 text-primary-500" />
+                  <Check className="w-5 h-5 shrink-0 text-primary-500" />
                   {item}
                 </li>
               ))}
@@ -43,14 +43,14 @@ const Engagement: React.FC = () => {
               <div className="absolute top-0 right-0 px-4 sm:px-6 py-1.5 sm:py-2 bg-gradient-to-r from-primary-500 to-accent-500 rounded-bl-2xl">
                 <span className="text-xs font-black text-white uppercase tracking-[0.2em]">Best Value</span>
               </div>
-              <div className="mb-6 sm:mb-8">
+              <div className="mt-6 mb-6 sm:mb-8">
                 <h3 className="text-2xl sm:text-3xl font-black text-white mb-2">Growth Package</h3>
                 <p className="text-primary-300 font-bold uppercase text-xs tracking-widest">Full Career Acceleration</p>
               </div>
               <ul className="space-y-5 mb-10 flex-grow">
                 {['Resume, LinkedIn & Job Applications', 'Interview Prep & Mock Rounds', 'On-Job Support (Monthly)', 'Priority WhatsApp Response', 'Dedicated Career Mentor'].map((item) => (
                   <li key={item} className="flex items-center gap-3 text-white font-medium">
-                    <div className="p-1 bg-primary-500/20 rounded-full">
+                    <div className="p-1 shrink-0 bg-primary-500/20 rounded-full">
                       <Check className="w-4 h-4 text-primary-400" />
                     </div>
                     {item}
@@ -69,7 +69,7 @@ const Engagement: React.FC = () => {
             <ul className="space-y-5 mb-10 flex-grow">
               {['Custom Training Curriculum', 'Batch or 1:1 Sessions', 'All Tech Domains Covered', 'Placement Assistance', 'Progress Tracking & Reports'].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-slate-600 dark:text-slate-300 font-medium">
-                  <Check className="w-5 h-5 text-primary-500" />
+                  <Check className="w-5 h-5 shrink-0 text-primary-500" />
                   {item}
                 </li>
               ))}

@@ -238,7 +238,7 @@ const ServicesPage: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-black text-white mb-2">Not sure which service is right for you?</h2>
             <p className="text-sm sm:text-base text-slate-400 font-medium max-w-md">Book a free 15-min strategy call and we'll map out your roadmap together.</p>
           </div>
-          <Link to="/contact">
+          <Link to="/contact" className="shrink-0">
             <Button as="span" variant="primary" className="!px-6 sm:!px-10 !py-3 sm:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Book Free Consultation
             </Button>

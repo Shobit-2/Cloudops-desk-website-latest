@@ -69,7 +69,7 @@ const CareerServices: React.FC = () => {
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Hands-on Project Practice' },
         { icon: <Zap className="w-4 h-4" />, text: 'Interview & Resume Prep After Training' },
       ],
-      span: 'md:col-span-7',
+      span: 'md:col-span-6 lg:col-span-7',
     },
     {
       id: 4,
@@ -89,7 +89,7 @@ const CareerServices: React.FC = () => {
         { icon: <Shield className="w-4 h-4" />, text: 'System Design Mastery' },
         { icon: <CheckCircle className="w-4 h-4" />, text: 'Salary Negotiation Guidance' },
       ],
-      span: 'md:col-span-5',
+      span: 'md:col-span-6 lg:col-span-5',
     },
     {
       id: 5,
@@ -137,11 +137,11 @@ const CareerServices: React.FC = () => {
           {services.map((service) => (
             <Link key={service.id} to={'to' in service && service.to ? service.to : `/services#${service.slug}`} className={`${service.span} no-underline`}>
               <GlassCard className="group flex flex-col h-full cursor-pointer" hoverEffect>
-                <div className="flex items-start justify-between mb-6">
+                <div className="flex items-start justify-between gap-3 mb-6">
                   <div className={`p-4 ${service.iconBg} rounded-2xl ${service.iconColor} transition-transform group-hover:scale-110`}>
                     {service.icon}
                   </div>
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase ${service.badgeColor}`}>
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black tracking-widest uppercase whitespace-nowrap ${service.badgeColor}`}>
                     {service.badge}
                   </div>
                 </div>
@@ -153,7 +153,7 @@ const CareerServices: React.FC = () => {
                 <ul className="space-y-3">
                   {service.features.map((feat, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm font-semibold text-slate-500 dark:text-slate-400">
-                      <span className={service.accentColor}>{feat.icon}</span>
+                      <span className={`shrink-0 ${service.accentColor}`}>{feat.icon}</span>
                       {feat.text}
                     </li>
                   ))}
@@ -170,7 +170,7 @@ const CareerServices: React.FC = () => {
             <h4 className="text-xl sm:text-2xl font-black text-white mb-2">Not sure which service is right for you?</h4>
             <p className="text-slate-400 font-medium max-w-md">Book a free 15-min strategy call and we'll map out your roadmap together.</p>
           </div>
-          <Link to="/contact">
+          <Link to="/contact" className="shrink-0">
             <Button as="span" variant="primary" className="!px-6 !py-3 sm:!px-8 sm:!py-4 md:!px-10 md:!py-5 text-base sm:text-lg font-black shadow-xl shadow-primary-500/30 z-10">
               Book Free Consultation
             </Button>

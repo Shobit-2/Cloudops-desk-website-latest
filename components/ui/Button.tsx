@@ -18,7 +18,7 @@ const Button: React.FC<ButtonProps> = ({
   children, 
   ...props 
 }) => {
-  const baseStyles = "relative px-6 py-3 rounded-full font-medium transition-all duration-300 ease-out transform active:scale-95 flex items-center justify-center gap-2 group";
+  const baseStyles = "relative whitespace-nowrap px-6 py-3 rounded-full font-medium transition-all duration-300 ease-out transform active:scale-95 flex items-center justify-center gap-2 group";
   
   const variants = {
     primary: "bg-sky-700 hover:bg-sky-800 text-white shadow-[0_0_20px_rgba(3,105,161,0.3)] hover:shadow-[0_0_30px_rgba(3,105,161,0.5)] border border-sky-600/20",
