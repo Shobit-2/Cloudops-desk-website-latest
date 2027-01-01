@@ -92,8 +92,14 @@ const Hero: React.FC = () => {
                 </Link>
               ))}
 
-              <div className="pt-2 border-t border-white/5">
-                <div className="text-xs text-slate-400 font-mono">+ Cloud · DevOps · Data · AI · Java · Python · SAP · Workday...</div>
+              {/* Stack tags as chips (no "+" / "..."); left padding on larger screens keeps them clear of the B2C Focus badge. */}
+              <div className="pt-4 border-t border-white/5 sm:pl-28">
+                <ul className="flex flex-wrap gap-1.5" aria-label="Stacks covered">
+                  {['Cloud', 'DevOps', 'Data', 'AI', 'Java', 'Python', 'SAP', 'Workday'].map((t) => (
+                    <li key={t} className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] font-mono text-slate-400">{t}</li>
+                  ))}
+                  <li className="px-2 py-0.5 text-[11px] font-mono text-slate-500">and more</li>
+                </ul>
               </div>
             </div>
 
