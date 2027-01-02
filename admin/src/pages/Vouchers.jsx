@@ -86,7 +86,7 @@ function VoucherForm({ data, voucher, onClose, onSaved }) {
           <option value="">None</option>{data.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="vf">Availability<select className="input" value={v.availability} onChange={set('availability')}>
           {Object.entries(data.options.availability).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        {field('region', 'Country / region', { placeholder: 'e.g. India, Global', maxLength: 120 })}
+        {field('region', 'Region note (internal, not shown on the website)', { placeholder: 'e.g. Supplier stock for India only', maxLength: 120 })}
         {field('validity', 'Voucher validity', { placeholder: 'As stated by the provider/supplier', maxLength: 200 })}
         {field('delivery', 'Delivery timeline', { placeholder: 'e.g. After supplier confirmation', maxLength: 200 })}
         {field('official_url', 'Official certification URL', { type: 'url', maxLength: 500 })}

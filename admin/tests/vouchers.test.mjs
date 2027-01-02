@@ -136,6 +136,7 @@ test('public catalogue: CORS for the site only, active vouchers, current prices,
   const hidden = L.vouchers.find((v) => v.slug === 'test-cloud-associate-tst-c02');
   await admin('set_active', { ids: [hidden.id], active: false });
   await sql`UPDATE voucher_prices SET valid_until = '2020-01-01' WHERE currency = 'USD' AND voucher_id = (SELECT id FROM vouchers WHERE exam_code = 'IMP-001')`;
+  await sql`UPDATE vouchers SET region = 'India' WHERE exam_code = 'IMP-001'`;
   const r = await call('public/catalogue', 'GET', { origin: SITE });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('access-control-allow-origin'), SITE);
@@ -158,6 +159,7 @@ test('public catalogue: CORS for the site only, active vouchers, current prices,
   assert.equal(build.status, 200);
   assert.equal(build.headers.get('cache-control'), 'no-store', 'website build data is never cached, so Publish sees the latest change');
   assert.equal(build.body.vouchers.find((v) => v.examCode === 'IMP-001').terms !== undefined, true, 'full data carries long texts');
+  assert.equal(JSON.stringify([r.body, one.body, build.body]).includes('"region"'), false, 'the internal region note is never published (we sell worldwide)');
   const pre = await call('public/enquiry', 'OPTIONS', { origin: SITE });
   assert.equal(pre.status, 204); assert.match(pre.headers.get('access-control-allow-methods'), /POST/);
 });

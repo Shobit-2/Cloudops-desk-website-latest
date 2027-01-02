@@ -16,7 +16,7 @@ export interface VoucherPrice { currency: Currency; original: number | null; sel
 export interface Voucher {
   slug: string; name: string; examCode: string | null;
   provider: { slug: string; name: string }; category: { slug: string; name: string } | null;
-  shortDescription: string | null; region: string | null; validity: string | null; delivery: string | null;
+  shortDescription: string | null; validity: string | null; delivery: string | null;
   availability: Availability; featured: boolean; imageUrl: string | null; officialUrl: string | null;
   prices: VoucherPrice[]; popularRank: number | null; createdAt: string; updatedAt: string;
   description?: string | null; terms?: string | null; refund?: string | null; seoTitle?: string | null; seoDescription?: string | null;

@@ -75,7 +75,7 @@ export const VoucherCard: React.FC<{ v: Voucher; currency: Currency }> = ({ v, c
       </div>
       {v.shortDescription && <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 line-clamp-2">{v.shortDescription}</p>}
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-        {v.region && <span className="inline-flex items-center gap-1"><Globe2 className="w-3.5 h-3.5" aria-hidden="true" />{v.region}</span>}
+        <span className="inline-flex items-center gap-1"><Globe2 className="w-3.5 h-3.5" aria-hidden="true" />Worldwide</span>
         {v.delivery && <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden="true" />{v.delivery}</span>}
       </div>
       <div className="mt-auto pt-4"><PriceBlock v={v} currency={currency} /></div>
@@ -101,8 +101,14 @@ export const CurrencyToggle: React.FC<{ value: Currency; onChange: (c: Currency)
 );
 
 // Currency kept for the visit (and the next one) in localStorage; the server render always uses INR.
+// We sell worldwide: with no saved choice, visitors whose browser time zone is outside India see USD first.
+const inIndia = () => { try { return /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return true; } };
 export function useCurrency(): [Currency, (c: Currency) => void] {
   const [c, setC] = React.useState<Currency>('INR');
-  React.useEffect(() => { const s = localStorage.getItem('cod-currency'); if (s === 'USD') setC('USD'); }, []);
+  React.useEffect(() => {
+    let s: string | null = null;
+    try { s = localStorage.getItem('cod-currency'); } catch { /* private mode */ }
+    if (s === 'USD' || (s !== 'INR' && !inIndia())) setC('USD');
+  }, []);
   return [c, (x: Currency) => { setC(x); try { localStorage.setItem('cod-currency', x); } catch { /* private mode */ } }];
 }

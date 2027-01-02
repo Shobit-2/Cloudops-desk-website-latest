@@ -18,7 +18,7 @@ function faqsFor(v: Voucher, currency: Currency) {
   return [
     { question: `What is the price of the ${label} exam voucher?`, answer: p ? `The listed CloudOpsDesk price is ${priceText(p)}${p.original != null && p.original > p.selling ? `, against an original price of ${priceText(p, p.original)}` : ''}${p.approx ? ' (approximate USD, estimated from the INR price)' : ''}. ${DISCLAIMER}` : `Message us on WhatsApp and we will share the current price. ${DISCLAIMER}` },
     { question: 'How do I pay and receive the voucher?', answer: 'There is no online payment on this website. After you message us on WhatsApp, our team confirms the price and availability with you on WhatsApp or by phone and shares the payment details. The voucher is delivered after our supplier confirms it' + (v.delivery ? ` (expected: ${v.delivery})` : '') + '.' },
-    { question: 'Where can I use this voucher?', answer: v.region ? `Region: ${v.region}. We confirm regional restrictions with you before you pay.` : 'Some vouchers are limited to certain countries. We confirm the applicable region with you before you pay.' },
+    { question: 'Where can I use this voucher?', answer: 'We supply vouchers to candidates worldwide, not only in India. Tell us the country you will take the exam in, and we confirm that the voucher is valid there before you pay.' },
     { question: 'How long is the voucher valid?', answer: v.validity ? `${v.validity}. Validity is set by the certification provider or supplier and confirmed when the voucher is issued.` : 'Validity is set by the certification provider or supplier. We confirm it with you before you pay.' },
     { question: 'Can you help me prepare for the exam?', answer: 'Yes, optionally: a study plan, mentor sessions, hands-on labs, mock exams and doubt clearing. We do not promise results, and all help follows the provider\'s exam rules.' },
   ];
@@ -32,7 +32,7 @@ function Detail({ v, catalogue, currency, setCurrency }: { v: Voucher; catalogue
     [Tag, 'Exam code', v.examCode || '–'],
     [BadgeCheck, 'Provider', v.provider.name],
     [PackageCheck, 'Availability', AVAILABILITY_LABEL[v.availability]],
-    [Globe2, 'Country / region', v.region || 'Confirmed on enquiry'],
+    [Globe2, 'Available in', 'Worldwide (exam country confirmed on enquiry)'],
     [CalendarClock, 'Voucher validity', v.validity || 'Confirmed on enquiry'],
     [Timer, 'Delivery', v.delivery || 'After supplier confirmation'],
   ];
