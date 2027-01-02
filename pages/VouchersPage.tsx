@@ -65,7 +65,7 @@ const FAQS = [
   { question: 'How do I buy an exam voucher from CloudOpsDesk?', answer: 'Choose a certification and tap Get Best Price: WhatsApp opens with the voucher and price already in the message. Our team confirms the current price, availability and regional terms with you on WhatsApp or by phone. Payment is arranged directly with our team; there is no online checkout on this website.' },
   { question: 'Are the prices shown final?', answer: DISCLAIMER },
   { question: 'How is the voucher delivered?', answer: 'After payment, the voucher is delivered once our supplier confirms it, usually by email or WhatsApp. Each voucher page shows the expected delivery timeline where we have one. We also guide you through redeeming the voucher and booking the exam.' },
-  { question: 'Can I use the voucher in any country?', answer: 'Not always. Some vouchers are limited to a country or region. Each voucher shows the applicable region where known, and we confirm it with you before you pay.' },
+  { question: 'Can I use the voucher in any country?', answer: 'We serve candidates worldwide, not only in India. Some provider vouchers can only be redeemed in certain countries, so tell us where you will take the exam and we confirm a voucher that works there before you pay.' },
   { question: 'What about refunds?', answer: 'Refund and cancellation conditions depend on the voucher and the certification provider. They are listed on the voucher page where available and confirmed with you before payment.' },
   { question: 'Do you help with exam preparation too?', answer: 'Yes. You can add preparation support: a study plan, mentor sessions, hands-on labs, mock exams and doubt clearing. We do not promise exam results, and all help follows the certification providers\' exam rules: no proxy exams and no leaked exam questions.' },
   { question: 'Is CloudOpsDesk an official partner of these certification providers?', answer: 'Not unless a voucher page says so. Certification names and logos belong to their owners, and listing them here does not imply a partnership. We confirm the voucher source, validity and terms with you before you pay.' },
@@ -281,7 +281,7 @@ function Marketplace({ catalogue, currency, setCurrency }: { catalogue: Catalogu
               { icon: ClipboardList, t: 'Prices up front', d: 'The listed price and saving are shown before you enquire. We confirm the final quote before you pay.' },
               { icon: ShieldCheck, t: 'No online payment risk', d: 'Nothing to pay on the website. You deal directly with our team on WhatsApp or phone.' },
               { icon: GraduationCap, t: 'Preparation on hand', d: 'Mentors with 8+ years of experience for study plans, labs and mock exams, if you want them.' },
-              { icon: CalendarCheck, t: 'Booking help', d: 'We guide you through redeeming the voucher and scheduling your exam, in IST, US and UK hours.' },
+              { icon: CalendarCheck, t: 'Booking help', d: 'We guide you through redeeming the voucher and scheduling your exam, in your time zone, wherever you are.' },
             ].map((x) => (
               <div key={x.t}><x.icon className="w-7 h-7 text-sky-400" aria-hidden="true" /><h3 className="mt-3 font-black">{x.t}</h3><p className="mt-1 text-sm text-slate-300">{x.d}</p></div>
             ))}

@@ -237,7 +237,7 @@ export async function publicCatalogue({ full = false, slug = null } = {}) {
     slug: v.slug, name: v.name, examCode: v.exam_code,
     provider: { slug: v.provider_slug, name: v.provider_name },
     category: v.category_slug ? { slug: v.category_slug, name: v.category_name } : null,
-    shortDescription: v.short_description, region: v.region, validity: v.validity, delivery: v.delivery,
+    shortDescription: v.short_description, validity: v.validity, delivery: v.delivery,
     availability: v.availability, featured: v.featured, imageUrl: v.image_url, officialUrl: v.official_url,
     prices: (byVoucher.get(v.id) || []).sort((a, b) => CURRENCIES.indexOf(a.currency) - CURRENCIES.indexOf(b.currency)),
     popularRank: rank.get(v.id) ?? null,

@@ -36,6 +36,8 @@ async function loadCatalogue() {
   return { generatedAt: '', settings: { whatsapp: '919509100704', popupDelaySeconds: 0 }, categories: [], providers: [], packages: [], vouchers: [] };
 }
 const catalogue = await loadCatalogue();
+// We sell worldwide: an older admin may still send an internal region note (e.g. "India"); never publish it.
+for (const v of catalogue.vouchers) delete v.region;
 globalThis.__COD_CATALOGUE__ = catalogue; // read by data/vouchers.ts during server rendering
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
